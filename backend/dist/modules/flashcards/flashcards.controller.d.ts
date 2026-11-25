@@ -14,13 +14,14 @@ export declare class FlashcardsController {
         };
     }>;
     cards(lessonIds: string | undefined, auth?: string, appClient?: string): Promise<{
-        cards: never[];
         settings: import("./flashcard-scheduler.service").FlashcardFsrsSettings & {
             newPerDay: number;
             reviewsPerDay: number;
         };
-        lessonIds?: undefined;
-    } | {
+        cards: unknown[][];
+        lessonIds: number[];
+    }>;
+    pick(pick: string | undefined, ids: string | undefined, seen: string | undefined, auth?: string, appClient?: string): Promise<{
         settings: import("./flashcard-scheduler.service").FlashcardFsrsSettings & {
             newPerDay: number;
             reviewsPerDay: number;

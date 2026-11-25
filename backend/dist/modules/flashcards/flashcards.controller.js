@@ -40,6 +40,19 @@ let FlashcardsController = class FlashcardsController {
         const ids = String(lessonIds || '').split(',').map((v) => Number(v.trim()));
         return this.svc.cardsForLessons(Number(student.id), ids, appClient);
     }
+    async pick(pick, ids, seen, auth, appClient) {
+        const student = await this.authService.requireStudent(auth);
+        const pairs = (v) => String(v || '').split(',').map((p) => p.split(':').map((n) => Number(n)))
+            .filter(([a, b]) => Number.isInteger(a) && a > 0 && Number.isInteger(b) && b > 0);
+        const pickMap = new Map();
+        for (const [lessonId, k] of pairs(pick))
+            pickMap.set(lessonId, Math.min(20, (pickMap.get(lessonId) || 0) + k));
+        const idMap = new Map();
+        for (const [lessonId, cardId] of pairs(ids).slice(0, 100))
+            idMap.set(lessonId, [...(idMap.get(lessonId) || []), cardId]);
+        const seenSet = new Set(String(seen || '').split(',').map((v) => Number(v)).filter((n) => Number.isInteger(n) && n > 0));
+        return this.svc.pickCards(Number(student.id), { pick: pickMap, ids: idMap, seen: seenSet }, appClient);
+    }
     async exportReviews(auth) {
         const student = await this.authService.requireStudent(auth);
         return this.svc.exportReviews(Number(student.id));
@@ -98,6 +111,17 @@ __decorate([
     __metadata("design:paramtypes", [Object, String, String]),
     __metadata("design:returntype", Promise)
 ], FlashcardsController.prototype, "cards", null);
+__decorate([
+    (0, common_1.Get)('pick'),
+    __param(0, (0, common_1.Query)('pick')),
+    __param(1, (0, common_1.Query)('ids')),
+    __param(2, (0, common_1.Query)('seen')),
+    __param(3, (0, common_1.Headers)('authorization')),
+    __param(4, (0, common_1.Headers)('x-app-client')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object, Object, Object, String, String]),
+    __metadata("design:returntype", Promise)
+], FlashcardsController.prototype, "pick", null);
 __decorate([
     (0, common_1.Get)('reviews/export'),
     __param(0, (0, common_1.Headers)('authorization')),

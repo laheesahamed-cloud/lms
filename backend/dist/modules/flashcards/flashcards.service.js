@@ -102,9 +102,39 @@ let FlashcardsService = class FlashcardsService {
     }
     async cardsForLessons(userId, lessonIds, appClient) {
         const settings = await this.getSettings();
+        const { open, byLesson } = await this.openLessonCards(userId, lessonIds, appClient);
+        const cards = [];
+        for (const id of open)
+            cards.push(...(byLesson.get(id) || []));
+        return { settings, cards, lessonIds: open };
+    }
+    async pickCards(userId, input, appClient) {
+        const settings = await this.getSettings();
+        const lessonIds = [...new Set([...input.pick.keys(), ...input.ids.keys()])];
+        const { open, byLesson } = await this.openLessonCards(userId, lessonIds, appClient);
+        const cards = [];
+        for (const lessonId of open) {
+            const list = byLesson.get(lessonId) || [];
+            const exact = new Set(input.ids.get(lessonId) || []);
+            if (exact.size)
+                cards.push(...list.filter((c) => exact.has(Number(c[0]))));
+            const k = Math.min(Math.max(0, input.pick.get(lessonId) || 0), list.length);
+            if (!k)
+                continue;
+            const pool = list.filter((c) => !exact.has(Number(c[0])) && !input.seen.has(Number(c[0])));
+            for (let i = 0; i < k && i < pool.length; i++) {
+                const j = i + Math.floor(Math.random() * (pool.length - i));
+                [pool[i], pool[j]] = [pool[j], pool[i]];
+                cards.push(pool[i]);
+            }
+        }
+        return { settings, cards, lessonIds: open };
+    }
+    async openLessonCards(userId, lessonIds, appClient) {
+        const byLesson = new Map();
         const wanted = [...new Set(lessonIds.filter((id) => Number.isInteger(id) && id > 0))].slice(0, 50);
         if (!wanted.length || !this.catalogue)
-            return { cards: [], settings };
+            return { open: [], byLesson };
         const [{ decks }, scopeRows] = await Promise.all([this.catalogue.get(), (0, subscription_scope_1.getScopeRows)(this.db, userId)]);
         const access = (0, content_access_1.buildContentAccess)(scopeRows);
         const appOnlyBlocked = !(0, mobile_client_util_1.isMobileAppClient)(appClient);
@@ -114,14 +144,13 @@ let FlashcardsService = class FlashcardsService {
             return d && (0, content_access_1.canOpenLesson)(access, { id: d.id, courseId: d.courseId, isFree: d.isFree }, appOnlyBlocked);
         });
         if (!open.length)
-            return { cards: [], settings };
-        const cards = [];
+            return { open, byLesson };
         const missing = [];
         for (const id of open) {
             const stamp = Number(deckById.get(id)?.stamp || 0);
             const kept = await this.keptCards(id, stamp);
             if (kept)
-                cards.push(...kept);
+                byLesson.set(id, kept);
             else
                 missing.push(id);
         }
@@ -129,19 +158,19 @@ let FlashcardsService = class FlashcardsService {
             const [rows] = await this.db.query(`SELECT id, lesson_id, question, answer, source_hint, image_url, image_fit, sort_order
            FROM lesson_flashcards
           WHERE status = 'approved' AND lesson_id IN (?)`, [missing]);
-            const byLesson = new Map(missing.map((id) => [id, []]));
+            const fresh = new Map(missing.map((id) => [id, []]));
             for (const r of rows) {
-                byLesson.get(Number(r.lesson_id))?.push([
+                fresh.get(Number(r.lesson_id))?.push([
                     Number(r.id), Number(r.lesson_id), String(r.question || ''), String(r.answer || ''), String(r.source_hint || ''),
                     parseImageUrls(r.image_url), r.image_fit === 'cover' ? 'cover' : 'contain', Number(r.sort_order) || 0,
                 ]);
             }
-            for (const [id, list] of byLesson) {
-                cards.push(...list);
+            for (const [id, list] of fresh) {
+                byLesson.set(id, list);
                 await this.keepCards(id, Number(deckById.get(id)?.stamp || 0), list);
             }
         }
-        return { settings, cards, lessonIds: open };
+        return { open, byLesson };
     }
     async keptCards(lessonId, stamp) {
         const hit = this.cardsMemory.get(lessonId);

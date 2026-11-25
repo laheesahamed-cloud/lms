@@ -49,13 +49,6 @@ export declare class FlashcardsService {
         };
     }>;
     cardsForLessons(userId: number, lessonIds: number[], appClient?: string): Promise<{
-        cards: never[];
-        settings: FlashcardFsrsSettings & {
-            newPerDay: number;
-            reviewsPerDay: number;
-        };
-        lessonIds?: undefined;
-    } | {
         settings: FlashcardFsrsSettings & {
             newPerDay: number;
             reviewsPerDay: number;
@@ -63,6 +56,19 @@ export declare class FlashcardsService {
         cards: unknown[][];
         lessonIds: number[];
     }>;
+    pickCards(userId: number, input: {
+        pick: Map<number, number>;
+        ids: Map<number, number[]>;
+        seen: Set<number>;
+    }, appClient?: string): Promise<{
+        settings: FlashcardFsrsSettings & {
+            newPerDay: number;
+            reviewsPerDay: number;
+        };
+        cards: unknown[][];
+        lessonIds: number[];
+    }>;
+    private openLessonCards;
     private readonly cardsMemory;
     private readonly cardsDir;
     private keptCards;

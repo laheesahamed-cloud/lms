@@ -40,6 +40,27 @@ export class FlashcardsController {
     return this.svc.cardsForLessons(Number(student.id), ids, appClient);
   }
 
+  // "Study 20" mixed across all courses: only the chosen cards, never whole
+  // lessons. pick=lessonId:k,…  ids=lessonId:cardId,…  seen=cardId,…
+  @Get('pick')
+  async pick(
+    @Query('pick') pick: string | undefined,
+    @Query('ids') ids: string | undefined,
+    @Query('seen') seen: string | undefined,
+    @Headers('authorization') auth?: string,
+    @Headers('x-app-client') appClient?: string,
+  ) {
+    const student = await this.authService.requireStudent(auth);
+    const pairs = (v: string | undefined) => String(v || '').split(',').map((p) => p.split(':').map((n) => Number(n)))
+      .filter(([a, b]) => Number.isInteger(a) && a > 0 && Number.isInteger(b) && b > 0);
+    const pickMap = new Map<number, number>();
+    for (const [lessonId, k] of pairs(pick)) pickMap.set(lessonId, Math.min(20, (pickMap.get(lessonId) || 0) + k));
+    const idMap = new Map<number, number[]>();
+    for (const [lessonId, cardId] of pairs(ids).slice(0, 100)) idMap.set(lessonId, [...(idMap.get(lessonId) || []), cardId]);
+    const seenSet = new Set(String(seen || '').split(',').map((v) => Number(v)).filter((n) => Number.isInteger(n) && n > 0));
+    return this.svc.pickCards(Number(student.id), { pick: pickMap, ids: idMap, seen: seenSet }, appClient);
+  }
+
   @Get('reviews/export')
   async exportReviews(@Headers('authorization') auth?: string) {
     const student = await this.authService.requireStudent(auth);

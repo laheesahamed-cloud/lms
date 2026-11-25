@@ -169,8 +169,52 @@ export class FlashcardsService {
   /** Cards of up to 50 lessons the student may open, with the current FSRS settings. */
   async cardsForLessons(userId: number, lessonIds: number[], appClient?: string) {
     const settings = await this.getSettings();
+    const { open, byLesson } = await this.openLessonCards(userId, lessonIds, appClient);
+    const cards: unknown[][] = [];
+    for (const id of open) cards.push(...(byLesson.get(id) || []));
+    return { settings, cards, lessonIds: open };
+  }
+
+  /**
+   * "Study 20" mixed across every course the student may open (2026-11-26):
+   * only the chosen cards go to the phone, never whole lessons.
+   *  - pick: lessonId → k  — k random cards of that lesson the phone has not seen
+   *  - ids:  lessonId → card ids — exact cards (due cards whose text is not on the phone)
+   *  - seen: card ids never to pick (already reviewed or already on the phone)
+   * Lessons come from the same per-lesson cache as /cards (a warm batch costs
+   * no database work); up to 50 lessons per request.
+   */
+  async pickCards(
+    userId: number,
+    input: { pick: Map<number, number>; ids: Map<number, number[]>; seen: Set<number> },
+    appClient?: string,
+  ) {
+    const settings = await this.getSettings();
+    const lessonIds = [...new Set([...input.pick.keys(), ...input.ids.keys()])];
+    const { open, byLesson } = await this.openLessonCards(userId, lessonIds, appClient);
+    const cards: unknown[][] = [];
+    for (const lessonId of open) {
+      const list = byLesson.get(lessonId) || [];
+      const exact = new Set(input.ids.get(lessonId) || []);
+      if (exact.size) cards.push(...list.filter((c) => exact.has(Number(c[0]))));
+      const k = Math.min(Math.max(0, input.pick.get(lessonId) || 0), list.length);
+      if (!k) continue;
+      const pool = list.filter((c) => !exact.has(Number(c[0])) && !input.seen.has(Number(c[0])));
+      // partial Fisher–Yates: k random cards
+      for (let i = 0; i < k && i < pool.length; i++) {
+        const j = i + Math.floor(Math.random() * (pool.length - i));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+        cards.push(pool[i]);
+      }
+    }
+    return { settings, cards, lessonIds: open };
+  }
+
+  /** The lessons (≤50) the student may open, with each one's cards (cache first, one DB read for misses). */
+  private async openLessonCards(userId: number, lessonIds: number[], appClient?: string) {
+    const byLesson = new Map<number, unknown[][]>();
     const wanted = [...new Set(lessonIds.filter((id) => Number.isInteger(id) && id > 0))].slice(0, 50);
-    if (!wanted.length || !this.catalogue) return { cards: [], settings };
+    if (!wanted.length || !this.catalogue) return { open: [] as number[], byLesson };
     const [{ decks }, scopeRows] = await Promise.all([this.catalogue.get(), getScopeRows<ScopeRowLike>(this.db, userId)]);
     const access = buildContentAccess(scopeRows);
     const appOnlyBlocked = !isMobileAppClient(appClient);
@@ -179,16 +223,15 @@ export class FlashcardsService {
       const d = deckById.get(id);
       return d && canOpenLesson(access, { id: d.id, courseId: d.courseId, isFree: d.isFree }, appOnlyBlocked);
     });
-    if (!open.length) return { cards: [], settings };
+    if (!open.length) return { open, byLesson };
     // 10.23 F5: each lesson's cards are kept in memory and in a file, keyed by
     // the lesson's card stamp from the catalogue — a batch costs no database
     // work. Only lessons whose cards changed are read (one statement, by id).
-    const cards: unknown[][] = [];
     const missing: number[] = [];
     for (const id of open) {
       const stamp = Number(deckById.get(id)?.stamp || 0);
       const kept = await this.keptCards(id, stamp);
-      if (kept) cards.push(...kept);
+      if (kept) byLesson.set(id, kept);
       else missing.push(id);
     }
     if (missing.length) {
@@ -198,20 +241,20 @@ export class FlashcardsService {
           WHERE status = 'approved' AND lesson_id IN (?)`,
         [missing],
       );
-      const byLesson = new Map<number, unknown[][]>(missing.map((id) => [id, []]));
+      const fresh = new Map<number, unknown[][]>(missing.map((id) => [id, []]));
       for (const r of rows) {
         // [id, lessonId, question, answer, sourceHint, imageUrls, imageFit, sortOrder]
-        byLesson.get(Number(r.lesson_id))?.push([
+        fresh.get(Number(r.lesson_id))?.push([
           Number(r.id), Number(r.lesson_id), String(r.question || ''), String(r.answer || ''), String(r.source_hint || ''),
           parseImageUrls(r.image_url), r.image_fit === 'cover' ? 'cover' : 'contain', Number(r.sort_order) || 0,
         ]);
       }
-      for (const [id, list] of byLesson) {
-        cards.push(...list);
+      for (const [id, list] of fresh) {
+        byLesson.set(id, list);
         await this.keepCards(id, Number(deckById.get(id)?.stamp || 0), list);
       }
     }
-    return { settings, cards, lessonIds: open };
+    return { open, byLesson };
   }
 
   private readonly cardsMemory = new Map<number, { stamp: number; cards: unknown[][] }>();
