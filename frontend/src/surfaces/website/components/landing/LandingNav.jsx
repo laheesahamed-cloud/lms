@@ -68,14 +68,14 @@ export function LandingNav({ signInTo = '/login', overDark = true }) {
           {/* Desktop: Sign In link + Get Started (opens the sign-up sheet). */}
           <Link
             to={signInTo}
-            className={['hidden text-[14px] font-semibold no-underline transition-colors duration-200 sm:inline-flex', linkColor].join(' ')}
+            className={['hidden h-10 !min-h-0 items-center text-[14px] font-semibold no-underline transition-colors duration-200 sm:inline-flex', linkColor].join(' ')}
           >
             Sign In
           </Link>
           <button
             type="button"
             onClick={() => setJoinOpen(true)}
-            className="hidden cursor-pointer items-center gap-1.5 rounded-xl border-0 px-4 py-2 text-[14px] font-bold text-white transition-shadow duration-300 hover:shadow-[0_0_28px_rgba(82,116,243,0.7),0_0_8px_rgba(74,163,244,0.4)] sm:inline-flex"
+            className="hidden h-10 !min-h-0 cursor-pointer items-center gap-1.5 rounded-xl border-0 px-4 font-[inherit] text-[14px] !font-bold leading-none text-white transition-shadow duration-300 hover:shadow-[0_0_28px_rgba(82,116,243,0.7),0_0_8px_rgba(74,163,244,0.4)] sm:inline-flex"
             style={{ background: 'linear-gradient(135deg,#4aa3f4 0%,#5274f3 52%,#6d35df 100%)', boxShadow: '0 0 18px rgba(82,116,243,0.5), 0 0 6px rgba(74,163,244,0.3)' }}
           >
             Get Started
@@ -87,7 +87,7 @@ export function LandingNav({ signInTo = '/login', overDark = true }) {
           <Link
             to={signInTo}
             className={[
-              'inline-flex items-center rounded-lg border px-3 py-1.5 text-[13px] font-bold no-underline transition-colors duration-200 sm:hidden',
+              'inline-flex h-9 !min-h-0 items-center rounded-lg border px-3.5 text-[13px] font-bold leading-none no-underline transition-colors duration-200 sm:hidden',
               scrolled ? 'border-[#111118]/15 text-[#111118]' : 'border-white/30 text-white',
             ].join(' ')}
           >
