@@ -87,7 +87,7 @@ export function LandingNav({ signInTo = '/login', overDark = true }) {
           <Link
             to={signInTo}
             className={[
-              'inline-flex h-9 !min-h-0 items-center rounded-lg border px-3.5 text-[13px] font-bold leading-none no-underline transition-colors duration-200 sm:hidden',
+              'inline-flex h-9 !min-h-0 translate-y-[4px] items-center rounded-lg border px-3.5 text-[13px] font-bold leading-none no-underline transition-colors duration-200 sm:hidden',
               scrolled ? 'border-[#111118]/15 text-[#111118]' : 'border-white/30 text-white',
             ].join(' ')}
           >
