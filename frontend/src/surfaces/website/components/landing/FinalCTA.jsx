@@ -18,7 +18,7 @@ const MESH = `
 `;
 
 function StoreBadge({ href, className, children }) {
-  const wrapperClass = `inline-flex items-center overflow-hidden rounded-xl ${className || ''}`;
+  const wrapperClass = `inline-flex items-center overflow-hidden rounded-[8px] ${className || ''}`;
   if (!href) return <div className={wrapperClass}>{children}</div>;
   return (
     <a href={href} target="_blank" rel="noopener noreferrer" className={wrapperClass}>
@@ -41,13 +41,13 @@ export function FinalCTA() {
 
           {/* The free demo (/try) — the real lesson, practice and exam screens */}
           <Link to="/try" className="mt-8 inline-flex items-center gap-1.5 px-3 py-2 text-[15px] font-extrabold no-underline">
-            <span style={{ background: 'linear-gradient(135deg,#4aa3f4 0%,#5274f3 52%,#6d35df 100%)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>Give it a free try — you might like it</span>
+            <span style={{ background: 'linear-gradient(135deg,#4aa3f4 0%,#5274f3 52%,#6d35df 100%)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>Give it a try — you might like it</span>
             <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true" style={{ color: '#5274f3' }}><path d="M2 7h10M8 3l4 4-4 4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
           </Link>
 
           {/* Store badges — link out once the URLs are set, plain images until then */}
           <div className="mt-9 flex flex-wrap items-center justify-center gap-4">
-            <StoreBadge href={PLAY_STORE_URL} className={`h-[52px] ${PLAY_STORE_URL ? '' : 'opacity-45 grayscale'}`}>
+            <StoreBadge href={PLAY_STORE_URL} className="h-[52px]">
               <img
                 src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png"
                 alt="Get it on Google Play"

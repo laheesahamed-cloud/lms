@@ -26,6 +26,7 @@ import { FAQ_ITEMS } from '../components/landing/faqData.js';
 import { FinalCTA } from '../components/landing/FinalCTA.jsx';
 import { SiteFooter } from '../components/landing/SiteFooter.jsx';
 import { WhatsAppButton } from '../components/landing/WhatsAppButton.jsx';
+import { TryPopup } from '../components/landing/TryPopup.jsx';
 
 // Landing typefaces start loading as soon as the landing chunk arrives.
 ensureLandingFonts();
@@ -169,9 +170,11 @@ export function LandingPage() {
         ? '/dashboard'
         : '/pending';
 
+  // Signed-in visitors get a way back to their dashboard; everyone else sees
+  // only "Give it a try" in the hero (Sign In stays in the top bar).
   const heroSecondaryCta = isAuthenticated
     ? { label: 'Open Dashboard', to: dashboardUrl }
-    : { label: 'Sign In', to: '/login' };
+    : null;
 
   return (
     <main className="lpv2 relative isolate overflow-x-clip">
@@ -183,7 +186,7 @@ export function LandingPage() {
       <StructuredData id="landing" faqs={FAQ_ITEMS} />
 
       <BootLoader onFinished={handleBootFinished} />
-      <LandingNav ctaTo="/register" signInTo="/login" overDark={topIsDark} />
+      <LandingNav signInTo="/login" overDark={topIsDark} />
 
       <CinematicHero animationReady={heroAnimationReady} secondaryCta={heroSecondaryCta} />
       <ProblemSolutionSection />
@@ -196,6 +199,7 @@ export function LandingPage() {
       <FinalCTA primaryTo="/register" />
       <SiteFooter />
       <WhatsAppButton visible={heroAnimationReady} />
+      <TryPopup ready={heroAnimationReady} />
     </main>
   );
 }

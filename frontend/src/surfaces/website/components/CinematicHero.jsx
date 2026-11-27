@@ -415,13 +415,15 @@ export function CinematicHero({
           <div className="flex flex-wrap items-center justify-center gap-3">
             {/* The free demo (/try): one lesson, one practice set and one exam
                 with its review — the real screens, no sign-up. */}
-            <Link to="/try" className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 text-sm font-extrabold no-underline focus:no-underline hover:no-underline focus:outline-none">
-              <span style={{ background: 'linear-gradient(135deg,#4aa3f4 0%,#5274f3 52%,#6d35df 100%)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>Give it a free try</span>
+            <Link to="/try" className="btn-ghost-dark inline-flex items-center justify-center gap-1.5 rounded-xl px-5 py-2.5 text-sm font-extrabold no-underline focus:no-underline hover:no-underline focus:outline-none">
+              <span style={{ background: 'linear-gradient(135deg,#4aa3f4 0%,#5274f3 52%,#6d35df 100%)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>Give it a try</span>
               <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true" style={{ color: '#5274f3' }}><path d="M2 7h10M8 3l4 4-4 4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
             </Link>
-            <Link to={secondaryCta.to} className="btn-ghost-dark inline-flex items-center justify-center rounded-xl px-5 py-2.5 text-sm font-bold no-underline focus:no-underline hover:no-underline focus:outline-none">
-              <span>{secondaryCta.label}</span>
-            </Link>
+            {secondaryCta ? (
+              <Link to={secondaryCta.to} className="btn-ghost-dark inline-flex items-center justify-center rounded-xl px-5 py-2.5 text-sm font-bold no-underline focus:no-underline hover:no-underline focus:outline-none">
+                <span>{secondaryCta.label}</span>
+              </Link>
+            ) : null}
           </div>
         </div>
       </div>

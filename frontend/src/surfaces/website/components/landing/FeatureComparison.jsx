@@ -6,7 +6,7 @@
 import { motion } from 'framer-motion';
 
 const FEATURES = [
-  'Exam-style MCQs (18,000+)',
+  'Exam-style MCQs (20,000+)',
   'Updated explanations',
   'Subject mastery tracking',
   'Timed mock exams',
