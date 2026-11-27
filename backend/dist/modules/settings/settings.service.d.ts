@@ -421,6 +421,7 @@ export declare class SettingsService {
         message: string;
         sentAt: string;
     }>;
+    private describeSmtpError;
     updatePopupAlertSettings(input: Partial<PopupAlertSettings> & {
         imageDataUrl?: string;
     }): Promise<{
