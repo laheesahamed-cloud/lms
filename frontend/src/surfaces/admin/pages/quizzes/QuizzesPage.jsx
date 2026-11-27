@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { bulkDeleteQuizzes, bulkSetQuizStatus, fetchQuizzes, fetchQuizzesMeta, fetchQuizzesSummary, previewBulkDeleteQuizzes } from '../../../../shared/api/quizzes.api.js';
+import { bulkDeleteQuizzes, bulkSetQuizFree, bulkSetQuizStatus, fetchQuizzes, fetchQuizzesMeta, fetchQuizzesSummary, previewBulkDeleteQuizzes } from '../../../../shared/api/quizzes.api.js';
 import { getErrorMessage } from '../../../../shared/api/client.js';
 import { AppHeader } from '../../../../shared/layout/AppHeader.jsx';
 import { DeleteActionIcon, EditActionIcon } from '../../../../shared/ui/ActionIcons.jsx';
@@ -38,6 +38,14 @@ function StatusChip({ status }) {
     )}>
       <span className={cx('size-1.5 rounded-full', active ? 'bg-emerald-500' : 'bg-amber-400')} />
       {active ? 'Active' : 'Draft'}
+    </span>
+  );
+}
+
+function FreeChip() {
+  return (
+    <span className="inline-flex items-center rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[11px] font-extrabold text-emerald-700 dark:text-emerald-300">
+      Free
     </span>
   );
 }
@@ -103,7 +111,12 @@ function QuizTable({ quizzes, withTrail, selected, onToggle, onToggleAll, onEdit
                 ) : null}
                 <td className={cx(ui.tableCell, 'whitespace-nowrap font-bold')}>{Number(quiz.totalQuestions || 0)}</td>
                 <td className={cx(ui.tableCell, 'whitespace-nowrap')}>{quiz.hideTimeLimit === 1 ? '—' : `${Number(quiz.timeLimit || 0)} min`}</td>
-                <td className={cx(ui.tableCell, 'whitespace-nowrap')}><StatusChip status={quiz.status} /></td>
+                <td className={cx(ui.tableCell, 'whitespace-nowrap')}>
+                  <span className="inline-flex items-center gap-1.5">
+                    <StatusChip status={quiz.status} />
+                    {Number(quiz.isFree) === 1 ? <FreeChip /> : null}
+                  </span>
+                </td>
                 <td className={cx(ui.tableCell, 'whitespace-nowrap')}>
                   <div className="flex items-center justify-end gap-2">
                     <button className={cx(ui.iconButton, '!size-8 !min-h-0 !min-w-0')} type="button" aria-label={`Edit assessment ${name}`} title="Edit assessment" onClick={() => onEdit(quiz.id)}>
@@ -176,7 +189,7 @@ function FolderCard({ name, total, active, onOpen }) {
  */
 function QuizMap({
   groups, loading, course, subject, folder, searching, searchResults,
-  selected, onToggle, onToggleAll, onClearSelection, onDeleteSelected, onSetStatus, statusBusy,
+  selected, onToggle, onToggleAll, onClearSelection, onDeleteSelected, onSetStatus, onSetFree, statusBusy,
   onGoRoot, onOpenCourse, onOpenSubject, onBack, onLoadMore, onEdit, onDelete, deletingId,
 }) {
   const crumbs = [{ label: 'All courses', onClick: onGoRoot }];
@@ -222,8 +235,14 @@ function QuizMap({
       {selected.size ? (
         <div className="sticky top-3 z-10 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-brand-primary/30 bg-surface-card-elevated px-3.5 py-2.5 shadow-[var(--ds-card-shadow)]">
           <strong className="text-[13.5px] text-ink-strong">{selected.size} selected</strong>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button type="button" className={cx(ui.secondaryAction, '!min-h-9 !px-3')} onClick={onClearSelection}>Clear</button>
+            <button type="button" disabled={statusBusy} className={cx(ui.secondaryAction, '!min-h-9 !px-3')} onClick={() => onSetFree(true)}>
+              Make free
+            </button>
+            <button type="button" disabled={statusBusy} className={cx(ui.secondaryAction, '!min-h-9 !px-3')} onClick={() => onSetFree(false)}>
+              Make paid
+            </button>
             <button type="button" disabled={statusBusy} className={cx(ui.secondaryAction, '!min-h-9 !px-3')} onClick={() => onSetStatus('inactive')}>
               Move to draft
             </button>
@@ -673,6 +692,37 @@ export function QuizzesPage() {
     }
   }
 
+  /** Make everything selected free (anyone can open it) or paid. */
+  async function changeSelectedFree(isFree) {
+    const ids = [...selected];
+    if (!ids.length || statusBusy) return;
+    const label = `${ids.length} assessment${ids.length === 1 ? '' : 's'}`;
+    const question = isFree
+      ? `Make ${label} free? Students without a plan will be able to open them.`
+      : `Make ${label} paid? Only students with a plan will be able to open them.`;
+    if (!window.confirm(question)) return;
+    setError('');
+    setSuccess('');
+    setStatusBusy(true);
+    try {
+      const result = await bulkSetQuizFree(ids, isFree);
+      const word = isFree ? 'free' : 'paid';
+      const parts = [`${result.changed} assessment${result.changed === 1 ? '' : 's'} made ${word}`];
+      if (result.unchanged) {
+        parts.push(result.needsReview
+          ? `${result.unchanged} unchanged (already ${word}, or published and needs review permission)`
+          : `${result.unchanged} already ${word}`);
+      }
+      setSuccess(`${parts.join('. ')}.`);
+      setSelected(new Set());
+      await loadQuizzes(appliedFilters.current);
+    } catch (freeError) {
+      setError(getErrorMessage(freeError, 'Unable to change free / paid'));
+    } finally {
+      setStatusBusy(false);
+    }
+  }
+
   function handleDelete(quiz) {
     openDelete([quiz.id]);
   }
@@ -791,6 +841,7 @@ export function QuizzesPage() {
           onClearSelection={() => setSelected(new Set())}
           onDeleteSelected={() => openDelete([...selected])}
           onSetStatus={changeSelectedStatus}
+          onSetFree={changeSelectedFree}
           statusBusy={statusBusy}
           onGoRoot={() => go()}
           onOpenCourse={(group) => go(group.courseId)}

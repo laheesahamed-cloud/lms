@@ -387,6 +387,13 @@ export class LessonsController {
     return this.lessonsService.canvasAdminStructureMove(body || {}, this.bearerToken(auth));
   }
 
+  // Structure page: make the selected lessons free or paid in one statement.
+  @Post('canvas/admin/bulk-free')
+  canvasAdminBulkFree(@Headers('authorization') auth: string, @Body() body: Record<string, unknown>) {
+    const ids = Array.isArray(body?.lessonIds) ? (body.lessonIds as unknown[]).map(Number) : [];
+    return this.lessonsService.canvasAdminBulkFree(ids, Number(body?.isFree) === 1 ? 1 : 0, this.bearerToken(auth));
+  }
+
   @Get('canvas/hierarchy/courses')
   canvasGetCourses(@Headers('authorization') auth: string) {
     return this.lessonsService.getCourses(this.bearerToken(auth));

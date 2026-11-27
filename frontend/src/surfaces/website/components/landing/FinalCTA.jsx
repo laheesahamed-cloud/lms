@@ -47,7 +47,7 @@ export function FinalCTA() {
 
           {/* Store badges — link out once the URLs are set, plain images until then */}
           <div className="mt-9 flex flex-wrap items-center justify-center gap-4">
-            <StoreBadge href={PLAY_STORE_URL} className="h-[52px]">
+            <StoreBadge href={PLAY_STORE_URL} className={`h-[52px] ${PLAY_STORE_URL ? '' : 'opacity-45 grayscale'}`}>
               <img
                 src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png"
                 alt="Get it on Google Play"
@@ -63,9 +63,14 @@ export function FinalCTA() {
               />
             </StoreBadge>
           </div>
-          {!APP_STORE_URL || !PLAY_STORE_URL ? (
+          {!APP_STORE_URL && !PLAY_STORE_URL ? (
             <p className="mt-4 text-[13.5px] font-medium text-[#6b7280]">
               Coming soon to the App Store and Google Play.
+            </p>
+          ) : null}
+          {APP_STORE_URL && !PLAY_STORE_URL ? (
+            <p className="mt-4 text-[13.5px] font-medium text-[#6b7280]">
+              Available now on the App Store. Android coming soon.
             </p>
           ) : null}
 

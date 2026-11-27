@@ -76,6 +76,11 @@ export const adminUpdateAiNote = (id, payload, config = {}, options = {}) =>
     clearStudentAiNotesCache();
     return r.data;
   });
+export const adminBulkSetLessonsFree = (lessonIds, isFree) =>
+  apiClient.post('/admin/ai-notes/bulk-free', { lessonIds, isFree: isFree ? 1 : 0 }).then((r) => {
+    clearStudentAiNotesCache();
+    return r.data;
+  });
 export const adminDeleteAiNote = (id, options = {}) =>
   apiClient.delete(`/admin/ai-notes/${id}`, withEngine({}, options.engine)).then((r) => {
     clearStudentAiNotesCache();

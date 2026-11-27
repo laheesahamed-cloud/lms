@@ -5,6 +5,8 @@ import { createPortal } from 'react-dom';
 // and never calls the backend, so changing this means rebuilding the frontend.
 const WHATSAPP_NUMBER = '375257489987';
 const WHATSAPP_URL = `https://wa.me/${WHATSAPP_NUMBER}`;
+// Off for now: the button shows but does nothing when tapped. Set to true to open WhatsApp.
+const WHATSAPP_LINK_ON = false;
 
 // How far the visitor has to scroll before the button appears, and how close to the top it
 // has to come back before it hides again. The gap between the two (hysteresis) stops it
@@ -44,22 +46,21 @@ export function WhatsAppButton({ visible = true }) {
 
   // Rendered straight into <body>: a `position: fixed` element inside the landing page's
   // transformed/pinned wrappers stops being fixed and jitters while scrolling on phones.
+  const Tag = WHATSAPP_LINK_ON ? 'a' : 'span';
   const button = (
-    <a
-      href={WHATSAPP_URL}
-      target="_blank"
-      rel="noopener noreferrer"
+    <Tag
+      {...(WHATSAPP_LINK_ON ? { href: WHATSAPP_URL, target: '_blank', rel: 'noopener noreferrer' } : { role: 'img' })}
       aria-label="Chat with us on WhatsApp"
-      title="Chat with us on WhatsApp"
-      tabIndex={shown ? 0 : -1}
+      title={WHATSAPP_LINK_ON ? 'Chat with us on WhatsApp' : 'WhatsApp chat coming soon'}
+      tabIndex={WHATSAPP_LINK_ON && shown ? 0 : -1}
       aria-hidden={shown ? undefined : true}
       style={{ bottom: 'max(20px, env(safe-area-inset-bottom))', willChange: 'transform, opacity', backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden', transform: shown ? 'translate3d(0,0,0)' : 'translate3d(0,16px,0)' }}
-      className={`fixed right-5 z-40 inline-flex size-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-[0_8px_24px_rgba(37,211,102,0.45)] transition-[opacity,transform] duration-300 ease-out hover:scale-105 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#25D366]/40 max-[640px]:right-4 max-[640px]:size-12 ${shown ? 'opacity-100' : 'pointer-events-none opacity-0'}`}
+      className={`fixed right-5 z-40 inline-flex size-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-[0_8px_24px_rgba(37,211,102,0.45)] transition-[opacity,transform] duration-300 ease-out ${WHATSAPP_LINK_ON ? 'hover:scale-105' : 'cursor-default'} focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#25D366]/40 max-[640px]:right-4 max-[640px]:size-12 ${shown ? 'opacity-100' : 'pointer-events-none opacity-0'}`}
     >
       <svg viewBox="0 0 24 24" className="size-8 max-[640px]:size-7" fill="currentColor" aria-hidden="true" focusable="false">
         <path d={WHATSAPP_PATH} />
       </svg>
-    </a>
+    </Tag>
   );
 
   return typeof document === 'undefined' ? null : createPortal(button, document.body);

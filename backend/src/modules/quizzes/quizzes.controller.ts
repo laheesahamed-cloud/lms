@@ -6,7 +6,7 @@ import { QuizzesService } from './quizzes.service';
 import { CreateQuizDto } from './dto/create-quiz.dto';
 import { UpdateQuizDto } from './dto/update-quiz.dto';
 import { BulkDeleteQuizzesDto } from './dto/bulk-delete-quizzes.dto';
-import { BulkQuizStatusDto } from './dto/bulk-quiz-status.dto';
+import { BulkQuizFreeDto, BulkQuizStatusDto } from './dto/bulk-quiz-status.dto';
 
 @Controller('quizzes')
 export class QuizzesController {
@@ -168,6 +168,14 @@ export class QuizzesController {
   async bulkSetStatus(@Headers('authorization') authorization: string | undefined, @Body() dto: BulkQuizStatusDto) {
     const actor = await this.authService.requireAdmin(authorization);
     return this.quizzesService.bulkSetStatus(dto, actor);
+  }
+
+  @Post('bulk-free')
+  @UseGuards(AdminGuard)
+  @RequirePermissions('quizzes.manage')
+  async bulkSetFree(@Headers('authorization') authorization: string | undefined, @Body() dto: BulkQuizFreeDto) {
+    const actor = await this.authService.requireAdmin(authorization);
+    return this.quizzesService.bulkSetFree(dto, actor);
   }
 
   @Delete(':id')

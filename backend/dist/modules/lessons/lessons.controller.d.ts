@@ -37,7 +37,7 @@ export declare class LessonsController {
         videoUrl: string;
         pdfUrl: string;
         isFree: number;
-        status: "active" | "inactive";
+        status: "inactive" | "active";
         createdAt: string | null;
         updatedAt: string | null;
         courseTitle: string;
@@ -58,7 +58,7 @@ export declare class LessonsController {
         lessonTitle: string;
         pdfUrl: string;
         isFree: number;
-        status: "active" | "inactive";
+        status: "inactive" | "active";
         createdAt: string | null;
         updatedAt: string | null;
         courseTitle: string;
@@ -76,7 +76,7 @@ export declare class LessonsController {
         videoUrl: string;
         pdfUrl: string;
         isFree: number;
-        status: "active" | "inactive";
+        status: "inactive" | "active";
         createdAt: string | null;
         updatedAt: string | null;
         courseTitle: string;
@@ -121,19 +121,19 @@ export declare class LessonsController {
     markDraft(authorization: string | undefined, id: number): Promise<{
         ok: boolean;
         id: number;
-        status: "active" | "inactive";
+        status: "inactive" | "active";
         workflowState: "draft" | "in_review" | "published" | "archived";
     }>;
     submitForReview(authorization: string | undefined, id: number): Promise<{
         ok: boolean;
         id: number;
-        status: "active" | "inactive";
+        status: "inactive" | "active";
         workflowState: "draft" | "in_review" | "published" | "archived";
     }>;
     publish(authorization: string | undefined, id: number): Promise<{
         ok: boolean;
         id: number;
-        status: "active" | "inactive";
+        status: "inactive" | "active";
         workflowState: "draft" | "in_review" | "published" | "archived";
     }>;
     rollback(authorization: string | undefined, id: number, versionNumber: number): Promise<void>;
@@ -520,6 +520,12 @@ export declare class LessonsController {
         ok: boolean;
         respread: boolean;
     }>;
+    canvasAdminBulkFree(auth: string, body: Record<string, unknown>): Promise<{
+        ok: boolean;
+        isFree: 0 | 1;
+        changed: number;
+        unchanged: number;
+    }>;
     canvasGetCourses(auth: string): Promise<import("mysql2").RowDataPacket[]>;
     canvasGetTopics(auth: string, courseId?: string): Promise<import("mysql2").RowDataPacket[]>;
     canvasGetSubtopics(auth: string, topicId?: string): Promise<import("mysql2").RowDataPacket[]>;
@@ -538,7 +544,7 @@ export declare class LessonsController {
         videoUrl: string;
         pdfUrl: string;
         isFree: boolean;
-        status: "active" | "inactive";
+        status: "inactive" | "active";
         isPublic: boolean;
         courseTitle: string | null;
         examType: string | null;
@@ -569,7 +575,7 @@ export declare class LessonsController {
         imageUrl: string;
         imageUrls: string[];
         imageFit: "contain" | "cover";
-        status: "approved" | "rejected" | "draft";
+        status: "draft" | "approved" | "rejected";
         sortOrder: number;
         generatedBy: "ai" | "manual";
         reviewedBy: number | null;
@@ -586,7 +592,7 @@ export declare class LessonsController {
         imageUrl: string;
         imageUrls: string[];
         imageFit: "contain" | "cover";
-        status: "approved" | "rejected" | "draft";
+        status: "draft" | "approved" | "rejected";
         sortOrder: number;
         generatedBy: "ai" | "manual";
         reviewedBy: number | null;
@@ -599,7 +605,7 @@ export declare class LessonsController {
         ok: boolean;
         createdCount: number;
         provider: {
-            key: "openai" | "gemini" | "claude" | "openrouter";
+            key: "gemini" | "openai" | "claude" | "openrouter";
             label: string;
             model: string;
         };
@@ -613,7 +619,7 @@ export declare class LessonsController {
             imageUrl: string;
             imageUrls: string[];
             imageFit: "contain" | "cover";
-            status: "approved" | "rejected" | "draft";
+            status: "draft" | "approved" | "rejected";
             sortOrder: number;
             generatedBy: "ai" | "manual";
             reviewedBy: number | null;
@@ -631,7 +637,7 @@ export declare class LessonsController {
         imageUrl: string;
         imageUrls: string[];
         imageFit: "contain" | "cover";
-        status: "approved" | "rejected" | "draft";
+        status: "draft" | "approved" | "rejected";
         sortOrder: number;
         generatedBy: "ai" | "manual";
         reviewedBy: number | null;
@@ -664,7 +670,7 @@ export declare class LessonsController {
         videoUrl: string;
         pdfUrl: string;
         isFree: boolean;
-        status: "active" | "inactive";
+        status: "inactive" | "active";
         isPublic: boolean;
         courseTitle: string | null;
         examType: string | null;
@@ -701,7 +707,7 @@ export declare class LessonsController {
         videoUrl: string;
         pdfUrl: string;
         isFree: boolean;
-        status: "active" | "inactive";
+        status: "inactive" | "active";
         isPublic: boolean;
         courseTitle: string | null;
         examType: string | null;
@@ -735,7 +741,7 @@ export declare class LessonsController {
             imageUrl: string;
             imageUrls: string[];
             imageFit: "contain" | "cover";
-            status: "approved" | "rejected" | "draft";
+            status: "draft" | "approved" | "rejected";
             sortOrder: number;
             generatedBy: "ai" | "manual";
             reviewedBy: number | null;

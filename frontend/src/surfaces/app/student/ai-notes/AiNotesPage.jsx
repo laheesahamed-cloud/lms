@@ -3121,7 +3121,7 @@ export function AiNotesPage({ engineKey='gemini', headerTitle: _headerTitle='Les
                 <div style={{ fontSize:13, color:isDark?'#94a3b8':'#6b7280', maxWidth:360 }}>{note.lockReason||'This lesson is included with selected subscriptions.'}</div>
                 {note.appOnly ? (
                   <div style={{ display:'flex', flexWrap:'wrap', alignItems:'center', justifyContent:'center', gap:10 }}>
-                    {[['Download on the App Store', APP_STORE_URL], ['Get it on Google Play', PLAY_STORE_URL]].map(([label, href]) => (
+                    {[['Download on the App Store', APP_STORE_URL], [PLAY_STORE_URL ? 'Get it on Google Play' : 'Android', PLAY_STORE_URL]].map(([label, href]) => (
                       href ? (
                         <a key={label} href={href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center"
                           style={{ background:isDark?'rgba(167,139,250,.14)':'#f5f3ff', color:isDark?'#ddd6fe':'#6d28d9', borderRadius:12, padding:'10px 20px', fontSize:12, fontWeight:800, border:`1px solid ${isDark?'rgba(167,139,250,.28)':'rgba(124,58,237,.24)'}`, textDecoration:'none' }}>{label}</a>

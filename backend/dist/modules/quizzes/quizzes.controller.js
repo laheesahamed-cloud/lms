@@ -100,6 +100,10 @@ let QuizzesController = class QuizzesController {
         const actor = await this.authService.requireAdmin(authorization);
         return this.quizzesService.bulkSetStatus(dto, actor);
     }
+    async bulkSetFree(authorization, dto) {
+        const actor = await this.authService.requireAdmin(authorization);
+        return this.quizzesService.bulkSetFree(dto, actor);
+    }
     async remove(authorization, id) {
         const actor = await this.authService.requireAdmin(authorization);
         return this.quizzesService.remove(id, actor);
@@ -270,6 +274,16 @@ __decorate([
     __metadata("design:paramtypes", [Object, bulk_quiz_status_dto_1.BulkQuizStatusDto]),
     __metadata("design:returntype", Promise)
 ], QuizzesController.prototype, "bulkSetStatus", null);
+__decorate([
+    (0, common_1.Post)('bulk-free'),
+    (0, common_1.UseGuards)(admin_guard_1.AdminGuard),
+    (0, permissions_decorator_1.RequirePermissions)('quizzes.manage'),
+    __param(0, (0, common_1.Headers)('authorization')),
+    __param(1, (0, common_1.Body)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object, bulk_quiz_status_dto_1.BulkQuizFreeDto]),
+    __metadata("design:returntype", Promise)
+], QuizzesController.prototype, "bulkSetFree", null);
 __decorate([
     (0, common_1.Delete)(':id'),
     (0, common_1.UseGuards)(admin_guard_1.AdminGuard),

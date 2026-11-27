@@ -1436,7 +1436,23 @@ export class LessonsService {
     return { ok: true, respread: result.respread };
   }
 
-  async canvasAdminFindOne(id: number, token: string, engineKey: CanvasEngineKey = 'gemini') {
+  /** Structure page: make many lessons free or paid. One statement; rows that
+   * already have that value are not written. Counts never change. */
+  async canvasAdminBulkFree(lessonIds: number[], isFree: 0 | 1, token: string) {
+    await this.requireAdminToken(token);
+    const ids = Array.from(new Set(lessonIds.filter((id) => Number.isInteger(id) && id > 0)));
+    if (!ids.length) throw new BadRequestException('Select at least one lesson');
+    if (ids.length > 500) throw new BadRequestException('Select at most 500 lessons at a time');
+    const [result] = await this.db.execute<ResultSetHeader>(
+      `UPDATE lessons SET is_free = ? WHERE id IN (${ids.map(() => '?').join(',')}) AND is_public = 1 AND is_free <> ?`,
+      [isFree, ...ids, isFree],
+    );
+    this.forgetCanvasCatalog();
+    const changed = Number(result.affectedRows || 0);
+    return { ok: true, isFree, changed, unchanged: ids.length - changed };
+  }
+
+    async canvasAdminFindOne(id: number, token: string, engineKey: CanvasEngineKey = 'gemini') {
     await this.requireAdminToken(token);
     // The lesson editor fills its course/subject/topic dropdowns from their own
     // lists and counts flashcards from its flashcard list, so the lesson is read

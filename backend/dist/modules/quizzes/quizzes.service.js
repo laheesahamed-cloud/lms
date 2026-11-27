@@ -728,6 +728,17 @@ let QuizzesService = class QuizzesService {
         }
         return { ok: true, status: target, changed: changes.length, skipped };
     }
+    async bulkSetFree(dto, actor) {
+        const ids = Array.from(new Set((dto.quizIds || []).map(Number).filter((id) => Number.isInteger(id) && id > 0)));
+        if (!ids.length)
+            throw new common_1.BadRequestException('Select at least one assessment');
+        const isFree = Number(dto.isFree) === 1 ? 1 : 0;
+        const canReview = this.canReviewContent(actor);
+        const [result] = await this.db.execute(`UPDATE quizzes SET is_free = ?, content_stamp = content_stamp + 1
+        WHERE id IN (${(0, sql_safety_1.sqlPlaceholders)(ids)}) AND is_free <> ?${canReview ? '' : " AND status <> 'active'"}`, [isFree, ...ids, isFree]);
+        const changed = Number(result.affectedRows || 0);
+        return { ok: true, isFree, changed, unchanged: ids.length - changed, needsReview: !canReview };
+    }
     async bulkDelete(dto, actor) {
         const plan = await this.planBulkDelete(dto.quizIds);
         const deleteQuestions = dto.deleteQuestions === true;

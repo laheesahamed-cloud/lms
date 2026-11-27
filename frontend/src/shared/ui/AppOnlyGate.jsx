@@ -23,6 +23,7 @@ export function AppOnlyGate({ title = 'Continue in the app', message, contentLab
         <StoreBadge href={PLAY_STORE_URL} kind="android" small="Get it on" big="Google Play" />
       </div>
       {!APP_STORE_URL && !PLAY_STORE_URL ? <p className="app-gate-soon">Coming soon to iPhone and Android</p> : null}
+      {APP_STORE_URL && !PLAY_STORE_URL ? <p className="app-gate-soon">Available now on iPhone and iPad. Android coming soon.</p> : null}
     </div>
   );
 }

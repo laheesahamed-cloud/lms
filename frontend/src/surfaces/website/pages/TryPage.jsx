@@ -73,7 +73,7 @@ export function TryPage() {
             <p className="try-lead">Every lesson, thousands of explained questions, full mock exams, flashcards, progress and a planner.</p>
             <div className="try-end-links">
               {APP_STORE_URL ? <a className="try-btn" href={APP_STORE_URL} target="_blank" rel="noreferrer">App Store</a> : null}
-              {PLAY_STORE_URL ? <a className="try-btn" href={PLAY_STORE_URL} target="_blank" rel="noreferrer">Google Play</a> : null}
+              {PLAY_STORE_URL ? <a className="try-btn" href={PLAY_STORE_URL} target="_blank" rel="noreferrer">Google Play</a> : <span className="try-btn" aria-disabled="true" style={{ opacity: 0.55, cursor: 'default' }}>Android · Coming soon</span>}
               <button type="button" className="try-cta-text" onClick={() => setJoinOpen(true)}>
                 Get Started
                 <svg width="16" height="16" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M2 7h10M8 3l4 4-4 4" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" /></svg>

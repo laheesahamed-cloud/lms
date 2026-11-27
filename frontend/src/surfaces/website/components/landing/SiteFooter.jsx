@@ -79,7 +79,7 @@ export function SiteFooter() {
           </div>
           <div className="mt-5 flex flex-col gap-2">
             <FooterStoreLink href={APP_STORE_URL} label="App Store" />
-            <FooterStoreLink href={PLAY_STORE_URL} label="Google Play" />
+            <FooterStoreLink href={PLAY_STORE_URL} label={PLAY_STORE_URL ? 'Google Play' : 'Android · Coming soon'} />
           </div>
         </div>
       </div>
