@@ -261,9 +261,6 @@ export function AdminSmtpSettingsPanel() {
               </div>
             </div>
 
-            <div className={ui.warningFeedback}>
-              For real users, set Public app URL to your live LMS URL. Localhost reset links only work on your machine.
-            </div>
             <p className="m-0 text-[12.5px] leading-relaxed text-ink-soft">{settings?.note}</p>
           </aside>
         </div>
