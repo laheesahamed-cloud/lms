@@ -442,7 +442,7 @@ let SettingsService = SettingsService_1 = class SettingsService {
         catch (error) {
             const reason = this.describeSmtpError(error, settings);
             this.logger.warn(`SMTP test email failed: ${reason}`);
-            throw new common_1.BadGatewayException(`SMTP test email failed: ${reason}`);
+            throw new common_1.BadRequestException(`SMTP test email failed: ${reason}`);
         }
         return {
             ok: true,

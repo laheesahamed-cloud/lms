@@ -633,7 +633,9 @@ export class SettingsService {
     } catch (error) {
       const reason = this.describeSmtpError(error, settings);
       this.logger.warn(`SMTP test email failed: ${reason}`);
-      throw new BadGatewayException(`SMTP test email failed: ${reason}`);
+      // 400, not 502: Cloudflare and the host's proxy replace 5xx bodies with
+      // their own page, so the reason would never reach the admin screen.
+      throw new BadRequestException(`SMTP test email failed: ${reason}`);
     }
 
     return {
