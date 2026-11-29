@@ -67,7 +67,10 @@ Future<File?> savedImageFile(String url) {
     final name = _key(url);
     final file = await ContentFiles.fileFor(name);
     final have = await file.exists();
-    if (have && (_hashedName.hasMatch(url) || _checkedThisSession.contains(url))) return file;
+    // ECG media URLs never change content: /api/ecg/learn/image carries its
+    // stamp (&v=), /uploads/ecg/ names are content-hashed.
+    final immutable = _hashedName.hasMatch(url) || url.contains('/api/ecg/learn/image/') || url.contains('/uploads/ecg/');
+    if (have && (immutable || _checkedThisSession.contains(url))) return file;
     _checkedThisSession.add(url);
     if (have) {
       // Show the saved copy now; re-check it in the background.

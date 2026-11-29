@@ -1,0 +1,313 @@
+{
+  "schema": 1,
+  "slug": "mimics",
+  "position": 16,
+  "title": "Pericarditis & Mimics",
+  "short": "When ST and T changes are not a STEMI",
+  "icon": "heart",
+  "tone": "orange",
+  "content": {
+    "steps": [
+      {
+        "label": "Pericarditis",
+        "heading": "Pericarditis",
+        "blocks": [
+          {
+            "type": "leads",
+            "items": [
+              {
+                "type": "lead",
+                "lead": "II",
+                "note": "Concave ST elevation with PR depression",
+                "pattern": {
+                  "seconds": 3,
+                  "rhythm": {
+                    "type": "regular",
+                    "bpm": 80,
+                    "start": 0.3
+                  },
+                  "morph": {
+                    "st": 1.6,
+                    "stShape": "concave",
+                    "prDep": 0.8,
+                    "t": 2.6
+                  }
+                }
+              },
+              {
+                "type": "lead",
+                "lead": "aVR",
+                "note": "ST depression with PR elevation",
+                "pattern": {
+                  "seconds": 3,
+                  "rhythm": {
+                    "type": "regular",
+                    "bpm": 80,
+                    "start": 0.3
+                  },
+                  "morph": {
+                    "p": -1.0,
+                    "q": 0,
+                    "r": 1.5,
+                    "s": 7,
+                    "st": -1.2,
+                    "prDep": -0.8,
+                    "t": -2
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "type": "table",
+            "head": [
+              "Feature",
+              "Pericarditis",
+              "STEMI"
+            ],
+            "rows": [
+              [
+                "ST shape",
+                "Concave (saddle)",
+                "Often convex"
+              ],
+              [
+                "Where",
+                "Widespread",
+                "One territory"
+              ],
+              [
+                "Reciprocal ST depression",
+                "Only aVR and V1",
+                "Yes"
+              ],
+              [
+                "PR depression",
+                "Yes",
+                "No"
+              ],
+              [
+                "Q waves",
+                "No",
+                "May develop"
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "label": "PE",
+        "heading": "Pulmonary embolism pattern",
+        "blocks": [
+          {
+            "type": "leads",
+            "items": [
+              {
+                "type": "lead",
+                "lead": "I",
+                "note": "S wave",
+                "pattern": {
+                  "seconds": 3,
+                  "rhythm": {
+                    "type": "regular",
+                    "bpm": 110,
+                    "start": 0.3
+                  },
+                  "morph": {
+                    "q": 0,
+                    "r": 5,
+                    "s": 4,
+                    "qt": 0.32
+                  }
+                }
+              },
+              {
+                "type": "lead",
+                "lead": "III",
+                "note": "Q wave and inverted T",
+                "pattern": {
+                  "seconds": 3,
+                  "rhythm": {
+                    "type": "regular",
+                    "bpm": 110,
+                    "start": 0.3
+                  },
+                  "morph": {
+                    "q": 2,
+                    "r": 4,
+                    "s": 0.5,
+                    "t": -1.8,
+                    "qt": 0.32
+                  }
+                }
+              },
+              {
+                "type": "lead",
+                "lead": "V1",
+                "note": "T inversion (right heart strain)",
+                "pattern": {
+                  "seconds": 3,
+                  "rhythm": {
+                    "type": "regular",
+                    "bpm": 110,
+                    "start": 0.3
+                  },
+                  "morph": {
+                    "q": 0,
+                    "r": 2,
+                    "s": 6,
+                    "t": -2,
+                    "qt": 0.32
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "type": "facts",
+            "rows": [
+              [
+                "Commonest",
+                "Sinus tachycardia."
+              ],
+              [
+                "Right heart strain",
+                "T inversion in V1–V4, new RBBB, right axis deviation."
+              ],
+              [
+                "S1Q3T3",
+                "Possible, but neither sensitive nor specific."
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Digoxin",
+        "heading": "Digoxin effect",
+        "blocks": [
+          {
+            "type": "lead",
+            "lead": "V5",
+            "note": "Sagging ST depression (reverse tick), short QT",
+            "pattern": {
+              "seconds": 3,
+              "rhythm": {
+                "type": "regular",
+                "bpm": 70,
+                "start": 0.3
+              },
+              "morph": {
+                "st": -1.5,
+                "stShape": "sagging",
+                "qt": 0.32,
+                "t": 1.2,
+                "tWidth": 0.05
+              }
+            }
+          },
+          {
+            "type": "facts",
+            "rows": [
+              [
+                "ECG clue",
+                "Sagging (reverse tick) ST depression, short QT, flattened T waves."
+              ],
+              [
+                "Meaning",
+                "Drug effect, not toxicity."
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Hypothermia",
+        "heading": "Hypothermia",
+        "blocks": [
+          {
+            "type": "lead",
+            "lead": "II",
+            "note": "J (Osborn) waves, slow rate, long intervals",
+            "pattern": {
+              "seconds": 5,
+              "rhythm": {
+                "type": "regular",
+                "bpm": 45,
+                "start": 0.3
+              },
+              "morph": {
+                "j": 3,
+                "qt": 0.5,
+                "pr": 0.22
+              }
+            }
+          },
+          {
+            "type": "facts",
+            "rows": [
+              [
+                "ECG clue",
+                "Osborn (J) waves at the J point, bradycardia, prolonged intervals, shivering artefact."
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Brugada",
+        "heading": "Brugada pattern (type 1)",
+        "blocks": [
+          {
+            "type": "lead",
+            "lead": "V1",
+            "note": "Coved ST elevation into a negative T wave",
+            "pattern": {
+              "seconds": 3,
+              "rhythm": {
+                "type": "regular",
+                "bpm": 70,
+                "start": 0.3
+              },
+              "morph": {
+                "q": 0,
+                "r": 2,
+                "s": 3,
+                "st": 3,
+                "stShape": "coved",
+                "t": -2
+              }
+            }
+          },
+          {
+            "type": "facts",
+            "rows": [
+              [
+                "ECG clue",
+                "Coved ST elevation of 2 mm or more followed by a negative T wave in V1–V2."
+              ],
+              [
+                "Meaning",
+                "Risk of sudden cardiac death."
+              ]
+            ]
+          },
+          {
+            "type": "callout",
+            "text": "A type 1 Brugada pattern needs specialist referral.",
+            "tone": "rose"
+          }
+        ]
+      }
+    ],
+    "recap": {
+      "title": "Key points",
+      "points": [
+        "Pericarditis: widespread concave ST elevation with PR depression; reciprocal change only in aVR/V1.",
+        "PE: sinus tachycardia is commonest; right heart strain and S1Q3T3 can occur.",
+        "Digoxin effect: sagging ST depression and short QT.",
+        "Hypothermia: Osborn (J) waves. Brugada type 1: coved ST elevation in V1–V2."
+      ]
+    }
+  }
+}

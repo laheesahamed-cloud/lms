@@ -14,8 +14,16 @@ export interface EcgCardInput {
   title: string;
   image_url?: string | null;
   explanation?: string | null;
+  /** One line under the ECG, e.g. "Source: PTB-XL #532, PhysioNet, CC BY 4.0". */
+  source_credit?: string | null;
   position?: number | null;
   is_active?: boolean;
+}
+
+/** Trimmed one-line source, at most 255 characters (the column size). */
+function cleanSource(v: unknown): string | null {
+  const s = String(v ?? '').replace(/\s+/g, ' ').trim();
+  return s ? s.slice(0, 255) : null;
 }
 
 export interface EcgQuizOption {
@@ -281,7 +289,7 @@ export class EcgService {
 
   async listCards(topicId: number) {
     const [rows] = await this.db.execute<RowDataPacket[]>(
-      `SELECT id, topic_id, title, image_url, explanation, position, is_active, created_at, updated_at
+      `SELECT id, topic_id, title, image_url, explanation, source_credit, position, is_active, created_at, updated_at
          FROM ecg_cards
         WHERE topic_id = ?
         ORDER BY position ASC, id ASC`,
@@ -308,19 +316,30 @@ export class EcgService {
       position = Number((maxRows[0] as any)?.next ?? 1);
     }
     const [result] = await this.db.execute<any>(
-      `INSERT INTO ecg_cards (topic_id, title, image_url, explanation, position, is_active)
-       VALUES (?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO ecg_cards (topic_id, title, image_url, explanation, source_credit, position, is_active)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`,
       [data.topic_id, data.title, data.image_url ?? null, data.explanation ?? null,
-       position, data.is_active === false ? 0 : 1],
+       cleanSource(data.source_credit), position, data.is_active === false ? 0 : 1],
     );
     await this.db.execute('UPDATE ecg_topics SET card_count = card_count + 1 WHERE id = ?', [data.topic_id]); // 10.57
     return { id: result.insertId };
   }
 
   async updateCard(id: number, data: Partial<EcgCardInput>) {
+    // A real-ECG card's picture comes back from the editor as a signed URL;
+    // store the slot reference again so it never depends on one host.
+    const img = data.image_url ?? null;
+    const slot = typeof img === 'string'
+      ? (img.match(/\/api\/ecg\/learn\/image\/([a-z0-9-]{2,40})\?/)
+        || img.match(/\/uploads\/ecg\/([a-z0-9-]{2,40})-[0-9a-f]{12}\.[a-z0-9]+(?:\?|$)/))
+      : null;
+    // The source is only changed when the editor sends it (older admin
+    // builds don't, and must not wipe it).
+    const withSource = Object.prototype.hasOwnProperty.call(data, 'source_credit');
     await this.db.execute(
-      `UPDATE ecg_cards SET title = ?, image_url = ?, explanation = ?, position = ? WHERE id = ?`,
-      [data.title ?? '', data.image_url ?? null, data.explanation ?? null, data.position ?? 0, id],
+      `UPDATE ecg_cards SET title = ?, image_url = ?, explanation = ?, position = ?${withSource ? ', source_credit = ?' : ''} WHERE id = ?`,
+      [data.title ?? '', slot ? `ecg-learn:${slot[1]}` : img, data.explanation ?? null, data.position ?? 0,
+       ...(withSource ? [cleanSource(data.source_credit)] : []), id],
     );
   }
 

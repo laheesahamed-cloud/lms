@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ECG Learn Redesign</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  /* App tokens (mobile/lib/theme/tokens.dart). Dark is the app default. */
+  :root, :root[data-theme="dark"] {
+    --page:#0A0A0F; --s1:#111117; --card:#16181F; --card2:#1C1F27; --line:rgba(203,213,225,.13); --line2:rgba(203,213,225,.20);
+    --ink:#F8FAFC; --ink2:#CBD5E1; --soft:#94A3B8; --muted:#8294AE;
+    --primary:#60A5FA; --tint:rgba(96,165,250,.12); --accent:#38BDF8;
+    --ok:#34D399; --warn:#FBBF24; --bad:#F87171;
+    --chrome:#1F2937; --body:#05060A;
+    --paper:#1A1316; --grid1:rgba(248,113,113,.10); --grid2:rgba(248,113,113,.22); --trace:#F1F5F9;
+    --rose:#FB7185; --violet:#8B5CF6; --cyan:#38BDF8; --green:#34D399; --amber:#FBBF24;
+  }
+  :root[data-theme="light"] {
+    --page:#F2F2F7; --s1:#FFFFFF; --card:#FFFFFF; --card2:#FFFFFF; --line:#E5E5EA; --line2:#D1D1D6;
+    --ink:#1C1C1E; --ink2:#3A3A3C; --soft:#6C6C70; --muted:#8E8E93;
+    --primary:#2563EB; --tint:rgba(37,99,235,.08); --accent:#7C3AED;
+    --ok:#2E7D32; --warn:#A16207; --bad:#B3261E;
+    --chrome:#D1D1D6; --body:#E5E7EB;
+    --paper:#FFF8F8; --grid1:rgba(239,68,68,.12); --grid2:rgba(239,68,68,.28); --trace:#1C1C1E;
+    --rose:#E11D48; --violet:#7C3AED; --cyan:#0284C7; --green:#059669; --amber:#B45309;
+  }
+  * { box-sizing:border-box; margin:0; }
+  body { font-family:'Plus Jakarta Sans',system-ui,sans-serif; background:var(--body); color:var(--ink); padding:20px 16px 48px; }
+  header.top { max-width:1260px; margin:0 auto 14px; display:flex; flex-wrap:wrap; gap:12px; align-items:flex-start; justify-content:space-between; }
+  header.top h1 { font-size:20px; }
+  header.top p { color:var(--soft); font-size:13px; max-width:820px; margin-top:4px; line-height:1.55; }
+  .toggle { display:flex; gap:6px; }
+  .toggle button { font:600 13px inherit; font-family:inherit; border:1px solid var(--line); background:var(--card); color:var(--ink); border-radius:10px; padding:7px 12px; cursor:pointer; }
+  .toggle button.on { background:var(--primary); color:#fff; border-color:var(--primary); }
+  h2.rowtitle { max-width:1260px; margin:26px auto 10px; font-size:15px; color:var(--ink2); letter-spacing:.02em; }
+  .row { max-width:1260px; margin:0 auto; display:grid; grid-template-columns:repeat(auto-fit,minmax(340px,1fr)); gap:22px; justify-items:center; }
+  .opt { width:100%; max-width:390px; }
+  .opt h3 { font-size:16px; margin-bottom:4px; }
+  .opt .sub { font-size:12.5px; color:var(--soft); margin-bottom:10px; min-height:56px; line-height:1.45; }
+
+  .phone { width:100%; max-width:375px; height:780px; border-radius:46px; border:10px solid var(--chrome); background:var(--page); overflow:hidden; position:relative; box-shadow:0 30px 60px -30px rgba(0,0,0,.6); display:flex; flex-direction:column; }
+  .status { height:40px; flex:none; display:flex; align-items:center; justify-content:space-between; padding:0 24px; font-size:13px; font-weight:700; }
+  .scroll { flex:1; overflow-y:auto; padding:2px 16px 96px; scrollbar-width:none; }
+  .scroll::-webkit-scrollbar { display:none; }
+  .navbar { display:flex; align-items:center; gap:8px; padding:4px 0 10px; font-size:15px; color:var(--primary); font-weight:700; }
+  .navbar .t { flex:1; text-align:center; color:var(--ink); font-size:16px; font-weight:800; margin-right:40px; }
+  .large { font-size:28px; font-weight:800; letter-spacing:-.02em; margin:2px 0 4px; }
+  .lead { font-size:13.5px; color:var(--soft); line-height:1.5; }
+
+  /* shared bits */
+  .chip { display:inline-flex; align-items:center; gap:6px; font-size:11.5px; font-weight:700; padding:5px 10px; border-radius:999px; background:var(--tint); color:var(--primary); }
+  .chip.ok { background:color-mix(in srgb, var(--ok) 14%, transparent); color:var(--ok); }
+  .seg { display:flex; background:color-mix(in srgb, var(--ink) 6%, transparent); border-radius:11px; padding:3px; gap:3px; }
+  .seg span { flex:1; text-align:center; font-size:12.5px; font-weight:700; padding:7px 4px; border-radius:9px; color:var(--soft); }
+  .seg span.on { background:var(--card2); color:var(--ink); box-shadow:0 1px 3px rgba(0,0,0,.18); }
+  .group { background:var(--card); border-radius:16px; overflow:hidden; border:1px solid var(--line); }
+  .grow { display:flex; align-items:center; gap:12px; padding:12px 14px; border-bottom:1px solid var(--line); }
+  .grow:last-child { border-bottom:0; }
+  .gico { width:34px; height:34px; border-radius:10px; display:grid; place-items:center; font-size:16px; flex:none; }
+  .grow .tx { flex:1; min-width:0; }
+  .grow .tx b { display:block; font-size:14.5px; }
+  .grow .tx span { font-size:12px; color:var(--muted); }
+  .chev { color:var(--muted); font-size:18px; }
+  .done { color:var(--ok); font-size:15px; }
+  .sh { font-size:12px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin:20px 4px 8px; }
+  .strip { width:100%; display:block; border-radius:14px; background:var(--paper); }
+  .readout { display:flex; gap:8px; margin-top:10px; }
+  .readout div { flex:1; padding:10px; border-radius:12px; background:var(--card); border:1px solid var(--line); }
+  .readout small { display:block; font-size:10.5px; color:var(--muted); font-weight:700; text-transform:uppercase; letter-spacing:.05em; }
+  .readout b { font-size:20px; letter-spacing:-.02em; }
+  .readout b i { font-style:normal; font-size:11px; color:var(--muted); font-weight:600; }
+  p.body { font-size:14px; line-height:1.55; color:var(--ink2); margin:6px 2px; }
+  .kv { display:flex; justify-content:space-between; gap:10px; font-size:13.5px; padding:11px 14px; border-bottom:1px solid var(--line); }
+  .kv:last-child { border-bottom:0; }
+  .kv b { color:var(--ok); font-size:13px; }
+  .callout { font-size:13px; line-height:1.5; padding:11px 13px; border-radius:12px; background:color-mix(in srgb, var(--bad) 10%, transparent); color:color-mix(in srgb, var(--bad) 85%, var(--ink)); }
+  .callout.info { background:var(--tint); color:color-mix(in srgb, var(--primary) 80%, var(--ink)); }
+  .btnrow { display:flex; gap:10px; margin-top:18px; }
+  .btn { flex:1; text-align:center; font-weight:800; font-size:14px; padding:13px; border-radius:14px; background:var(--primary); color:#fff; }
+  .btn.ghost { background:var(--tint); color:var(--primary); }
+  .slider { height:5px; border-radius:5px; background:var(--line2); position:relative; margin:14px 4px 6px; }
+  .slider i { position:absolute; left:0; top:0; bottom:0; width:38%; border-radius:5px; background:var(--primary); }
+  .slider i::after { content:""; position:absolute; right:-9px; top:-7px; width:19px; height:19px; border-radius:50%; background:#fff; box-shadow:0 1px 4px rgba(0,0,0,.35); }
+  .lbl { display:flex; justify-content:space-between; font-size:12.5px; font-weight:700; color:var(--soft); }
+  .hero { border-radius:22px; padding:16px; background:linear-gradient(150deg, color-mix(in srgb, var(--primary) 22%, var(--card)), var(--card)); border:1px solid color-mix(in srgb, var(--primary) 25%, var(--line)); }
+  .hero b { font-size:17px; display:block; margin-top:6px; }
+  .hero span { font-size:12.5px; color:var(--soft); }
+  .bar { height:6px; border-radius:6px; background:var(--line2); margin-top:12px; overflow:hidden; }
+  .bar i { display:block; height:100%; width:29%; background:var(--primary); border-radius:6px; }
+
+  /* B: steps */
+  .stepper { display:flex; gap:6px; margin:6px 0 14px; }
+  .stepper span { flex:1; height:4px; border-radius:4px; background:var(--line2); }
+  .stepper span.on { background:var(--primary); }
+  .steptabs { display:flex; justify-content:space-between; font-size:12px; font-weight:700; color:var(--muted); margin:-6px 0 14px; }
+  .steptabs .on { color:var(--primary); }
+  .path { position:relative; padding-left:26px; }
+  .path::before { content:""; position:absolute; left:15px; top:8px; bottom:8px; width:2px; background:var(--line2); }
+  .pnode { position:relative; display:flex; align-items:center; gap:10px; padding:9px 0; }
+  .pnode .dot { position:absolute; left:-17px; width:14px; height:14px; border-radius:50%; background:var(--card); border:2px solid var(--line2); }
+  .pnode.pdone .dot { background:var(--ok); border-color:var(--ok); }
+  .pnode.now .dot { background:var(--primary); border-color:var(--primary); box-shadow:0 0 0 4px var(--tint); }
+  .pnode b { font-size:14px; display:block; } .pnode span { font-size:11.5px; color:var(--muted); }
+  .pnode.now { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:10px 12px; margin-left:-6px; }
+  .bottombar { position:absolute; left:0; right:0; bottom:0; padding:12px 16px 26px; background:color-mix(in srgb, var(--page) 94%, transparent); border-top:1px solid var(--line); display:flex; gap:10px; }
+
+  /* C: workspace */
+  .sticky { position:sticky; top:0; z-index:2; background:var(--page); padding-bottom:10px; }
+  .acc { border-top:1px solid var(--line); }
+  .acc .h { display:flex; align-items:center; justify-content:space-between; padding:14px 2px; font-weight:800; font-size:15px; }
+  .acc .h span { color:var(--muted); font-size:13px; font-weight:600; }
+  .acc .b { padding:0 2px 14px; }
+  .filter { display:flex; gap:7px; overflow-x:auto; scrollbar-width:none; margin:12px 0 4px; }
+  .filter span { flex:none; font-size:12.5px; font-weight:700; padding:7px 12px; border-radius:999px; background:var(--card); border:1px solid var(--line); color:var(--ink2); }
+  .filter span.on { background:var(--tint); border-color:color-mix(in srgb, var(--primary) 50%, transparent); color:var(--primary); }
+  .tiles { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px; }
+  .tile { border-radius:18px; padding:12px; background:var(--card); border:1px solid var(--line); min-height:126px; display:flex; flex-direction:column; }
+  .tile .mini { height:34px; margin:2px 0 8px; }
+  .tile b { font-size:14px; line-height:1.25; }
+  .tile span { font-size:11px; color:var(--muted); margin-top:auto; }
+
+  /* iPad frame */
+  .padrow { max-width:1260px; margin:0 auto; display:grid; grid-template-columns:repeat(auto-fit,minmax(390px,1fr)); gap:22px; }
+  .pad { width:100%; aspect-ratio: 4 / 3; border-radius:28px; border:10px solid var(--chrome); background:var(--page); overflow:hidden; display:flex; position:relative; box-shadow:0 30px 60px -30px rgba(0,0,0,.6); font-size:11px; }
+  .pad .side { width:31%; border-right:1px solid var(--line); background:var(--s1); padding:12px 8px; overflow:hidden; }
+  .pad .side .it { padding:7px 8px; border-radius:9px; font-size:10.5px; font-weight:700; color:var(--ink2); display:flex; justify-content:space-between; }
+  .pad .side .it.on { background:var(--tint); color:var(--primary); }
+  .pad .side .cap { font-size:8.5px; font-weight:800; letter-spacing:.08em; color:var(--muted); text-transform:uppercase; margin:10px 8px 4px; }
+  .pad .main { flex:1; padding:14px; overflow:hidden; display:flex; gap:12px; }
+  .pad .colA { flex:1.25; min-width:0; }
+  .pad .colB { flex:1; min-width:0; }
+  .pad h4 { font-size:16px; margin-bottom:2px; }
+  .pad .lead { font-size:10.5px; }
+  .pad .readout b { font-size:13px; white-space:nowrap; } .pad .readout b i { font-size:8.5px; } .pad .readout small { font-size:8px; }
+  .pad .readout div { padding:7px 8px; }
+  .pad .strip { flex:none; width:100%; height:auto; }
+  .pad .kv b { white-space:nowrap; }
+  .pad .group .kv { font-size:10.5px; padding:7px 10px; }
+  .pad .sh { font-size:9px; margin:12px 2px 6px; }
+  .pad p.body { font-size:10.5px; }
+  .pad .seg span { font-size:10px; padding:5px 2px; }
+  .pad .callout { font-size:10px; padding:8px 10px; }
+  .opt-label { font-size:13px; font-weight:800; margin-bottom:6px; color:var(--ink2); }
+  .note { max-width:1260px; margin:26px auto 0; font-size:13px; color:var(--soft); line-height:1.6; }
+  .note b { color:var(--ink2); }
+</style>
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>ECG Learn — 3 redesigns in the app's own style</h1>
+    <p>All three use the app's colours (Apple-grouped light, app dark ladder), Plus Jakarta Sans, and <b>no cards inside cards</b>: one surface level, plain section headers, grouped lists. Strips sit straight on the page. Content, maths and medical text stay exactly as now — only layout and look change. Example lesson: <b>Heart Rate &amp; Rhythm</b>. Toggle dark/light at the right.</p>
+  </div>
+  <div class="toggle"><button id="bd" class="on">Dark</button><button id="bl">Light</button></div>
+</header>
+
+<!-- ======================= ROW 1: LEARN LIST ======================= -->
+<h2 class="rowtitle">1 · Learn list (phone)</h2>
+<div class="row">
+  <section class="opt">
+    <h3>A · Grouped list</h3>
+    <p class="sub">Apple-style grouped list in 4 chapters. Progress at the top, a tick on finished lessons. Feels like Settings / Health — calm, fast to scan.</p>
+    <div class="phone"><div class="status"><span>9:41</span><span>●●● ▮</span></div><div class="scroll">
+      <div class="navbar">‹ ECG</div>
+      <div class="large">Interactive lessons</div>
+      <div class="lead">Touch, measure and compare ECG strips.</div>
+      <div style="display:flex;gap:8px;margin-top:10px"><span class="chip">14 lessons</span><span class="chip ok">4 done</span></div>
+      <div class="sh">Foundations</div>
+      <div class="group">
+        <div class="grow"><span class="gico" style="background:color-mix(in srgb,var(--cyan) 16%,transparent);color:var(--cyan)">▦</span><div class="tx"><b>ECG Basics</b><span>Paper, leads, calipers</span></div><span class="done">✓</span></div>
+        <div class="grow"><span class="gico" style="background:color-mix(in srgb,var(--cyan) 16%,transparent);color:var(--cyan)">◎</span><div class="tx"><b>Lead Placement</b><span>Chest + limb electrodes</span></div><span class="done">✓</span></div>
+        <div class="grow"><span class="gico" style="background:color-mix(in srgb,var(--cyan) 16%,transparent);color:var(--cyan)">∿</span><div class="tx"><b>Wave Anatomy</b><span>P, QRS, T, intervals</span></div><span class="done">✓</span></div>
+      </div>
+      <div class="sh">Rate &amp; rhythm</div>
+      <div class="group">
+        <div class="grow"><span class="gico" style="background:color-mix(in srgb,var(--rose) 16%,transparent);color:var(--rose)">⌗</span><div class="tx"><b>Heart Rate &amp; Rhythm</b><span>Calipers, 300/1500 rules</span></div><span class="done">✓</span></div>
+        <div class="grow"><span class="gico" style="background:color-mix(in srgb,var(--rose) 16%,transparent);color:var(--rose)">♥</span><div class="tx"><b>Normal Sinus Rhythm</b><span>The reference pattern</span></div><span class="chev">›</span></div>
+        <div class="grow"><span class="gico" style="background:color-mix(in srgb,var(--rose) 16%,transparent);color:var(--rose)">⇄</span><div class="tx"><b>Brady vs Tachy</b><span>Slow and fast sinus</span></div><span class="chev">›</span></div>
+        <div class="grow"><span class="gico" style="background:color-mix(in srgb,var(--rose) 16%,transparent);color:var(--rose)">≈</span><div class="tx"><b>Atrial Rhythms</b><span>AF, flutter, SVT</span></div><span class="chev">›</span></div>
+        <div class="grow"><span class="gico" style="background:color-mix(in srgb,var(--rose) 16%,transparent);color:var(--rose)">▲</span><div class="tx"><b>Ventricular Rhythms</b><span>PVC, VT, VF, torsades</span></div><span class="chev">›</span></div>
+      </div>
+      <div class="sh">Conduction &amp; axis</div>
+      <div class="group">
+        <div class="grow"><span class="gico" style="background:color-mix(in srgb,var(--violet) 16%,transparent);color:var(--violet)">⋯</span><div class="tx"><b>Heart Blocks</b><span>1st, Mobitz I/II, complete</span></div><span class="chev">›</span></div>
+        <div class="grow"><span class="gico" style="background:color-mix(in srgb,var(--violet) 16%,transparent);color:var(--violet)">↗</span><div class="tx"><b>Axis Interpretation</b><span>Leads I, aVF, II</span></div><span class="chev">›</span></div>
+      </div>
+    </div></div>
+  </section>
+
+  <section class="opt">
+    <h3>B · Learning path</h3>
+    <p class="sub">One "Continue" card, then a numbered path 1 → 14 with done / current / next dots. Best if you want students to go in order.</p>
+    <div class="phone"><div class="status"><span>9:41</span><span>●●● ▮</span></div><div class="scroll">
+      <div class="navbar">‹ ECG</div>
+      <div class="large">Interactive lessons</div>
+      <div class="hero" style="margin-top:10px">
+        <span class="chip">Continue · 5 of 14</span>
+        <b>Normal Sinus Rhythm</b>
+        <span>The reference pattern, beat by beat</span>
+        <div class="bar"><i></i></div>
+      </div>
+      <div class="sh">Your path</div>
+      <div class="path">
+        <div class="pnode pdone"><span class="dot"></span><div><b>1 · ECG Basics</b><span>Done</span></div></div>
+        <div class="pnode pdone"><span class="dot"></span><div><b>2 · Lead Placement</b><span>Done</span></div></div>
+        <div class="pnode pdone"><span class="dot"></span><div><b>3 · Wave Anatomy</b><span>Done</span></div></div>
+        <div class="pnode pdone"><span class="dot"></span><div><b>4 · Heart Rate &amp; Rhythm</b><span>Done</span></div></div>
+        <div class="pnode now"><span class="dot"></span><div style="flex:1"><b>5 · Normal Sinus Rhythm</b><span>Up next · about 4 min</span></div><span class="chev">›</span></div>
+        <div class="pnode"><span class="dot"></span><div><b>6 · Brady vs Tachy</b><span>Rate &amp; rhythm</span></div></div>
+        <div class="pnode"><span class="dot"></span><div><b>7 · Atrial Rhythms</b><span>Rate &amp; rhythm</span></div></div>
+        <div class="pnode"><span class="dot"></span><div><b>8 · Ventricular Rhythms</b><span>Rate &amp; rhythm</span></div></div>
+        <div class="pnode"><span class="dot"></span><div><b>9 · Heart Blocks</b><span>Conduction</span></div></div>
+        <div class="pnode"><span class="dot"></span><div><b>10 · Axis Interpretation</b><span>Conduction</span></div></div>
+      </div>
+    </div></div>
+  </section>
+
+  <section class="opt">
+    <h3>C · Strip tiles</h3>
+    <p class="sub">Two-column tiles, each with a tiny live strip of its rhythm, and topic chips to filter. Most visual; good on big screens (3–4 columns on iPad).</p>
+    <div class="phone"><div class="status"><span>9:41</span><span>●●● ▮</span></div><div class="scroll">
+      <div class="navbar">‹ ECG</div>
+      <div class="large">Interactive lessons</div>
+      <div class="lead">4 of 14 done</div>
+      <div class="filter"><span class="on">All</span><span>Foundations</span><span>Rhythm</span><span>Conduction</span><span>Clinical</span></div>
+      <div class="tiles">
+        <div class="tile"><svg class="mini" data-strip="sinus" data-bpm="75" data-mini="1"></svg><b>ECG Basics</b><span>✓ Done</span></div>
+        <div class="tile"><svg class="mini" data-strip="sinus" data-bpm="75" data-mini="1"></svg><b>Wave Anatomy</b><span>✓ Done</span></div>
+        <div class="tile"><svg class="mini" data-strip="sinus" data-bpm="75" data-mini="1"></svg><b>Heart Rate &amp; Rhythm</b><span>✓ Done</span></div>
+        <div class="tile"><svg class="mini" data-strip="sinus" data-bpm="70" data-mini="1"></svg><b>Normal Sinus Rhythm</b><span>Up next</span></div>
+        <div class="tile"><svg class="mini" data-strip="sinus" data-bpm="48" data-mini="1"></svg><b>Brady vs Tachy</b><span>Rhythm</span></div>
+        <div class="tile"><svg class="mini" data-strip="af" data-bpm="95" data-mini="1"></svg><b>Atrial Rhythms</b><span>Rhythm</span></div>
+        <div class="tile"><svg class="mini" data-strip="sinus" data-bpm="60" data-mini="1"></svg><b>Heart Blocks</b><span>Conduction</span></div>
+        <div class="tile"><svg class="mini" data-strip="st" data-bpm="72" data-mini="1"></svg><b>STEMI &amp; Ischemia</b><span>Clinical</span></div>
+      </div>
+    </div></div>
+  </section>
+</div>
+
+<!-- ======================= ROW 2: LESSON ======================= -->
+<h2 class="rowtitle">2 · A lesson (phone) — Heart Rate &amp; Rhythm</h2>
+<div class="row">
+  <section class="opt">
+    <h3>A · One flat page</h3>
+    <p class="sub">Strip edge to edge, readouts under it, then plain headers and grouped rows. Long lessons scroll as one page. Next / Mark complete at the end.</p>
+    <div class="phone"><div class="status"><span>9:41</span><span>●●● ▮</span></div><div class="scroll">
+      <div class="navbar">‹ Lessons<span class="t">Rate &amp; Rhythm</span></div>
+      <div class="large" style="font-size:24px">Heart Rate &amp; Rhythm</div>
+      <div class="lead">Calculate heart rate and compare regular and irregular rhythms.</div>
+      <div class="sh">Move the R–R calipers</div>
+      <svg class="strip" data-strip="sinus" data-bpm="75" data-cal="1"></svg>
+      <div class="readout"><div><small>R–R</small><b>0.80<i> s</i></b></div><div><small>Rate</small><b>75<i> bpm</i></b></div><div><small>Boxes</small><b>4.0<i> large</i></b></div></div>
+      <div class="seg" style="margin-top:10px"><span class="on">300 rule</span><span>1500 rule</span></div>
+      <p class="body" style="margin-top:8px"><b>300 ÷ 4.0 large boxes ≈ 75 bpm</b></p>
+      <div class="sh">Ways to calculate rate</div>
+      <div class="group">
+        <div class="kv"><span>25 mm/s, regular</span><b>300 ÷ large</b></div>
+        <div class="kv"><span>50 mm/s, regular</span><b>600 ÷ large</b></div>
+        <div class="kv"><span>Irregular rhythm</span><b>QRS in 10 s × 6</b></div>
+      </div>
+      <div class="sh">Irregular rhythm</div>
+      <svg class="strip" data-strip="af" data-bpm="96" data-rr="1"></svg>
+      <p class="body">17 QRS complexes in 10 seconds → about <b>102 bpm</b>. One R–R interval can mislead.</p>
+      <div class="callout" style="margin-top:8px">For irregular rhythms, a single R–R interval may not represent the average rate.</div>
+      <div class="btnrow"><span class="btn ghost">✓ Mark complete</span><span class="btn">Next ›</span></div>
+    </div></div>
+  </section>
+
+  <section class="opt">
+    <h3>B · Three short steps</h3>
+    <p class="sub">Each lesson is split into Explore → Learn → Recap, one screen each, with a progress bar and a fixed bottom button. Less scrolling, clear finish.</p>
+    <div class="phone"><div class="status"><span>9:41</span><span>●●● ▮</span></div><div class="scroll">
+      <div class="navbar">✕<span class="t">Rate &amp; Rhythm</span></div>
+      <div class="stepper"><span class="on"></span><span></span><span></span></div>
+      <div class="steptabs"><span class="on">1 Explore</span><span>2 Learn</span><span>3 Recap</span></div>
+      <div class="large" style="font-size:22px">Measure one R–R</div>
+      <div class="lead">Drag the two handles onto neighbouring R waves.</div>
+      <svg class="strip" style="margin-top:14px" data-strip="sinus" data-bpm="75" data-cal="1"></svg>
+      <div class="readout"><div><small>R–R</small><b>0.80<i> s</i></b></div><div><small>Rate</small><b>75<i> bpm</i></b></div></div>
+      <div class="seg" style="margin-top:12px"><span class="on">300 rule</span><span>1500 rule</span></div>
+      <p class="body" style="margin-top:10px"><b>300 ÷ 4.0 large boxes ≈ 75 bpm</b></p>
+      <div class="sh">Try</div>
+      <div class="lbl"><span>Heart rate</span><span>75 bpm</span></div><div class="slider"><i></i></div>
+      <div class="callout info" style="margin-top:14px">At 25 mm/s one large box is 0.20 s, so 300 ÷ large boxes gives the rate.</div>
+    </div>
+    <div class="bottombar"><span class="btn">Next: Learn ›</span></div></div>
+  </section>
+
+  <section class="opt">
+    <h3>C · Pinned strip workspace</h3>
+    <p class="sub">The strip and readouts stay pinned at the top while the notes below scroll. Notes fold into short sections, so the page stays short.</p>
+    <div class="phone"><div class="status"><span>9:41</span><span>●●● ▮</span></div><div class="scroll" style="padding-top:0">
+      <div class="sticky">
+        <div class="navbar">‹ Lessons<span class="t">Rate &amp; Rhythm</span></div>
+        <svg class="strip" data-strip="sinus" data-bpm="75" data-cal="1"></svg>
+        <div class="readout"><div><small>R–R</small><b>0.80<i> s</i></b></div><div><small>Rate</small><b>75<i> bpm</i></b></div><div><small>Rule</small><b>300<i> ÷ 4.0</i></b></div></div>
+        <div class="seg" style="margin-top:10px"><span class="on">Regular</span><span>Irregular</span><span>50 mm/s</span></div>
+      </div>
+      <div class="acc"><div class="h">Ways to calculate rate <span>−</span></div><div class="b">
+        <div class="group"><div class="kv"><span>25 mm/s, regular</span><b>300 ÷ large</b></div><div class="kv"><span>50 mm/s, regular</span><b>600 ÷ large</b></div><div class="kv"><span>Irregular</span><b>QRS in 10 s × 6</b></div></div>
+      </div></div>
+      <div class="acc"><div class="h">Rhythm checklist <span>+</span></div></div>
+      <div class="acc"><div class="h">What are we measuring? <span>+</span></div></div>
+      <div class="acc"><div class="h">Irregular rhythms <span>+</span></div></div>
+      <div class="callout" style="margin-top:6px">For irregular rhythms, a single R–R interval may not represent the average rate.</div>
+      <div class="btnrow"><span class="btn ghost">✓ Mark complete</span><span class="btn">Next ›</span></div>
+    </div></div>
+  </section>
+</div>
+
+<!-- ======================= ROW 3: IPAD ======================= -->
+<h2 class="rowtitle">3 · Big screens (iPad, landscape) — same lesson</h2>
+<div class="padrow">
+  <div>
+    <div class="opt-label">A · Two columns</div>
+    <div class="pad"><div class="main">
+      <div class="colA">
+        <h4>Heart Rate &amp; Rhythm</h4><div class="lead">Calculate heart rate and compare regular and irregular rhythms.</div>
+        <div class="sh">Move the R–R calipers</div>
+        <svg class="strip" data-strip="sinus" data-bpm="75" data-cal="1"></svg>
+        <div class="readout"><div><small>R–R</small><b>0.80<i> s</i></b></div><div><small>Rate</small><b>75<i> bpm</i></b></div><div><small>Boxes</small><b>4.0</b></div></div>
+        <div class="sh">Irregular rhythm</div>
+        <svg class="strip" data-strip="af" data-bpm="96" data-rr="1"></svg>
+      </div>
+      <div class="colB">
+        <div class="sh" style="margin-top:4px">Ways to calculate rate</div>
+        <div class="group"><div class="kv"><span>25 mm/s</span><b>300 ÷ large</b></div><div class="kv"><span>50 mm/s</span><b>600 ÷ large</b></div><div class="kv"><span>Irregular</span><b>× 6</b></div></div>
+        <div class="sh">Rhythm checklist</div>
+        <div class="group"><div class="kv"><span>Rate</span><b>~76</b></div><div class="kv"><span>Rhythm</span><b>Regular</b></div><div class="kv"><span>P waves</span><b>Present</b></div><div class="kv"><span>QRS</span><b>Narrow</b></div></div>
+        <div class="callout" style="margin-top:10px">One R–R interval can mislead in irregular rhythms.</div>
+      </div>
+    </div></div>
+  </div>
+  <div>
+    <div class="opt-label">B · Steps with a side rail</div>
+    <div class="pad"><div class="side">
+      <div class="cap">Heart Rate &amp; Rhythm</div>
+      <div class="it on"><span>1 · Explore</span><span>●</span></div>
+      <div class="it"><span>2 · Learn</span><span></span></div>
+      <div class="it"><span>3 · Recap</span><span></span></div>
+      <div class="cap">Next lessons</div>
+      <div class="it"><span>Normal Sinus</span><span>›</span></div>
+      <div class="it"><span>Brady vs Tachy</span><span>›</span></div>
+    </div><div class="main" style="flex-direction:column">
+      <h4>Measure one R–R</h4><div class="lead">Drag the two handles onto neighbouring R waves.</div>
+      <svg class="strip" style="margin-top:10px" data-strip="sinus" data-bpm="75" data-cal="1"></svg>
+      <div class="readout"><div><small>R–R</small><b>0.80<i> s</i></b></div><div><small>Rate</small><b>75<i> bpm</i></b></div><div><small>Rule</small><b>300 ÷ 4.0</b></div></div>
+      <div class="seg" style="margin-top:10px;max-width:260px"><span class="on">300 rule</span><span>1500 rule</span></div>
+      <div style="margin-top:auto;display:flex;justify-content:flex-end"><span class="btn" style="flex:none;padding:9px 18px;font-size:11px">Next: Learn ›</span></div>
+    </div></div>
+  </div>
+  <div>
+    <div class="opt-label">C · Lesson list + workspace</div>
+    <div class="pad"><div class="side">
+      <div class="cap">Foundations</div>
+      <div class="it"><span>ECG Basics</span><span>✓</span></div>
+      <div class="it"><span>Wave Anatomy</span><span>✓</span></div>
+      <div class="cap">Rate &amp; rhythm</div>
+      <div class="it on"><span>Heart Rate &amp; Rhythm</span><span>✓</span></div>
+      <div class="it"><span>Normal Sinus</span><span></span></div>
+      <div class="it"><span>Brady vs Tachy</span><span></span></div>
+      <div class="it"><span>Atrial Rhythms</span><span></span></div>
+      <div class="cap">Conduction</div>
+      <div class="it"><span>Heart Blocks</span><span></span></div>
+    </div><div class="main" style="flex-direction:column">
+      <svg class="strip" data-strip="sinus" data-bpm="75" data-cal="1"></svg>
+      <div class="readout"><div><small>R–R</small><b>0.80<i> s</i></b></div><div><small>Rate</small><b>75<i> bpm</i></b></div><div><small>Rule</small><b>300 ÷ 4.0</b></div></div>
+      <div class="seg" style="margin-top:8px"><span class="on">Regular</span><span>Irregular</span><span>50 mm/s</span></div>
+      <div class="acc" style="margin-top:6px"><div class="h" style="font-size:11px;padding:9px 2px">Ways to calculate rate <span>−</span></div>
+        <div class="group"><div class="kv"><span>25 mm/s</span><b>300 ÷ large</b></div><div class="kv"><span>Irregular</span><b>QRS in 10 s × 6</b></div></div></div>
+      <div class="acc"><div class="h" style="font-size:11px;padding:9px 2px">Rhythm checklist <span>+</span></div></div>
+    </div></div>
+  </div>
+</div>
+
+<p class="note"><b>Same for every option:</b> app colours in both modes (the ECG paper stays pink-on-white in light and turns dim red-on-black in dark), one surface level (no card inside a card), app navigation bar instead of the "‹ All lessons" link, Next + Mark complete kept, strips no longer scroll sideways on phones (they fit the width; on big screens they get more room). <b>Mix-and-match is fine</b> — e.g. list from C, lesson from A, iPad from C.</p>
+
+<script>
+// Strips drawn with the lesson maths (ecg_wave.dart / source ECG renderer).
+const g = (x, m, s) => Math.exp(-0.5 * ((x - m) / s) ** 2);
+const sig = x => 1 / (1 + Math.exp(-x));
+function beats(bpm, rhythm, dur) {
+  const irr = [0.72, 1.23, 0.85, 1.10, 0.65, 1.19, 0.91, 1.08, 0.74, 1.16]; const out = []; let t = 0.4, i = 0;
+  while (t < dur + 0.5 && i < 80) { out.push(t); t += (60 / bpm) * (rhythm === 'af' ? irr[(i + 3) % 10] : 1); i++; }
+  return out;
+}
+function amp(t, bs, rhythm, st) {
+  let a = rhythm === 'af' ? 0.019 * Math.sin(2 * Math.PI * 13 * t) + 0.013 * Math.sin(2 * Math.PI * 19 * t + .7) : 0.006 * Math.sin(2 * Math.PI * .35 * t);
+  for (const c of bs) { const d = t - c; if (Math.abs(d) > .55) continue;
+    if (rhythm !== 'af') a += .15 * g(d, -.18, .035); a -= .13 * g(d, -.028, .01); a += 1.05 * g(d, 0, .01); a -= .26 * g(d, .027, .014); a += .31 * g(d, .29, .077);
+    if (st) a += st * (sig((d - .065) / .009) - sig((d - .215) / .028)); }
+  return a;
+}
+function draw(svg) {
+  const mini = svg.dataset.mini, W = 900, H = mini ? 120 : 230;
+  const rhythm = svg.dataset.strip === 'af' ? 'af' : 'sinus', st = svg.dataset.strip === 'st' ? .4 : 0;
+  const dur = mini ? 3 : (svg.dataset.rr ? 10 : 6), bpm = +svg.dataset.bpm || 75, bs = beats(bpm, rhythm, dur);
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('preserveAspectRatio', 'none');
+  if (!mini) svg.style.aspectRatio = '900 / 230';
+  else svg.style.width = '100%';
+  const small = W * (0.04 / dur), cy = H * .61, sc = mini ? 52 : 64;
+  let grid = '';
+  if (!mini) { let k = 0; for (let x = 0; x <= W; x += small, k++) grid += `<line x1="${x}" y1="0" x2="${x}" y2="${H}" stroke="var(${k % 5 ? '--grid1' : '--grid2'})" stroke-width="${k % 5 ? .8 : 1.2}"/>`;
+    k = 0; for (let y = 0; y <= H; y += 7, k++) grid += `<line x1="0" y1="${y}" x2="${W}" y2="${y}" stroke="var(${k % 5 ? '--grid1' : '--grid2'})" stroke-width="${k % 5 ? .8 : 1.2}"/>`; }
+  let p = ''; for (let i = 0; i <= 1000; i++) { const t = i / 1000 * dur; p += (i ? 'L' : 'M') + (i / 1000 * W).toFixed(1) + ' ' + (cy - amp(t, bs, rhythm, st) * sc).toFixed(1); }
+  let extra = '';
+  if (svg.dataset.cal) { const a = 2 / 6 * W, b = 2.8 / 6 * W;
+    extra = `<rect x="${a}" y="18" width="${b - a}" height="180" fill="var(--primary)" opacity=".10"/>` +
+      [a, b].map(x => `<line x1="${x}" y1="18" x2="${x}" y2="198" stroke="var(--primary)" stroke-width="5" vector-effect="non-scaling-stroke"/><circle cx="${x}" cy="22" r="13" fill="var(--primary)" stroke="#fff" stroke-width="5"/>`).join(''); }
+  if (svg.dataset.rr) { for (let i = 0; i + 1 < bs.length && i < 5; i++) { const x1 = bs[i] / dur * W, x2 = bs[i + 1] / dur * W; if (bs[i + 1] > dur) break;
+    extra += `<line x1="${x1}" y1="196" x2="${x2}" y2="196" stroke="var(--rose)" stroke-width="4" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`; } }
+  svg.innerHTML = grid + `<path d="${p}" fill="none" stroke="${mini ? 'var(--primary)' : 'var(--trace)'}" stroke-width="${mini ? 2 : 2.2}" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>` + extra;
+}
+document.querySelectorAll('svg[data-strip]').forEach(draw);
+const set = t => { document.documentElement.dataset.theme = t; bd.classList.toggle('on', t === 'dark'); bl.classList.toggle('on', t === 'light'); };
+bd.onclick = () => set('dark'); bl.onclick = () => set('light');
+</script>
+</body>
+</html>

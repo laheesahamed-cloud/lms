@@ -1,0 +1,239 @@
+{
+  "schema": 1,
+  "slug": "rate",
+  "position": 4,
+  "title": "Heart Rate & Rhythm",
+  "short": "Calculate heart rate and compare regular and irregular rhythms",
+  "icon": "ruler",
+  "tone": "teal",
+  "content": {
+    "calipers": {
+      "panelTitle": "Move the R–R calipers",
+      "bpm": 75,
+      "seconds": 6,
+      "start": [
+        0.3333,
+        0.4667
+      ],
+      "caption": [
+        "Lead II · simulated rhythm",
+        "25 mm/s · 10 mm/mV"
+      ],
+      "hint": "Drag either blue handle to measure.",
+      "methods": [
+        [
+          "300",
+          "300 Rule"
+        ],
+        [
+          "1500",
+          "1500 Rule"
+        ]
+      ],
+      "resultLabel": "Calculated heart rate",
+      "chip": "Synthetic regular rhythm"
+    },
+    "speed50": {
+      "panelTitle": "50 mm/s paper speed",
+      "panels": [
+        {
+          "tone": "blue",
+          "title": "25 mm/s regular rhythm",
+          "speed": 25,
+          "seconds": 6,
+          "bpm": 75,
+          "boxes": "1 small box = 0.04 s · 1 large box = 0.20 s",
+          "shortcut": "300 ÷ large boxes, or 1500 ÷ small boxes."
+        },
+        {
+          "tone": "red",
+          "title": "50 mm/s regular rhythm",
+          "speed": 50,
+          "seconds": 3,
+          "bpm": 75,
+          "boxes": "1 small box = 0.02 s · 1 large box = 0.10 s",
+          "shortcut": "600 ÷ large boxes, or 3000 ÷ small boxes."
+        }
+      ]
+    },
+    "irregular": {
+      "panelTitle": "Irregular rhythm: do not use one R–R interval",
+      "title": "Irregular rhythm example",
+      "strip": {
+        "rhythm": "af",
+        "bpm": 96,
+        "seconds": 10,
+        "seed": 3
+      },
+      "note": "R–R intervals are uneven, so one R–R interval can mislead.",
+      "steps": [
+        [
+          "Use a timed strip",
+          "Count all QRS complexes in 10 seconds, then multiply by 6."
+        ],
+        [
+          "Example here",
+          "{count} QRS complexes in 10 seconds → about {rate} bpm."
+        ],
+        [
+          "For more accuracy",
+          "Average several R–R intervals if you need a second estimate."
+        ]
+      ]
+    },
+    "rhythm": {
+      "panelTitle": "Rhythm analysis",
+      "bpm": 76,
+      "modes": [
+        [
+          "measure",
+          "Measure"
+        ],
+        [
+          "compare",
+          "Compare"
+        ]
+      ],
+      "text": {
+        "measure": "R–R intervals are nearly equal in this simulated normal rhythm, indicating regularity.",
+        "compare": "Atrial fibrillation has variable R–R intervals; compare it with the regular example shown below."
+      },
+      "compare": [
+        {
+          "tone": "blue",
+          "title": "Regular rhythm",
+          "strip": {
+            "bpm": 76,
+            "seconds": 5
+          },
+          "note": "R–R intervals stay nearly equal. P waves are organized before each QRS."
+        },
+        {
+          "tone": "red",
+          "title": "Irregularly irregular rhythm",
+          "strip": {
+            "rhythm": "af",
+            "bpm": 85,
+            "seconds": 5
+          },
+          "note": "R–R intervals vary. No consistent repeating R–R pattern."
+        }
+      ]
+    },
+    "checklist": {
+      "title": "Systematic rhythm checklist",
+      "items": [
+        [
+          "Rate",
+          "About 76 bpm",
+          "R–R interval near 790 ms"
+        ],
+        [
+          "Rhythm",
+          "Regular",
+          "Similar R–R intervals"
+        ],
+        [
+          "P waves",
+          "Present",
+          "Organized P before each QRS"
+        ],
+        [
+          "PR interval",
+          "Appears stable",
+          "Measure from P onset to QRS onset on a calibrated ECG"
+        ],
+        [
+          "QRS width",
+          "Narrow",
+          "Less than 120 ms"
+        ]
+      ]
+    },
+    "measuring": {
+      "title": "What are we measuring?",
+      "paras": [
+        "R–R measures the time between two successive ventricular depolarizations. For a regular rhythm, heart rate is approximately 60 divided by R–R time in seconds.",
+        "For irregular rhythms, count QRS complexes over a timed strip. Use a 10-second strip and multiply by 6 for a smoother estimate."
+      ]
+    },
+    "aside": {
+      "title": "Ways to calculate rate",
+      "points": [
+        [
+          "25 mm/s regular",
+          "300 ÷ large boxes, or 1500 ÷ small boxes."
+        ],
+        [
+          "50 mm/s regular",
+          "600 ÷ large boxes, or 3000 ÷ small boxes."
+        ],
+        [
+          "Irregular rhythm",
+          "Count QRS in 10 seconds × 6, or average several intervals."
+        ]
+      ],
+      "warn": "For irregular rhythms, a single R–R interval may not represent the average ventricular rate. Use a timed strip or average several intervals."
+    },
+    "recap": {
+      "title": "Key points",
+      "points": [
+        "Regular rhythm at 25 mm/s: 300 ÷ large boxes, or 1500 ÷ small boxes.",
+        "Irregular rhythm: count the QRS complexes in 10 s and multiply by 6.",
+        "At 50 mm/s the numbers double: 600 ÷ large boxes, or 3000 ÷ small boxes.",
+        "6-second method: QRS complexes in 6 seconds × 10."
+      ]
+    },
+    "extraSteps": [
+      {
+        "label": "6-second",
+        "heading": "The 6-second method",
+        "blocks": [
+          {
+            "type": "text",
+            "text": "Quick and good for irregular rhythms: count the QRS complexes in 6 seconds (30 large boxes at 25 mm/s) and multiply by 10."
+          },
+          {
+            "type": "lead",
+            "lead": "II",
+            "note": "Irregular rhythm · 6 seconds",
+            "pattern": {
+              "seconds": 6,
+              "baseline": "fib",
+              "rhythm": {
+                "type": "beats",
+                "times": [
+                  0.3,
+                  0.95,
+                  1.45,
+                  2.2,
+                  2.75,
+                  3.6,
+                  4.1,
+                  4.9,
+                  5.5
+                ]
+              },
+              "morph": {
+                "pShape": "none"
+              }
+            }
+          },
+          {
+            "type": "facts",
+            "rows": [
+              [
+                "Count",
+                "9 QRS complexes in these 6 seconds."
+              ],
+              [
+                "Rate",
+                "9 × 10 ≈ 90 bpm."
+              ]
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

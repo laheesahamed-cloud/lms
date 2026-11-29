@@ -1,9 +1,13 @@
+import type { Request } from 'express';
 import { AuthService } from '../auth/auth.service';
 import { EcgService, EcgTopicInput, EcgCardInput, EcgQuizInput } from './ecg.service';
+import { EcgLearnService } from './ecg-learn.service';
 export declare class EcgAdminController {
     private readonly svc;
     private readonly authService;
-    constructor(svc: EcgService, authService: AuthService);
+    private readonly learn;
+    constructor(svc: EcgService, authService: AuthService, learn: EcgLearnService);
+    private baseUrl;
     private requireAdmin;
     listTopics(auth?: string): Promise<{
         topics: import("mysql2").RowDataPacket[];
@@ -26,8 +30,8 @@ export declare class EcgAdminController {
     deleteTopic(id: number, auth?: string): Promise<{
         ok: boolean;
     }>;
-    listCards(id: number, auth?: string): Promise<{
-        cards: import("mysql2").RowDataPacket[];
+    listCards(req: Request, id: number, auth?: string): Promise<{
+        cards: any[];
     }>;
     createCard(body: EcgCardInput, auth?: string): Promise<{
         id: any;
@@ -37,7 +41,7 @@ export declare class EcgAdminController {
     }, auth?: string): Promise<{
         ok: boolean;
     }>;
-    getCard(id: number, auth?: string): Promise<import("mysql2").RowDataPacket>;
+    getCard(req: Request, id: number, auth?: string): Promise<any>;
     updateCard(id: number, body: Partial<EcgCardInput>, auth?: string): Promise<{
         ok: boolean;
     }>;

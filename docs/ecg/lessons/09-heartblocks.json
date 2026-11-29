@@ -1,0 +1,181 @@
+{
+  "schema": 1,
+  "slug": "heartblocks",
+  "position": 9,
+  "title": "Heart Blocks",
+  "short": "See first-degree, Mobitz I, Mobitz II, and complete AV block",
+  "icon": "activity",
+  "tone": "orange",
+  "content": {
+    "howTo": {
+      "title": "How to read AV block",
+      "text": "**Follow the P waves:** Are all P waves followed by QRS? If not, compare the PR intervals of conducted beats. If P and QRS run independently, think complete block."
+    },
+    "blocks": [
+      {
+        "id": "first",
+        "title": "First-degree AV block",
+        "summary": "Every P wave conducts, but the PR interval is long.",
+        "clue": "Each P has a QRS. PR stays at 0.28 s (>0.20 s); no beat is dropped.",
+        "clinical": "Often asymptomatic. Review symptoms, medication effects, and the wider ECG context.",
+        "model": {
+          "pCount": 7,
+          "pStart": 0.25,
+          "pp": 0.82,
+          "pr": [
+            0.28
+          ],
+          "dropEvery": 0
+        }
+      },
+      {
+        "id": "mobitz1",
+        "title": "Second-degree AV block · Mobitz I",
+        "summary": "The PR interval gets longer, then a P wave has no QRS.",
+        "clue": "PR: 0.16 → 0.24 → 0.28 s → dropped QRS; the next conducted PR resets short.",
+        "clinical": "Also called Wenckebach. It may occur with high vagal tone or AV-nodal disease; symptoms and context matter.",
+        "model": {
+          "pCount": 8,
+          "pStart": 0.2,
+          "pp": 0.75,
+          "pr": [
+            0.16,
+            0.24,
+            0.28
+          ],
+          "dropEvery": 4
+        }
+      },
+      {
+        "id": "mobitz2",
+        "title": "Second-degree AV block · Mobitz II",
+        "summary": "Some P waves fail to conduct without preceding PR lengthening.",
+        "clue": "Conducted PR stays at 0.18 s, then a QRS drops suddenly.",
+        "clinical": "Can progress to complete block. This pattern needs prompt clinical assessment and pacing evaluation.",
+        "model": {
+          "pCount": 8,
+          "pStart": 0.22,
+          "pp": 0.75,
+          "pr": [
+            0.18
+          ],
+          "dropEvery": 4
+        }
+      },
+      {
+        "id": "third",
+        "title": "Third-degree AV block · complete",
+        "summary": "P waves and QRS complexes follow separate rhythms.",
+        "clue": "P waves march through at about 86/min; escape QRS complexes are regular at 40/min. No fixed PR relationship.",
+        "clinical": "Complete AV dissociation is serious and needs urgent clinical assessment; pacing is often required.",
+        "model": {
+          "pCount": 9,
+          "pStart": 0.22,
+          "pp": 0.7,
+          "qrs": [
+            0.55,
+            2.05,
+            3.55,
+            5.05
+          ]
+        }
+      }
+    ],
+    "labels": {
+      "clue": "ECG clue",
+      "clinical": "Clinical note",
+      "dropped": "no QRS",
+      "strip": "Lead II · 25 mm/s · schematic"
+    },
+    "footnote": "Schematic strips for teaching.",
+    "recap": {
+      "title": "Key points",
+      "points": [
+        "1st degree: PR over 0.20 s, every P wave conducts.",
+        "Mobitz I: the PR gets longer until a P wave has no QRS.",
+        "Mobitz II: the PR stays the same, then a QRS drops suddenly.",
+        "Complete block: P waves and QRS complexes run independently.",
+        "2:1 block cannot be labelled Mobitz I or II from the strip alone."
+      ]
+    },
+    "extraSteps": [
+      {
+        "label": "2:1",
+        "heading": "2:1 AV block",
+        "blocks": [
+          {
+            "type": "lead",
+            "lead": "II",
+            "note": "Every second P wave has no QRS",
+            "pattern": {
+              "seconds": 5,
+              "rhythm": {
+                "type": "av",
+                "pp": 0.6,
+                "conduct": [
+                  1,
+                  0
+                ]
+              },
+              "morph": {
+                "pr": 0.18
+              }
+            }
+          },
+          {
+            "type": "facts",
+            "rows": [
+              [
+                "ECG clue",
+                "Every second P wave is not conducted; the conducted PR stays the same."
+              ],
+              [
+                "Mobitz I or II?",
+                "Cannot be told from a 2:1 strip alone. A longer strip and the QRS width help."
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "label": "High-grade",
+        "heading": "High-grade AV block",
+        "blocks": [
+          {
+            "type": "lead",
+            "lead": "II",
+            "note": "Two P waves in a row without a QRS",
+            "pattern": {
+              "seconds": 5,
+              "rhythm": {
+                "type": "av",
+                "pp": 0.6,
+                "conduct": [
+                  1,
+                  0,
+                  0
+                ]
+              },
+              "morph": {
+                "pr": 0.2
+              }
+            }
+          },
+          {
+            "type": "facts",
+            "rows": [
+              [
+                "ECG clue",
+                "Two or more consecutive P waves are not conducted (for example 3:1), but some P waves still conduct."
+              ],
+              [
+                "Meaning",
+                "Advanced AV block: needs prompt assessment, like Mobitz II."
+              ]
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

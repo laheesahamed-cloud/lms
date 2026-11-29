@@ -41,11 +41,12 @@ export function isValidMediaSignature(resource: string, signature: unknown) {
 }
 
 /**
- * Lesson PDFs and videos live under /uploads/pdf and /uploads/video, stored as
+ * Lesson PDFs and videos live under /uploads/pdf and /uploads/video (ECG Library
+ * media under /uploads/ecg), stored as
  * plain `/uploads/...` paths. A response that carries one for a reader who may
  * open it gets the same stable signature appended; the file route checks it.
  */
-const SIGNABLE_UPLOAD = /^\/uploads\/(?:pdf|video)\/[A-Za-z0-9._-]+$/;
+const SIGNABLE_UPLOAD = /^\/uploads\/(?:pdf|video|ecg)\/[A-Za-z0-9._-]+$/;
 
 export function isSignableUploadPath(path: string) {
   return SIGNABLE_UPLOAD.test(path);

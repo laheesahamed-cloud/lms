@@ -1,0 +1,115 @@
+{
+  "schema": 1,
+  "title": "Interactive ECG lessons",
+  "subtitle": "Learn by touching, playing, comparing and measuring ECGs. Every module is a mini-workspace, not a static explanation.",
+  "chip": "{count} modules",
+  "nextLabel": "Next module",
+  "backLabel": "All lessons",
+  "completedLabel": "✓ Completed",
+  "markComplete": {
+    "todo": "Mark lesson complete",
+    "done": "Lesson completed",
+    "toastDone": "Lesson marked completed",
+    "toastAgain": "Already completed",
+    "shortTodo": "Mark complete",
+    "shortDone": "Completed"
+  },
+  "disclaimer": "For medical education only. All tracings are synthesized and are not clinical-grade ECGs. This app does not diagnose, triage, or replace clinical assessment.",
+  "images": {
+    "chest": {
+      "slot": "chest",
+      "alt": "Chest lead placement V1–V6, front and left side views",
+      "labels": [],
+      "aspect": 1.3333,
+      "status": "redrawn 2026-11-25 (ChatGPT), checked: V1/V2 4th ICS at the sternal borders, V4 5th ICS MCL, V3 midway, V5 AAL / V6 MAL level with V4, IEC colours"
+    },
+    "limb": {
+      "slot": "limb",
+      "alt": "Teaching illustration of ECG limb electrode placement",
+      "labels": [
+        [
+          "RA",
+          29,
+          30
+        ],
+        [
+          "LA",
+          72,
+          30
+        ],
+        [
+          "RL",
+          39,
+          76
+        ],
+        [
+          "LL",
+          66,
+          76
+        ]
+      ],
+      "aspect": 1.4545,
+      "status": "checked OK (IEC colours, correct sides)"
+    },
+    "territories": {
+      "slot": "territories",
+      "alt": "ECG territories of the heart: anterior (LAD), lateral (LCx or diagonal), inferior (usually RCA)",
+      "labels": [],
+      "aspect": 1.3333,
+      "status": "drawn 2026-11-25 (ChatGPT); replaces the app-drawn heart map in STEMI & Ischemia"
+    }
+  },
+  "chapters": [
+    {
+      "title": "Foundations",
+      "tone": "cyan",
+      "slugs": [
+        "basics",
+        "leadplacement",
+        "waves"
+      ]
+    },
+    {
+      "title": "Rate & rhythm",
+      "tone": "rose",
+      "slugs": [
+        "rate",
+        "normal",
+        "compare",
+        "atrial",
+        "ventricular"
+      ]
+    },
+    {
+      "title": "Conduction & axis",
+      "tone": "violet",
+      "slugs": [
+        "heartblocks",
+        "axis",
+        "conduction",
+        "wpw",
+        "paced"
+      ]
+    },
+    {
+      "title": "Clinical patterns",
+      "tone": "amber",
+      "slugs": [
+        "chambers",
+        "ischemia",
+        "mimics",
+        "electrolytes",
+        "qt",
+        "guided"
+      ]
+    }
+  ],
+  "steps": {
+    "explore": "Explore",
+    "learn": "Learn",
+    "recap": "Recap",
+    "next": "Next",
+    "nextLesson": "Next lesson",
+    "back": "Back"
+  }
+}

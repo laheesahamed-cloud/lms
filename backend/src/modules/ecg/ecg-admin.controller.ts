@@ -1,16 +1,30 @@
 import {
   BadRequestException, Body, Controller, Delete, Get, Param, ParseIntPipe,
-  Patch, Post, Put, Headers,
+  Patch, Post, Put, Headers, Req,
 } from '@nestjs/common';
+import type { Request } from 'express';
 import { AuthService } from '../auth/auth.service';
 import { EcgService, EcgTopicInput, EcgCardInput, EcgQuizInput } from './ecg.service';
+import { EcgLearnService } from './ecg-learn.service';
 
 @Controller('admin/ecg')
 export class EcgAdminController {
   constructor(
     private readonly svc: EcgService,
     private readonly authService: AuthService,
+    private readonly learn: EcgLearnService,
   ) {}
+
+  /** Host root for signed media URLs (real ECG card pictures). */
+  private baseUrl(req: Request) {
+    const host = req.get('host');
+    if (host) {
+      const proto = (req.headers['x-forwarded-proto'] as string) || req.protocol || 'http';
+      return `${proto}://${host}`;
+    }
+    return String(process.env.API_PUBLIC_URL || process.env.APP_PUBLIC_URL || '')
+      .trim().replace(/\/api\/?$/, '').replace(/\/+$/, '');
+  }
 
   private async requireAdmin(auth?: string) {
     return this.authService.requireAdmin(auth);
@@ -73,10 +87,10 @@ export class EcgAdminController {
   // ──────────────── CARDS ────────────────
 
   @Get('topics/:id/cards')
-  async listCards(@Param('id', ParseIntPipe) id: number, @Headers('authorization') auth?: string) {
+  async listCards(@Req() req: Request, @Param('id', ParseIntPipe) id: number, @Headers('authorization') auth?: string) {
     await this.requireAdmin(auth);
     const cards = await this.svc.listCards(id);
-    return { cards };
+    return { cards: await this.learn.resolveCardMedia(this.baseUrl(req), cards as any[]) };
   }
 
   @Post('cards')
@@ -95,9 +109,11 @@ export class EcgAdminController {
   }
 
   @Get('cards/:id')
-  async getCard(@Param('id', ParseIntPipe) id: number, @Headers('authorization') auth?: string) {
+  async getCard(@Req() req: Request, @Param('id', ParseIntPipe) id: number, @Headers('authorization') auth?: string) {
     await this.requireAdmin(auth);
-    return this.svc.getCard(id);
+    const card = await this.svc.getCard(id);
+    if (!card) return card;
+    return (await this.learn.resolveCardMedia(this.baseUrl(req), [card as any]))[0];
   }
 
   @Put('cards/:id')

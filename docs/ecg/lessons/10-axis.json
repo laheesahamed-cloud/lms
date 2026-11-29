@@ -1,0 +1,79 @@
+{
+  "schema": 1,
+  "slug": "axis",
+  "position": 10,
+  "title": "Axis Interpretation",
+  "short": "Use leads I, aVF, and II to classify the frontal QRS axis",
+  "icon": "target",
+  "tone": "purple",
+  "content": {
+    "cards": [
+      {
+        "tone": "teal",
+        "title": "Normal axis",
+        "leadI": 4,
+        "avf": 4.2,
+        "spot": "Lead I ↑ + aVF ↑",
+        "condition": "Both arrows up. Normal frontal axis.",
+        "clinical": "Usually normal axis. Still check rhythm, intervals, QRS width, ST-T changes, and symptoms."
+      },
+      {
+        "tone": "orange",
+        "title": "Leftward axis",
+        "leadI": 4,
+        "avf": -2.2,
+        "spot": "Lead I ↑ + aVF ↓",
+        "condition": "Lovers leaving: check Lead II. II ↓ confirms left axis deviation; II ↑ can still be normal.",
+        "clinical": "When Lead II is down, possible links include LAFB, LVH, inferior MI, paced rhythm, and conduction disease."
+      },
+      {
+        "tone": "red",
+        "title": "Right axis deviation",
+        "leadI": -2.5,
+        "avf": 4.4,
+        "spot": "Lead I ↓ + aVF ↑",
+        "condition": "Lovers returning: arrows point toward each other. Right axis deviation pattern.",
+        "clinical": "Clinical links: RVH/right-heart strain, pulmonary hypertension/COPD pattern, PE pattern, lateral MI, LPFB, normal variant."
+      },
+      {
+        "tone": "purple",
+        "title": "Extreme axis",
+        "leadI": -3.2,
+        "avf": -3.8,
+        "spot": "Lead I ↓ + aVF ↓",
+        "condition": "Both arrows down. Extreme / northwest axis pattern.",
+        "clinical": "First check limb-lead reversal. Clinical links: VT/wide-complex rhythm, severe conduction disease, hyperkalemia, toxic-metabolic causes."
+      }
+    ],
+    "labels": {
+      "up": "net upright",
+      "down": "net downward",
+      "clinical": "Clinical conditions"
+    },
+    "recap": {
+      "title": "Key points",
+      "points": [
+        "Lead I up and aVF up: normal axis.",
+        "Lead I up, aVF down: look at lead II — II down means left axis deviation.",
+        "Lead I down, aVF up: right axis deviation.",
+        "Both down: extreme axis — first rule out limb-lead reversal.",
+        "Normal axis is −30° to +90°."
+      ]
+    },
+    "extraSteps": [
+      {
+        "label": "Wheel",
+        "heading": "The axis wheel",
+        "blocks": [
+          {
+            "type": "axisWheel"
+          },
+          {
+            "type": "text",
+            "text": "Each limb lead looks at the heart from its own angle. Lead I and aVF together tell you the quadrant; lead II separates normal from left axis deviation."
+          }
+        ]
+      }
+    ]
+  }
+}

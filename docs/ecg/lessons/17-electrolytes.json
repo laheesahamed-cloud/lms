@@ -1,0 +1,196 @@
+{
+  "schema": 1,
+  "slug": "electrolytes",
+  "position": 17,
+  "title": "Electrolytes",
+  "short": "Potassium and calcium on the ECG",
+  "icon": "activity",
+  "tone": "teal",
+  "content": {
+    "steps": [
+      {
+        "label": "High K⁺",
+        "heading": "Hyperkalaemia",
+        "blocks": [
+          {
+            "type": "leads",
+            "items": [
+              {
+                "type": "lead",
+                "lead": "V3",
+                "note": "Tall, narrow, peaked T waves",
+                "pattern": {
+                  "seconds": 3,
+                  "rhythm": {
+                    "type": "regular",
+                    "bpm": 75,
+                    "start": 0.3
+                  },
+                  "morph": {
+                    "t": 6.5,
+                    "tWidth": 0.045
+                  }
+                },
+                "title": "Early: peaked T waves"
+              },
+              {
+                "type": "lead",
+                "lead": "V3",
+                "note": "Long PR, flattened P, wider QRS",
+                "pattern": {
+                  "seconds": 3,
+                  "rhythm": {
+                    "type": "regular",
+                    "bpm": 75,
+                    "start": 0.3
+                  },
+                  "morph": {
+                    "p": 0.4,
+                    "pr": 0.24,
+                    "qrsDur": 0.13,
+                    "r": 6,
+                    "s": 3,
+                    "t": 6,
+                    "tWidth": 0.05
+                  }
+                },
+                "title": "Later: flat P, wide QRS"
+              },
+              {
+                "type": "lead",
+                "lead": "V3",
+                "note": "Wide complexes merge into a sine wave",
+                "pattern": {
+                  "seconds": 5,
+                  "rhythm": {
+                    "type": "none"
+                  },
+                  "baseline": "sine",
+                  "sineRate": 110,
+                  "sineAmp": 6
+                },
+                "title": "Severe: sine-wave pattern"
+              }
+            ]
+          },
+          {
+            "type": "facts",
+            "rows": [
+              [
+                "Order",
+                "Peaked T → PR lengthens, P flattens or disappears, QRS widens → sine wave → VF or asystole."
+              ],
+              [
+                "Caution",
+                "The ECG does not always follow the potassium level."
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Low K⁺",
+        "heading": "Hypokalaemia",
+        "blocks": [
+          {
+            "type": "lead",
+            "lead": "V2",
+            "note": "Flat T, prominent U wave, ST depression",
+            "pattern": {
+              "seconds": 3,
+              "rhythm": {
+                "type": "regular",
+                "bpm": 75,
+                "start": 0.3
+              },
+              "morph": {
+                "t": 0.6,
+                "u": 1.4,
+                "st": -0.8
+              }
+            }
+          },
+          {
+            "type": "facts",
+            "rows": [
+              [
+                "ECG clue",
+                "T waves flatten (or invert), prominent U waves, ST depression."
+              ],
+              [
+                "Watch out",
+                "The T and U merge and can look like a long QT — it is really a long QU."
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Calcium",
+        "heading": "Calcium",
+        "blocks": [
+          {
+            "type": "leads",
+            "items": [
+              {
+                "type": "lead",
+                "lead": "II",
+                "note": "Short ST segment, short QT",
+                "pattern": {
+                  "seconds": 3,
+                  "rhythm": {
+                    "type": "regular",
+                    "bpm": 70,
+                    "start": 0.3
+                  },
+                  "morph": {
+                    "qt": 0.3
+                  }
+                },
+                "title": "High calcium"
+              },
+              {
+                "type": "lead",
+                "lead": "II",
+                "note": "Long ST segment, long QT",
+                "pattern": {
+                  "seconds": 3,
+                  "rhythm": {
+                    "type": "regular",
+                    "bpm": 70,
+                    "start": 0.3
+                  },
+                  "morph": {
+                    "qt": 0.5
+                  }
+                },
+                "title": "Low calcium"
+              }
+            ]
+          },
+          {
+            "type": "facts",
+            "rows": [
+              [
+                "High calcium",
+                "Shortens the QT (short ST segment)."
+              ],
+              [
+                "Low calcium",
+                "Lengthens the QT (long ST segment)."
+              ]
+            ]
+          }
+        ]
+      }
+    ],
+    "recap": {
+      "title": "Key points",
+      "points": [
+        "Hyperkalaemia: peaked T first, then flat P and wide QRS, then a sine wave.",
+        "Hypokalaemia: flat T, U waves, ST depression (long QU).",
+        "High calcium shortens the QT; low calcium lengthens it."
+      ]
+    }
+  }
+}

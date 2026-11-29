@@ -456,6 +456,9 @@ async function configureApp(app) {
             const extension = path.extname(String(filePath || '')).slice(1).toLowerCase();
             res.setHeader('Content-Disposition', INLINE_SAFE_UPLOAD_EXTENSIONS.has(extension) ? 'inline' : 'attachment');
             const file = String(filePath || '').replace(/\\/g, '/');
+            if (/\/ecg\/[A-Za-z0-9_-]+-[0-9a-f]{12}\.[a-z0-9]+$/i.test(file)) {
+                res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+            }
             if (/\/lesson-notes\//.test(file) && ['webp', 'png', 'jpg', 'jpeg', 'gif'].includes(extension)) {
                 res.setHeader('Cache-Control', /\/[0-9a-f]{16}\.[a-z]+$/i.test(file) ? 'public, max-age=31536000, immutable' : 'public, max-age=86400');
             }
@@ -465,7 +468,7 @@ async function configureApp(app) {
     const enforceSignedUploads = configService.get('ENFORCE_SIGNED_UPLOADS') === 'true';
     const unsignedUploadSeen = new Map();
     const checkUploadSignature = (req, res) => {
-        const match = /^\/(pdf|video)\/([A-Za-z0-9._-]+)$/.exec(req.path);
+        const match = /^\/(pdf|video|ecg)\/([A-Za-z0-9._-]+)$/.exec(req.path);
         if (!match)
             return true;
         const storedPath = `/uploads/${match[1]}/${match[2]}`;
@@ -738,9 +741,6 @@ async function configureApp(app) {
                 return;
             }
             const statusCode = Number(error?.status || error?.statusCode || 401);
-            // Keep the error's own code (ACCESS_TOKEN_EXPIRED): the app renews its
-            // access token on that code and only signs out without it. Dropping it here
-            // signed every student out after the welcome screen (it revokes tokens).
             const body = typeof error?.getResponse === 'function' ? error.getResponse() : null;
             const code = body && typeof body === 'object' ? body.code : undefined;
             res.status(statusCode).json(code ? { statusCode, code, message: error?.message || 'Access denied' } : { message: error?.message || 'Access denied' });

@@ -1,0 +1,107 @@
+{
+  "schema": 1,
+  "slug": "qt",
+  "position": 18,
+  "title": "QT Prolongation",
+  "short": "Measure the QT and work out the QTc",
+  "icon": "clock",
+  "tone": "red",
+  "content": {
+    "steps": [
+      {
+        "label": "Measure",
+        "heading": "Measure the QT",
+        "blocks": [
+          {
+            "type": "qtTool",
+            "bpm": 75,
+            "qt": 0.46
+          },
+          {
+            "type": "text",
+            "text": "Put one handle at the start of the QRS and the other where the T wave returns to the baseline. Change the rate and watch the QTc."
+          }
+        ]
+      },
+      {
+        "label": "Limits",
+        "heading": "QTc limits",
+        "blocks": [
+          {
+            "type": "facts",
+            "rows": [
+              [
+                "Long",
+                "QTc above about 440 ms in men or 460 ms in women."
+              ],
+              [
+                "Danger",
+                "Above 500 ms: high risk of torsades de pointes."
+              ],
+              [
+                "Short",
+                "QTc below about 350 ms."
+              ],
+              [
+                "Where to measure",
+                "Lead II or V5, from the QRS start to the T end."
+              ]
+            ]
+          },
+          {
+            "type": "lead",
+            "lead": "II",
+            "note": "Long QT",
+            "pattern": {
+              "seconds": 3,
+              "rhythm": {
+                "type": "regular",
+                "bpm": 70,
+                "start": 0.3
+              },
+              "morph": {
+                "qt": 0.52,
+                "tWidth": 0.08
+              }
+            }
+          }
+        ]
+      },
+      {
+        "label": "Causes",
+        "heading": "Causes of a long QT",
+        "blocks": [
+          {
+            "type": "points",
+            "rows": [
+              [
+                "Drugs",
+                "For example class Ia and III antiarrhythmics, macrolide antibiotics, some antipsychotics and antidepressants, methadone."
+              ],
+              [
+                "Electrolytes",
+                "Low potassium, magnesium or calcium."
+              ],
+              [
+                "Congenital",
+                "Long-QT syndromes."
+              ],
+              [
+                "Other",
+                "Hypothermia, raised intracranial pressure."
+              ]
+            ]
+          }
+        ]
+      }
+    ],
+    "recap": {
+      "title": "Key points",
+      "points": [
+        "QTc = QT ÷ √(R–R) (Bazett).",
+        "Long QTc: above about 440 ms (men) or 460 ms (women); above 500 ms, high risk of torsades.",
+        "Common causes: drugs, low K⁺/Mg²⁺/Ca²⁺, congenital long-QT syndromes."
+      ]
+    }
+  }
+}

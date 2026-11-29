@@ -10,6 +10,7 @@ import {
 import { getErrorMessage } from '../../../../shared/api/client.js';
 import { AppHeader } from '../../../../shared/layout/AppHeader.jsx';
 import { optimizeImageFile } from '../../../../shared/utils/imageOptimizer.js';
+import { EcgLearnManager } from './EcgLearnManager.jsx';
 import './AdminEcgPage.css';
 
 export function AdminEcgPage() {
@@ -18,7 +19,7 @@ export function AdminEcgPage() {
   const [error, setError] = useState(null);
   const [topicModal, setTopicModal] = useState(null); // null | { mode, topic? }
   const [activeTopic, setActiveTopic] = useState(null); // topic whose cards we're managing
-  const [tab, setTab] = useState('topics'); // 'topics' | 'quiz'
+  const [tab, setTab] = useState('topics'); // 'topics' | 'quiz' | 'learn'
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -60,7 +61,7 @@ export function AdminEcgPage() {
       {/* 2026-11-20: the shared admin top bar (menu button, tab title) — the page had none. */}
       <AppHeader
         title="ECG Library"
-        subtitle={tab === 'topics' ? `${topics.length} topic${topics.length === 1 ? '' : 's'}` : 'Quiz questions'}
+        subtitle={tab === 'topics' ? `${topics.length} topic${topics.length === 1 ? '' : 's'}` : tab === 'learn' ? 'Interactive lessons' : 'Quiz questions'}
       />
       <div className="aep-header aep-header--actions">
         <div />
@@ -78,9 +79,14 @@ export function AdminEcgPage() {
         <button className={`aep-tab ${tab === 'quiz' ? 'is-active' : ''}`} onClick={() => setTab('quiz')}>
           Quiz
         </button>
+        <button className={`aep-tab ${tab === 'learn' ? 'is-active' : ''}`} onClick={() => setTab('learn')}>
+          Learn
+        </button>
       </div>
 
-      {tab === 'quiz' ? (
+      {tab === 'learn' ? (
+        <EcgLearnManager />
+      ) : tab === 'quiz' ? (
         <EcgQuizManager />
       ) : (
       <>
@@ -245,6 +251,9 @@ function EcgCardsManager({ topic, onBack }) {
                 </span>
               </div>
               {c.explanation && <p className="aep-card-explanation">{c.explanation}</p>}
+              {c.source_credit
+                ? <p className="aep-card-source">{c.source_credit}</p>
+                : <p className="aep-card-source aep-card-source--missing">No source line</p>}
               <div className="aep-card-actions">
                 <button className="aep-btn aep-btn--ghost aep-btn--sm" onClick={() => setCardModal({ mode: 'edit', card: c })}>Edit</button>
                 <button className="aep-btn aep-btn--ghost aep-btn--sm" onClick={() => handleToggle(c.id)}>{c.is_active ? 'Hide' : 'Show'}</button>
@@ -273,6 +282,7 @@ function EcgCardModal({ mode, card, topicId, onClose, onSaved }) {
   const [title, setTitle] = useState(card?.title || '');
   const [explanation, setExplanation] = useState(card?.explanation || '');
   const [imageUrl, setImageUrl] = useState(card?.image_url || '');
+  const [source, setSource] = useState(card?.source_credit || '');
   const [optimizing, setOptimizing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [err, setErr] = useState(null);
@@ -304,6 +314,7 @@ function EcgCardModal({ mode, card, topicId, onClose, onSaved }) {
         title: title.trim(),
         image_url: imageUrl || null,
         explanation: explanation.trim() || null,
+        source_credit: source.trim() || null,
         position: card?.position,
       };
       if (mode === 'edit') await adminUpdateEcgCard(card.id, payload);
@@ -346,6 +357,13 @@ function EcgCardModal({ mode, card, topicId, onClose, onSaved }) {
           <span>Explanation</span>
           <textarea value={explanation} onChange={(e) => setExplanation(e.target.value)} rows={5}
             placeholder="Describe the findings — what to look for and why it matters." />
+        </label>
+
+        <label className="aep-field">
+          <span>Source</span>
+          <input value={source} onChange={(e) => setSource(e.target.value)} maxLength={255}
+            placeholder="e.g. Source: PTB-XL #532, PhysioNet, CC BY 4.0" />
+          <small className="aep-field-hint">One line, shown under the ECG in the app. Needed for any ECG taken from a dataset, book or website.</small>
         </label>
 
         {err && <p className="aep-error">{err}</p>}

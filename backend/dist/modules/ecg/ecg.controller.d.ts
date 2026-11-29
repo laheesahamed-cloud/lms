@@ -1,9 +1,46 @@
+import type { Request, Response } from 'express';
 import { AuthService } from '../auth/auth.service';
 import { EcgService } from './ecg.service';
+import { EcgLearnService } from './ecg-learn.service';
 export declare class EcgController {
     private readonly svc;
     private readonly authService;
-    constructor(svc: EcgService, authService: AuthService);
+    private readonly learn;
+    constructor(svc: EcgService, authService: AuthService, learn: EcgLearnService);
+    private baseUrl;
+    learnBundle(req: Request, v?: string, auth?: string): Promise<{
+        version: number;
+        needsPlan: boolean;
+        unchanged?: undefined;
+        home?: undefined;
+        lessons?: undefined;
+        images?: undefined;
+    } | {
+        version: number;
+        unchanged: boolean;
+        needsPlan?: undefined;
+        home?: undefined;
+        lessons?: undefined;
+        images?: undefined;
+    } | {
+        version: number;
+        home: any;
+        lessons: {
+            slug: string;
+            position: number;
+            title: string;
+            short: string;
+            icon: string;
+            tone: string;
+            content: any;
+        }[];
+        images: {
+            [k: string]: string;
+        };
+        needsPlan?: undefined;
+        unchanged?: undefined;
+    }>;
+    learnImage(slot: string, sig: string | undefined, res: Response): Promise<void>;
     topics(auth?: string): Promise<{
         topics: {
             id: any;
@@ -14,9 +51,11 @@ export declare class EcgController {
             cardCount: number;
         }[];
     }>;
-    topic(id: number, auth?: string): Promise<{
-        topic: import("mysql2").RowDataPacket;
-        cards: {
+    topic(req: Request, id: number, auth?: string): Promise<{
+        topic: null;
+        cards: never[];
+    } | {
+        cards: ({
             id: any;
             topic_id: any;
             title: any;
@@ -25,10 +64,10 @@ export declare class EcgController {
             annotations: any;
             source_credit: any;
             position: any;
-        }[];
-    } | {
-        topic: null;
-        cards: never[];
+        } & {
+            real_ecg_url?: string;
+        })[];
+        topic: import("mysql2").RowDataPacket;
     }>;
     quiz(count?: string, auth?: string): Promise<{
         questions: {

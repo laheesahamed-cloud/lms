@@ -42,6 +42,7 @@ import '../features/drugs/drug_randomizer_page.dart';
 import '../features/ecg/ecg_page.dart';
 import '../features/ecg/ecg_topic_page.dart';
 import '../features/ecg/ecg_quiz_page.dart';
+import '../features/ecg/learn/ecg_learn_page.dart';
 import '../features/auscultation/auscultation_page.dart';
 import '../features/osce/osce_page.dart';
 import '../features/osce/osce_case_page.dart';
@@ -342,6 +343,15 @@ final goRouterProvider = Provider<GoRouter>((ref) {
               body: EcgTopicPage(
                   topicId: int.tryParse(s.pathParameters['topicId'] ?? '') ?? 0)),
         ),
+      ),
+      // ECG Learn: the interactive lessons list and one lesson.
+      GoRoute(
+        path: '/app/ecg/learn',
+        pageBuilder: (c, s) => slidePage(key: s.pageKey, child: const EcgLearnPage()),
+      ),
+      GoRoute(
+        path: '/app/ecg/learn/:slug',
+        pageBuilder: (c, s) => slidePage(key: s.pageKey, child: EcgLessonPage(slug: s.pathParameters['slug']!)),
       ),
       GoRoute(
         path: '/app/ecg/quiz',

@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "slug": "guided",
+  "position": 19,
+  "title": "Guided Interpretation",
+  "short": "Follow the six-step ECG reading approach",
+  "icon": "clipboard",
+  "tone": "teal",
+  "content": {
+    "panelTitle": "Your step-by-step reading workspace",
+    "strip": {
+      "bpm": 75,
+      "seconds": 6
+    },
+    "steps": [
+      [
+        "Rate",
+        "Estimate the ventricular rate.",
+        "Measure R–R interval (0.8 s) → 60 / 0.8 = 75 beats per minute."
+      ],
+      [
+        "Rhythm",
+        "Check whether R–R intervals are regular.",
+        "Similar intervals and repeated P waves before QRS complexes indicate regular, organized sinus rhythm."
+      ],
+      [
+        "Axis",
+        "Assess frontal-plane QRS direction.",
+        "The sample is a single-lead strip. A frontal QRS axis cannot be determined reliably without limb leads such as I and aVF."
+      ],
+      [
+        "Intervals",
+        "Inspect PR, QRS and QT timing.",
+        "Measure PR, QRS and QT on a calibrated recording. When appropriate, calculate QTc rather than relying on QT alone."
+      ],
+      [
+        "Morphology",
+        "Review P waves, QRS, ST segment and T waves.",
+        "Look for abnormal depolarization, repolarization, ST shifts, pathological Q waves, and changes across related leads."
+      ],
+      [
+        "Impression",
+        "Write a concise ECG summary.",
+        "Example: “Synthetic regular sinus-like tracing, approximately 75 bpm, with organized P–QRS–T complexes.” A full 12-lead clinical impression requires a complete ECG."
+      ]
+    ],
+    "tip": "**Repeatable practice:** Work in the same order every time, then read the complete 12-lead ECG as a whole.",
+    "recap": {
+      "title": "Key points",
+      "points": [
+        "Read in the same order every time: rate, rhythm, axis, intervals, morphology, impression.",
+        "A single-lead strip cannot give the axis — use the limb leads.",
+        "Finish with a short written impression."
+      ]
+    }
+  }
+}

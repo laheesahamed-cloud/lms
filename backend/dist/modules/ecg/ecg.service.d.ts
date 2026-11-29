@@ -10,6 +10,7 @@ export interface EcgCardInput {
     title: string;
     image_url?: string | null;
     explanation?: string | null;
+    source_credit?: string | null;
     position?: number | null;
     is_active?: boolean;
 }

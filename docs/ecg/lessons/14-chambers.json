@@ -1,0 +1,131 @@
+{
+  "schema": 1,
+  "slug": "chambers",
+  "position": 14,
+  "title": "Chamber Abnormalities",
+  "short": "Compare LVH, RVH, LAE, and RAE ECG patterns",
+  "icon": "heart",
+  "tone": "teal",
+  "content": {
+    "intro": "These lead pairs show what to look for on an **adult 12-lead ECG**. “LAH” and “RAH” are sometimes used, but ECG interpretation usually calls these **atrial enlargement or abnormality**. ECG findings suggest a pattern; imaging assesses actual chamber size and mass.",
+    "cards": [
+      {
+        "id": "lvh",
+        "title": "Left ventricular hypertrophy (LVH)",
+        "summary": "Look for deep right-precordial S waves and tall left-precordial R waves.",
+        "leads": [
+          {
+            "name": "V1",
+            "note": "Deep S wave ≈ 18 mm",
+            "r": 2,
+            "s": 18,
+            "t": 2,
+            "p": "normal"
+          },
+          {
+            "name": "V5",
+            "note": "Tall R wave ≈ 22 mm; inverted T (strain pattern)",
+            "r": 22,
+            "s": 2,
+            "t": -3,
+            "p": "normal"
+          }
+        ],
+        "rule": "S in V1 (18 mm) + R in V5 (22 mm) = 40 mm → meets the Sokolow–Lyon voltage criterion (≥ 35 mm).",
+        "clue": "Measure the S depth in V1 and the taller R in V5 or V6; add their millimeters.",
+        "clinical": "Often seen with long-standing hypertension or aortic valve disease. Voltage can be high without anatomical LVH (especially in young, thin adults), so assess the full ECG and consider imaging."
+      },
+      {
+        "id": "rvh",
+        "title": "Right ventricular hypertrophy (RVH)",
+        "summary": "Compare the right and left chest leads rather than judging V1 alone.",
+        "leads": [
+          {
+            "name": "V1",
+            "note": "Dominant R wave: R 12 mm, S 3 mm; inverted T",
+            "r": 12,
+            "s": 3,
+            "t": -2,
+            "p": "normal"
+          },
+          {
+            "name": "V6",
+            "note": "Persistent deep S: R 4 mm, S 9 mm",
+            "r": 4,
+            "s": 9,
+            "t": 2,
+            "p": "normal"
+          }
+        ],
+        "rule": "V1 R > S and V6 S > R suggest rightward ventricular forces; right-axis deviation adds support.",
+        "clue": "Check V1, V6, frontal QRS axis, QRS width, and lead placement together.",
+        "clinical": "Consider pulmonary hypertension, chronic lung disease, or congenital heart disease in context. ECG has limited sensitivity for RVH; RBBB and posterior MI can mimic aspects of this pattern."
+      },
+      {
+        "id": "lae",
+        "title": "Left atrial enlargement (LAE / “LAH”)",
+        "summary": "Focus on a broad P wave, not QRS voltage.",
+        "leads": [
+          {
+            "name": "II",
+            "note": "Broad, notched P wave ≈ 0.13 s",
+            "r": 6,
+            "s": 2,
+            "t": 2.5,
+            "p": "laeII"
+          },
+          {
+            "name": "V1",
+            "note": "Biphasic P with broad, deep terminal negative part",
+            "r": 6,
+            "s": 2,
+            "t": 2.5,
+            "p": "laeV1"
+          }
+        ],
+        "rule": "Lead II: broad/notched P ≥ 0.12 s. V1: terminal negative P about ≥ 1 mm deep and ≥ 0.04 s wide.",
+        "clue": "Measure P-wave duration in II, then inspect the late negative P component in V1.",
+        "clinical": "May accompany mitral valve disease, hypertension, or LV diastolic dysfunction. The ECG suggests atrial abnormality; it does not prove anatomical enlargement."
+      },
+      {
+        "id": "rae",
+        "title": "Right atrial enlargement (RAE / “RAH”)",
+        "summary": "Focus on P-wave height in the inferior leads.",
+        "leads": [
+          {
+            "name": "II",
+            "note": "Tall, peaked P wave ≈ 3 mm",
+            "r": 6,
+            "s": 2,
+            "t": 2.5,
+            "p": "raeII"
+          },
+          {
+            "name": "V1",
+            "note": "Prominent initial positive P component",
+            "r": 6,
+            "s": 2,
+            "t": 2.5,
+            "p": "raeV1"
+          }
+        ],
+        "rule": "A peaked P wave in lead II above about 2.5 mm supports right atrial abnormality; V1 can show a prominent initial positive part.",
+        "clue": "Measure P height above baseline in II; check III, aVF, and the early P component in V1.",
+        "clinical": "May accompany pulmonary hypertension, tricuspid disease, or chronic lung disease. Confirm the clinical context and assess chamber size with imaging."
+      }
+    ],
+    "labels": {
+      "clue": "How to read it",
+      "clinical": "Clinical context"
+    },
+    "recap": {
+      "title": "Key points",
+      "points": [
+        "LVH (Sokolow–Lyon): S in V1 + R in V5 or V6 of 35 mm or more.",
+        "RVH: R > S in V1 and S > R in V6, often with right axis deviation.",
+        "LAE: broad, notched P (0.12 s or more) in II and a deep negative end to the P in V1.",
+        "RAE: a peaked P wave taller than about 2.5 mm in II."
+      ]
+    }
+  }
+}

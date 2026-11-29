@@ -23,7 +23,8 @@ class LaunchFlags {
   // dead_code warnings and buries the real ones. These are decided at startup
   // instead, which costs nothing and keeps `flutter analyze` honest.
   static final bool osce = false;
-  static final bool ecg = false;
+  // Hidden for release. A test build can show it with --dart-define=SHOW_ECG=true.
+  static final bool ecg = const bool.fromEnvironment('SHOW_ECG');
   static final bool auscultation = false;
   static final bool drugs = false;
   static final bool myNotes = false;

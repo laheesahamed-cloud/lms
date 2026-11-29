@@ -1,0 +1,146 @@
+{
+  "schema": 1,
+  "slug": "leadplacement",
+  "position": 2,
+  "title": "Lead Placement",
+  "short": "Chest leads, limb electrodes, lead groups, and placement mistakes",
+  "icon": "target",
+  "tone": "teal",
+  "content": {
+    "callout": "**Key idea:** the 12 leads are views of electrical activity, not 12 separate stickers. The limb electrodes create I, II, III, aVR, aVL, and aVF; the six chest electrodes create V1–V6.",
+    "images": [
+      "chest",
+      "limb"
+    ],
+    "chestTable": {
+      "title": "Chest leads V1–V6: exact placement",
+      "head": [
+        "Lead",
+        "Placement",
+        "Why it matters"
+      ],
+      "rows": [
+        [
+          "V1",
+          "4th intercostal space at the right sternal border",
+          "Septal / right ventricular view; common error is placing it too high."
+        ],
+        [
+          "V2",
+          "4th intercostal space at the left sternal border",
+          "Septal / anterior transition; pair it with V1 after counting ribs carefully."
+        ],
+        [
+          "V3",
+          "Midway between V2 and V4",
+          "Anterior transition lead; place after V4 so the midpoint is accurate."
+        ],
+        [
+          "V4",
+          "5th intercostal space at the left midclavicular line",
+          "Anterior/apical view; this is the anchor for V5 and V6 level."
+        ],
+        [
+          "V5",
+          "Same horizontal level as V4 at the left anterior axillary line",
+          "Lateral view; do not let it drift downward along the ribs."
+        ],
+        [
+          "V6",
+          "Same horizontal level as V4 at the left midaxillary line",
+          "Lateral view; should be level with V4 and V5, not lower."
+        ]
+      ]
+    },
+    "limbTable": {
+      "title": "Limb electrodes: placement and role",
+      "head": [
+        "Electrode",
+        "Placement",
+        "Role"
+      ],
+      "rows": [
+        [
+          "RA",
+          "Right arm or right wrist / proximal right limb",
+          "Negative pole for leads I and II; positive pole for aVR."
+        ],
+        [
+          "LA",
+          "Left arm or left wrist / proximal left limb",
+          "Positive pole for leads I and aVL; negative pole for lead III."
+        ],
+        [
+          "RL",
+          "Right leg / lower right limb",
+          "Ground electrode; helps reduce electrical noise."
+        ],
+        [
+          "LL",
+          "Left leg / lower left limb",
+          "Positive pole for leads II, III and aVF; important for the inferior leads."
+        ]
+      ]
+    },
+    "groupsTable": {
+      "title": "Lead groups and what they view",
+      "head": [
+        "Region",
+        "Leads",
+        "Clinical meaning"
+      ],
+      "rows": [
+        [
+          "Inferior",
+          "II, III, aVF",
+          "Looks at the inferior wall."
+        ],
+        [
+          "Lateral",
+          "I, aVL, V5, V6",
+          "Looks at the lateral left ventricle."
+        ],
+        [
+          "Septal",
+          "V1, V2",
+          "Looks across the septal/right ventricular region."
+        ],
+        [
+          "Anterior",
+          "V3, V4",
+          "Looks at the anterior wall."
+        ]
+      ]
+    },
+    "mistakes": {
+      "title": "Common placement mistakes",
+      "items": [
+        [
+          "V1 and V2 placed too high",
+          "This can mimic anterior T-wave inversion or poor R-wave progression."
+        ],
+        [
+          "V5 and V6 slide downward",
+          "Keep them horizontal with V4 at the anterior and midaxillary lines."
+        ],
+        [
+          "Limb leads reversed",
+          "Right-arm/left-arm reversal can invert lead I and confuse axis interpretation."
+        ],
+        [
+          "Poor skin contact",
+          "Dry skin, hair, sweat, or loose stickers add artifact and baseline noise."
+        ]
+      ]
+    },
+    "recap": {
+      "title": "Key points",
+      "points": [
+        "V1 and V2: 4th intercostal space, right and left of the sternum.",
+        "V4: 5th intercostal space, midclavicular line; V3 sits midway between V2 and V4.",
+        "V5 and V6 stay level with V4 (anterior and midaxillary lines).",
+        "RL is the ground; LL is the positive pole for II, III and aVF."
+      ]
+    }
+  }
+}

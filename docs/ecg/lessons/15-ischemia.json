@@ -1,0 +1,428 @@
+{
+  "schema": 1,
+  "slug": "ischemia",
+  "position": 15,
+  "title": "STEMI & Ischemia",
+  "short": "Connect ST changes to lead territories",
+  "icon": "target",
+  "tone": "orange",
+  "content": {
+    "territories": [
+      {
+        "id": "inferior",
+        "name": "Inferior",
+        "leads": "II, III, aVF",
+        "strips": [
+          "II",
+          "III",
+          "aVF"
+        ],
+        "vessel": "Often RCA; sometimes LCx",
+        "color": "#ed5a72",
+        "st": 0.36,
+        "desc": "Look for ST changes in II, III, and aVF. Reciprocal changes may appear in I and aVL; anatomy and coronary dominance vary."
+      },
+      {
+        "id": "anterior",
+        "name": "Anterior",
+        "leads": "V1–V4",
+        "strips": [
+          "V2",
+          "V3",
+          "V4"
+        ],
+        "vessel": "Often LAD",
+        "color": "#2e8aef",
+        "st": 0.43,
+        "desc": "Anterior changes typically appear in the precordial leads, often V1–V4. The involved lead distribution can be wider."
+      },
+      {
+        "id": "lateral",
+        "name": "Lateral",
+        "leads": "I, aVL, V5–V6",
+        "strips": [
+          "I",
+          "aVL",
+          "V5"
+        ],
+        "vessel": "Often LCx or diagonal branch",
+        "color": "#11ad9f",
+        "st": 0.31,
+        "desc": "Lateral changes may be seen in I, aVL, V5, and V6. Lead distribution alone cannot definitively determine the culprit artery."
+      }
+    ],
+    "explore": {
+      "panelTitle": "Explore lead territories",
+      "stripTitle": "Simulated {name} ST elevation",
+      "chip": "Concept illustration",
+      "caption": [
+        "Illustrative ST patterns, not validated diagnostic examples",
+        "25 mm/s"
+      ]
+    },
+    "anatomy": {
+      "panelTitle": "Connect anatomy and electrodes",
+      "leadsLabel": "leads:",
+      "vesselLabel": "Typical association:"
+    },
+    "beyond": {
+      "panelTitle": "Beyond ST elevation",
+      "cards": [
+        {
+          "title": "Horizontal ST depression",
+          "summary": "The ST segment sits below the baseline in this illustrative lead. Assess the amount, shape, and distribution in a real 12-lead ECG.",
+          "leads": [
+            [
+              "V5",
+              "stdepression",
+              "Horizontal depression after the QRS"
+            ]
+          ],
+          "clue": "Compare the ST level with the PR or TP baseline, then check neighboring leads and previous ECGs.",
+          "context": "ST depression may occur with ischemia, but can also have other causes; it does not by itself diagnose NSTEMI."
+        },
+        {
+          "title": "T-wave inversion",
+          "summary": "The T wave points below baseline here. New, deep, or symmetric inversion in a relevant lead pattern may raise concern.",
+          "leads": [
+            [
+              "V3",
+              "tinversion",
+              "Inverted T wave after the ST segment"
+            ]
+          ],
+          "clue": "Identify the T wave after the QRS and compare its direction with the expected pattern for that lead.",
+          "context": "T inversion is not specific for ischemia. Lead distribution, symptoms, serial changes, and other findings are important."
+        },
+        {
+          "title": "Posterior involvement clue",
+          "summary": "ST depression in anterior leads V1–V3 can be a reciprocal clue; posterior leads V7–V9 can show ST elevation.",
+          "leads": [
+            [
+              "V2",
+              "posteriorv2",
+              "Anterior ST depression; tall R may be seen"
+            ],
+            [
+              "V8",
+              "posteriorv8",
+              "Posterior lead may show ST elevation"
+            ]
+          ],
+          "clue": "If the clinical picture fits, record posterior leads and evaluate the complete ECG, rather than labeling V2 depression alone as posterior MI.",
+          "context": "Posterior leads, symptoms, serial ECGs, and troponin help determine whether an acute coronary syndrome is present."
+        }
+      ]
+    },
+    "warn": "ST elevation alone is not sufficient to diagnose STEMI. Thresholds, morphology, contiguous leads, reciprocal changes, symptoms, serial ECGs, and clinical context matter.",
+    "aside": {
+      "title": "See the patterns",
+      "points": [
+        [
+          "Inferior",
+          "II, III, aVF"
+        ],
+        [
+          "Anterior",
+          "V1–V4 (often)"
+        ],
+        [
+          "Lateral",
+          "I, aVL, V5–V6"
+        ]
+      ],
+      "info": "Territory–artery relationships are common associations, not guaranteed localizations. This lesson is for learning lead patterns."
+    },
+    "recap": {
+      "title": "Key points",
+      "points": [
+        "Inferior: II, III, aVF (often RCA).",
+        "Anterior: V1–V4 (often LAD).",
+        "Lateral: I, aVL, V5–V6 (often LCx or a diagonal branch).",
+        "ST elevation needs contiguous leads, the right thresholds and the clinical picture.",
+        "V2–V3 thresholds: 2 mm (men ≥ 40), 2.5 mm (men < 40), 1.5 mm (women); other leads 1 mm."
+      ]
+    },
+    "extraSteps": [
+      {
+        "label": "Thresholds",
+        "heading": "STEMI thresholds",
+        "blocks": [
+          {
+            "type": "text",
+            "text": "New ST elevation at the J point in **2 or more contiguous leads**, at least:"
+          },
+          {
+            "type": "table",
+            "head": [
+              "Leads",
+              "Men ≥ 40",
+              "Men < 40",
+              "Women"
+            ],
+            "rows": [
+              [
+                "V2–V3",
+                "2 mm",
+                "2.5 mm",
+                "1.5 mm"
+              ],
+              [
+                "All other leads",
+                "1 mm",
+                "1 mm",
+                "1 mm"
+              ]
+            ]
+          },
+          {
+            "type": "lead",
+            "lead": "V2",
+            "note": "ST elevation measured at the J point",
+            "pattern": {
+              "seconds": 3,
+              "rhythm": {
+                "type": "regular",
+                "bpm": 72,
+                "start": 0.3
+              },
+              "morph": {
+                "st": 2.0,
+                "t": 3.2
+              }
+            },
+            "ruler": {
+              "beat": 1
+            }
+          },
+          {
+            "type": "callout",
+            "text": "Measure from the baseline (the PR or TP segment) to the J point, in millimetres (1 small box = 1 mm at 10 mm/mV).",
+            "tone": "blue"
+          }
+        ]
+      },
+      {
+        "label": "Evolution",
+        "heading": "How an infarct evolves",
+        "blocks": [
+          {
+            "type": "leads",
+            "items": [
+              {
+                "type": "lead",
+                "lead": "V3",
+                "note": "Tall, broad T waves",
+                "pattern": {
+                  "seconds": 3,
+                  "rhythm": {
+                    "type": "regular",
+                    "bpm": 72,
+                    "start": 0.3
+                  },
+                  "morph": {
+                    "t": 5.5,
+                    "tWidth": 0.085
+                  }
+                },
+                "title": "Minutes: hyperacute T waves"
+              },
+              {
+                "type": "lead",
+                "lead": "V3",
+                "note": "ST elevation",
+                "pattern": {
+                  "seconds": 3,
+                  "rhythm": {
+                    "type": "regular",
+                    "bpm": 72,
+                    "start": 0.3
+                  },
+                  "morph": {
+                    "st": 3,
+                    "t": 3.5
+                  }
+                },
+                "title": "Hours: ST elevation"
+              },
+              {
+                "type": "lead",
+                "lead": "V3",
+                "note": "Q waves develop, ST returns towards baseline",
+                "pattern": {
+                  "seconds": 3,
+                  "rhythm": {
+                    "type": "regular",
+                    "bpm": 72,
+                    "start": 0.3
+                  },
+                  "morph": {
+                    "q": 4,
+                    "r": 2.5,
+                    "s": 1,
+                    "st": 1.2,
+                    "t": 1
+                  }
+                },
+                "title": "Hours to days: Q waves"
+              },
+              {
+                "type": "lead",
+                "lead": "V3",
+                "note": "T waves invert; Q waves may persist",
+                "pattern": {
+                  "seconds": 3,
+                  "rhythm": {
+                    "type": "regular",
+                    "bpm": 72,
+                    "start": 0.3
+                  },
+                  "morph": {
+                    "q": 4,
+                    "r": 3,
+                    "s": 1,
+                    "st": 0,
+                    "t": -2.5
+                  }
+                },
+                "title": "Days to weeks: T inversion"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "RV infarct",
+        "heading": "Right ventricular infarction",
+        "blocks": [
+          {
+            "type": "leads",
+            "items": [
+              {
+                "type": "lead",
+                "lead": "II",
+                "note": "Inferior ST elevation",
+                "pattern": {
+                  "seconds": 3,
+                  "rhythm": {
+                    "type": "regular",
+                    "bpm": 72,
+                    "start": 0.3
+                  },
+                  "morph": {
+                    "st": 2.2,
+                    "t": 3
+                  }
+                }
+              },
+              {
+                "type": "lead",
+                "lead": "V4R",
+                "note": "Right-sided lead: ST elevation",
+                "pattern": {
+                  "seconds": 3,
+                  "rhythm": {
+                    "type": "regular",
+                    "bpm": 72,
+                    "start": 0.3
+                  },
+                  "morph": {
+                    "q": 0,
+                    "r": 3,
+                    "s": 6,
+                    "st": 1.5,
+                    "t": 2
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "type": "facts",
+            "rows": [
+              [
+                "When",
+                "Record right-sided leads in every inferior STEMI."
+              ],
+              [
+                "ECG clue",
+                "ST elevation of 1 mm or more in V4R suggests right ventricular involvement."
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "label": "With LBBB",
+        "heading": "Ischaemia with LBBB",
+        "blocks": [
+          {
+            "type": "leads",
+            "items": [
+              {
+                "type": "lead",
+                "lead": "V1",
+                "note": "LBBB with concordant ST depression",
+                "pattern": {
+                  "seconds": 3,
+                  "rhythm": {
+                    "type": "regular",
+                    "bpm": 70,
+                    "start": 0.3
+                  },
+                  "morph": {
+                    "q": 0,
+                    "r": 1,
+                    "s": 12,
+                    "qrsDur": 0.14,
+                    "st": -1.5,
+                    "t": -1
+                  }
+                }
+              },
+              {
+                "type": "lead",
+                "lead": "V6",
+                "note": "LBBB with concordant ST elevation",
+                "pattern": {
+                  "seconds": 3,
+                  "rhythm": {
+                    "type": "regular",
+                    "bpm": 70,
+                    "start": 0.3
+                  },
+                  "morph": {
+                    "q": 0,
+                    "r": 10,
+                    "s": 0,
+                    "qrsDur": 0.14,
+                    "st": 1.5,
+                    "t": 2
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "type": "facts",
+            "rows": [
+              [
+                "Sgarbossa",
+                "Concordant ST elevation of 1 mm or more in any lead, or concordant ST depression of 1 mm or more in V1–V3, strongly suggests acute MI despite LBBB."
+              ],
+              [
+                "Also",
+                "Very discordant ST elevation (5 mm or more, or more than a quarter of the S-wave depth) raises concern."
+              ]
+            ]
+          },
+          {
+            "type": "callout",
+            "text": "In LBBB the ST–T normally goes the opposite way to the QRS. ST going the SAME way (concordant) is the warning sign.",
+            "tone": "blue"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -21,7 +21,7 @@ import { rebuildAdminCountersOn } from '../../common/utils/admin-counters';
 // CHANGE THIS VALUE whenever a step is added to or changed in
 // ensureCriticalTables(), or the new step will never run on a database that
 // already recorded the old value.
-export const CRITICAL_SCHEMA_VERSION = '2026-11-20.2';
+export const CRITICAL_SCHEMA_VERSION = '2026-11-29.1';
 
 export const PAYER_EMAIL_TABLES = [
   'user_subscriptions',
@@ -1125,6 +1125,40 @@ export class SchemaSyncService implements OnModuleInit {
         await this.ensureIndex(conn, 'subtopics', 'idx_subtopics_updated_scope', 'updated_at, topic_id');
         await this.ensureIndex(conn, 'quizzes', 'idx_quizzes_updated_scope', 'updated_at, topic_id, course_id');
         await this.ensureIndex(conn, 'topics', 'idx_topics_updated_scope', 'updated_at, course_id');
+      });
+      // ECG Learn (docs/ecg/ECG_LEARN_PLAN.md, 2026-11-24): the 14 interactive
+      // lessons. One row per lesson; doc_json holds its text and strip
+      // settings (the drawing is app code). Images are slot-keyed binaries,
+      // served through a signed URL. Students read them from server memory
+      // (one build per content version), never per request.
+      await step('ecg learn tables', async () => {
+        await conn.query(`
+          CREATE TABLE IF NOT EXISTS ecg_learn_lessons (
+            id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+            slug VARCHAR(40) NOT NULL,
+            position INT NOT NULL DEFAULT 0,
+            is_active TINYINT(1) NOT NULL DEFAULT 1,
+            title VARCHAR(120) NOT NULL,
+            short_text VARCHAR(255) NOT NULL DEFAULT '',
+            icon VARCHAR(30) NOT NULL DEFAULT 'pulse',
+            tone VARCHAR(20) NOT NULL DEFAULT 'blue',
+            doc_json LONGTEXT NOT NULL,
+            updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+            UNIQUE KEY uq_ecg_learn_slug (slug)
+          ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`);
+        await conn.query(`
+          CREATE TABLE IF NOT EXISTS ecg_learn_images (
+            slot VARCHAR(40) NOT NULL PRIMARY KEY,
+            mime VARCHAR(40) NOT NULL,
+            data LONGBLOB NOT NULL,
+            byte_size INT UNSIGNED NOT NULL DEFAULT 0,
+            updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+          ) ENGINE=InnoDB`);
+        // 2026-11-29: media served from uploads/ecg; the row keeps the file name.
+        const [fp] = await conn.query<any[]>(
+          `SELECT 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'ecg_learn_images' AND COLUMN_NAME = 'file_path'`,
+        );
+        if (!fp.length) await conn.query('ALTER TABLE ecg_learn_images ADD COLUMN file_path VARCHAR(255) NULL');
       });
       if (failed === 0) {
         await step('record critical_schema_version', () => conn.execute(

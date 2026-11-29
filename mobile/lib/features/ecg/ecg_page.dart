@@ -95,6 +95,15 @@ class _EcgPageState extends ConsumerState<EcgPage> {
             ...[
               _ExploreHero(loading: _opening, onTap: _openRandomTopic),
               const SizedBox(height: AppSpace.x3),
+              // ECG Learn (docs/ecg/ECG_LEARN_PLAN.md): the interactive lessons.
+              _HubTile(
+                icon: Icons.touch_app_outlined,
+                title: 'Interactive Lessons',
+                subtitle: 'Touch, measure and compare ECG strips',
+                accent: DashAccents.cyan,
+                onTap: () => context.push('/app/ecg/learn'),
+              ),
+              const SizedBox(height: AppSpace.x3),
               IntrinsicHeight(
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.stretch,

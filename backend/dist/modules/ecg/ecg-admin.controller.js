@@ -16,10 +16,21 @@ exports.EcgAdminController = void 0;
 const common_1 = require("@nestjs/common");
 const auth_service_1 = require("../auth/auth.service");
 const ecg_service_1 = require("./ecg.service");
+const ecg_learn_service_1 = require("./ecg-learn.service");
 let EcgAdminController = class EcgAdminController {
-    constructor(svc, authService) {
+    constructor(svc, authService, learn) {
         this.svc = svc;
         this.authService = authService;
+        this.learn = learn;
+    }
+    baseUrl(req) {
+        const host = req.get('host');
+        if (host) {
+            const proto = req.headers['x-forwarded-proto'] || req.protocol || 'http';
+            return `${proto}://${host}`;
+        }
+        return String(process.env.API_PUBLIC_URL || process.env.APP_PUBLIC_URL || '')
+            .trim().replace(/\/api\/?$/, '').replace(/\/+$/, '');
     }
     async requireAdmin(auth) {
         return this.authService.requireAdmin(auth);
@@ -59,10 +70,10 @@ let EcgAdminController = class EcgAdminController {
         await this.svc.deleteTopic(id);
         return { ok: true };
     }
-    async listCards(id, auth) {
+    async listCards(req, id, auth) {
         await this.requireAdmin(auth);
         const cards = await this.svc.listCards(id);
-        return { cards };
+        return { cards: await this.learn.resolveCardMedia(this.baseUrl(req), cards) };
     }
     async createCard(body, auth) {
         await this.requireAdmin(auth);
@@ -77,9 +88,12 @@ let EcgAdminController = class EcgAdminController {
         await this.svc.reorderCards(body?.ids || []);
         return { ok: true };
     }
-    async getCard(id, auth) {
+    async getCard(req, id, auth) {
         await this.requireAdmin(auth);
-        return this.svc.getCard(id);
+        const card = await this.svc.getCard(id);
+        if (!card)
+            return card;
+        return (await this.learn.resolveCardMedia(this.baseUrl(req), [card]))[0];
     }
     async updateCard(id, body, auth) {
         await this.requireAdmin(auth);
@@ -196,10 +210,11 @@ __decorate([
 ], EcgAdminController.prototype, "deleteTopic", null);
 __decorate([
     (0, common_1.Get)('topics/:id/cards'),
-    __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),
-    __param(1, (0, common_1.Headers)('authorization')),
+    __param(0, (0, common_1.Req)()),
+    __param(1, (0, common_1.Param)('id', common_1.ParseIntPipe)),
+    __param(2, (0, common_1.Headers)('authorization')),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Number, String]),
+    __metadata("design:paramtypes", [Object, Number, String]),
     __metadata("design:returntype", Promise)
 ], EcgAdminController.prototype, "listCards", null);
 __decorate([
@@ -220,10 +235,11 @@ __decorate([
 ], EcgAdminController.prototype, "reorderCards", null);
 __decorate([
     (0, common_1.Get)('cards/:id'),
-    __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),
-    __param(1, (0, common_1.Headers)('authorization')),
+    __param(0, (0, common_1.Req)()),
+    __param(1, (0, common_1.Param)('id', common_1.ParseIntPipe)),
+    __param(2, (0, common_1.Headers)('authorization')),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Number, String]),
+    __metadata("design:paramtypes", [Object, Number, String]),
     __metadata("design:returntype", Promise)
 ], EcgAdminController.prototype, "getCard", null);
 __decorate([
@@ -302,6 +318,7 @@ __decorate([
 exports.EcgAdminController = EcgAdminController = __decorate([
     (0, common_1.Controller)('admin/ecg'),
     __metadata("design:paramtypes", [ecg_service_1.EcgService,
-        auth_service_1.AuthService])
+        auth_service_1.AuthService,
+        ecg_learn_service_1.EcgLearnService])
 ], EcgAdminController);
 //# sourceMappingURL=ecg-admin.controller.js.map

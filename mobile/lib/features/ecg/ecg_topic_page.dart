@@ -6,6 +6,8 @@ import '../../theme/tokens.dart';
 import '../../widgets/glass_card.dart';
 import '../../widgets/content_image.dart';
 import 'ecg_repository.dart';
+import 'learn/lessons/lesson_kit.dart' show J;
+import 'learn/lessons/real_ecg.dart';
 
 /// Topic detail — the topic's ECG image + explanation cards.
 class EcgTopicPage extends ConsumerWidget {
@@ -33,31 +35,27 @@ class EcgTopicPage extends ConsumerWidget {
 
                 const SizedBox(height: 14),
 
-                async.when(
-                  loading: () => _CardSkeleton(c: c),
-                  error: (e, _) => _ErrorBox(
-                    c: c, onRetry: () => ref.refresh(ecgTopicProvider(topicId)),
-                  ),
+                // Cards are list items of their own, so each real ECG loads
+                // only when it scrolls into view.
+                ...async.when(
+                  loading: () => [_CardSkeleton(c: c)],
+                  error: (e, _) => [
+                    _ErrorBox(c: c, onRetry: () => ref.refresh(ecgTopicProvider(topicId))),
+                  ],
                   data: (detail) {
                     if (detail.topic == null) {
-                      return _EmptyBox(c: c, text: 'This topic is unavailable.');
+                      return [_EmptyBox(c: c, text: 'This topic is unavailable.')];
                     }
                     if (detail.cards.isEmpty) {
-                      return _EmptyBox(c: c, text: 'No ECGs in this topic yet.');
+                      return [_EmptyBox(c: c, text: 'No ECGs in this topic yet.')];
                     }
-                    return Column(
-                      children: [
-                        for (var i = 0; i < detail.cards.length; i++) ...[
-                          _CardView(
-                            index: i,
-                            card: detail.cards[i],
-                            c: c,
-                            landscape: isLandscape,
-                          ),
-                          const SizedBox(height: AppSpace.x4),
-                        ],
-                      ],
-                    );
+                    return [
+                      for (var i = 0; i < detail.cards.length; i++)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: AppSpace.x4),
+                          child: _CardView(index: i, card: detail.cards[i], c: c, landscape: isLandscape),
+                        ),
+                    ];
                   },
                 ),
               ],
@@ -157,17 +155,47 @@ class _CardView extends StatelessWidget {
             child: ContentImage(card.imageUrl, fit: BoxFit.contain, borderRadius: 8),
           );
 
+    // One source line under a picture card (real ECG cards show it under the viewer).
+    final sourceLine = card.sourceCredit.isEmpty || card.imageUrl.isEmpty
+        ? const SizedBox.shrink()
+        : Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Text(card.sourceCredit,
+                style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: c.inkSoft)),
+          );
+
     final explanation = card.explanation.isEmpty
         ? const SizedBox.shrink()
         : Text(card.explanation,
             style: TextStyle(fontSize: 14.5, height: 1.6, color: c.inkSoft));
+
+    // A real ECG card: the interactive viewer (Limb / Chest / Rhythm, gain),
+    // full width, then its points. The picture is only for older apps.
+    if (card.hasRealEcg) {
+      final slot = '${card.realEcg!['slot']}';
+      return GlassCard(
+        padding: const EdgeInsets.all(AppSpace.x4),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            head,
+            const SizedBox(height: AppSpace.x3),
+            LessonMedia(
+              urls: {slot: card.realEcgUrl},
+              child: RealEcg(J({...card.realEcg!, if (card.sourceCredit.isNotEmpty) 'source': card.sourceCredit})),
+            ),
+            if (card.explanation.isNotEmpty) ...[const SizedBox(height: AppSpace.x3), explanation],
+          ],
+        ),
+      );
+    }
 
     // Landscape & wide → image left, explanation right; portrait → stacked.
     final body = landscape
         ? Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(flex: 5, child: image),
+              Expanded(flex: 5, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [image, sourceLine])),
               const SizedBox(width: AppSpace.x4),
               Expanded(flex: 4, child: explanation),
             ],
@@ -176,6 +204,7 @@ class _CardView extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               image,
+              sourceLine,
               if (card.imageUrl.isNotEmpty && card.explanation.isNotEmpty)
                 const SizedBox(height: AppSpace.x3),
               explanation,

@@ -1,0 +1,204 @@
+{
+  "schema": 1,
+  "slug": "atrial",
+  "position": 7,
+  "title": "Atrial Rhythms",
+  "short": "Compare AF, atrial flutter, and regular SVT",
+  "icon": "pulse",
+  "tone": "purple",
+  "content": {
+    "af": {
+      "panelTitle": "Atrial fibrillation",
+      "strip": {
+        "rhythm": "af",
+        "bpm": 85,
+        "seconds": 6
+      },
+      "modes": [
+        [
+          "observe",
+          "Observe"
+        ],
+        [
+          "highlight",
+          "Highlight R–R"
+        ],
+        [
+          "explain",
+          "Explain"
+        ]
+      ],
+      "text": {
+        "highlight": "Each highlighted R–R interval has a different duration; the pattern is irregularly irregular.",
+        "explain": "In atrial fibrillation, coordinated P waves are absent. Atrial electrical activity is disorganized, while the ventricular response is often irregular."
+      }
+    },
+    "features": {
+      "title": "AF features worth noticing",
+      "items": [
+        [
+          "No distinct sinus P waves",
+          "Instead of repeating organized P waves, the baseline may have fibrillatory activity."
+        ],
+        [
+          "Irregularly irregular R–R intervals",
+          "No consistent repeating beat-to-beat spacing."
+        ],
+        [
+          "Variable ventricular response",
+          "The mean rate may be fast, normal, or slow."
+        ]
+      ]
+    },
+    "note": "The image is a **simulated** AF-like strip. Genuine rhythm diagnosis requires a sufficiently clear clinical ECG and appropriate assessment.",
+    "cards": [
+      {
+        "title": "Atrial flutter · 2:1 conduction",
+        "summary": "Organized atrial flutter waves repeat about every 0.20 seconds (about 300/min). Every second wave conducts, giving a regular ventricular rate near 150 bpm.",
+        "leads": [
+          [
+            "II",
+            "flutter",
+            "Sawtooth flutter waves between narrow QRS complexes"
+          ]
+        ],
+        "clue": "Look between the QRS complexes for repeating flutter waves. A regular rate near 150 bpm is a clue to 2:1 flutter, not proof of it.",
+        "context": "The number of flutter waves conducted to the ventricles can vary; the ventricular rhythm is not always regular."
+      },
+      {
+        "title": "Regular narrow-complex SVT",
+        "summary": "A rapid, regular narrow-QRS rhythm is typical of many supraventricular tachycardias. The precise mechanism is not established by this teaching strip.",
+        "leads": [
+          [
+            "II",
+            "svt",
+            "Regular QRS complexes; P waves may be hidden or retrograde"
+          ]
+        ],
+        "clue": "Compare the even R–R spacing with AF. Look for atrial activity before or just after each QRS.",
+        "context": "AVNRT is a common cause, but other SVTs can look similar. Interpret a real 12-lead ECG and the clinical history."
+      }
+    ],
+    "aside": {
+      "title": "Why the rhythm looks different",
+      "paras": [
+        "Chaotic atrial activation does not create a single consistent sinus P wave. Variable AV conduction leads to irregular ventricular intervals.",
+        "Compare with normal sinus rhythm, where P–QRS sequences and R–R intervals are typically more regular."
+      ],
+      "button": {
+        "label": "Review normal sinus",
+        "open": "normal"
+      }
+    },
+    "recap": {
+      "title": "Key points",
+      "points": [
+        "AF: no organised P waves and irregularly irregular R–R intervals.",
+        "Atrial flutter 2:1: sawtooth waves about 300/min with a regular ventricular rate near 150.",
+        "Regular narrow-complex SVT: even R–R spacing; P waves hidden or just after the QRS.",
+        "Junctional rhythm: narrow QRS at about 40–60 bpm with absent or inverted P waves near the QRS."
+      ]
+    },
+    "extraSteps": [
+      {
+        "label": "Ectopic",
+        "heading": "Atrial ectopic beat",
+        "blocks": [
+          {
+            "type": "lead",
+            "lead": "II",
+            "note": "Beat 4 comes early with a differently shaped P wave",
+            "pattern": {
+              "seconds": 5,
+              "rhythm": {
+                "type": "beats",
+                "times": [
+                  0.4,
+                  1.25,
+                  2.1,
+                  2.62,
+                  3.55,
+                  4.4
+                ],
+                "morphIndex": [
+                  0,
+                  0,
+                  0,
+                  1,
+                  0,
+                  0
+                ]
+              },
+              "morph": {},
+              "morphs": [
+                {
+                  "p": 0.8,
+                  "pDur": 0.06,
+                  "pr": 0.14,
+                  "pShape": "inverted"
+                }
+              ]
+            }
+          },
+          {
+            "type": "facts",
+            "rows": [
+              [
+                "ECG clue",
+                "An early P wave of a different shape, usually followed by a normal narrow QRS."
+              ],
+              [
+                "After it",
+                "A short pause that is usually not fully compensatory."
+              ],
+              [
+                "Meaning",
+                "Common and often harmless; frequent ectopics can trigger AF or SVT."
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Junctional",
+        "heading": "Junctional rhythm",
+        "blocks": [
+          {
+            "type": "lead",
+            "lead": "II",
+            "note": "Narrow QRS, about 50 bpm, inverted P just after each QRS",
+            "pattern": {
+              "seconds": 5,
+              "rhythm": {
+                "type": "regular",
+                "bpm": 50,
+                "start": 0.3
+              },
+              "morph": {
+                "pShape": "retro",
+                "p": 1.0
+              }
+            }
+          },
+          {
+            "type": "facts",
+            "rows": [
+              [
+                "ECG clue",
+                "Regular narrow QRS at about 40–60 bpm."
+              ],
+              [
+                "P waves",
+                "Absent, or inverted in lead II and close to the QRS (just before or just after)."
+              ],
+              [
+                "Why",
+                "The AV junction takes over as the pacemaker when the sinus node is slower."
+              ]
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

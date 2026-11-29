@@ -1,0 +1,377 @@
+{
+  "schema": 1,
+  "slug": "conduction",
+  "position": 11,
+  "title": "Bundle Branch Blocks",
+  "short": "Compare RBBB and LBBB in leads V1 and V6",
+  "icon": "layers",
+  "tone": "blue",
+  "content": {
+    "banner": "**AV block** affects conduction between the atria and ventricles. **Bundle branch block** delays activation within the ventricles. Compare QRS width and the shapes in V1 and V6.",
+    "cards": [
+      {
+        "title": "Right bundle branch block (RBBB)",
+        "summary": "Delayed right ventricular activation widens the QRS to at least 0.12 seconds in an adult.",
+        "leads": [
+          [
+            "V1",
+            "rbbb",
+            "Terminal R′ makes an rSR′-like shape"
+          ],
+          [
+            "V6",
+            "rbbb",
+            "Broad terminal S wave"
+          ]
+        ],
+        "clue": "Check QRS width first, then compare the terminal positive deflection in V1 with the terminal S in a lateral lead.",
+        "context": "RBBB may be incidental or accompany cardiac or pulmonary disease; the ECG and clinical setting both matter."
+      },
+      {
+        "title": "Left bundle branch block (LBBB)",
+        "summary": "Delayed left ventricular activation widens the QRS to at least 0.12 seconds in an adult.",
+        "leads": [
+          [
+            "V1",
+            "lbbb",
+            "Predominantly negative QRS"
+          ],
+          [
+            "V6",
+            "lbbb",
+            "Broad, notched positive QRS"
+          ]
+        ],
+        "clue": "Look for a broad lateral R wave and a predominantly negative V1 complex, often with ST–T changes opposite the main QRS.",
+        "context": "LBBB changes how ischemia is assessed; compare with prior ECGs and use appropriate clinical criteria."
+      }
+    ],
+    "recap": {
+      "title": "Key points",
+      "points": [
+        "Both bundle branch blocks widen the QRS to 0.12 s or more.",
+        "RBBB: rSR′ in V1 and a broad terminal S wave in V6.",
+        "LBBB: a predominantly negative QRS in V1 and a broad, notched R wave in V6.",
+        "LAFB: left axis deviation with qR in I/aVL and rS in II, III, aVF."
+      ]
+    },
+    "extraSteps": [
+      {
+        "label": "Incomplete",
+        "heading": "Incomplete RBBB",
+        "blocks": [
+          {
+            "type": "lead",
+            "lead": "V1",
+            "note": "rSR′ shape but the QRS is not wide",
+            "pattern": {
+              "seconds": 3,
+              "rhythm": {
+                "type": "regular",
+                "bpm": 70,
+                "start": 0.3
+              },
+              "morph": {
+                "q": 0,
+                "r": 2.5,
+                "s": 2.5,
+                "rPrime": 4,
+                "qrsDur": 0.105,
+                "t": -1
+              }
+            }
+          },
+          {
+            "type": "facts",
+            "rows": [
+              [
+                "ECG clue",
+                "The RBBB shape (rSR′ in V1) with a QRS of 0.10–0.12 s."
+              ],
+              [
+                "Meaning",
+                "Often a normal variant; also seen with right ventricular strain."
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "label": "LAFB",
+        "heading": "Left anterior fascicular block (LAFB)",
+        "blocks": [
+          {
+            "type": "leads",
+            "items": [
+              {
+                "type": "lead",
+                "lead": "I",
+                "note": "qR",
+                "pattern": {
+                  "seconds": 3,
+                  "rhythm": {
+                    "type": "regular",
+                    "bpm": 70,
+                    "start": 0.3
+                  },
+                  "morph": {
+                    "q": 0.8,
+                    "r": 8,
+                    "s": 0.5
+                  }
+                }
+              },
+              {
+                "type": "lead",
+                "lead": "aVL",
+                "note": "qR",
+                "pattern": {
+                  "seconds": 3,
+                  "rhythm": {
+                    "type": "regular",
+                    "bpm": 70,
+                    "start": 0.3
+                  },
+                  "morph": {
+                    "q": 0.8,
+                    "r": 8,
+                    "s": 0.5
+                  }
+                }
+              },
+              {
+                "type": "lead",
+                "lead": "II",
+                "note": "rS",
+                "pattern": {
+                  "seconds": 3,
+                  "rhythm": {
+                    "type": "regular",
+                    "bpm": 70,
+                    "start": 0.3
+                  },
+                  "morph": {
+                    "q": 0,
+                    "r": 2,
+                    "s": 7,
+                    "t": 1
+                  }
+                }
+              },
+              {
+                "type": "lead",
+                "lead": "aVF",
+                "note": "rS",
+                "pattern": {
+                  "seconds": 3,
+                  "rhythm": {
+                    "type": "regular",
+                    "bpm": 70,
+                    "start": 0.3
+                  },
+                  "morph": {
+                    "q": 0,
+                    "r": 2,
+                    "s": 7,
+                    "t": 1
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "type": "facts",
+            "rows": [
+              [
+                "ECG clue",
+                "Left axis deviation (−45° or more); qR in I and aVL; rS in II, III and aVF; QRS under 0.12 s."
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "label": "LPFB",
+        "heading": "Left posterior fascicular block (LPFB)",
+        "blocks": [
+          {
+            "type": "leads",
+            "items": [
+              {
+                "type": "lead",
+                "lead": "I",
+                "note": "rS",
+                "pattern": {
+                  "seconds": 3,
+                  "rhythm": {
+                    "type": "regular",
+                    "bpm": 70,
+                    "start": 0.3
+                  },
+                  "morph": {
+                    "q": 0,
+                    "r": 2,
+                    "s": 6,
+                    "t": 1
+                  }
+                }
+              },
+              {
+                "type": "lead",
+                "lead": "aVL",
+                "note": "rS",
+                "pattern": {
+                  "seconds": 3,
+                  "rhythm": {
+                    "type": "regular",
+                    "bpm": 70,
+                    "start": 0.3
+                  },
+                  "morph": {
+                    "q": 0,
+                    "r": 2,
+                    "s": 6,
+                    "t": 1
+                  }
+                }
+              },
+              {
+                "type": "lead",
+                "lead": "II",
+                "note": "qR",
+                "pattern": {
+                  "seconds": 3,
+                  "rhythm": {
+                    "type": "regular",
+                    "bpm": 70,
+                    "start": 0.3
+                  },
+                  "morph": {
+                    "q": 0.8,
+                    "r": 8,
+                    "s": 0.5
+                  }
+                }
+              },
+              {
+                "type": "lead",
+                "lead": "aVF",
+                "note": "qR",
+                "pattern": {
+                  "seconds": 3,
+                  "rhythm": {
+                    "type": "regular",
+                    "bpm": 70,
+                    "start": 0.3
+                  },
+                  "morph": {
+                    "q": 0.8,
+                    "r": 8,
+                    "s": 0.5
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "type": "facts",
+            "rows": [
+              [
+                "ECG clue",
+                "Right axis deviation (about +90° to +180°); rS in I and aVL; qR in II, III and aVF."
+              ],
+              [
+                "Before calling it",
+                "Other causes of right axis deviation must be excluded first (for example RVH, lateral MI)."
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Bifascicular",
+        "heading": "Bifascicular block",
+        "blocks": [
+          {
+            "type": "leads",
+            "items": [
+              {
+                "type": "lead",
+                "lead": "V1",
+                "note": "RBBB: wide rSR′",
+                "pattern": {
+                  "seconds": 3,
+                  "rhythm": {
+                    "type": "regular",
+                    "bpm": 70,
+                    "start": 0.3
+                  },
+                  "morph": {
+                    "q": 0,
+                    "r": 2.4,
+                    "s": 2.6,
+                    "rPrime": 6,
+                    "qrsDur": 0.13,
+                    "t": -2
+                  }
+                }
+              },
+              {
+                "type": "lead",
+                "lead": "I",
+                "note": "qR with a broad S (left axis)",
+                "pattern": {
+                  "seconds": 3,
+                  "rhythm": {
+                    "type": "regular",
+                    "bpm": 70,
+                    "start": 0.3
+                  },
+                  "morph": {
+                    "q": 0.8,
+                    "r": 7,
+                    "s": 2.5,
+                    "qrsDur": 0.13
+                  }
+                }
+              },
+              {
+                "type": "lead",
+                "lead": "aVF",
+                "note": "rS (left axis)",
+                "pattern": {
+                  "seconds": 3,
+                  "rhythm": {
+                    "type": "regular",
+                    "bpm": 70,
+                    "start": 0.3
+                  },
+                  "morph": {
+                    "q": 0,
+                    "r": 2,
+                    "s": 7,
+                    "qrsDur": 0.13,
+                    "t": 1
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "type": "facts",
+            "rows": [
+              [
+                "ECG clue",
+                "RBBB together with LAFB (or with LPFB)."
+              ],
+              [
+                "Meaning",
+                "Two of the three conduction pathways are blocked; watch for progression to complete heart block."
+              ]
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
