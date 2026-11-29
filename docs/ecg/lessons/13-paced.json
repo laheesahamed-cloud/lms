@@ -1,0 +1,203 @@
+{
+  "schema": 1,
+  "slug": "paced",
+  "position": 13,
+  "title": "Paced Rhythms",
+  "short": "Pacing spikes and what follows them",
+  "icon": "activity",
+  "tone": "blue",
+  "content": {
+    "steps": [
+      {
+        "label": "Atrial",
+        "heading": "Atrial pacing",
+        "blocks": [
+          {
+            "type": "lead",
+            "lead": "II",
+            "note": "A spike before each P wave",
+            "pattern": {
+              "seconds": 3,
+              "rhythm": {
+                "type": "regular",
+                "bpm": 70,
+                "start": 0.3
+              },
+              "morph": {
+                "paceA": true
+              }
+            }
+          },
+          {
+            "type": "facts",
+            "rows": [
+              [
+                "ECG clue",
+                "A sharp pacing spike, then a P wave and a normal narrow QRS."
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Ventricular",
+        "heading": "Ventricular pacing",
+        "blocks": [
+          {
+            "type": "lead",
+            "lead": "V1",
+            "note": "A spike before each wide QRS",
+            "pattern": {
+              "seconds": 3,
+              "rhythm": {
+                "type": "regular",
+                "bpm": 70,
+                "start": 0.3
+              },
+              "morph": {
+                "pShape": "none",
+                "paceV": true,
+                "q": 0,
+                "r": 1.5,
+                "s": 9,
+                "qrsDur": 0.16,
+                "st": 1,
+                "t": 3,
+                "tWidth": 0.08,
+                "qt": 0.44
+              }
+            }
+          },
+          {
+            "type": "facts",
+            "rows": [
+              [
+                "ECG clue",
+                "A spike followed by a wide QRS with an LBBB-like shape (pacing from the right ventricle)."
+              ],
+              [
+                "ST–T",
+                "Goes the opposite way to the QRS (discordant) — expected with pacing."
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Dual",
+        "heading": "Dual-chamber pacing",
+        "blocks": [
+          {
+            "type": "lead",
+            "lead": "V1",
+            "note": "Spikes before the P wave and before the QRS",
+            "pattern": {
+              "seconds": 3,
+              "rhythm": {
+                "type": "regular",
+                "bpm": 70,
+                "start": 0.3
+              },
+              "morph": {
+                "paceA": true,
+                "paceV": true,
+                "q": 0,
+                "r": 1.5,
+                "s": 9,
+                "qrsDur": 0.16,
+                "st": 1,
+                "t": 3,
+                "tWidth": 0.08,
+                "qt": 0.44
+              }
+            }
+          },
+          {
+            "type": "facts",
+            "rows": [
+              [
+                "ECG clue",
+                "Two spikes per beat: one before the P wave and one before the wide QRS."
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "label": "No capture",
+        "heading": "Failure to capture",
+        "blocks": [
+          {
+            "type": "lead",
+            "lead": "V1",
+            "note": "Beat 3 and beat 5: a spike with nothing after it",
+            "pattern": {
+              "seconds": 5,
+              "rhythm": {
+                "type": "beats",
+                "times": [
+                  0.4,
+                  1.25,
+                  2.1,
+                  2.95,
+                  3.8,
+                  4.65
+                ],
+                "morphIndex": [
+                  0,
+                  0,
+                  1,
+                  0,
+                  1,
+                  0
+                ]
+              },
+              "morph": {
+                "pShape": "none",
+                "paceV": true,
+                "q": 0,
+                "r": 1.5,
+                "s": 9,
+                "qrsDur": 0.16,
+                "st": 1,
+                "t": 3,
+                "tWidth": 0.08,
+                "qt": 0.44
+              },
+              "morphs": [
+                {
+                  "q": 0,
+                  "r": 0,
+                  "s": 0,
+                  "st": 0,
+                  "t": 0
+                }
+              ]
+            }
+          },
+          {
+            "type": "facts",
+            "rows": [
+              [
+                "ECG clue",
+                "A pacing spike that is not followed by a P wave or QRS complex."
+              ],
+              [
+                "Meaning",
+                "The pacemaker fires but does not capture the heart: needs prompt pacemaker check."
+              ]
+            ]
+          }
+        ]
+      }
+    ],
+    "recap": {
+      "title": "Key points",
+      "points": [
+        "Atrial pacing: spike before the P wave.",
+        "Ventricular pacing: spike before a wide, LBBB-like QRS with discordant ST–T.",
+        "Failure to capture: a spike with no complex after it."
+      ]
+    }
+  }
+}

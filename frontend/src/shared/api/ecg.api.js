@@ -66,3 +66,28 @@ export const adminToggleEcgQuiz = (id) =>
 
 export const adminDeleteEcgQuiz = (id) =>
   apiClient.delete(`/admin/ecg/quiz/${id}`).then((r) => r.data);
+
+// ── Admin: ECG Learn (14 interactive lessons, phone app only) ──
+export const adminListEcgLearn = () =>
+  apiClient.get('/admin/ecg/learn').then((r) => r.data);
+
+export const adminGetEcgLearn = (slug) =>
+  apiClient.get(`/admin/ecg/learn/${encodeURIComponent(slug)}`).then((r) => r.data);
+
+export const adminSaveEcgLearn = (slug, data) =>
+  apiClient.put(`/admin/ecg/learn/${encodeURIComponent(slug)}`, data).then((r) => r.data);
+
+export const adminToggleEcgLearn = (slug, isActive) =>
+  apiClient.patch(`/admin/ecg/learn/${encodeURIComponent(slug)}/toggle`, { is_active: isActive }).then((r) => r.data);
+
+export const adminReorderEcgLearn = (slugs) =>
+  apiClient.put('/admin/ecg/learn/reorder', { slugs }).then((r) => r.data);
+
+export const adminSaveEcgLearnHome = (home) =>
+  apiClient.put('/admin/ecg/learn/home', { home }).then((r) => r.data);
+
+export const adminSaveEcgLearnImage = (slot, dataUrl) =>
+  apiClient.put(`/admin/ecg/learn/images/${encodeURIComponent(slot)}`, { dataUrl }).then((r) => r.data);
+
+export const adminImportEcgLearn = (payload) =>
+  apiClient.post('/admin/ecg/learn/import', payload).then((r) => r.data);

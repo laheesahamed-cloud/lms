@@ -1,0 +1,214 @@
+{
+  "schema": 1,
+  "slug": "wpw",
+  "position": 12,
+  "title": "WPW & Pre-excitation",
+  "short": "Short PR, delta wave and wide QRS",
+  "icon": "pulse",
+  "tone": "purple",
+  "content": {
+    "steps": [
+      {
+        "label": "Pattern",
+        "heading": "The pre-excitation pattern",
+        "blocks": [
+          {
+            "type": "leads",
+            "items": [
+              {
+                "type": "lead",
+                "lead": "II",
+                "note": "Short PR, slurred upstroke (delta wave), wide QRS",
+                "pattern": {
+                  "seconds": 3,
+                  "rhythm": {
+                    "type": "regular",
+                    "bpm": 72,
+                    "start": 0.3
+                  },
+                  "morph": {
+                    "pr": 0.1,
+                    "delta": 3,
+                    "qrsDur": 0.12,
+                    "r": 8,
+                    "s": 1,
+                    "t": -1
+                  }
+                },
+                "title": "Pre-excitation"
+              },
+              {
+                "type": "lead",
+                "lead": "II",
+                "note": "Normal PR and narrow QRS",
+                "pattern": {
+                  "seconds": 3,
+                  "rhythm": {
+                    "type": "regular",
+                    "bpm": 72,
+                    "start": 0.3
+                  },
+                  "morph": {}
+                },
+                "title": "Normal for comparison"
+              }
+            ]
+          },
+          {
+            "type": "facts",
+            "rows": [
+              [
+                "Short PR",
+                "Under 0.12 s: an accessory pathway lets the impulse bypass the AV node."
+              ],
+              [
+                "Delta wave",
+                "A slurred start to the QRS as the ventricle begins to activate early."
+              ],
+              [
+                "Wide QRS",
+                "Plus ST–T changes that go opposite to the delta wave."
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "label": "AVRT",
+        "heading": "Orthodromic AVRT",
+        "blocks": [
+          {
+            "type": "lead",
+            "lead": "II",
+            "note": "Regular narrow-complex tachycardia; no delta wave",
+            "pattern": {
+              "seconds": 3,
+              "rhythm": {
+                "type": "regular",
+                "bpm": 190,
+                "start": 0.2
+              },
+              "morph": {
+                "pShape": "retro",
+                "p": 0.7,
+                "t": 1.5,
+                "qt": 0.26,
+                "tWidth": 0.045
+              }
+            }
+          },
+          {
+            "type": "facts",
+            "rows": [
+              [
+                "ECG clue",
+                "A regular narrow-complex tachycardia; the delta wave disappears during the tachycardia."
+              ],
+              [
+                "Why",
+                "The impulse goes down the AV node and back up the accessory pathway."
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "label": "AF + WPW",
+        "heading": "AF with pre-excitation",
+        "blocks": [
+          {
+            "type": "lead",
+            "lead": "II",
+            "note": "Irregular, very fast, wide complexes that vary in shape",
+            "pattern": {
+              "seconds": 4,
+              "baseline": "fib",
+              "rhythm": {
+                "type": "beats",
+                "times": [
+                  0.25,
+                  0.5,
+                  0.82,
+                  1.05,
+                  1.4,
+                  1.62,
+                  1.9,
+                  2.25,
+                  2.48,
+                  2.8,
+                  3.05,
+                  3.4,
+                  3.7
+                ],
+                "morphIndex": [
+                  0,
+                  1,
+                  2,
+                  0,
+                  1,
+                  2,
+                  1,
+                  0,
+                  2,
+                  1,
+                  0,
+                  2,
+                  1
+                ]
+              },
+              "morph": {
+                "pShape": "none",
+                "delta": 3,
+                "qrsDur": 0.14,
+                "r": 9,
+                "s": 1,
+                "t": -2,
+                "qt": 0.28,
+                "tWidth": 0.04
+              },
+              "morphs": [
+                {
+                  "delta": 1,
+                  "qrsDur": 0.1,
+                  "r": 7
+                },
+                {
+                  "delta": 4,
+                  "qrsDur": 0.16,
+                  "r": 10,
+                  "t": -2.5
+                }
+              ]
+            }
+          },
+          {
+            "type": "facts",
+            "rows": [
+              [
+                "ECG clue",
+                "Irregularly irregular, very fast, wide QRS complexes that change shape from beat to beat."
+              ],
+              [
+                "Meaning",
+                "Dangerous: can degenerate to VF."
+              ]
+            ]
+          },
+          {
+            "type": "callout",
+            "text": "AF with pre-excitation needs urgent expert care.",
+            "tone": "rose"
+          }
+        ]
+      }
+    ],
+    "recap": {
+      "title": "Key points",
+      "points": [
+        "Pre-excitation: PR under 0.12 s, delta wave, wide QRS.",
+        "Orthodromic AVRT: regular narrow tachycardia, delta wave lost.",
+        "AF with pre-excitation: irregular, very fast, varying wide QRS — dangerous."
+      ]
+    }
+  }
+}

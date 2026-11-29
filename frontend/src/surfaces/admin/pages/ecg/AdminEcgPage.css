@@ -77,6 +77,9 @@
 .aep-card-title-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .aep-card-title { font-size: 15px; font-weight: 700; color: var(--ink-strong); margin: 0; }
 .aep-card-explanation { font-size: 13px; color: var(--ink-soft); line-height: 1.5; margin: 0; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.aep-card-source { font-size: 11.5px; color: var(--ink-soft); opacity: .85; margin: 4px 0 0; }
+.aep-card-source--missing { color: #c2410c; opacity: 1; font-weight: 600; }
+.aep-field-hint { display: block; margin-top: 4px; font-size: 11.5px; color: var(--ink-soft); }
 .aep-card-actions { display: flex; gap: 6px; margin-top: auto; padding-top: 4px; }
 
 /* Modal */
@@ -191,3 +194,59 @@
   .aep-topic { flex-wrap: wrap; }
   .aep-topic-actions { max-width: none; width: 100%; justify-content: flex-start; }
 }
+
+/* ── Learn tab (ECG Learn lessons, docs/ecg/ECG_LEARN_PLAN.md phase 3) ── */
+.ael-head-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.aep-btn.is-disabled { opacity: .5; pointer-events: none; }
+.ael-notice {
+  font-size: 13px; font-weight: 700; color: var(--color-success-text, #145a32);
+  margin: 0 0 10px; animation: ael-notice 3s ease forwards;
+}
+@keyframes ael-notice { 0%, 80% { opacity: 1; } 100% { opacity: 0; } }
+.ael-list { display: flex; flex-direction: column; gap: 10px; }
+.ael-row {
+  display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 14px; align-items: center;
+  padding: 14px 16px; border-radius: var(--ds-card-radius, 22px);
+  background: var(--surface-card); border: 1px solid var(--line-soft);
+}
+.ael-row.is-hidden { opacity: .6; }
+.ael-num {
+  width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center;
+  font-weight: 800; font-size: 14px; color: #fff; background: #146df5;
+}
+.ael-tone--teal { background: #0aa997; }
+.ael-tone--red { background: #e64c62; }
+.ael-tone--purple { background: #7c5ce6; }
+.ael-tone--orange { background: #f08a24; }
+.ael-main { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.ael-title-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.ael-title-row strong { color: var(--ink-strong); font-size: 15px; }
+.ael-main small { color: var(--ink-soft); font-size: 13px; }
+.ael-meta { color: var(--ink-muted); font-size: 11.5px; font-family: ui-monospace, Menlo, monospace; }
+.ael-actions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.ael-section-title { font-size: 16px; font-weight: 800; color: var(--ink-strong); margin: 28px 0 4px; }
+.ael-images { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; margin-top: 12px; }
+.ael-image { border: 1px solid var(--line-soft); border-radius: 16px; background: var(--surface-card); overflow: hidden; }
+.ael-image-box { aspect-ratio: 3 / 2; display: grid; place-items: center; background: var(--surface-2); color: var(--ink-muted); font-size: 13px; }
+.ael-image-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ael-image-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; font-size: 13px; color: var(--ink-soft); }
+.ael-modal { max-width: 1040px; }
+.ael-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.ael-grid select {
+  padding: 11px 13px; border-radius: 11px; border: 1.5px solid var(--line-soft);
+  background: var(--surface-2); color: var(--ink-strong); font-size: 14px; font-family: inherit;
+}
+.ael-split { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 14px; }
+.ael-json textarea {
+  min-height: 420px; font-family: ui-monospace, Menlo, monospace; font-size: 12px; line-height: 1.5; white-space: pre;
+}
+.ael-preview { border: 1px solid var(--line-soft); border-radius: 12px; background: var(--surface-2); padding: 12px; max-height: 470px; overflow: auto; }
+.ael-preview-title { font-size: 13px; font-weight: 700; color: var(--ink-strong); display: block; margin-bottom: 8px; }
+.ael-preview-body p { margin: 0 0 8px; font-size: 13px; line-height: 1.5; color: var(--ink-strong); }
+.ael-preview-key { display: block; font-size: 10.5px; color: var(--ink-muted); font-family: ui-monospace, Menlo, monospace; }
+@media (max-width: 760px) {
+  .ael-row { grid-template-columns: 40px minmax(0, 1fr); }
+  .ael-actions { grid-column: 1 / -1; justify-content: flex-start; }
+  .ael-grid, .ael-split { grid-template-columns: 1fr; }
+}
+

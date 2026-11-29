@@ -12,14 +12,16 @@ const auth_module_1 = require("../auth/auth.module");
 const ecg_controller_1 = require("./ecg.controller");
 const ecg_admin_controller_1 = require("./ecg-admin.controller");
 const ecg_service_1 = require("./ecg.service");
+const ecg_learn_service_1 = require("./ecg-learn.service");
+const ecg_learn_admin_controller_1 = require("./ecg-learn-admin.controller");
 let EcgModule = class EcgModule {
 };
 exports.EcgModule = EcgModule;
 exports.EcgModule = EcgModule = __decorate([
     (0, common_1.Module)({
         imports: [auth_module_1.AuthModule],
-        controllers: [ecg_controller_1.EcgController, ecg_admin_controller_1.EcgAdminController],
-        providers: [ecg_service_1.EcgService],
+        controllers: [ecg_controller_1.EcgController, ecg_admin_controller_1.EcgAdminController, ecg_learn_admin_controller_1.EcgLearnAdminController],
+        providers: [ecg_service_1.EcgService, ecg_learn_service_1.EcgLearnService],
         exports: [ecg_service_1.EcgService],
     })
 ], EcgModule);

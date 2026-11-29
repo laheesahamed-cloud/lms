@@ -1,0 +1,235 @@
+{
+  "schema": 1,
+  "slug": "waves",
+  "position": 3,
+  "title": "Wave Anatomy",
+  "short": "Tap P, QRS, T, and interval landmarks",
+  "icon": "pulse",
+  "tone": "red",
+  "content": {
+    "panelTitle": "Tap a waveform feature",
+    "diagram": {
+      "speed": 50,
+      "note": "50 mm/s · 10 mm/mV",
+      "caption": "This diagram is drawn at 50 mm/s, so each small box here is 20 ms."
+    },
+    "parts": [
+      {
+        "id": "p",
+        "title": "P wave",
+        "desc": "Atrial depolarization. Look for an organized wave before each QRS in sinus rhythm.",
+        "pearl": "Typical P-wave duration is under 120 ms.",
+        "ref": "<0.12 s · <3 small boxes at 25 mm/s (<6 at 50 mm/s)"
+      },
+      {
+        "id": "prseg",
+        "title": "PR segment",
+        "desc": "The flat baseline from the end of the P wave to the first deflection of the QRS complex.",
+        "pearl": "The PR segment is part of the PR interval; it can help show the isoelectric baseline.",
+        "ref": "No fixed duration · included in the PR interval"
+      },
+      {
+        "id": "pr",
+        "title": "PR interval",
+        "desc": "Time from the beginning of atrial depolarization to the beginning of ventricular depolarization.",
+        "pearl": "Normal PR interval in adults: 120–200 ms.",
+        "ref": "0.12–0.20 s · 3–5 small boxes at 25 mm/s (6–10 at 50 mm/s)"
+      },
+      {
+        "id": "qrs",
+        "title": "QRS complex",
+        "desc": "Ventricular depolarization produces the rapid, sharp QRS complex.",
+        "pearl": "Normal adult QRS duration is generally under 120 ms.",
+        "ref": "<0.12 s · <3 small boxes at 25 mm/s (<6 at 50 mm/s)"
+      },
+      {
+        "id": "st",
+        "title": "ST segment",
+        "desc": "The near-flat segment from the end of the QRS complex (J point) to the start of the T wave.",
+        "pearl": "Evaluate the ST segment against the isoelectric baseline, across contiguous leads.",
+        "ref": "No fixed duration · assess ST level and shape"
+      },
+      {
+        "id": "t",
+        "title": "T wave",
+        "desc": "Ventricular repolarization. Its morphology and direction vary across ECG leads.",
+        "pearl": "Always interpret T waves in their lead and clinical context.",
+        "ref": "No fixed duration · assess shape and direction"
+      },
+      {
+        "id": "qt",
+        "title": "QT interval",
+        "desc": "Beginning of QRS through the end of the T wave, reflecting depolarization plus repolarization.",
+        "pearl": "QT varies with heart rate; clinicians often assess a corrected QT (QTc).",
+        "ref": "Raw QT varies with rate · use QTc; no fixed box cutoff"
+      },
+      {
+        "id": "rr",
+        "title": "R–R interval",
+        "desc": "The time from the peak of one R wave to the peak of the next R wave.",
+        "pearl": "Here the R peaks are 0.80 seconds apart, about 75 bpm for a regular rhythm.",
+        "ref": "0.60–1.00 s at rest (60–100 bpm) · 15–25 small boxes at 25 mm/s (30–50 at 50 mm/s)"
+      }
+    ],
+    "refTitle": "Typical adult reference",
+    "pearlTitle": "Clinical pearl",
+    "beat": {
+      "panelTitle": "Watch a complete beat",
+      "chip": "Animated beat",
+      "rhythms": [
+        {
+          "id": "normal",
+          "button": "Normal",
+          "label": "Normal sinus rhythm",
+          "bpm": 75,
+          "seconds": 4.8,
+          "notice": "P → QRS → T",
+          "desc": "Organized P-QRS-T sequence with a regular rate."
+        },
+        {
+          "id": "brady",
+          "button": "Brady",
+          "label": "Sinus bradycardia",
+          "bpm": 48,
+          "seconds": 6,
+          "notice": "P → QRS → T",
+          "desc": "Same sinus morphology, but the R-R interval is longer."
+        },
+        {
+          "id": "tachy",
+          "button": "Tachy",
+          "label": "Sinus tachycardia",
+          "bpm": 125,
+          "seconds": 3.6,
+          "notice": "P → QRS → T",
+          "desc": "Same sinus morphology, but the R-R interval is shorter."
+        },
+        {
+          "id": "st",
+          "button": "ST elevation",
+          "danger": true,
+          "label": "ST elevation concept",
+          "bpm": 75,
+          "seconds": 4.8,
+          "notice": "ST elevation after QRS",
+          "desc": "Sinus rhythm with an elevated ST segment after the QRS."
+        },
+        {
+          "id": "af",
+          "button": "AF",
+          "label": "Atrial fibrillation",
+          "bpm": 110,
+          "seconds": 4.8,
+          "notice": "Irregular R-R, no clear P",
+          "desc": "Irregularly irregular R-R spacing without consistent sinus P waves."
+        },
+        {
+          "id": "vt",
+          "button": "VT",
+          "danger": true,
+          "label": "Ventricular tachycardia",
+          "bpm": 165,
+          "seconds": 3.2,
+          "notice": "Wide-complex tachycardia",
+          "desc": "Fast regular wide-complex rhythm without organized preceding P waves."
+        },
+        {
+          "id": "vf",
+          "button": "VF",
+          "danger": true,
+          "label": "Ventricular fibrillation",
+          "bpm": 220,
+          "seconds": 3.5,
+          "notice": "Chaotic waveform",
+          "desc": "Chaotic waveform without organized P-QRS-T complexes."
+        }
+      ],
+      "summaryLabels": [
+        "Selected rhythm",
+        "What to notice",
+        "Teaching point"
+      ],
+      "note": {
+        "title": "Educational simulation:",
+        "text": "This strip is generated for visual learning. Use it to compare waveform shape, regularity, rate, and ST changes."
+      }
+    },
+    "recap": {
+      "title": "Key points",
+      "points": [
+        "PR interval 0.12–0.20 s (3–5 small boxes at 25 mm/s).",
+        "QRS under 0.12 s (under 3 small boxes at 25 mm/s).",
+        "QT changes with heart rate — use the corrected QT (QTc).",
+        "QTc is long above about 440 ms in men or 460 ms in women."
+      ]
+    },
+    "extraSteps": [
+      {
+        "label": "J & U",
+        "heading": "J point, U wave and QTc",
+        "blocks": [
+          {
+            "type": "lead",
+            "lead": "II",
+            "note": "Small U wave after each T wave",
+            "pattern": {
+              "seconds": 3,
+              "rhythm": {
+                "type": "regular",
+                "bpm": 60,
+                "start": 0.3
+              },
+              "morph": {
+                "t": 2.2,
+                "u": 0.7
+              }
+            }
+          },
+          {
+            "type": "facts",
+            "rows": [
+              [
+                "J point",
+                "Where the QRS ends and the ST segment begins. ST elevation or depression is measured here."
+              ],
+              [
+                "U wave",
+                "A small wave after the T, in the same direction as the T, best seen in V2–V3. Prominent in hypokalaemia and bradycardia."
+              ]
+            ]
+          },
+          {
+            "type": "label",
+            "text": "QT and QTc"
+          },
+          {
+            "type": "facts",
+            "rows": [
+              [
+                "Measure",
+                "From the start of the QRS to the end of the T wave, in lead II or V5."
+              ],
+              [
+                "Correct for rate",
+                "Bazett: QTc = QT ÷ √(R–R in seconds)."
+              ],
+              [
+                "Long",
+                "QTc above about 440 ms in men or 460 ms in women. Above 500 ms: high risk of torsades."
+              ],
+              [
+                "Short",
+                "QTc below about 350 ms."
+              ]
+            ]
+          },
+          {
+            "type": "callout",
+            "text": "The **QT Prolongation** lesson lets you measure a QT and see the QTc change with the rate.",
+            "tone": "blue"
+          }
+        ]
+      }
+    ]
+  }
+}

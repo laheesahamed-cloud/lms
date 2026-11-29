@@ -25,7 +25,7 @@ function isValidMediaSignature(resource, signature) {
     const given = Buffer.from(signature);
     return expected.length === given.length && (0, crypto_1.timingSafeEqual)(expected, given);
 }
-const SIGNABLE_UPLOAD = /^\/uploads\/(?:pdf|video)\/[A-Za-z0-9._-]+$/;
+const SIGNABLE_UPLOAD = /^\/uploads\/(?:pdf|video|ecg)\/[A-Za-z0-9._-]+$/;
 function isSignableUploadPath(path) {
     return SIGNABLE_UPLOAD.test(path);
 }

@@ -1,0 +1,93 @@
+{
+  "schema": 1,
+  "slug": "compare",
+  "position": 6,
+  "title": "Brady vs Tachy",
+  "short": "Compare slow and fast sinus rhythms",
+  "icon": "layers",
+  "tone": "blue",
+  "content": {
+    "panelTitle": "Two sinus rhythms",
+    "sliders": [
+      {
+        "id": "brady",
+        "tone": "blue",
+        "title": "Sinus bradycardia",
+        "bpm": 48,
+        "range": [
+          35,
+          59
+        ]
+      },
+      {
+        "id": "tachy",
+        "tone": "red",
+        "title": "Sinus tachycardia",
+        "bpm": 122,
+        "range": [
+          101,
+          160
+        ]
+      }
+    ],
+    "sliderLabel": "Change the rate",
+    "table": {
+      "title": "Key differences",
+      "head": [
+        "Feature",
+        "Bradycardia",
+        "Tachycardia"
+      ],
+      "rows": [
+        [
+          "Heart rate",
+          "< 60 bpm",
+          "> 100 bpm"
+        ],
+        [
+          "Regularity",
+          "Regular",
+          "Regular"
+        ],
+        [
+          "Sinus P wave",
+          "Present",
+          "Present"
+        ],
+        [
+          "PR interval",
+          "Usually stable",
+          "Usually stable"
+        ],
+        [
+          "QRS",
+          "Usually narrow",
+          "Usually narrow"
+        ]
+      ]
+    },
+    "tip": "Change the sliders to see how the time between beats changes while the overall sinus morphology stays familiar.",
+    "aside": {
+      "title": "Clinical context",
+      "paras": [
+        [
+          "Bradycardia:",
+          "Can be physiologic during sleep or in well-conditioned athletes, but may also occur with medications or conduction problems."
+        ],
+        [
+          "Tachycardia:",
+          "May be a response to exercise, fever, pain, anemia, or other physiologic stressors."
+        ]
+      ],
+      "warn": "Rate alone does not determine clinical urgency. Symptoms, blood pressure, perfusion, and context are essential."
+    },
+    "recap": {
+      "title": "Key points",
+      "points": [
+        "Sinus bradycardia is under 60 bpm; sinus tachycardia is over 100 bpm.",
+        "Both keep a normal P wave before each QRS.",
+        "Symptoms, blood pressure and perfusion decide urgency — not the rate alone."
+      ]
+    }
+  }
+}

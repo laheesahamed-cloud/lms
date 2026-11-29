@@ -1,0 +1,197 @@
+{
+  "schema": 1,
+  "slug": "ventricular",
+  "position": 8,
+  "title": "Ventricular Rhythms",
+  "short": "Recognize PVCs, VT, VF, and torsades",
+  "icon": "activity",
+  "tone": "red",
+  "content": {
+    "banner": "Start with the QRS: an **isolated early wide beat** suggests a PVC; a **run of wide beats** suggests VT; a **chaotic trace without QRS** suggests VF. These are schematic teaching strips, not diagnostic ECGs.",
+    "cards": [
+      {
+        "title": "Premature ventricular complex (PVC)",
+        "summary": "One beat arrives early, has a broad and different QRS shape, then is followed here by a longer pause.",
+        "leads": [
+          [
+            "II",
+            "pvc",
+            "Early wide beat among otherwise sinus beats"
+          ]
+        ],
+        "clue": "Find the premature wide complex without a preceding sinus P wave; compare its timing and shape with the surrounding beats.",
+        "context": "PVCs can occur in healthy people or with heart disease. Their significance depends on frequency, symptoms, and context."
+      },
+      {
+        "title": "Monomorphic ventricular tachycardia (VT)",
+        "summary": "A run of rapid, broad complexes with a similar shape from beat to beat.",
+        "leads": [
+          [
+            "II",
+            "vt",
+            "Regular wide-complex run"
+          ]
+        ],
+        "clue": "The repeated wide QRS complexes are organized, unlike VF. A wide-complex tachycardia needs prompt clinical assessment.",
+        "context": "This schematic shows one monomorphic pattern; real VT can have different shapes, rates, and clinical effects."
+      },
+      {
+        "title": "Ventricular fibrillation (VF)",
+        "summary": "Disorganized electrical activity with no repeating, identifiable QRS complexes.",
+        "leads": [
+          [
+            "II",
+            "vf",
+            "Chaotic waveform, no organized QRS"
+          ]
+        ],
+        "clue": "There is no measurable organized ventricular rhythm and no stable R–R interval.",
+        "context": "VF is a cardiac-arrest rhythm requiring immediate emergency response."
+      },
+      {
+        "title": "Torsades de pointes",
+        "summary": "A polymorphic ventricular tachycardia whose wide-complex amplitude and polarity change over successive beats.",
+        "leads": [
+          [
+            "II",
+            "torsades",
+            "Wide complexes appear to twist around the baseline"
+          ]
+        ],
+        "clue": "Look for a changing QRS direction rather than identical repeated wide complexes.",
+        "context": "Torsades is associated with prolonged QTc; assess the QTc on an ECG outside the tachycardia when possible."
+      }
+    ],
+    "recap": {
+      "title": "Key points",
+      "points": [
+        "PVC: an early, wide beat with no sinus P wave before it.",
+        "Monomorphic VT: a run of regular wide complexes that look alike.",
+        "VF: chaotic activity with no QRS — a cardiac-arrest rhythm.",
+        "Torsades: polymorphic VT that twists around the baseline, linked to a long QTc.",
+        "Escape rhythm 20–40 bpm, AIVR 50–110 bpm, both with wide QRS complexes."
+      ]
+    },
+    "extraSteps": [
+      {
+        "label": "Escape",
+        "heading": "Ventricular escape rhythm",
+        "blocks": [
+          {
+            "type": "lead",
+            "lead": "II",
+            "note": "Slow, regular, wide complexes · no P waves",
+            "pattern": {
+              "seconds": 6,
+              "rhythm": {
+                "type": "regular",
+                "bpm": 32,
+                "start": 0.3
+              },
+              "morph": {
+                "pShape": "none",
+                "q": 0,
+                "r": 6,
+                "s": 4,
+                "qrsDur": 0.16,
+                "t": -3,
+                "tWidth": 0.09,
+                "qt": 0.48
+              }
+            }
+          },
+          {
+            "type": "facts",
+            "rows": [
+              [
+                "ECG clue",
+                "Regular wide QRS at about 20–40 bpm, with no related P waves."
+              ],
+              [
+                "Why",
+                "A back-up pacemaker in the ventricles when higher pacemakers fail (for example complete heart block)."
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "label": "AIVR",
+        "heading": "Accelerated idioventricular rhythm (AIVR)",
+        "blocks": [
+          {
+            "type": "lead",
+            "lead": "II",
+            "note": "Wide complexes at about 75 bpm",
+            "pattern": {
+              "seconds": 5,
+              "rhythm": {
+                "type": "regular",
+                "bpm": 75,
+                "start": 0.3
+              },
+              "morph": {
+                "pShape": "none",
+                "q": 0,
+                "r": 6,
+                "s": 4,
+                "qrsDur": 0.16,
+                "t": -3,
+                "tWidth": 0.09,
+                "qt": 0.48
+              }
+            }
+          },
+          {
+            "type": "facts",
+            "rows": [
+              [
+                "ECG clue",
+                "Regular wide QRS at about 50–110 bpm."
+              ],
+              [
+                "Context",
+                "Often seen during reperfusion after a heart attack; usually benign and self-limiting."
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Asystole",
+        "heading": "Asystole",
+        "blocks": [
+          {
+            "type": "lead",
+            "lead": "II",
+            "note": "No electrical activity",
+            "pattern": {
+              "seconds": 5,
+              "rhythm": {
+                "type": "none"
+              },
+              "morph": {}
+            }
+          },
+          {
+            "type": "facts",
+            "rows": [
+              [
+                "ECG clue",
+                "A flat or almost flat line with no QRS complexes."
+              ],
+              [
+                "Check first",
+                "Leads attached, the gain turned up, and more than one lead."
+              ],
+              [
+                "Meaning",
+                "A cardiac-arrest rhythm (non-shockable)."
+              ]
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

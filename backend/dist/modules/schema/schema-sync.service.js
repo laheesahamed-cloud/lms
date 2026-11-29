@@ -25,7 +25,7 @@ const quiz_counts_1 = require("../../common/utils/quiz-counts");
 const question_content_1 = require("../../common/utils/question-content");
 const subscription_catalog_1 = require("../plans/subscription-catalog");
 const admin_counters_1 = require("../../common/utils/admin-counters");
-exports.CRITICAL_SCHEMA_VERSION = '2026-11-20.2';
+exports.CRITICAL_SCHEMA_VERSION = '2026-11-29.1';
 exports.PAYER_EMAIL_TABLES = [
     'user_subscriptions',
     'subscription_requests',
@@ -871,6 +871,33 @@ let SchemaSyncService = SchemaSyncService_1 = class SchemaSyncService {
                 await this.ensureIndex(conn, 'subtopics', 'idx_subtopics_updated_scope', 'updated_at, topic_id');
                 await this.ensureIndex(conn, 'quizzes', 'idx_quizzes_updated_scope', 'updated_at, topic_id, course_id');
                 await this.ensureIndex(conn, 'topics', 'idx_topics_updated_scope', 'updated_at, course_id');
+            });
+            await step('ecg learn tables', async () => {
+                await conn.query(`
+          CREATE TABLE IF NOT EXISTS ecg_learn_lessons (
+            id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+            slug VARCHAR(40) NOT NULL,
+            position INT NOT NULL DEFAULT 0,
+            is_active TINYINT(1) NOT NULL DEFAULT 1,
+            title VARCHAR(120) NOT NULL,
+            short_text VARCHAR(255) NOT NULL DEFAULT '',
+            icon VARCHAR(30) NOT NULL DEFAULT 'pulse',
+            tone VARCHAR(20) NOT NULL DEFAULT 'blue',
+            doc_json LONGTEXT NOT NULL,
+            updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+            UNIQUE KEY uq_ecg_learn_slug (slug)
+          ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`);
+                await conn.query(`
+          CREATE TABLE IF NOT EXISTS ecg_learn_images (
+            slot VARCHAR(40) NOT NULL PRIMARY KEY,
+            mime VARCHAR(40) NOT NULL,
+            data LONGBLOB NOT NULL,
+            byte_size INT UNSIGNED NOT NULL DEFAULT 0,
+            updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+          ) ENGINE=InnoDB`);
+                const [fp] = await conn.query(`SELECT 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'ecg_learn_images' AND COLUMN_NAME = 'file_path'`);
+                if (!fp.length)
+                    await conn.query('ALTER TABLE ecg_learn_images ADD COLUMN file_path VARCHAR(255) NULL');
             });
             if (failed === 0) {
                 await step('record critical_schema_version', () => conn.execute(`INSERT INTO system_settings (setting_key, setting_value) VALUES ('critical_schema_version', ?)

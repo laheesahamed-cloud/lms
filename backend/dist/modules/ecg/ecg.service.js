@@ -15,6 +15,10 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.EcgService = void 0;
 const common_1 = require("@nestjs/common");
 const database_tokens_1 = require("../../database/database.tokens");
+function cleanSource(v) {
+    const s = String(v ?? '').replace(/\s+/g, ' ').trim();
+    return s ? s.slice(0, 255) : null;
+}
 let EcgService = class EcgService {
     constructor(db) {
         this.db = db;
@@ -210,7 +214,7 @@ let EcgService = class EcgService {
         await this.db.execute(`DELETE FROM ecg_topics WHERE id = ?`, [id]);
     }
     async listCards(topicId) {
-        const [rows] = await this.db.execute(`SELECT id, topic_id, title, image_url, explanation, position, is_active, created_at, updated_at
+        const [rows] = await this.db.execute(`SELECT id, topic_id, title, image_url, explanation, source_credit, position, is_active, created_at, updated_at
          FROM ecg_cards
         WHERE topic_id = ?
         ORDER BY position ASC, id ASC`, [topicId]);
@@ -227,14 +231,21 @@ let EcgService = class EcgService {
             const [maxRows] = await this.db.execute(`SELECT COALESCE(MAX(position), 0) + 1 AS next FROM ecg_cards WHERE topic_id = ?`, [data.topic_id]);
             position = Number(maxRows[0]?.next ?? 1);
         }
-        const [result] = await this.db.execute(`INSERT INTO ecg_cards (topic_id, title, image_url, explanation, position, is_active)
-       VALUES (?, ?, ?, ?, ?, ?)`, [data.topic_id, data.title, data.image_url ?? null, data.explanation ?? null,
-            position, data.is_active === false ? 0 : 1]);
+        const [result] = await this.db.execute(`INSERT INTO ecg_cards (topic_id, title, image_url, explanation, source_credit, position, is_active)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`, [data.topic_id, data.title, data.image_url ?? null, data.explanation ?? null,
+            cleanSource(data.source_credit), position, data.is_active === false ? 0 : 1]);
         await this.db.execute('UPDATE ecg_topics SET card_count = card_count + 1 WHERE id = ?', [data.topic_id]);
         return { id: result.insertId };
     }
     async updateCard(id, data) {
-        await this.db.execute(`UPDATE ecg_cards SET title = ?, image_url = ?, explanation = ?, position = ? WHERE id = ?`, [data.title ?? '', data.image_url ?? null, data.explanation ?? null, data.position ?? 0, id]);
+        const img = data.image_url ?? null;
+        const slot = typeof img === 'string'
+            ? (img.match(/\/api\/ecg\/learn\/image\/([a-z0-9-]{2,40})\?/)
+                || img.match(/\/uploads\/ecg\/([a-z0-9-]{2,40})-[0-9a-f]{12}\.[a-z0-9]+(?:\?|$)/))
+            : null;
+        const withSource = Object.prototype.hasOwnProperty.call(data, 'source_credit');
+        await this.db.execute(`UPDATE ecg_cards SET title = ?, image_url = ?, explanation = ?, position = ?${withSource ? ', source_credit = ?' : ''} WHERE id = ?`, [data.title ?? '', slot ? `ecg-learn:${slot[1]}` : img, data.explanation ?? null, data.position ?? 0,
+            ...(withSource ? [cleanSource(data.source_credit)] : []), id]);
     }
     async toggleCard(id) {
         await this.db.execute(`UPDATE ecg_cards SET is_active = 1 - is_active WHERE id = ?`, [id]);

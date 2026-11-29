@@ -499,6 +499,10 @@ export async function configureApp(app: INestApplication) {
       // changes, so it's kept for a year; other lesson pictures for a day,
       // then re-checked with their ETag (304, no body when unchanged).
       const file = String(filePath || '').replace(/\\/g, '/');
+      // ECG Library media: content-hashed names (<slot>-<12 hex>.<ext>) never change.
+      if (/\/ecg\/[A-Za-z0-9_-]+-[0-9a-f]{12}\.[a-z0-9]+$/i.test(file)) {
+        res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+      }
       if (/\/lesson-notes\//.test(file) && ['webp', 'png', 'jpg', 'jpeg', 'gif'].includes(extension)) {
         res.setHeader(
           'Cache-Control',
@@ -520,7 +524,7 @@ export async function configureApp(app: INestApplication) {
   const enforceSignedUploads = configService.get<string>('ENFORCE_SIGNED_UPLOADS') === 'true';
   const unsignedUploadSeen = new Map<string, number>();
   const checkUploadSignature = (req: any, res: any) => {
-    const match = /^\/(pdf|video)\/([A-Za-z0-9._-]+)$/.exec(req.path);
+    const match = /^\/(pdf|video|ecg)\/([A-Za-z0-9._-]+)$/.exec(req.path);
     if (!match) return true; // not a signed folder
     const storedPath = `/uploads/${match[1]}/${match[2]}`;
     if (isValidMediaSignature(uploadResource(storedPath), req.query?.s)) return true;

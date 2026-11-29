@@ -43,3 +43,9 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# ECG Learn visual-check pictures (flutter test --update-goldens test/ecg_learn_lessons_test.dart)
+test/goldens/ecg_learn/
+test/goldens/ecg_patterns/
+test/goldens/ecg_real/
+test/goldens/ecg_library/

@@ -1,0 +1,124 @@
+{
+  "schema": 1,
+  "slug": "normal",
+  "position": 5,
+  "title": "Normal Sinus Rhythm",
+  "short": "Inspect the reference pattern beat by beat",
+  "icon": "heart",
+  "tone": "red",
+  "content": {
+    "strip": {
+      "panelTitle": "Normal sinus rhythm · Lead II",
+      "bpm": 75,
+      "seconds": 6,
+      "color": "#e94d66"
+    },
+    "pattern": {
+      "title": "Recognize the normal pattern",
+      "points": [
+        [
+          "P before every QRS",
+          "Sinus P waves are generally upright in lead II."
+        ],
+        [
+          "Consistent PR interval",
+          "Typical adult range is 120–200 ms."
+        ],
+        [
+          "Narrow QRS",
+          "Usually less than 120 ms."
+        ],
+        [
+          "Regular R–R intervals",
+          "The cycle repeats with similar spacing."
+        ],
+        [
+          "Resting rate",
+          "Typically 60–100 bpm in adults."
+        ]
+      ]
+    },
+    "compare": {
+      "title": "Compare the pattern",
+      "panels": [
+        {
+          "tone": "blue",
+          "title": "Regular sinus",
+          "strip": {
+            "bpm": 75,
+            "seconds": 4
+          },
+          "note": "Organized P–QRS–T sequence"
+        },
+        {
+          "tone": "red",
+          "title": "Irregular AF",
+          "strip": {
+            "rhythm": "af",
+            "bpm": 85,
+            "seconds": 4
+          },
+          "note": "Irregularly irregular R–R"
+        }
+      ]
+    },
+    "aside": {
+      "title": "First learn normal",
+      "text": "Normal sinus rhythm is a reference pattern: a sinus P wave before each QRS, stable conduction, and an appropriate rate.",
+      "info": "Normal features vary with age, medication, activity, and clinical context. A sinus ECG does not by itself rule out disease.",
+      "button": {
+        "label": "Compare slow and fast",
+        "open": "compare"
+      }
+    },
+    "recap": {
+      "title": "Key points",
+      "points": [
+        "A sinus P wave before every QRS, upright in lead II.",
+        "PR 120–200 ms, QRS under 120 ms, regular R–R intervals.",
+        "Resting rate 60–100 bpm in adults.",
+        "Sinus arrhythmia: the rate varies with breathing; it is normal, especially in the young."
+      ]
+    },
+    "extraSteps": [
+      {
+        "label": "Sinus arrhythmia",
+        "heading": "Sinus arrhythmia",
+        "blocks": [
+          {
+            "type": "lead",
+            "lead": "II",
+            "note": "R–R gaps shorten and lengthen with breathing",
+            "pattern": {
+              "seconds": 8,
+              "rhythm": {
+                "type": "sinusArrhythmia",
+                "bpm": 70,
+                "swing": 0.22,
+                "period": 4.5
+              },
+              "morph": {}
+            }
+          },
+          {
+            "type": "facts",
+            "rows": [
+              [
+                "What changes",
+                "The rate rises on breathing in and falls on breathing out, so the R–R gaps vary in a smooth, repeating way."
+              ],
+              [
+                "What stays",
+                "A normal sinus P wave before every QRS, with a constant PR interval."
+              ],
+              [
+                "Meaning",
+                "Common and normal, especially in young people."
+              ]
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

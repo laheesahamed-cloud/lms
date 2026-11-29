@@ -42,20 +42,36 @@ class EcgCard {
   final String imageUrl;
   final String explanation;
 
+  /// Real ECG (PTB-XL) cards: `annotations.realEcg` = {slot, focus, gain?},
+  /// the signed URL of its tracing, and the one-line source.
+  final Map<String, dynamic>? realEcg;
+  final String realEcgUrl;
+  final String sourceCredit;
+
   EcgCard({
     required this.id,
     required this.title,
     required this.imageUrl,
     required this.explanation,
+    this.realEcg,
+    this.realEcgUrl = '',
+    this.sourceCredit = '',
   });
+
+  bool get hasRealEcg => realEcg != null && realEcgUrl.isNotEmpty;
 
   factory EcgCard.fromJson(dynamic raw) {
     final m = (raw is Map) ? Map<String, dynamic>.from(raw) : <String, dynamic>{};
+    final ann = m['annotations'];
+    final real = ann is Map && ann['realEcg'] is Map ? Map<String, dynamic>.from(ann['realEcg'] as Map) : null;
     return EcgCard(
       id: _i(m['id']),
       title: _s(m['title']),
       imageUrl: _s(m['image_url']),
       explanation: _s(m['explanation']),
+      realEcg: real,
+      realEcgUrl: _s(m['real_ecg_url']),
+      sourceCredit: _s(m['source_credit']),
     );
   }
 }

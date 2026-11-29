@@ -1,0 +1,193 @@
+{
+  "schema": 1,
+  "slug": "basics",
+  "position": 1,
+  "title": "ECG Basics",
+  "short": "ECG paper, 12 leads, and ECG paper movement",
+  "icon": "grid",
+  "tone": "blue",
+  "content": {
+    "tabs": [
+      [
+        "move",
+        "Move ECG"
+      ],
+      [
+        "leads",
+        "Lead placement"
+      ]
+    ],
+    "move": {
+      "panelTitle": "Moveable ECG basics",
+      "defaults": {
+        "bpm": 75,
+        "gain": 1.0,
+        "offset": 0,
+        "zoom": 1.0,
+        "speed": 25,
+        "calipers": [
+          0.34,
+          0.49
+        ]
+      },
+      "ranges": {
+        "bpm": [
+          40,
+          160,
+          1
+        ],
+        "gain": [
+          0.5,
+          1.8,
+          0.1
+        ],
+        "offset": [
+          -35,
+          35,
+          1
+        ],
+        "zoom": [
+          0.8,
+          1.8,
+          0.1
+        ]
+      },
+      "labels": {
+        "bpm": "Heart rate",
+        "gain": "Wave height / gain",
+        "offset": "Move strip left/right",
+        "zoom": "Zoom strip",
+        "interval": "Caliper interval",
+        "rate": "Estimated rate",
+        "boxes": "Paper boxes",
+        "hint": "drag strip"
+      },
+      "tip": {
+        "title": "Move it:",
+        "text": "drag the ECG strip, drag the blue calipers, play the cursor, and change rate, paper speed, zoom, and gain. This is for learning basics only."
+      }
+    },
+    "leads": {
+      "images": [
+        "chest",
+        "limb"
+      ],
+      "info": {
+        "title": "12-lead ECG placement:",
+        "text": "a standard ECG uses 10 electrodes. Six chest electrodes create V1–V6. Four limb electrodes create the frontal-plane leads: I, II, III, aVR, aVL, and aVF."
+      },
+      "chestTable": {
+        "head": [
+          "Chest lead",
+          "Exact placement",
+          "View"
+        ],
+        "rows": [
+          [
+            "V1",
+            "4th intercostal space at the right sternal border",
+            "Septal / right ventricular view"
+          ],
+          [
+            "V2",
+            "4th intercostal space at the left sternal border",
+            "Septal / anterior transition"
+          ],
+          [
+            "V3",
+            "Midway between V2 and V4",
+            "Anterior transition lead"
+          ],
+          [
+            "V4",
+            "5th intercostal space at the left midclavicular line",
+            "Anterior / apical view"
+          ],
+          [
+            "V5",
+            "Same horizontal level as V4 at the left anterior axillary line",
+            "Lateral view"
+          ],
+          [
+            "V6",
+            "Same horizontal level as V4 at the left midaxillary line",
+            "Lateral view"
+          ]
+        ]
+      },
+      "limbTable": {
+        "head": [
+          "Limb electrode",
+          "Placement",
+          "Role"
+        ],
+        "rows": [
+          [
+            "RA",
+            "Right arm / right wrist or proximal right limb",
+            "Negative pole for leads I and II; positive pole for aVR."
+          ],
+          [
+            "LA",
+            "Left arm / left wrist or proximal left limb",
+            "Positive pole for leads I and aVL; negative pole for lead III."
+          ],
+          [
+            "RL",
+            "Right leg / lower right limb",
+            "Ground electrode; helps reduce electrical noise."
+          ],
+          [
+            "LL",
+            "Left leg / lower left limb",
+            "Positive pole for leads II, III and aVF; important for the inferior leads."
+          ]
+        ]
+      },
+      "tip": {
+        "title": "Memory tip:",
+        "text": "RA and LA sit on the arms, RL is the ground, and LL helps create the inferior-view leads. Keep V5 and V6 level with V4, not sloping downward."
+      }
+    },
+    "overview": {
+      "title": "Lead overview",
+      "items": [
+        [
+          "6 limb leads",
+          "I, II, III, aVR, aVL, aVF · frontal plane"
+        ],
+        [
+          "6 chest leads",
+          "V1–V6 · horizontal plane"
+        ]
+      ]
+    },
+    "aside": {
+      "title": "How to read the strip",
+      "points": [
+        [
+          "Time is horizontal",
+          "At 25 mm/s, each small box equals 40 ms. At 50 mm/s, each small box equals 20 ms."
+        ],
+        [
+          "Voltage is vertical",
+          "At a gain of 10 mm/mV, each small box equals 0.1 mV. The gain slider exaggerates or reduces the waveform for practice."
+        ],
+        [
+          "Calipers measure distance",
+          "Drag the blue handles across one R–R interval to estimate rate."
+        ]
+      ],
+      "info": "Use **Move ECG** to learn paper movement and calipers. Use **Lead placement** here to learn both chest and limb electrode positions.",
+      "reset": "Reset basics ECG"
+    },
+    "recap": {
+      "title": "Key points",
+      "points": [
+        "At 25 mm/s a small box is 0.04 s and a large box is 0.20 s.",
+        "At 10 mm/mV a small box is 0.1 mV.",
+        "10 electrodes make 12 leads: 6 limb leads (frontal plane) and 6 chest leads (horizontal plane)."
+      ]
+    }
+  }
+}
