@@ -1,5 +1,6 @@
 import '../../../../shared/styles/04-pages/quiz-exam.css';
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { ApproachSteps } from '../../../../shared/components/ApproachSteps.jsx';
 import { MedicalText } from '../../../../shared/components/MedicalText.jsx';
 import { HighlightedQuestionText } from '../../../../shared/components/HighlightedQuestionText.jsx';
@@ -237,9 +238,9 @@ const optionCardToneClass = {
 
 const optionIconToneClass = {
   correct:
-    'border-[color-mix(in_srgb,var(--color-success)_45%,transparent)] bg-[color-mix(in_srgb,var(--color-success)_18%,transparent)] text-brand-success shadow-[0_0_0_3px_color-mix(in_srgb,var(--color-success)_12%,transparent)]',
+    'border-[color-mix(in_srgb,var(--app-success)_55%,transparent)] bg-[color-mix(in_srgb,var(--app-success)_14%,transparent)] text-[var(--app-success-text)] shadow-none',
   wrong:
-    'border-[color-mix(in_srgb,var(--color-error)_45%,transparent)] bg-[color-mix(in_srgb,var(--color-error)_18%,transparent)] text-brand-error shadow-[0_0_0_3px_color-mix(in_srgb,var(--color-error)_12%,transparent)]',
+    'border-[color-mix(in_srgb,var(--color-error)_45%,transparent)] bg-[color-mix(in_srgb,var(--color-error)_14%,transparent)] text-brand-error shadow-none',
   unanswered: 'border-line-soft bg-surface-2 text-ink-soft',
   neutral: 'border-line-soft bg-surface-2 text-ink-soft',
 };
@@ -260,7 +261,9 @@ function reviewChipClass(tone = 'neutral') {
 function reviewOptionCardClass(tone) {
   return cx(
     'relative grid gap-2 overflow-hidden rounded-2xl border-[1.5px] border-line-soft bg-surface-1 px-4 py-3.5 transition-shadow',
-    optionCardToneClass[tone] || optionCardToneClass.neutral
+    optionCardToneClass[tone] || optionCardToneClass.neutral,
+    // Same flat iOS green / red answer cards as the quiz screens.
+    (tone === 'correct' || tone === 'wrong') && `lms-answer-card is-${tone}`
   );
 }
 
@@ -599,8 +602,20 @@ export function ReviewWorkspace({
   exitLabel = 'Done',
   onExit = null,
   focusQuestionOnly = false,
+  // Phone layout (like the app): the question list is hidden and opens as a
+  // bottom sheet from the counter in the page's top bar.
+  navOpen = false,
+  onNavOpenChange = null,
+  onActiveIndexChange = null,
 }) {
   const [activeIndex, setActiveIndex] = useState(0);
+  useEffect(() => { onActiveIndexChange?.(activeIndex); }, [activeIndex, onActiveIndexChange]);
+  useEffect(() => {
+    if (!navOpen || typeof window === 'undefined') return undefined;
+    const onKey = (event) => { if (event.key === 'Escape') onNavOpenChange?.(false); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [navOpen, onNavOpenChange]);
   const mainRef = useRef(null);
   const questionCardRef = useRef(null);
   const safeQuestions = Array.isArray(questions) ? questions : [];
@@ -667,11 +682,56 @@ export function ReviewWorkspace({
     </nav>
   );
 
+  const closeNav = () => onNavOpenChange?.(false);
+  const reviewSheet = navOpen && typeof document !== 'undefined' ? createPortal(
+    <div className="lms-practice-nav-portal">
+      <button type="button" className="lms-practice-nav-backdrop" aria-label="Close question list" onClick={closeNav} />
+      <section className={cx(reviewUi.overviewCard, 'lms-practice-nav-portal__sheet lms-practice-question-key')} aria-label="Question list">
+        <div className={reviewUi.navHead}>
+          <h3>Question {activeIndex + 1} of {safeQuestions.length} · {activeQuestion.questionType === 'true_false' ? 'True / False' : 'SBA'}</h3>
+          <span>{reviewProgressPercent}%</span>
+        </div>
+        <div className="h-1.5 overflow-hidden rounded-full bg-surface-3" role="progressbar" aria-label="Review progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={reviewProgressPercent}>
+          <span className="block h-full w-full origin-left rounded-full bg-[linear-gradient(90deg,var(--brand-primary-start),var(--brand-primary-end))]" style={{ transform: `scaleX(${reviewProgressPercent / 100})` }} />
+        </div>
+        <div className={reviewUi.bubbleNav}>
+          {safeQuestions.map((question, index) => (
+            <button
+              className={cx(
+                reviewUi.bubble,
+                index === activeIndex && reviewUi.bubbleActive,
+                index !== activeIndex && question.answerStatus === 'correct' && reviewUi.bubbleCorrect,
+                index !== activeIndex && question.answerStatus === 'wrong' && reviewUi.bubbleWrong,
+                index !== activeIndex && question.answerStatus === 'unanswered' && reviewUi.bubbleUnanswered
+              )}
+              key={question.id}
+              type="button"
+              onClick={() => { setActiveIndex(index); closeNav(); }}
+              title={`Question ${index + 1} • ${getQuestionStatusLabel(question.answerStatus)}`}
+              aria-current={index === activeIndex ? 'step' : undefined}
+              aria-label={getReviewQuestionNavLabel(index, question, index === activeIndex)}
+            >
+              {index + 1}
+            </button>
+          ))}
+        </div>
+        <div className={reviewUi.bubbleLegend}>
+          <span><i className="border-brand-primary/30 bg-brand-primary/30" />Current</span>
+          <span><i className="border-brand-success/30 bg-brand-success/30" />Correct</span>
+          <span><i className="border-brand-error/30 bg-brand-error/30" />Wrong</span>
+          <span><i className="is-idle" />Not answered</span>
+        </div>
+      </section>
+    </div>,
+    document.body,
+  ) : null;
+
   return (
     <>
+    {reviewSheet}
     <section className={shellClass}>
       {!focusQuestionOnly ? (
-      <aside className={reviewUi.sidebar}>
+      <aside className={cx(reviewUi.sidebar, onNavOpenChange && 'lms-practice-nav-sheet')}>
         <section className={reviewUi.overviewCard} aria-label="Review overview">
         {summary ? (
           <div className={reviewUi.summaryGrid}>
@@ -788,16 +848,6 @@ export function ReviewWorkspace({
             imageFetchPriority="high"
             imageZoomable
           />
-
-          <div className={reviewUi.questionHead}>
-            <div className={reviewUi.questionMeta}>
-              <span className={reviewUi.questionNumber}>Question {activeIndex + 1} of {safeQuestions.length}</span>
-              <span className={reviewChipClass('neutral')}>
-                {activeQuestion.questionType === 'true_false' ? 'True / False' : 'SBA'}
-              </span>
-            </div>
-            <ReviewStatusChip status={activeQuestion.answerStatus} />
-          </div>
 
           <ReviewAnswerGrid question={activeQuestion} />
 

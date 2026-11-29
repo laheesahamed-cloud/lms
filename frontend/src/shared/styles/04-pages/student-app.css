@@ -42,13 +42,13 @@
   --sa-purple-soft: #dff3ff;
   --sa-purple-rgb:  14, 165, 233;
 
-  /* Streak / warm */
+  /* Streak / warm — same as the app (mobile/lib/theme/tokens.dart: warning) */
   --sa-warn:      #a16207;
   --sa-warn-soft: #fff4d8;
   --sa-warn-deep: #7c4a03;
   --sa-warn-rgb:  161, 98, 7;
 
-  /* Semantic */
+  /* Semantic — same as the app (tokens.dart: error / success) */
   --sa-danger:      #b3261e;
   --sa-danger-soft: rgba(179, 38, 30, 0.1);
   --sa-danger-deep: #8b1d18;
@@ -625,18 +625,19 @@
   --sa-purple-soft: rgba(56, 189, 248, 0.055);
   --sa-purple-rgb:  56, 189, 248;
 
-  --sa-warn:      #fcd34d;
-  --sa-warn-soft: rgba(252, 211, 77, 0.14);
-  --sa-warn-deep: #fef08a;
-  --sa-warn-rgb:  252, 211, 77;
-  --sa-danger:      #fca5a5;
-  --sa-danger-soft: rgba(252, 165, 165, 0.12);
-  --sa-danger-deep: #fecaca;
-  --sa-danger-rgb:  252, 165, 165;
-  --sa-ok:      #6ee7b7;
-  --sa-ok-soft: rgba(110, 231, 183, 0.12);
-  --sa-ok-deep: #d1fae5;
-  --sa-ok-rgb:  110, 231, 183;
+  /* Same as the app's dark tokens (tokens.dart: warning / error / success) */
+  --sa-warn:      #fbbf24;
+  --sa-warn-soft: rgba(251, 191, 36, 0.14);
+  --sa-warn-deep: #fbbf24;
+  --sa-warn-rgb:  251, 191, 36;
+  --sa-danger:      #f87171;
+  --sa-danger-soft: rgba(248, 113, 113, 0.14);
+  --sa-danger-deep: #f87171;
+  --sa-danger-rgb:  248, 113, 113;
+  --sa-ok:      #34d399;
+  --sa-ok-soft: rgba(52, 211, 153, 0.14);
+  --sa-ok-deep: #34d399;
+  --sa-ok-rgb:  52, 211, 153;
 
   --sa-grad:      linear-gradient(135deg, #3b82f6 0%, #38bdf8 60%, #818cf8 100%);
   --sa-grad-soft: linear-gradient(135deg, rgba(96, 165, 250, 0.12) 0%, rgba(56, 189, 248, 0.09) 100%);

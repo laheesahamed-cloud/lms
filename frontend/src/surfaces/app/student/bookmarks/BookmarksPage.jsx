@@ -140,7 +140,7 @@ export function BookmarksPage() {
               'inline-flex rounded-full border px-2 py-0.5 text-[11px] font-bold uppercase tracking-[0.05em]',
               meta.isQuiz || meta.isQuestion
                 ? 'border-violet-500/18 bg-violet-500/8 text-violet-600 dark:text-violet-200'
-                : 'border-emerald-500/18 bg-emerald-500/8 text-emerald-600 dark:text-emerald-200'
+                : 'border-[color-mix(in_srgb,var(--app-success)_25%,transparent)] bg-[var(--app-success-soft)] text-[var(--app-success-text)]'
             )}>{meta.label}</span>
             <span className="text-[11.5px] font-semibold text-ink-muted">{savedDate}</span>
           </div>

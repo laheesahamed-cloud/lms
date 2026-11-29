@@ -3,10 +3,10 @@ import { createPortal } from 'react-dom';
 
 // Fixed number (country code + digits, no "+"). The landing page is fully static
 // and never calls the backend, so changing this means rebuilding the frontend.
-const WHATSAPP_NUMBER = '375257489987';
+const WHATSAPP_NUMBER = '94776447297';
 const WHATSAPP_URL = `https://wa.me/${WHATSAPP_NUMBER}`;
-// Off for now: the button shows but does nothing when tapped. Set to true to open WhatsApp.
-const WHATSAPP_LINK_ON = false;
+// On: tapping the button opens a WhatsApp chat with the number above.
+const WHATSAPP_LINK_ON = true;
 
 // How far the visitor has to scroll before the button appears, and how close to the top it
 // has to come back before it hides again. The gap between the two (hysteresis) stops it

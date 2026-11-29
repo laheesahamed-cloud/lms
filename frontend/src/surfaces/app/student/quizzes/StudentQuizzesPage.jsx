@@ -171,23 +171,9 @@ function QuizStartConfirmationSheet({ prompt, onCancel, onConfirm }) {
 
 function CoursePicker({ courses, onSelect, pageMode = 'practice' }) {
   const isExamPage = pageMode === 'exam';
-  const totalSets = courses.reduce((sum, course) => sum + course.quizzes.length, 0);
-  const setLabel = isExamPage ? 'exam set' : 'practice set';
 
   return (
     <section className="student-lessons-hub">
-      <div className="student-lessons-section-head student-quiz-course-picker-head mb-5 flex flex-wrap items-end justify-between gap-3">
-        <div className="lms-quiz-mascot-strip student-lessons-mascot-strip">
-          <div>
-            <h2 className="m-0 text-[19px] font-black uppercase leading-tight text-ink-strong dark:text-white max-[520px]:text-[16px]">Choose a Course</h2>
-            <p className="m-0 mt-1 text-[13px] leading-relaxed text-ink-soft max-[520px]:text-[12px]">{totalSets} {setLabel}{totalSets !== 1 ? 's' : ''} available</p>
-          </div>
-        </div>
-        <span className="student-lessons-count-pill student-quiz-course-count-pill rounded-full border border-line-soft bg-surface-2 px-3 py-1 text-[11px] font-extrabold text-ink-muted">
-          {courses.length} {courses.length === 1 ? 'course' : 'courses'}
-        </span>
-      </div>
-
       <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,260px),1fr))] gap-3 max-[520px]:grid-cols-1 max-[520px]:gap-2">
         {courses.map((course, index) => {
           const total = course.quizzes.length;
@@ -422,7 +408,12 @@ function QuizCourseView({ courseName, quizzes, onBack, bookmarkedIds, onBookmark
     || withProgress.find((c) => c.done === 0)
     || withProgress[0];
   const selected = withProgress.find((c) => c.key === selectedKey) || fallback;
-  const next = selected?.quizzes.find((q) => !isQuizDone(q));
+  // Continue points at the first unfinished set in the order the list below
+  // shows it (grouped by topic for a subject), not the catalogue's order.
+  const shownOrder = !selected ? [] : current === 'full-course'
+    ? selected.quizzes
+    : groupQuizzesByTopic(selected).flatMap((topic) => topic.quizzes);
+  const next = shownOrder.find((q) => !isQuizDone(q));
 
   useEffect(() => {
     // Keep the chosen card in view in the slider.
@@ -746,7 +737,7 @@ export function StudentQuizzesPage({ pageMode = 'practice' }) {
             Exams entry (it's grouped under Q-Bank), so this segmented control is
             how students reach exams from the first course-list page. */}
         {courseFilter === 'all' ? (
-          <div className="mb-4 flex justify-center">
+          <div className="mb-5 mt-4 flex justify-center">
             {PLATFORM.isNative ? (
               <div className="relative flex w-full max-w-[420px] rounded-full border border-line-soft bg-surface-card p-1">
                 {/* Sliding thumb glides between the two segments — native polish. */}

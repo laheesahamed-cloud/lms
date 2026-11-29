@@ -2152,7 +2152,8 @@ body.student-quiz-night-screen :where(.lms-sidebar-brand-sub, .lms-sidebar-wordm
 .student-lessons-topic-divider::before,
 .student-lessons-topic-divider::after {
   content: '';
-  flex: 1;
+  flex: 1 1 16px;
+  min-width: 16px; /* a short rule always shows, even beside a long name */
   height: 1px;
   background: var(--line-soft);
 }
@@ -2170,7 +2171,14 @@ body.student-quiz-night-screen :where(.lms-sidebar-brand-sub, .lms-sidebar-wordm
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--ink-muted);
-  white-space: nowrap;
+  /* Long topic names wrap onto a second centred line instead of running
+     off the edge. */
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 80%;
+  line-height: 1.35;
+  text-align: center;
+  overflow-wrap: anywhere;
 }
 
 .student-app-shell .ai-notes-list-page .student-lessons-course-grid {
@@ -2573,4 +2581,26 @@ html body :where(.lms-review-bubble-nav, .lms-exam-question-nav) > button {
     animation: none !important;
     transition: none !important;
   }
+}
+
+/* The phone app's semantic colours (mobile/lib/theme/tokens.dart), defined
+   site-wide under their own names so page-level --sa-* overrides can't change
+   them. Used by answer cards, result tags, stat cards and status chips. */
+:root {
+  --app-success: #2e7d32;
+  --app-success-text: #2e7d32;
+  --app-success-soft: rgba(46, 125, 50, 0.11);
+  --app-error: #b3261e;
+  --app-error-soft: rgba(179, 38, 30, 0.1);
+  --app-warning: #a16207;
+  --app-warning-soft: #fff4d8;
+}
+:root[data-theme="dark"] {
+  --app-success: #34d399;
+  --app-success-text: #34d399;
+  --app-success-soft: rgba(52, 211, 153, 0.14);
+  --app-error: #f87171;
+  --app-error-soft: rgba(248, 113, 113, 0.14);
+  --app-warning: #fbbf24;
+  --app-warning-soft: rgba(251, 191, 36, 0.14);
 }

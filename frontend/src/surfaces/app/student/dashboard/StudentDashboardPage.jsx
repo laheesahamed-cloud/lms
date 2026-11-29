@@ -6,7 +6,6 @@ import { fetchStudentDashboard, readStudentDashboardCache } from '../../../../sh
 import { listAiNotes, readAiNotesCache } from '../../../../shared/api/aiNotes.api.js';
 import { getErrorMessage } from '../../../../shared/api/client.js';
 import { fetchStudentQuizzes, readStudentQuizzesCache, fetchStudentResults, readStudentResultsCache } from '../../../../shared/api/quizAttempts.api.js';
-import { fetchStudyBookmarks, readStudyBookmarksCache } from '../../../../shared/api/studyBookmarks.api.js';
 import { fetchPlannerAgenda, readPlannerAgendaCache } from '../../../../shared/api/workspace.api.js';
 import { catalogueCourseProgress } from '../../../../shared/api/catalogue.api.js';
 import { AppHeader } from '../../../../shared/layout/AppHeader.jsx';
@@ -200,10 +199,6 @@ function getFirstName(user) {
 
 function getQuizId(quiz) {
   return quiz?.id || quiz?.quizId || quiz?.quiz?.id || null;
-}
-
-function getAttemptId(attempt) {
-  return attempt?.id || attempt?.attemptId || null;
 }
 
 function getTopicLabel(item, fallback = 'General medicine') {
@@ -485,7 +480,7 @@ function computeExamAverage(results) {
   };
 }
 
-function MetricCard({ label, value, hint, hintTrend = null, tone, progress = null, index = 0 }) {
+function MetricCard({ label, value, hint, hintTrend = null, tone, valueTone = null, progress = null, index = 0 }) {
   const ref = useRef(null);
   const inView = useInViewOnce(ref, '-40px');
   const reduce = prefersReducedMotionNow() || isNativePhoneRuntime();
@@ -504,7 +499,7 @@ function MetricCard({ label, value, hint, hintTrend = null, tone, progress = nul
   return (
     <article
       ref={ref}
-      className={`study-metric study-metric--${tone}${animClass}`}
+      className={`study-metric study-metric--${tone}${valueTone ? ` is-value-${valueTone}` : ''}${animClass}`}
       style={{ '--metric-index': index }}
     >
       <div>
@@ -551,66 +546,77 @@ function StreakHeatmap({ streak }) {
   );
 }
 
-// Catmull-Rom → cubic-bezier so the trend reads as a smooth curve, not a jagged
-// polyline. A single point degrades to a short flat segment so the line is visible.
-function buildSmoothPath(pts) {
-  if (pts.length === 1) {
-    const [x, y] = pts[0];
-    return `M${x - 6},${y} L${x + 6},${y}`;
+// Readiness bars, the same chart as the phone app's Study Hub (OPTIMIZE 10.29):
+// one bar per day the student studied (days with nothing done are skipped),
+// height = that day's average exam marks, coloured against the 50 and 75
+// lines; four dots under each bar = the goals done that day (lesson, exam,
+// practice, flashcards). Built from data the page already holds: the recent
+// exam results and today's goals — no request.
+const READINESS_KEEP = 14;
+const GOAL_BITS = { lesson_today: 1, exam_today: 2, practice_today: 4, flashcards_today: 8 };
+const localDayKey = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+
+function buildReadinessDays(attempts, goals) {
+  const byDay = new Map();
+  for (const attempt of attempts || []) {
+    const at = attempt?.submittedAt ? new Date(attempt.submittedAt) : null;
+    if (!at || Number.isNaN(at.getTime())) continue;
+    const key = localDayKey(at);
+    const day = byDay.get(key) || { day: key, bits: 0, sum: 0, count: 0 };
+    day.bits |= GOAL_BITS.exam_today;
+    day.sum += clampPercent(attempt.percentage);
+    day.count += 1;
+    byDay.set(key, day);
   }
-  let d = `M${pts[0][0]},${pts[0][1]}`;
-  for (let i = 0; i < pts.length - 1; i += 1) {
-    const p0 = pts[i - 1] || pts[i];
-    const p1 = pts[i];
-    const p2 = pts[i + 1];
-    const p3 = pts[i + 2] || p2;
-    const cp1x = p1[0] + (p2[0] - p0[0]) / 6;
-    const cp1y = p1[1] + (p2[1] - p0[1]) / 6;
-    const cp2x = p2[0] - (p3[0] - p1[0]) / 6;
-    const cp2y = p2[1] - (p3[1] - p1[1]) / 6;
-    d += ` C${cp1x},${cp1y} ${cp2x},${cp2y} ${p2[0]},${p2[1]}`;
+  const todayKey = localDayKey(new Date());
+  const todayBits = (goals || []).reduce((bits, goal) => (goal?.completed ? bits | (GOAL_BITS[goal.key] || 0) : bits), 0);
+  if (todayBits) {
+    const day = byDay.get(todayKey) || { day: todayKey, bits: 0, sum: 0, count: 0 };
+    day.bits |= todayBits;
+    byDay.set(todayKey, day);
   }
-  return d;
+  const days = [...byDay.values()].sort((a, b) => a.day.localeCompare(b.day)).slice(-READINESS_KEEP);
+  return { days, todayKey };
 }
 
-function ScoreTrend({ attempts, average }) {
-  const values = attempts.length
-    ? attempts.slice(0, 7).reverse().map((attempt) => clampPercent(attempt.percentage))
-    : [Math.max(18, clampPercent(average) - 16), clampPercent(average), Math.min(100, clampPercent(average) + 10)];
+// Same headroom rule as the app: a 100% bar stops just under the top.
+const readinessTop = (pct) => 12 + (100 - 12) * (1 - pct / 100);
 
-  const n = values.length;
-  const coords = values.map((value, index) => {
-    // Inset the x-range so the endpoint dot is never clipped at the card edge.
-    const x = n === 1 ? 50 : 4 + (index / (n - 1)) * 92;
-    const y = 88 - (clampPercent(value) * 0.72); // maps 0–100% into the 16–88 band
-    return [x, y];
-  });
-
-  const linePath = buildSmoothPath(coords);
-  const last = coords[n - 1];
-  const first = coords[0];
-  const areaPath = `${linePath} L${last[0]},100 L${first[0]},100 Z`;
-
+function ReadinessBars({ attempts, goals }) {
+  const { days, todayKey } = buildReadinessDays(attempts, goals);
+  if (!days.length) {
+    return <p className="study-readiness-empty">Finish a lesson, exam or practice to start your study bars.</p>;
+  }
   return (
-    <div className="study-score-chart-wrap">
-      <svg className="study-score-chart" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-        <defs>
-          <linearGradient id="scoreTrendLine" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stopColor="var(--sa-primary)" stopOpacity="0.4" />
-            <stop offset="100%" stopColor="var(--sa-primary)" />
-          </linearGradient>
-          <linearGradient id="scoreTrendArea" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="var(--sa-primary)" stopOpacity="0.26" />
-            <stop offset="100%" stopColor="var(--sa-primary)" stopOpacity="0" />
-          </linearGradient>
-        </defs>
-        <path d="M0 84H100" stroke="var(--sa-border)" strokeWidth="1" vectorEffect="non-scaling-stroke" opacity="0.6" />
-        <path d="M0 52H100" stroke="var(--sa-border)" strokeWidth="1" vectorEffect="non-scaling-stroke" opacity="0.6" />
-        <path d="M0 20H100" stroke="var(--sa-border)" strokeWidth="1" vectorEffect="non-scaling-stroke" opacity="0.6" />
-        <path className="study-score-chart__area" d={areaPath} fill="url(#scoreTrendArea)" />
-        <path className="study-score-chart__line" d={linePath} pathLength="1" fill="none" stroke="url(#scoreTrendLine)" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
-      </svg>
-      <span className="study-score-chart__dot" style={{ left: `${last[0]}%`, top: `${last[1]}%` }} aria-hidden="true" />
+    <div className="study-readiness-chart">
+      <div className="study-readiness-chart__plot">
+        <span className="study-readiness-chart__line is-75" style={{ top: `${readinessTop(75)}%` }}><b>75</b></span>
+        <span className="study-readiness-chart__line is-50" style={{ top: `${readinessTop(50)}%` }}><b>50</b></span>
+        {days.map((day, index) => {
+          const average = day.count ? Math.round(day.sum / day.count) : null;
+          const tone = average === null ? 'is-empty' : average >= 75 ? 'is-green' : average >= 50 ? 'is-amber' : 'is-red';
+          const height = average === null ? null : 100 - readinessTop(Math.max(2, average));
+          return (
+            <span
+              key={day.day}
+              className={`study-readiness-chart__bar ${tone}`}
+              style={{ left: `${((index + 0.5) / READINESS_KEEP) * 100}%`, height: height === null ? '4px' : `${height}%` }}
+              title={average === null ? `${day.day}: no marks` : `${day.day}: ${average}% average`}
+            />
+          );
+        })}
+      </div>
+      <div className="study-readiness-chart__foot">
+        {days.map((day, index) => (
+          <span key={day.day} className="study-readiness-chart__day" style={{ left: `${((index + 0.5) / READINESS_KEEP) * 100}%` }}>
+            <span className="study-readiness-chart__dots" aria-hidden="true">
+              {[1, 2, 4, 8].map((bit) => <i key={bit} className={day.bits & bit ? 'is-on' : ''} />)}
+            </span>
+            {day.day === todayKey ? <small>Today</small> : null}
+          </span>
+        ))}
+      </div>
+      <p className="study-readiness-chart__caption">Bar = day&apos;s average marks · dots = goals done</p>
     </div>
   );
 }
@@ -618,31 +624,11 @@ function ScoreTrend({ attempts, average }) {
 function DailyQuestionCard({ question }) {
   const [selectedOptionId, setSelectedOptionId] = useState(null);
   const [answerFeedback, setAnswerFeedback] = useState(null);
-  const [expanded, setExpanded] = useState(false);
-  const [desktopAnswersVisible, setDesktopAnswersVisible] = useState(() => (
-    typeof window !== 'undefined'
-      ? window.matchMedia?.('(min-width: 1080px)').matches === true
-      : false
-  ));
 
   useEffect(() => {
     setSelectedOptionId(null);
     setAnswerFeedback(null);
-    setExpanded(false);
   }, [question?.id]);
-
-  useEffect(() => {
-    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return undefined;
-    const media = window.matchMedia('(min-width: 1080px)');
-    const update = () => setDesktopAnswersVisible(media.matches);
-    update();
-    if (typeof media.addEventListener === 'function') {
-      media.addEventListener('change', update);
-      return () => media.removeEventListener('change', update);
-    }
-    media.addListener?.(update);
-    return () => media.removeListener?.(update);
-  }, []);
 
   if (!question?.questionText || !Array.isArray(question.options) || question.options.length === 0) {
     return (
@@ -663,12 +649,12 @@ function DailyQuestionCard({ question }) {
   }
 
   const revealAnswer = selectedOptionId !== null;
-  const answersVisible = expanded || desktopAnswersVisible;
+  const answersVisible = true;
+  const qotdCrumb = [question.courseTitle, question.topicName || question.subjectName].filter(Boolean).join(' › ');
   const answerListId = 'daily-question-answers';
 
   const triggerAnswerFeedback = (option) => {
     const isCorrect = Boolean(option.isCorrect);
-    setExpanded(true);
     setSelectedOptionId(option.id);
 
     if (isCorrect) {
@@ -695,15 +681,12 @@ function DailyQuestionCard({ question }) {
   };
 
   return (
-    <section className={`study-card study-question-card ${expanded ? 'is-expanded' : 'is-collapsed'} ${desktopAnswersVisible ? 'has-desktop-answers' : ''}`}>
-      <div className="study-card__head">
-        <div>
-          <span className="study-eyebrow">Question of the day</span>
-          <h2>{question.topicName || question.subjectName || question.courseTitle || 'Question bank'}</h2>
-        </div>
-        <span className="study-soft-icon study-soft-icon--indigo"><Icon name="review" /></span>
-      </div>
+    // Laid out like the app: amber label, the question, a small topic line
+    // under it, and the answers always shown (tap one right here).
+    <section className="study-card study-question-card study-question-card--app is-expanded">
+      <span className="study-eyebrow study-qotd-eyebrow">Question of the day</span>
       <p className="study-question-text">{question.questionText}</p>
+      {qotdCrumb ? <p className="study-qotd-crumb">{qotdCrumb}</p> : null}
       <div
         id={answerListId}
         className="study-answer-list"
@@ -739,21 +722,12 @@ function DailyQuestionCard({ question }) {
           );
         })}
       </div>
-      <button
-        type="button"
-        className="study-question-toggle"
-        aria-controls={answerListId}
-        aria-expanded={answersVisible ? 'true' : 'false'}
-        onClick={() => setExpanded((value) => !value)}
-      >
-        {expanded ? 'Hide question' : 'Answer question'}
-      </button>
     </section>
   );
 }
 
 function StudyPlanCard({ items, onOpenPlanner }) {
-  const visibleItems = items.slice(0, 3);
+  const visibleItems = items.slice(0, 4);
 
   return (
     <section className="study-card study-plan-card" aria-label="Study plan">
@@ -904,10 +878,9 @@ function UpcomingTasksCard({ items, serverDateKey, onOpenItem, onOpenPlanner }) 
   );
 }
 
-function AnalyticsSnapshotCard({ snapshot, progressNote, attempts, onOpenResults }) {
+function AnalyticsSnapshotCard({ snapshot, attempts, goals, onOpenResults }) {
   const weeklyAttempts = Number(snapshot?.weeklyAttempts || 0);
   const weeklyAverage = clampPercent(snapshot?.weeklyAverage);
-  const hasAnalytics = weeklyAttempts > 0 || Number(snapshot?.previousWeeklyAverage || 0) > 0;
 
   return (
     <section className="study-card study-analytics-card" aria-label="Learning analytics">
@@ -930,11 +903,7 @@ function AnalyticsSnapshotCard({ snapshot, progressNote, attempts, onOpenResults
           <em>{snapshot?.trendLabel || 'No trend yet'}</em>
         </span>
       </div>
-      <ScoreTrend attempts={attempts} average={weeklyAverage} />
-      <p>{hasAnalytics ? progressNote || snapshot?.trendLabel || 'Learning activity is available for review.' : snapshot?.emptyState || 'No submitted quiz attempts in this window yet.'}</p>
-      <small className="study-analytics-source">
-        {snapshot?.sourceLabel || 'Submitted quiz attempts'} · {snapshot?.comparisonLabel || 'Previous 7 days'}
-      </small>
+      <ReadinessBars attempts={attempts} goals={goals} />
     </section>
   );
 }
@@ -970,7 +939,6 @@ export function StudentDashboardPage() {
   const [studentQuizzes, setStudentQuizzes] = useState(() => readStudentQuizzesCache() || []);
   const [examResults, setExamResults] = useState(() => readStudentResultsCache() || []);
   const [aiNotes, setAiNotes] = useState(() => readAiNotesCache() || []);
-  const [bookmarks, setBookmarks] = useState(() => readStudyBookmarksCache() || []);
   const [plannerAgendaItems, setPlannerAgendaItems] = useState(() => {
     const agenda = readPlannerAgendaCache();
     return Array.isArray(agenda?.items) ? agenda.items : Array.isArray(agenda) ? agenda : [];
@@ -1018,13 +986,9 @@ export function StudentDashboardPage() {
       setStudentQuizzes(Array.isArray(quizzes) ? quizzes : []);
       setPlannerAgendaItems(Array.isArray(agenda?.items) ? agenda.items : Array.isArray(agenda) ? agenda : []);
       cancelSecondary = runWhenIdle(async () => {
-        const [notes, savedItems] = await Promise.all([
-          listAiNotes().catch(() => []),
-          fetchStudyBookmarks().catch(() => []),
-        ]);
+        const notes = await listAiNotes().catch(() => []);
         if (cancelled) return;
         setAiNotes(Array.isArray(notes) ? notes : []);
-        setBookmarks(Array.isArray(savedItems) ? savedItems : []);
       });
     }
 
@@ -1065,8 +1029,8 @@ export function StudentDashboardPage() {
   }, [loading]);
 
   const firstName = getFirstName(user);
-  const latestAttempt = dashboard.recentAttempts[0] || null;
-  const latestAttemptId = getAttemptId(latestAttempt);
+  // Same line as the app: how many of today's 4 goals are still to do.
+  const goalsLeft = Math.max(0, (dashboard.dailyGoals.length || 4) - dashboard.dailyGoals.filter((goal) => goal.completed).length);
   const weakTopic = dashboard.weakTopics[0] || null;
   const recommendedQuiz = useMemo(() => {
     if (!studentQuizzes.length) return null;
@@ -1135,6 +1099,8 @@ export function StudentDashboardPage() {
             : `${examAverage.delta > 0 ? '+' : ''}${examAverage.delta}%`,
       hintTrend: examAverage.attempts > 1 && examAverage.delta ? examAverage.delta > 0 : null,
       tone: 'violet',
+      // Like the app: the number is red below 45, amber 45-75, green above 75.
+      valueTone: examAverage.attempts ? (examAverage.average < 45 ? 'rose' : examAverage.average <= 75 ? 'amber' : 'green') : null,
       progress: examAverage.attempts ? examAverage.average : null,
     },
     {
@@ -1200,33 +1166,44 @@ export function StudentDashboardPage() {
   const practiceFinishedToday = dashboard.recentAttempts.some((attempt) =>
     isSameStudyDay(attempt.submittedAt || attempt.completedAt || attempt.createdAt || attempt.updatedAt)
   ) || hasCompletedStudyItem('quiz', 'practice', 'question', 'weak_topic');
-  const reviewFinished = hasCompletedStudyItem('review', 'result', 'answers');
   const lessonFinished = hasCompletedStudyItem('note', 'lesson', 'read');
 
+  // Today's route = the app's 4 daily goals (lesson, exam, practice,
+  // flashcards), each ticked from today's goals the server already sends.
+  const goalDone = (key) => dashboard.dailyGoals.some((goal) => goal.key === key && goal.completed);
+  const lessonRoute = recommendedNote?.id ? appRoute(`/lessons/${recommendedNote.id}`) : appRoute('/lessons');
   const planItems = [
+    {
+      label: 'Lesson',
+      title: recommendedNote?.title || 'Finish 1 lesson',
+      detail: recommendedNote ? getTopicLabel(recommendedNote, 'Suggested lesson') : 'Read a lesson to the end and tap Done',
+      completed: goalDone('lesson_today') || lessonFinished,
+      route: lessonRoute,
+      action: () => navigate(lessonRoute),
+    },
+    {
+      label: 'Exam',
+      title: 'Finish 1 exam',
+      detail: 'Sit one timed exam from the Q-Bank',
+      completed: goalDone('exam_today'),
+      route: appRoute('/exams'),
+      action: () => navigate(appRoute('/exams')),
+    },
     {
       label: 'Practice',
       title: weakTopic ? `Answer questions on ${weakTopic.topicName}` : 'Do one focused practice set',
       detail: weakTopic ? weakTopic.courseTitle : 'Use any short set you can finish today',
-      completed: practiceFinishedToday,
+      completed: goalDone('practice_today') || practiceFinishedToday,
       route: continueTarget,
       action: () => navigate(continueTarget),
     },
     {
-      label: 'Review',
-      title: latestAttemptId ? 'Review your latest answers' : 'Check your results page',
-      detail: latestAttemptId ? getTopicLabel(latestAttempt, 'Latest result') : 'Create a result by completing an exam',
-      completed: reviewFinished,
-      route: latestAttemptId ? appRoute(`/review/${latestAttemptId}`) : appRoute('/results'),
-      action: () => navigate(latestAttemptId ? appRoute(`/review/${latestAttemptId}`) : appRoute('/results')),
-    },
-    {
-      label: 'Lesson',
-      title: recommendedNote?.title || 'Open one lesson note',
-      detail: recommendedNote ? getTopicLabel(recommendedNote, 'Suggested note') : `${bookmarks.length} saved study items`,
-      completed: lessonFinished,
-      route: recommendedNote?.id ? appRoute(`/lessons/${recommendedNote.id}`) : appRoute('/lessons'),
-      action: () => navigate(recommendedNote?.id ? appRoute(`/lessons/${recommendedNote.id}`) : appRoute('/lessons')),
+      label: 'Flashcards',
+      title: 'Review flashcards',
+      detail: 'Study at least one card that is due',
+      completed: goalDone('flashcards_today'),
+      route: appRoute('/flashcards'),
+      action: () => navigate(appRoute('/flashcards')),
     },
   ];
 
@@ -1290,16 +1267,20 @@ export function StudentDashboardPage() {
       <div className="study-hub-shell study-hub-shell--ready">
         <AppHeader title="Study Hub" subtitle="Daily Focus" />
 
+        {/* Greeting above the Continue card, as in the app's Study Hub. */}
+        <div className="study-hub-greeting">
+          <h2 title={`Welcome back, ${firstName}`}>
+            <span>Welcome back,</span> <strong>{firstName}</strong>
+          </h2>
+          <p>{goalsLeft <= 0 ? 'Daily goal complete — nice work!' : `You're ${goalsLeft} goal${goalsLeft === 1 ? '' : 's'} from your daily goal.`}</p>
+        </div>
+
         <div className="study-hero-grid">
           <section className="study-continue-card" aria-label="Continue studying">
             <div className="study-hero-soft-shape" aria-hidden="true" />
             <DashboardHeroMascot mascot={heroMascot} />
             <div className="study-continue-card__copy">
               <span className="study-eyebrow">Continue where you left off</span>
-              <div className="study-hero-name" title={`Welcome back, ${firstName}`}>
-                <span className="study-hero-greeting">Welcome back,</span>
-                <strong className="study-hero-name-nowrap">{firstName}</strong>
-              </div>
               <p className="study-hero-lead">Next study move - <b>{nextQuizId ? 'PRACTICE' : recommendedNote ? 'LESSON' : 'PRACTICE'}</b></p>
               <div className="study-chip-row">
                 <span><Icon name="stetho" /> {recommendedQuiz?.courseTitle || weakTopic?.courseTitle || 'Surgery'}</span>
@@ -1331,6 +1312,7 @@ export function StudentDashboardPage() {
               value={metric.value}
               hint={metric.hint}
               hintTrend={metric.hintTrend ?? null}
+              valueTone={metric.valueTone ?? null}
               tone={metric.tone}
               progress={metric.progress}
               index={index}
@@ -1384,8 +1366,8 @@ export function StudentDashboardPage() {
 
           <AnalyticsSnapshotCard
             snapshot={dashboard.performanceSnapshot}
-            progressNote={dashboard.progressNote}
             attempts={dashboard.recentAttempts}
+            goals={dashboard.dailyGoals}
             onOpenResults={() => onNavigate(appRoute('/results'))}
           />
         </div>

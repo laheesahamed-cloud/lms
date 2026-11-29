@@ -142,8 +142,8 @@ function requestTone(status) {
     };
   }
   return {
-    card: 'border-amber-500/25 bg-amber-500/8',
-    badge: 'bg-amber-500/12 text-amber-700 dark:text-amber-300',
+    card: 'border-[color-mix(in_srgb,var(--app-warning)_28%,transparent)] bg-[var(--app-warning-soft)]',
+    badge: 'bg-[var(--app-warning-soft)] text-[var(--app-warning)]',
     title: 'WAITING',
   };
 }
@@ -484,7 +484,7 @@ export function StudentBillingPage() {
         {purchaseSelectionNote ? <FeedbackNotice tone="success">{purchaseSelectionNote}</FeedbackNotice> : null}
         {paymentNotice ? <FeedbackNotice tone="success">{paymentNotice}</FeedbackNotice> : null}
         {pendingInvoiceRequests.length ? (
-          <section className={cx(ui.panelCard, 'border-amber-500/25 bg-amber-500/8 max-[520px]:p-3.5')}>
+          <section className={cx(ui.panelCard, 'border-[color-mix(in_srgb,var(--app-warning)_28%,transparent)] bg-[var(--app-warning-soft)] max-[520px]:p-3.5')}>
             <div className={ui.panelTop}>
               <div>
                 <h2 className={ui.panelTitle}>Pending invoice</h2>
@@ -652,7 +652,7 @@ export function StudentBillingPage() {
                   ) : null}
                 </div>
               ) : !currentIsFreePlan && current.isExpiringSoon ? (
-                <div className="border-t border-amber-500/20 pt-3 text-[13px] font-bold text-amber-700 dark:text-amber-300 max-[520px]:hidden">
+                <div className="border-t border-[color-mix(in_srgb,var(--app-warning)_22%,transparent)] pt-3 text-[13px] font-bold text-[var(--app-warning)] max-[520px]:hidden">
                   Expires in {daysText(currentDaysRemaining)}. Request renewal early.
                 </div>
               ) : null}

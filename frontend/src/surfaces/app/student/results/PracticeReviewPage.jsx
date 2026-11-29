@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { ReviewWorkspace } from './ReviewWorkspace.jsx';
@@ -36,7 +36,7 @@ const reviewPageUi = {
     'border-brand-primary/35 bg-[var(--color-primary-light)] text-brand-primary hover:border-brand-primary/45 hover:bg-[color-mix(in_srgb,var(--color-primary)_12%,var(--surface-1))] dark:border-sky-300/22 dark:bg-sky-400/12 dark:text-sky-200',
 };
 
-function ReviewHeader({ data, complete, onQuizzes, onHome }) {
+function ReviewHeader({ data, complete, onQuizzes, progressValue = '', onProgressClick = null }) {
   const barRef = useRef(null);
   const quizLabel = getQuizDisplayLabel(data?.quiz);
   const quizTitle = getQuizTitleText(data?.quiz, 'Practice review');
@@ -72,7 +72,12 @@ function ReviewHeader({ data, complete, onQuizzes, onHome }) {
   // area, instead of sitting as an inset panel below the notch.
   const bar = (
     <div className="lms-quiz-bar-layer">
-      <header ref={barRef} className="lms-quiz-topbar">
+      <header ref={barRef} className="lms-quiz-topbar has-back">
+        <button type="button" className="lms-quiz-topbar__back" onClick={onQuizzes} aria-label="Back to Q-Bank">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+            <path d="M11 3.5 5.5 9l5.5 5.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </button>
         <div className="lms-quiz-topbar__title">
           <strong>{complete ? `${quizLabel} complete` : `${quizLabel} review`}</strong>
           <small>{quizTitle} • {topicName}</small>
@@ -80,17 +85,22 @@ function ReviewHeader({ data, complete, onQuizzes, onHome }) {
 
         <div className={reviewPageUi.actions}>
           {hasScore ? (
-            <div className={reviewPageUi.scoreChip} aria-label={`Score ${Math.round(percentage)} percent`}>
+            <div className={cx(reviewPageUi.scoreChip, 'lms-quiz-topbar__pill')} aria-label={`Score ${Math.round(percentage)} percent`}>
               <span>Score</span>
               <strong className={reviewPageUi.scoreValue}>{Math.round(percentage)}%</strong>
             </div>
           ) : null}
-          <button type="button" className={`${reviewPageUi.actionButton} ${reviewPageUi.actionSecondary}`} onClick={onHome}>
-            Home
-          </button>
-          <button className={`${reviewPageUi.actionButton} ${reviewPageUi.actionPrimary}`} type="button" onClick={onQuizzes}>
-            Quizzes
-          </button>
+          {progressValue && onProgressClick ? (
+            <button type="button" className={cx(reviewPageUi.scoreChip, 'lms-quiz-topbar__progress')} onClick={onProgressClick} aria-label={`Question ${progressValue}. Open question list`}>
+              <strong className={reviewPageUi.scoreValue}>{progressValue}</strong>
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <rect x="2" y="2" width="5" height="5" rx="1.2" stroke="currentColor" strokeWidth="1.5" />
+                <rect x="9" y="2" width="5" height="5" rx="1.2" stroke="currentColor" strokeWidth="1.5" />
+                <rect x="2" y="9" width="5" height="5" rx="1.2" stroke="currentColor" strokeWidth="1.5" />
+                <rect x="9" y="9" width="5" height="5" rx="1.2" stroke="currentColor" strokeWidth="1.5" />
+              </svg>
+            </button>
+          ) : null}
         </div>
       </header>
     </div>
@@ -105,6 +115,8 @@ function ReviewHeader({ data, complete, onQuizzes, onHome }) {
 }
 
 export function PracticeReviewPage() {
+  const [reviewIndex, setReviewIndex] = useState(0);
+  const [reviewNavOpen, setReviewNavOpen] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
   const { quizId } = useParams();
@@ -148,10 +160,8 @@ export function PracticeReviewPage() {
               clearPracticeReviewData();
               navigate('/quizzes');
             }}
-            onHome={() => {
-              clearPracticeReviewData();
-              navigate('/dashboard');
-            }}
+            progressValue={data.questions?.length ? `${reviewIndex + 1}/${data.questions.length}` : ''}
+            onProgressClick={() => setReviewNavOpen(true)}
           />
         ) : null}
         {data ? (
@@ -164,6 +174,9 @@ export function PracticeReviewPage() {
               clearPracticeReviewData();
               navigate('/quizzes');
             }}
+            navOpen={reviewNavOpen}
+            onNavOpenChange={setReviewNavOpen}
+            onActiveIndexChange={setReviewIndex}
           />
         ) : null}
         </section>

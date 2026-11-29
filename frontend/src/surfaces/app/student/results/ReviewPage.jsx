@@ -39,7 +39,7 @@ const reviewPageUi = {
     'border-line-soft bg-surface-glass-subtle text-ink-medium hover:border-brand-primary/22 hover:bg-brand-primary/7 hover:text-brand-primary dark:border-white/10 dark:bg-white/[0.045] dark:text-slate-200',
 };
 
-function ReviewHeader({ attempt, onBack }) {
+function ReviewHeader({ attempt, onBack, progressValue = '', onProgressClick = null }) {
   const barRef = useRef(null);
   const quizLabel = getQuizDisplayLabel(attempt);
   const quizTitle = getQuizTitleText(attempt, 'Answer review');
@@ -75,7 +75,12 @@ function ReviewHeader({ attempt, onBack }) {
   // area, instead of sitting as an inset panel below the notch.
   const bar = (
     <div className="lms-quiz-bar-layer">
-      <header ref={barRef} className="lms-quiz-topbar">
+      <header ref={barRef} className="lms-quiz-topbar has-back">
+        <button type="button" className="lms-quiz-topbar__back" onClick={onBack} aria-label="Back to results">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+            <path d="M11 3.5 5.5 9l5.5 5.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </button>
         <div className="lms-quiz-topbar__title">
           <strong>{quizLabel} review</strong>
           <small>{quizTitle} - {topicName}</small>
@@ -83,14 +88,23 @@ function ReviewHeader({ attempt, onBack }) {
 
         <div className={reviewPageUi.actions}>
           {hasScore ? (
-            <div className={reviewPageUi.scoreChip} aria-label={`Score ${Math.round(percentage)} percent`}>
+            <div className={cx(reviewPageUi.scoreChip, 'lms-quiz-topbar__pill')} aria-label={`Score ${Math.round(percentage)} percent`}>
               <span>Score</span>
               <strong className={reviewPageUi.scoreValue}>{Math.round(percentage)}%</strong>
             </div>
           ) : null}
-          <button type="button" className={`${reviewPageUi.actionButton} ${reviewPageUi.actionSecondary}`} onClick={onBack}>
-            Back to results
-          </button>
+          {progressValue && onProgressClick ? (
+            // Like the app: tap "1/15" to open the question list.
+            <button type="button" className={cx(reviewPageUi.scoreChip, 'lms-quiz-topbar__progress')} onClick={onProgressClick} aria-label={`Question ${progressValue}. Open question list`}>
+              <strong className={reviewPageUi.scoreValue}>{progressValue}</strong>
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <rect x="2" y="2" width="5" height="5" rx="1.2" stroke="currentColor" strokeWidth="1.5" />
+                <rect x="9" y="2" width="5" height="5" rx="1.2" stroke="currentColor" strokeWidth="1.5" />
+                <rect x="2" y="9" width="5" height="5" rx="1.2" stroke="currentColor" strokeWidth="1.5" />
+                <rect x="9" y="9" width="5" height="5" rx="1.2" stroke="currentColor" strokeWidth="1.5" />
+              </svg>
+            </button>
+          ) : null}
         </div>
       </header>
     </div>
@@ -110,6 +124,8 @@ export function ReviewPage() {
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
   const [errorIsAppOnly, setErrorIsAppOnly] = useState(false);
+  const [reviewIndex, setReviewIndex] = useState(0);
+  const [reviewNavOpen, setReviewNavOpen] = useState(false);
   const goBack = () => safeNavigateBack(navigate, { fallbackPath: '/results' });
   const finishReview = async () => {
     try {
@@ -171,7 +187,14 @@ export function ReviewPage() {
   return (
       <main className={reviewPageUi.screen}>
         <section className={reviewPageUi.layout}>
-        {data ? <ReviewHeader attempt={data.attempt} onBack={goBack} /> : null}
+        {data ? (
+          <ReviewHeader
+            attempt={data.attempt}
+            onBack={goBack}
+            progressValue={data.questions?.length ? `${reviewIndex + 1}/${data.questions.length}` : ''}
+            onProgressClick={() => setReviewNavOpen(true)}
+          />
+        ) : null}
         {error ? <FeedbackNotice tone="error">{error}</FeedbackNotice> : null}
         {data ? (
           <ReviewWorkspace
@@ -180,6 +203,9 @@ export function ReviewPage() {
             navigatorVariant="bubbles"
             exitLabel="Finish"
             onExit={finishReview}
+            navOpen={reviewNavOpen}
+            onNavOpenChange={setReviewNavOpen}
+            onActiveIndexChange={setReviewIndex}
           />
         ) : null}
         </section>
