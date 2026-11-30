@@ -365,24 +365,6 @@ export function StudentBillingPage() {
     }
   }
 
-  function optionCardClass(isSelected) {
-    return cx(
-      'flex min-h-[82px] cursor-pointer items-start gap-3 rounded-lg border bg-surface-1 p-3 text-left shadow-xs transition-[background,border-color,box-shadow,transform] duration-150 ease-[var(--ease-out)] hover:-translate-y-0.5 hover:border-brand-primary/35 active:scale-[0.98]',
-      isSelected
-        ? 'border-brand-primary/60 bg-[color-mix(in_srgb,var(--surface-1)_84%,var(--color-primary-light))] shadow-[0_0_0_3px_color-mix(in_srgb,var(--color-primary)_12%,transparent)]'
-        : 'border-line-soft'
-    );
-  }
-
-  function optionTickClass(isSelected) {
-    return cx(
-      'mt-0.5 grid size-5 shrink-0 place-items-center rounded-full border text-[11px] font-black',
-      isSelected
-        ? 'border-brand-primary/40 bg-[var(--color-primary-light)] text-brand-primary'
-        : 'border-line-medium bg-surface-2 text-transparent'
-    );
-  }
-
   function renderPlanCard(plan, options = {}) {
     const isExpiredPlan = currentExpired && current?.planId === plan.id;
     const isCurrent = current?.planId === plan.id && !currentExpired;

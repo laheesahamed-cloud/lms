@@ -4,6 +4,7 @@ import { setUnauthorizedHandler } from '../api/client.js';
 import { fetchAppStart, fetchCurrentUser, login, loginWithApple, loginWithGoogle, loginWithGoogleCode, logout, register, verifyEmailOtp } from '../api/auth.api.js';
 import { detectPlatform } from '../platform/detect.js';
 import { clearStoredAuth, getAuthToken, getBootstrapAuth, setAuthToken, setStoredAuthUser } from './authToken.js';
+import { seedNotifications } from '../api/workspace.api.js';
 import { clearStudentAccess, setStartPayload, setStudentAccess, setStudentProgress } from './studentAccess.js';
 import { getCurrentForwardPath } from '../utils/routeForwarding.js';
 import { isPublicWebsiteRoute } from '../routing/publicRoutes.js';
@@ -185,6 +186,11 @@ export const useAuthStore = create((set, get) => ({
           setStudentAccess(data.accessToken || '');
           setStartPayload(data);
           setStudentProgress(data.progress || null);
+          // The start-up reply carries the notices feed. Hand it to the bell
+          // here, on every page: the Study Hub boot (which also seeds it) runs
+          // only on /app/... pages, so /subscriptions or /bookmarks opened
+          // directly used to send a second GET /student/notifications.
+          if (Array.isArray(data.notices?.items)) seedNotifications(data.notices.items);
         } else {
           clearStudentAccess();
         }

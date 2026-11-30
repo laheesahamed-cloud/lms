@@ -2130,6 +2130,7 @@ export function TakeQuizPage() {
         });
       });
     } catch {
+      // Loading the answer failed: the question stays as it was (silent, as before).
     } finally {
       setQuestionActionBusy(false);
     }

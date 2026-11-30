@@ -1,1 +1,0 @@
-/* empty css                        */import{PanelLayout as e}from"./PanelLayout-CxAjOm4i.js";import{h as t}from"./vendor-react-Do69OWOt.js";var n=t();function r(){return(0,n.jsx)(e,{})}export{r as StudentPanelLayout};

@@ -1,0 +1,1 @@
+import{r as e}from"./cache-BTO13MRC.js";var t=null,n=-1,r=new Set;function i(i){t=i,n=e(),r.clear()}function a(){t=null,r.clear()}async function o(i){if(t&&!r.has(i)){r.add(i);try{let r=await t;return n===e()?r?.[i]??void 0:void 0}catch{return}}}export{a as n,i as r,o as t};

@@ -1,8 +1,6 @@
 import { Component } from 'react';
-import { detectPlatform } from '../shared/platform/detect.js';
 import { requestSpaNavigation } from '../shared/routing/spaNavigation.js';
 
-const PLATFORM = detectPlatform();
 const BUILD_ASSET_RECOVERY_RELOAD_KEY = 'lms_build_asset_recovery_reload_at';
 const BUILD_ASSET_RECOVERY_RELOAD_WINDOW_MS = 30_000;
 
