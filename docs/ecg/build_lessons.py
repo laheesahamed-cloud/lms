@@ -993,6 +993,86 @@ HOME = {
     "steps": {"explore": "Explore", "learn": "Learn", "recap": "Recap", "next": "Next", "nextLesson": "Next lesson", "back": "Back"},
 }
 
+# Quick Quiz: illustrated strips from these lessons, mixed with the real ECGs
+# (docs/ecg/ECG_LEARN_PLAN.md "Practice + Quiz"). They fill what open datasets
+# lack. (lesson, step heading, strip title or None, lead, quiz answer, topic)
+QUIZ_STRIPS = [
+    ("atrial", "Junctional rhythm", None, "II", "Junctional rhythm", "Atrial Arrhythmias"),
+    ("atrial", "Atrial ectopic beat", None, "II", "Atrial ectopic beats", "Atrial Arrhythmias"),
+    ("ventricular", "Ventricular escape rhythm", None, "II", "Ventricular escape rhythm", "Ventricular Arrhythmias"),
+    ("ventricular", "Accelerated idioventricular rhythm (AIVR)", None, "II", "Accelerated idioventricular rhythm", "Ventricular Arrhythmias"),
+    ("ventricular", "Asystole", None, "II", "Asystole", "Ventricular Arrhythmias"),
+    ("heartblocks", "2:1 AV block", None, "II", "2:1 AV block", "Conduction Blocks"),
+    ("heartblocks", "High-grade AV block", None, "II", "High-grade AV block", "Conduction Blocks"),
+    ("wpw", "The pre-excitation pattern", "Pre-excitation", "II", "WPW pattern", "Conduction Blocks"),
+    ("wpw", "AF with pre-excitation", None, "II", "AF with pre-excitation", "Supraventricular Tachycardias"),
+    ("paced", "Atrial pacing", None, "II", "Atrial pacing", "Conduction Blocks"),
+    ("paced", "Dual-chamber pacing", None, "V1", "Dual-chamber pacing", "Conduction Blocks"),
+    ("paced", "Failure to capture", None, "V1", "Pacemaker failure to capture", "Conduction Blocks"),
+    ("ischemia", "How an infarct evolves", "Minutes: hyperacute T waves", "V3", "Hyperacute T waves", "Ischemia & Myocardial Infarction"),
+    ("ischemia", "Right ventricular infarction", None, "V4R", "Right ventricular infarction", "Ischemia & Myocardial Infarction"),
+    ("mimics", "Digoxin effect", None, "V5", "Digoxin effect", "Drug / QT Abnormalities"),
+    ("mimics", "Hypothermia", None, "II", "Hypothermia (J waves)", "Electrolyte & Metabolic Changes"),
+    ("mimics", "Brugada pattern (type 1)", None, "V1", "Brugada pattern", "Ischemia & Myocardial Infarction"),
+    ("electrolytes", "Hyperkalaemia", "Early: peaked T waves", "V3", "Hyperkalaemia (peaked T waves)", "Electrolyte & Metabolic Changes"),
+    ("electrolytes", "Hyperkalaemia", "Severe: sine-wave pattern", "V3", "Severe hyperkalaemia (sine wave)", "Electrolyte & Metabolic Changes"),
+    ("electrolytes", "Hypokalaemia", None, "V2", "Hypokalaemia", "Electrolyte & Metabolic Changes"),
+    ("electrolytes", "Calcium", "High calcium", "II", "Hypercalcaemia", "Electrolyte & Metabolic Changes"),
+    ("electrolytes", "Calcium", "Low calcium", "II", "Hypocalcaemia", "Electrolyte & Metabolic Changes"),
+    ("qt", "QTc limits", None, "II", "Long QT", "Drug / QT Abnormalities"),
+]
+
+
+def quiz_strips():
+    by_slug = {l["slug"]: l for l in lessons}
+    out = []
+    for slug, heading, title, lead, dx, topic in QUIZ_STRIPS:
+        found = []
+
+        def walk(v, h=""):
+            if isinstance(v, dict):
+                h = v.get("heading", h) if isinstance(v.get("heading"), str) else h
+                if isinstance(v.get("pattern"), dict) and v.get("lead") == lead and h == heading \
+                        and (title is None or v.get("title") == title):
+                    found.append(v)
+                for x in v.values():
+                    walk(x, h)
+            elif isinstance(v, list):
+                for x in v:
+                    walk(x, h)
+
+        walk(by_slug[slug]["content"])
+        assert len(found) >= 1, f"quiz strip not found: {slug} / {heading} / {title} / {lead}"
+        b = found[0]
+        out.append({"id": f"strip-{slug}-{len(out) + 1}", "dx": dx, "topic": topic,
+                    "lead": lead, "note": b.get("note", ""), "pattern": b["pattern"]})
+    return out
+
+
+HOME["quizStrips"] = quiz_strips()
+# Quiz choices that could both be right for one ECG never appear together
+# (the answer's group-mates are left out of its wrong choices).
+HOME["quizConflicts"] = [
+    ["Normal ECG", "Normal sinus rhythm", "Sinus arrhythmia", "Early repolarisation"],
+    ["Supraventricular tachycardia", "AVNRT", "AVRT", "Atrial tachycardia", "Atrial flutter"],
+    ["Ventricular ectopic beats", "Ventricular bigeminy", "Ventricular trigeminy", "Ventricular quadrigeminy"],
+    ["Ventricular tachycardia", "Non-sustained VT", "Ventricular flutter", "Accelerated idioventricular rhythm", "AF with pre-excitation"],
+    ["Atrial fibrillation", "AF with pre-excitation", "Digoxin effect", "Low QRS voltage", "Incomplete RBBB", "Left axis deviation"],
+    ["Complete heart block", "Junctional rhythm", "Paced rhythm", "Ventricular escape rhythm", "High-grade AV block"],
+    ["First-degree AV block", "Mobitz I (Wenckebach)", "2:1 AV block", "High-grade AV block"],
+    ["Left axis deviation", "Bifascicular block", "Left bundle branch block"],
+    ["Right bundle branch block", "Incomplete RBBB", "Bifascicular block"],
+    ["Anterior STEMI", "Anterior MI, evolving", "Hyperacute T waves", "Hyperkalaemia (peaked T waves)", "Early repolarisation"],
+    ["Inferior STEMI", "Inferolateral STEMI", "Right ventricular infarction", "Pericarditis pattern"],
+    ["Long QT", "Hypocalcaemia", "Hypokalaemia", "Ischaemic T-wave inversion"],
+    ["Hypercalcaemia", "Digoxin effect"],
+    ["Paced rhythm", "Atrial pacing", "Dual-chamber pacing", "Pacemaker failure to capture"],
+    ["Left ventricular hypertrophy", "Sinus tachycardia"],
+    ["WPW pattern", "Sinus arrhythmia", "Sinus bradycardia"],
+    ["Old anterior MI", "Low QRS voltage"],
+    ["Severe hyperkalaemia (sine wave)", "Ventricular tachycardia", "Ventricular flutter"],
+]
+
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     assert len(lessons) == 19 and len({l["slug"] for l in lessons}) == 19

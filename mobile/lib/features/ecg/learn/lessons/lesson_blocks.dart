@@ -304,13 +304,13 @@ class _QtToolState extends State<QtTool> {
       ),
       StripNote('Lead II · 25 mm/s · drag the handles to the QRS start and the T end', right: '${bpm.round()} bpm'),
       const SizedBox(height: 14),
-      Row(children: [
+      IntrinsicHeight(child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Expanded(child: LMiniTool(label: 'QT', value: '${(measuredQt * 1000).round()}', unit: ' ms')),
         const SizedBox(width: 8),
         Expanded(child: LMiniTool(label: 'R–R', value: rr.toStringAsFixed(2), unit: ' s')),
         const SizedBox(width: 8),
         Expanded(child: LMiniTool(label: 'QTc', value: '$ms', unit: ' ms', note: long)),
-      ]),
+      ])),
       const SizedBox(height: 10),
       LInfoBox('**QTc = QT ÷ √(R–R)** · ${(measuredQt * 1000).round()} ÷ √${rr.toStringAsFixed(2)} ≈ $ms ms'),
       const SizedBox(height: 14),

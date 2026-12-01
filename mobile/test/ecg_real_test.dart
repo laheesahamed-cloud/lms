@@ -60,7 +60,7 @@ void main() {
         expect(tester.takeException(), isNull);
         expect(find.textContaining('Source: '), findsOneWidget);
         if (view != 'wide') {
-          await tester.tap(find.text(const {'limb': 'Limb', 'chest': 'Chest', 'rhythm': 'Rhythm II'}[view]!));
+          await tester.tap(find.text(const {'limb': 'Limb', 'chest': 'Chest', 'rhythm': 'Rhythm'}[view]!));
           await tester.pumpAndSettle();
         }
         if (autoUpdateGoldenFiles) {

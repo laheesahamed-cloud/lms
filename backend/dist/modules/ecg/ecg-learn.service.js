@@ -33,9 +33,11 @@ let EcgLearnService = class EcgLearnService {
         this.db = db;
         this.current = null;
         this.building = null;
+        this.pool = null;
+        this.poolBuilding = null;
     }
     onApplicationBootstrap() {
-        (0, content_version_1.onContentVersionChange)(() => { this.current = null; });
+        (0, content_version_1.onContentVersionChange)(() => { this.current = null; this.pool = null; });
     }
     async bundle() {
         const version = await (0, content_version_1.getContentVersion)(this.db);
@@ -91,6 +93,26 @@ let EcgLearnService = class EcgLearnService {
                 ...(slot && urls[slot] ? { real_ecg_url: urls[slot] } : {}),
             };
         });
+    }
+    async practicePool() {
+        const version = await (0, content_version_1.getContentVersion)(this.db);
+        if (this.pool && this.pool.version === version)
+            return this.pool;
+        if (!this.poolBuilding) {
+            this.poolBuilding = (async () => {
+                const [rows] = await this.db.query(`SELECT c.id, c.topic_id, t.title AS topic, c.title, c.explanation, c.image_url, c.annotations_json, c.source_credit
+             FROM ecg_cards c JOIN ecg_topics t ON t.id = c.topic_id
+            WHERE c.is_active = 1 AND t.is_active = 1 AND c.image_url LIKE 'ecg-learn:real-%'
+            ORDER BY t.position ASC, c.position ASC, c.id ASC`);
+                const cards = rows.map((r) => ({
+                    id: Number(r.id), topic_id: Number(r.topic_id), topic: String(r.topic), title: String(r.title),
+                    explanation: r.explanation ?? null, image_url: r.image_url ?? null,
+                    annotations: parseJson(r.annotations_json), source_credit: r.source_credit ?? null,
+                })).filter((c) => c.annotations?.realEcg?.slot);
+                return { version, cards };
+            })().then((p) => { this.pool = p; return p; }).finally(() => { this.poolBuilding = null; });
+        }
+        return this.poolBuilding;
     }
     async imageBytes(slot) {
         if (!SLOT_RE.test(slot))

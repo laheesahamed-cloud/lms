@@ -41,7 +41,8 @@ import '../features/subscriptions/subscriptions_page.dart';
 import '../features/drugs/drug_randomizer_page.dart';
 import '../features/ecg/ecg_page.dart';
 import '../features/ecg/ecg_topic_page.dart';
-import '../features/ecg/ecg_quiz_page.dart';
+import '../features/ecg/ecg_practice_page.dart';
+import '../features/ecg/ecg_real_quiz_page.dart';
 import '../features/ecg/learn/ecg_learn_page.dart';
 import '../features/auscultation/auscultation_page.dart';
 import '../features/osce/osce_page.dart';
@@ -353,11 +354,27 @@ final goRouterProvider = Provider<GoRouter>((ref) {
         path: '/app/ecg/learn/:slug',
         pageBuilder: (c, s) => slidePage(key: s.pageKey, child: EcgLessonPage(slug: s.pathParameters['slug']!)),
       ),
+      // Quick Quiz: real ECGs + Learn strips, 4 choices (2026-12-01).
       GoRoute(
         path: '/app/ecg/quiz',
         pageBuilder: (c, s) => slidePage(
           key: s.pageKey,
-          child: const Scaffold(body: EcgQuizPage()),
+          child: const Scaffold(body: EcgRealQuizPage()),
+        ),
+      ),
+      // Practice Cases: pick a topic (or All), then look → reveal.
+      GoRoute(
+        path: '/app/ecg/practice',
+        pageBuilder: (c, s) => slidePage(key: s.pageKey, child: const Scaffold(body: EcgPracticeTopicsPage())),
+      ),
+      GoRoute(
+        path: '/app/ecg/practice/:topicId',
+        pageBuilder: (c, s) => slidePage(
+          key: s.pageKey,
+          child: Scaffold(body: EcgPracticeSessionPage(
+            topicId: int.tryParse(s.pathParameters['topicId'] ?? '') ?? 0,
+            startCardId: int.tryParse(s.uri.queryParameters['start'] ?? ''),
+          )),
         ),
       ),
       GoRoute(

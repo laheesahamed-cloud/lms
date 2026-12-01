@@ -95,7 +95,6 @@ class _BasicsLessonState extends State<BasicsLesson> with SingleTickerProviderSt
     final ranges = m['ranges'];
     final spec = StripSpec(bpm: bpm, duration: duration, speed: speed, gain: gain);
     final r = caliperReading(calipers[0], calipers[1], duration: duration, speed: speed, zoom: zoom);
-    final lc = LearnColors.of(context);
 
     (double, double, double) range(String k, List<double> fb) {
       final l = ranges[k].list;
@@ -114,8 +113,10 @@ class _BasicsLessonState extends State<BasicsLesson> with SingleTickerProviderSt
           final w = box.maxWidth;
           return ClipRRect(
             borderRadius: BorderRadius.circular(14),
+            // No paper behind the label row: the strip draws its own paper,
+            // so the Start/End labels sit on the page, not on a dark band.
             child: ColoredBox(
-              color: lc.paper,
+              color: Colors.transparent,
               child: GestureDetector(
                 onHorizontalDragStart: (e) {
                   LearnHaptics.grab();
@@ -150,13 +151,13 @@ class _BasicsLessonState extends State<BasicsLesson> with SingleTickerProviderSt
         }),
         EcgPlayerBar(player),
       ]),
-      Row(children: [
+      IntrinsicHeight(child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Expanded(child: LMiniTool(label: labels['interval'].s('Interval'), value: r.seconds.toStringAsFixed(2), unit: ' s')),
         const SizedBox(width: 8),
         Expanded(child: LMiniTool(label: labels['rate'].s('Rate'), value: '${r.bpm}', unit: ' bpm')),
         const SizedBox(width: 8),
         Expanded(child: LMiniTool(label: labels['boxes'].s('Boxes'), value: r.largeBoxes.toStringAsFixed(1), unit: ' large', note: '${r.smallBoxes.toStringAsFixed(0)} small')),
-      ]),
+      ])),
       LSegmented(
         options: const [('25', '25 mm/s'), ('50', '50 mm/s')],
         selected: '$speed',

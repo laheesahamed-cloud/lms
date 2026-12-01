@@ -52,6 +52,25 @@ export class EcgController {
     };
   }
 
+  /**
+   * Practice Cases + Quick Quiz pool: every active real-ECG card with its topic
+   * and quiz answer (annotations.realEcg.dx), signed media URLs. From server
+   * memory (0 rows warm). Plan holders only; ?v=<version> answers unchanged.
+   */
+  @Get('practice')
+  async practice(
+    @Req() req: Request,
+    @Query('v') v?: string,
+    @Headers('authorization') auth?: string,
+  ) {
+    const user: any = await this.authService.requireStudent(auth);
+    const hasPlan = !!(user?.__accessProfile?.hasActiveSubscription ?? user?.hasActiveSubscription);
+    const pool = await this.learn.practicePool();
+    if (!hasPlan) return { version: pool.version, needsPlan: true };
+    if (v && Number(v) === pool.version) return { version: pool.version, unchanged: true };
+    return { version: pool.version, cards: await this.learn.resolveCardMedia(this.baseUrl(req), pool.cards) };
+  }
+
   /** A lesson image. No login header (an image widget sends none): signed URL only. */
   @Get('learn/image/:slot')
   async learnImage(

@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../data/api_client.dart';
 import '../../../state/auth_controller.dart';
 import '../../../state/kept_content.dart';
+import '../ecg_repository.dart' show EcgNeedsPlan, ecgFollowAccount, ecgRetry;
 
 /// ECG Learn data (docs/ecg/ECG_LEARN_PLAN.md phase 4).
 ///
@@ -77,7 +78,7 @@ class EcgLearnBundle {
 }
 
 /// Thrown inside the fetch so a "needs plan" answer is not saved on the phone.
-class EcgLearnNeedsPlan implements Exception {
+class EcgLearnNeedsPlan extends EcgNeedsPlan {
   const EcgLearnNeedsPlan();
 }
 
@@ -107,7 +108,11 @@ final ecgLearnRepositoryProvider = Provider<EcgLearnRepository>(
 );
 
 final ecgLearnProvider = FutureProvider<EcgLearnBundle>(
-  (ref) => ref.read(ecgLearnRepositoryProvider).load(),
+  (ref) {
+    ecgFollowAccount(ref);
+    return ref.read(ecgLearnRepositoryProvider).load();
+  },
+  retry: ecgRetry,
 );
 
 // ── completed ticks: on this phone only (decision D6, no request) ──────────

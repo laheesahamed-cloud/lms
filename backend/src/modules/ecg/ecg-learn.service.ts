@@ -47,6 +47,12 @@ export interface MediaStamp { ts: number; file: string | null }
 const ECG_UPLOAD_DIR = 'ecg';
 const FILE_RE = /^ecg\/[A-Za-z0-9._-]+$/;
 
+/** One real-ECG card for Practice Cases and Quick Quiz (EcgCard shape + topic + quiz answer). */
+export interface PoolCard {
+  id: number; topic_id: number; topic: string; title: string; explanation: string | null;
+  image_url: string | null; annotations: any; source_credit: string | null;
+}
+
 interface Bundle {
   version: number;
   home: any;
@@ -59,11 +65,14 @@ interface Bundle {
 export class EcgLearnService implements OnApplicationBootstrap {
   private current: Bundle | null = null;
   private building: Promise<Bundle> | null = null;
+  /** Practice/Quiz pool (every active real-ECG card), one build per content version. */
+  private pool: { version: number; cards: PoolCard[] } | null = null;
+  private poolBuilding: Promise<{ version: number; cards: PoolCard[] }> | null = null;
 
   constructor(@Inject(DATABASE_CONNECTION) private readonly db: Pool) {}
 
   onApplicationBootstrap() {
-    onContentVersionChange(() => { this.current = null; });
+    onContentVersionChange(() => { this.current = null; this.pool = null; });
   }
 
   // ════════════════════════════ STUDENT ════════════════════════════
@@ -141,6 +150,33 @@ export class EcgLearnService implements OnApplicationBootstrap {
         ...(slot && urls[slot] ? { real_ecg_url: urls[slot] } : {}),
       };
     });
+  }
+
+  /**
+   * Every active real-ECG card with its topic (Practice Cases "All topics" and
+   * Quick Quiz). Built once per content version from one indexed join over the
+   * ECG tables (about 155 rows), then served from memory: 0 rows when warm.
+   */
+  async practicePool(): Promise<{ version: number; cards: PoolCard[] }> {
+    const version = await getContentVersion(this.db);
+    if (this.pool && this.pool.version === version) return this.pool;
+    if (!this.poolBuilding) {
+      this.poolBuilding = (async () => {
+        const [rows] = await this.db.query<RowDataPacket[]>(
+          `SELECT c.id, c.topic_id, t.title AS topic, c.title, c.explanation, c.image_url, c.annotations_json, c.source_credit
+             FROM ecg_cards c JOIN ecg_topics t ON t.id = c.topic_id
+            WHERE c.is_active = 1 AND t.is_active = 1 AND c.image_url LIKE 'ecg-learn:real-%'
+            ORDER BY t.position ASC, c.position ASC, c.id ASC`,
+        );
+        const cards: PoolCard[] = rows.map((r) => ({
+          id: Number(r.id), topic_id: Number(r.topic_id), topic: String(r.topic), title: String(r.title),
+          explanation: r.explanation ?? null, image_url: r.image_url ?? null,
+          annotations: parseJson(r.annotations_json), source_credit: r.source_credit ?? null,
+        })).filter((c) => c.annotations?.realEcg?.slot);
+        return { version, cards };
+      })().then((p) => { this.pool = p; return p; }).finally(() => { this.poolBuilding = null; });
+    }
+    return this.poolBuilding;
   }
 
   async imageBytes(slot: string) {

@@ -3,13 +3,14 @@
   "record": 3779,
   "topic_id": 3,
   "title": "A normal 12-lead to learn the layout",
-  "explanation": "• Layout: Three rows of four leads, 2.5 s each: I, II, III · aVR, aVL, aVF · V1–V3 · V4–V6. The long strip at the bottom is lead II for 10 s.\n• Rate: About 63 bpm, regular.\n• Normal signs: Upright P and QRS in I and II; aVR is negative; R waves grow from V1 to V5.",
+  "explanation": "• Layout: Three rows of four leads, 2.5 s each: I, II, III · aVR, aVL, aVF · V1–V3 · V4–V6. The long strip at the bottom is lead II for 10 s.\n• Rate: About 63 bpm, regular.\n• Normal signs: Upright P and QRS in I and II; aVR is negative; R waves grow from V1 to V5.\n• Paper: Each small square is 0.04 s and 1 mm; a large square is 0.20 s (25 mm/s, 10 mm/mV).",
   "annotations": {
    "realEcg": {
     "slot": "real-03779",
     "focus": [
      "II"
-    ]
+    ],
+    "dx": "Normal ECG"
    }
   },
   "source_credit": "Source: PTB-XL #3779, PhysioNet, CC BY 4.0, filtered"
@@ -18,7 +19,7 @@
   "record": 18055,
   "topic_id": 3,
   "title": "Normal 12-lead: R-wave progression",
-  "explanation": "• Chest leads: Small r and deep S in V1–V2; the R grows and the S shrinks towards V5–V6.\n• Transition: R and S are about equal around V3–V4.\n• Rate: About 70 bpm, regular.",
+  "explanation": "• Chest leads: Small r and deep S in V1–V2; the R grows and the S shrinks towards V5–V6.\n• Transition: R and S are about equal around V3–V4.\n• Rate: About 70 bpm, regular.\n• Why it matters: Poor R-wave progression (R under 3 mm in V3) can mean an old anterior MI, LVH, LBBB or chest leads placed too high.",
   "annotations": {
    "realEcg": {
     "slot": "real-18055",
@@ -29,7 +30,8 @@
      "V4",
      "V5",
      "V6"
-    ]
+    ],
+    "dx": "Normal ECG"
    }
   },
   "source_credit": "Source: PTB-XL #18055, PhysioNet, CC BY 4.0, filtered"
@@ -38,13 +40,14 @@
   "record": 317,
   "topic_id": 4,
   "title": "Normal sinus rhythm",
-  "explanation": "• Rate: About 65 bpm and regular.\n• P waves: Upright in lead II, one before every QRS.\n• QRS and ST: Narrow QRS; ST segments on the baseline.",
+  "explanation": "• Rate: About 65 bpm and regular.\n• P waves: Upright in lead II, one before every QRS.\n• QRS and ST: Narrow QRS; ST segments on the baseline.\n• Sinus criteria: Rate 60–100 bpm, P upright in I and II, PR 0.12–0.20 s, QRS under 0.12 s.",
   "annotations": {
    "realEcg": {
     "slot": "real-00317",
     "focus": [
      "II"
-    ]
+    ],
+    "dx": "Normal sinus rhythm"
    }
   },
   "source_credit": "Source: PTB-XL #317, PhysioNet, CC BY 4.0, filtered"
@@ -53,13 +56,14 @@
   "record": 18460,
   "topic_id": 4,
   "title": "Normal ECG",
-  "explanation": "• Rate: About 62 bpm, regular.\n• P–QRS–T: Every P is followed by a narrow QRS and an upright T in I, II and V4–V6.\n• aVR: Everything points down in aVR — normal.",
+  "explanation": "• Rate: About 62 bpm, regular.\n• P–QRS–T: Every P is followed by a narrow QRS and an upright T in I, II and V4–V6.\n• aVR: Everything points down in aVR — normal.\n• Normal intervals: PR 0.12–0.20 s, QRS under 0.12 s, QTc up to about 0.45 s in men and 0.46 s in women.",
   "annotations": {
    "realEcg": {
     "slot": "real-18460",
     "focus": [
      "II"
-    ]
+    ],
+    "dx": "Normal ECG"
    }
   },
   "source_credit": "Source: PTB-XL #18460, PhysioNet, CC BY 4.0, filtered"
@@ -68,14 +72,15 @@
   "record": 11698,
   "topic_id": 4,
   "title": "Normal ECG in a young adult",
-  "explanation": "• Rate: About 69 bpm, regular.\n• Voltage: Tall chest-lead complexes are common in young, slim people and are not LVH on their own.\n• Otherwise: Normal P waves, intervals and ST segments.",
+  "explanation": "• Rate: About 69 bpm, regular.\n• Voltage: Tall chest-lead complexes are common in young, slim people and are not LVH on their own.\n• Otherwise: Normal P waves, intervals and ST segments.\n• Look for more: Before calling LVH in someone under 35, look for ST–T strain, left atrial enlargement or left axis deviation; voltage alone is not enough.",
   "annotations": {
    "realEcg": {
     "slot": "real-11698",
     "focus": [
      "V2",
      "V5"
-    ]
+    ],
+    "dx": "Normal ECG"
    }
   },
   "source_credit": "Source: PTB-XL #11698, PhysioNet, CC BY 4.0, filtered"
@@ -84,13 +89,14 @@
   "record": 13806,
   "topic_id": 4,
   "title": "Normal ECG in a teenager",
-  "explanation": "• Rate: About 66 bpm, regular.\n• Shape: Upright P, narrow QRS and upright T in II; tall R waves in V4–V6.\n• Otherwise: Normal.",
+  "explanation": "• Rate: About 66 bpm, regular.\n• Shape: Upright P, narrow QRS and upright T in II; tall R waves in V4–V6.\n• Otherwise: Normal.\n• Teenagers: Tall chest voltages and T inversion in V1–V2 (sometimes V3) can be normal juvenile patterns.",
   "annotations": {
    "realEcg": {
     "slot": "real-13806",
     "focus": [
      "II"
-    ]
+    ],
+    "dx": "Normal ECG"
    }
   },
   "source_credit": "Source: PTB-XL #13806, PhysioNet, CC BY 4.0, filtered"
@@ -99,14 +105,15 @@
   "record": 9971,
   "topic_id": 4,
   "title": "Normal variant: T inversion in III and V1",
-  "explanation": "• T waves: Inverted in III and V1 — both can be normal.\n• Rest: Upright T waves in I, II and V3–V6; normal QRS and ST.\n• Rate: About 77 bpm, sinus rhythm.",
+  "explanation": "• T waves: Inverted in III and V1 — both can be normal.\n• Rest: Upright T waves in I, II and V3–V6; normal QRS and ST.\n• Rate: About 77 bpm, sinus rhythm.\n• When to worry: T inversion in III alone often turns upright on a deep breath in; T inversion in V3–V6, or in two neighbouring limb leads such as II, III and aVF, needs explaining.",
   "annotations": {
    "realEcg": {
     "slot": "real-09971",
     "focus": [
      "III",
      "V1"
-    ]
+    ],
+    "dx": "Normal ECG"
    }
   },
   "source_credit": "Source: PTB-XL #9971, PhysioNet, CC BY 4.0, filtered"
@@ -115,13 +122,14 @@
   "record": 12,
   "topic_id": 5,
   "title": "Sinus bradycardia",
-  "explanation": "• Rate: About 48 bpm — under 60.\n• Rhythm: Regular, with a P wave before every QRS.",
+  "explanation": "• Rate: About 48 bpm — under 60.\n• Rhythm: Regular, with a P wave before every QRS.\n• Causes: Sleep, athletic training, beta-blockers, rate-limiting calcium-channel blockers, digoxin, hypothyroidism, hypothermia, raised intracranial pressure and sick sinus syndrome.",
   "annotations": {
    "realEcg": {
     "slot": "real-00012",
     "focus": [
      "II"
-    ]
+    ],
+    "dx": "Sinus bradycardia"
    }
   },
   "source_credit": "Source: PTB-XL #12, PhysioNet, CC BY 4.0, filtered"
@@ -130,13 +138,14 @@
   "record": 11247,
   "topic_id": 5,
   "title": "Sinus bradycardia",
-  "explanation": "• Rate: About 47 bpm — under 60.\n• P waves: Upright in II, one before every QRS.",
+  "explanation": "• Rate: About 47 bpm — under 60.\n• P waves: Upright in II, one before every QRS.\n• When to act: Treat only if it causes symptoms or low blood pressure; atropine is the first drug in the acute setting.",
   "annotations": {
    "realEcg": {
     "slot": "real-11247",
     "focus": [
      "II"
-    ]
+    ],
+    "dx": "Sinus bradycardia"
    }
   },
   "source_credit": "Source: PTB-XL #11247, PhysioNet, CC BY 4.0, filtered"
@@ -145,13 +154,14 @@
   "record": 2339,
   "topic_id": 5,
   "title": "Sinus bradycardia in an older adult",
-  "explanation": "• Rate: About 49 bpm.\n• Rhythm: Regular sinus rhythm: same P shape and PR every beat.",
+  "explanation": "• Rate: About 49 bpm.\n• Rhythm: Regular sinus rhythm: same P shape and PR every beat.\n• Older adults: Look for sick sinus syndrome (pauses, brady–tachy episodes) and rate-slowing drugs such as beta-blockers, digoxin or diltiazem.",
   "annotations": {
    "realEcg": {
     "slot": "real-02339",
     "focus": [
      "II"
-    ]
+    ],
+    "dx": "Sinus bradycardia"
    }
   },
   "source_credit": "Source: PTB-XL #2339, PhysioNet, CC BY 4.0, filtered"
@@ -160,13 +170,14 @@
   "record": 17388,
   "topic_id": 5,
   "title": "Sinus bradycardia in a young adult",
-  "explanation": "• Rate: About 47 bpm.\n• Context: Common and normal in fit young people.",
+  "explanation": "• Rate: About 47 bpm.\n• Context: Common and normal in fit young people.\n• Athletes: High vagal tone gives resting rates in the 40s; it is normal if the person is well and the rate rises normally with exercise.",
   "annotations": {
    "realEcg": {
     "slot": "real-17388",
     "focus": [
      "II"
-    ]
+    ],
+    "dx": "Sinus bradycardia"
    }
   },
   "source_credit": "Source: PTB-XL #17388, PhysioNet, CC BY 4.0, filtered"
@@ -175,13 +186,14 @@
   "record": 698,
   "topic_id": 5,
   "title": "Sinus tachycardia",
-  "explanation": "• Rate: About 113 bpm — over 100.\n• Rhythm: Regular, with a P wave still in front of every QRS.",
+  "explanation": "• Rate: About 113 bpm — over 100.\n• Rhythm: Regular, with a P wave still in front of every QRS.\n• Causes: Pain, anxiety, fever, exercise, dehydration, blood loss, anaemia, sepsis, hypoxia, pulmonary embolism, hyperthyroidism, caffeine and drugs such as salbutamol.",
   "annotations": {
    "realEcg": {
     "slot": "real-00698",
     "focus": [
      "II"
-    ]
+    ],
+    "dx": "Sinus tachycardia"
    }
   },
   "source_credit": "Source: PTB-XL #698, PhysioNet, CC BY 4.0, filtered"
@@ -190,13 +202,14 @@
   "record": 6443,
   "topic_id": 5,
   "title": "Sinus tachycardia",
-  "explanation": "• Rate: About 109 bpm.\n• P waves: Clear upright P waves before every QRS in II.",
+  "explanation": "• Rate: About 109 bpm.\n• P waves: Clear upright P waves before every QRS in II.\n• Treat the cause: Sinus tachycardia is a response, not a disease: treat the fever, pain or fluid loss rather than slowing the rate.",
   "annotations": {
    "realEcg": {
     "slot": "real-06443",
     "focus": [
      "II"
-    ]
+    ],
+    "dx": "Sinus tachycardia"
    }
   },
   "source_credit": "Source: PTB-XL #6443, PhysioNet, CC BY 4.0, filtered"
@@ -205,13 +218,14 @@
   "record": 3420,
   "topic_id": 5,
   "title": "Sinus tachycardia",
-  "explanation": "• Rate: About 113 bpm.\n• Rhythm: Regular, with a P wave before every QRS.",
+  "explanation": "• Rate: About 113 bpm.\n• Rhythm: Regular, with a P wave before every QRS.\n• Sinus or SVT?: Sinus tachycardia speeds up and slows down gradually with a normal P before each QRS; SVT starts and stops suddenly, often at 150 bpm or more with no visible P.",
   "annotations": {
    "realEcg": {
     "slot": "real-03420",
     "focus": [
      "II"
-    ]
+    ],
+    "dx": "Sinus tachycardia"
    }
   },
   "source_credit": "Source: PTB-XL #3420, PhysioNet, CC BY 4.0, filtered"
@@ -220,13 +234,14 @@
   "record": 1329,
   "topic_id": 5,
   "title": "Sinus tachycardia",
-  "explanation": "• Rate: About 103 bpm.\n• P waves: Upright in II before each QRS.",
+  "explanation": "• Rate: About 103 bpm.\n• P waves: Upright in II before each QRS.\n• Upper limit: The sinus rate rarely goes above about 220 minus the age; a regular narrow rhythm faster than that is unlikely to be sinus.",
   "annotations": {
    "realEcg": {
     "slot": "real-01329",
     "focus": [
      "II"
-    ]
+    ],
+    "dx": "Sinus tachycardia"
    }
   },
   "source_credit": "Source: PTB-XL #1329, PhysioNet, CC BY 4.0, filtered"
@@ -235,13 +250,14 @@
   "record": 12411,
   "topic_id": 5,
   "title": "Sinus tachycardia, just over 100",
-  "explanation": "• Rate: About 101 bpm.\n• Rhythm: Regular sinus rhythm.",
+  "explanation": "• Rate: About 101 bpm.\n• Rhythm: Regular sinus rhythm.\n• Think: A mild tachycardia at rest can be the first sign of sepsis, pulmonary embolism, bleeding or hyperthyroidism — check the patient.",
   "annotations": {
    "realEcg": {
     "slot": "real-12411",
     "focus": [
      "II"
-    ]
+    ],
+    "dx": "Sinus tachycardia"
    }
   },
   "source_credit": "Source: PTB-XL #12411, PhysioNet, CC BY 4.0, filtered"
@@ -250,13 +266,14 @@
   "record": 8594,
   "topic_id": 5,
   "title": "Sinus tachycardia in a young adult",
-  "explanation": "• Rate: About 101 bpm.\n• Rhythm: Regular, P before every QRS.",
+  "explanation": "• Rate: About 101 bpm.\n• Rhythm: Regular, P before every QRS.\n• Young adults: Anxiety, exercise, caffeine and dehydration are common causes; a persistently fast resting rate with no cause needs thyroid tests and a full blood count.",
   "annotations": {
    "realEcg": {
     "slot": "real-08594",
     "focus": [
      "II"
-    ]
+    ],
+    "dx": "Sinus tachycardia"
    }
   },
   "source_credit": "Source: PTB-XL #8594, PhysioNet, CC BY 4.0, filtered"
@@ -265,14 +282,15 @@
   "record": 13647,
   "topic_id": 5,
   "title": "Sinus arrhythmia",
-  "explanation": "• Rhythm: The RR interval changes gradually (about 0.70–0.94 s) with breathing.\n• P waves: Same shape every beat — it is still sinus.\n• Context: Normal, especially in the young.",
+  "explanation": "• Rhythm: The RR interval changes gradually (about 0.70–0.94 s) with breathing.\n• P waves: Same shape every beat — it is still sinus.\n• Context: Normal, especially in the young.\n• Breathing: The rate rises on breathing in and falls on breathing out, as vagal tone changes.",
   "annotations": {
    "realEcg": {
     "slot": "real-13647",
     "focus": [
      "rhythm",
      "II"
-    ]
+    ],
+    "dx": "Sinus arrhythmia"
    }
   },
   "source_credit": "Source: PTB-XL #13647, PhysioNet, CC BY 4.0, filtered"
@@ -281,14 +299,15 @@
   "record": 149,
   "topic_id": 5,
   "title": "Sinus arrhythmia",
-  "explanation": "• Rhythm: RR varies from about 0.67 to 1.0 s.\n• P waves: Identical before every QRS.",
+  "explanation": "• Rhythm: RR varies from about 0.67 to 1.0 s.\n• P waves: Identical before every QRS.\n• Not AF: The change is gradual and cyclical and every QRS has the same P wave in front; AF is irregularly irregular with no P waves.",
   "annotations": {
    "realEcg": {
     "slot": "real-00149",
     "focus": [
      "rhythm",
      "II"
-    ]
+    ],
+    "dx": "Sinus arrhythmia"
    }
   },
   "source_credit": "Source: PTB-XL #149, PhysioNet, CC BY 4.0, filtered"
@@ -297,13 +316,14 @@
   "record": 8215,
   "topic_id": 6,
   "title": "Atrial fibrillation",
-  "explanation": "• Rhythm: Irregularly irregular — no two RR intervals match.\n• Baseline: No P waves; a fine, wavy fibrillation baseline instead.\n• Rate: About 80 bpm (controlled).",
+  "explanation": "• Rhythm: Irregularly irregular — no two RR intervals match.\n• Baseline: No P waves; a fine, wavy fibrillation baseline instead.\n• Rate: About 80 bpm (controlled).\n• Stroke risk: AF raises the risk of stroke; assess it with CHA₂DS₂-VASc and consider anticoagulation.",
   "annotations": {
    "realEcg": {
     "slot": "real-08215",
     "focus": [
      "II"
-    ]
+    ],
+    "dx": "Atrial fibrillation"
    }
   },
   "source_credit": "Source: PTB-XL #8215, PhysioNet, CC BY 4.0, filtered"
@@ -312,14 +332,15 @@
   "record": 12147,
   "topic_id": 6,
   "title": "Atrial fibrillation, fast rate",
-  "explanation": "• Rhythm: Irregularly irregular; RR from about 0.39 to 0.86 s.\n• Rate: About 103 bpm.\n• P waves: None.",
+  "explanation": "• Rhythm: Irregularly irregular; RR from about 0.39 to 0.86 s.\n• Rate: About 103 bpm.\n• P waves: None.\n• Mechanism: The atria fire chaotically at about 350–600 per minute; the AV node lets only some impulses through, so the ventricular rate is irregular.",
   "annotations": {
    "realEcg": {
     "slot": "real-12147",
     "focus": [
      "rhythm",
      "II"
-    ]
+    ],
+    "dx": "Atrial fibrillation"
    }
   },
   "source_credit": "Source: PTB-XL #12147, PhysioNet, CC BY 4.0, filtered"
@@ -328,14 +349,15 @@
   "record": 2673,
   "topic_id": 6,
   "title": "Atrial fibrillation, fast rate",
-  "explanation": "• Rate: About 128 bpm — rapid ventricular response.\n• Rhythm: Irregularly irregular, no P waves.",
+  "explanation": "• Rate: About 128 bpm — rapid ventricular response.\n• Rhythm: Irregularly irregular, no P waves.\n• Fast AF: Look for a trigger (sepsis, thyrotoxicosis, alcohol, heart failure); if the patient is unstable, synchronised DC cardioversion.",
   "annotations": {
    "realEcg": {
     "slot": "real-02673",
     "focus": [
      "rhythm",
      "II"
-    ]
+    ],
+    "dx": "Atrial fibrillation"
    }
   },
   "source_credit": "Source: PTB-XL #2673, PhysioNet, CC BY 4.0, filtered"
@@ -344,14 +366,15 @@
   "record": 2035,
   "topic_id": 6,
   "title": "Atrial fibrillation",
-  "explanation": "• Rhythm: Irregular RR intervals.\n• Baseline: Wavy fibrillation waves, no P waves.\n• Rate: About 91 bpm.",
+  "explanation": "• Rhythm: Irregular RR intervals.\n• Baseline: Wavy fibrillation waves, no P waves.\n• Rate: About 91 bpm.\n• Where to look: Fibrillation waves are often clearest in V1 and II.",
   "annotations": {
    "realEcg": {
     "slot": "real-02035",
     "focus": [
      "II",
      "V1"
-    ]
+    ],
+    "dx": "Atrial fibrillation"
    }
   },
   "source_credit": "Source: PTB-XL #2035, PhysioNet, CC BY 4.0, filtered"
@@ -360,14 +383,15 @@
   "record": 866,
   "topic_id": 6,
   "title": "Atrial fibrillation with incomplete RBBB",
-  "explanation": "• Rhythm: Irregularly irregular, about 92 bpm.\n• V1: Small rSr′ — incomplete right bundle branch block.",
+  "explanation": "• Rhythm: Irregularly irregular, about 92 bpm.\n• V1: Small rSr′ — incomplete right bundle branch block.\n• Two findings: Report the rhythm (AF) and the QRS shape (incomplete RBBB) separately.",
   "annotations": {
    "realEcg": {
     "slot": "real-00866",
     "focus": [
      "II",
      "V1"
-    ]
+    ],
+    "dx": "Atrial fibrillation"
    }
   },
   "source_credit": "Source: PTB-XL #866, PhysioNet, CC BY 4.0, filtered"
@@ -376,14 +400,15 @@
   "record": 13911,
   "topic_id": 6,
   "title": "Atrial fibrillation, slow rate",
-  "explanation": "• Rate: About 62 bpm.\n• Rhythm: Still irregular (RR about 0.77–1.06 s) with no P waves — AF even when slow.",
+  "explanation": "• Rate: About 62 bpm.\n• Rhythm: Still irregular (RR about 0.77–1.06 s) with no P waves — AF even when slow.\n• Slow AF: Often from rate-control drugs (beta-blockers, digoxin) or AV node disease; AF that becomes regular and slow suggests complete heart block.",
   "annotations": {
    "realEcg": {
     "slot": "real-13911",
     "focus": [
      "rhythm",
      "II"
-    ]
+    ],
+    "dx": "Atrial fibrillation"
    }
   },
   "source_credit": "Source: PTB-XL #13911, PhysioNet, CC BY 4.0, filtered"
@@ -392,14 +417,15 @@
   "record": 16016,
   "topic_id": 6,
   "title": "Atrial fibrillation, very irregular",
-  "explanation": "• Rhythm: RR varies widely, from about 0.66 to 1.73 s.\n• P waves: None; low limb-lead voltage.",
+  "explanation": "• Rhythm: RR varies widely, from about 0.66 to 1.73 s.\n• P waves: None; low limb-lead voltage.\n• Causes: Hypertension, valve disease (especially mitral), heart failure, ischaemic heart disease, thyrotoxicosis, alcohol and older age.",
   "annotations": {
    "realEcg": {
     "slot": "real-16016",
     "focus": [
      "rhythm",
      "II"
-    ]
+    ],
+    "dx": "Atrial fibrillation"
    }
   },
   "source_credit": "Source: PTB-XL #16016, PhysioNet, CC BY 4.0, filtered"
@@ -408,14 +434,15 @@
   "record": 17794,
   "topic_id": 6,
   "title": "Atrial fibrillation with left axis deviation",
-  "explanation": "• Rhythm: Irregularly irregular, about 74 bpm, no P waves.\n• Axis: Negative QRS in II, III and aVF — left axis deviation.",
+  "explanation": "• Rhythm: Irregularly irregular, about 74 bpm, no P waves.\n• Axis: Negative QRS in II, III and aVF — left axis deviation.\n• Axis in AF: Work it out as usual: positive I with negative II and aVF is left axis deviation.",
   "annotations": {
    "realEcg": {
     "slot": "real-17794",
     "focus": [
      "II",
      "aVF"
-    ]
+    ],
+    "dx": "Atrial fibrillation"
    }
   },
   "source_credit": "Source: PTB-XL #17794, PhysioNet, CC BY 4.0, filtered"
@@ -424,7 +451,7 @@
   "record": 23,
   "topic_id": 6,
   "title": "Atrial flutter with 2:1 block",
-  "explanation": "• Flutter waves: Sawtooth baseline in II, III and aVF.\n• Conduction: Two flutter waves for every QRS (2:1).\n• Rate: Ventricular rate about 128 bpm; the atrial rate is twice that.",
+  "explanation": "• Flutter waves: Sawtooth baseline in II, III and aVF.\n• Conduction: Two flutter waves for every QRS (2:1).\n• Rate: Ventricular rate about 128 bpm; the atrial rate is twice that.\n• Mechanism: A re-entry circuit around the tricuspid valve in the right atrium; the atrial rate is about 300 per minute.",
   "annotations": {
    "realEcg": {
     "slot": "real-00023",
@@ -432,7 +459,8 @@
      "II",
      "III",
      "aVF"
-    ]
+    ],
+    "dx": "Atrial flutter"
    }
   },
   "source_credit": "Source: PTB-XL #23, PhysioNet, CC BY 4.0, filtered"
@@ -441,7 +469,7 @@
   "record": 12986,
   "topic_id": 6,
   "title": "Atrial flutter with 2:1 block",
-  "explanation": "• Rate: About 151 bpm and regular — think flutter 2:1 at about 150.\n• Flutter waves: Sawtooth in II, III and aVF.\n• Also: Incomplete RBBB.",
+  "explanation": "• Rate: About 151 bpm and regular — think flutter 2:1 at about 150.\n• Flutter waves: Sawtooth in II, III and aVF.\n• Also: Incomplete RBBB.\n• Rule: A regular narrow-complex tachycardia at about 150 bpm is atrial flutter with 2:1 block until proven otherwise.",
   "annotations": {
    "realEcg": {
     "slot": "real-12986",
@@ -449,7 +477,8 @@
      "II",
      "III",
      "aVF"
-    ]
+    ],
+    "dx": "Atrial flutter"
    }
   },
   "source_credit": "Source: PTB-XL #12986, PhysioNet, CC BY 4.0, filtered"
@@ -458,13 +487,14 @@
   "record": 6179,
   "topic_id": 6,
   "title": "Atrial flutter with variable block",
-  "explanation": "• Rhythm: RR changes (about 0.46–0.71 s) because the block ratio varies.\n• Flutter waves: Regular flutter waves between the QRS complexes in II.",
+  "explanation": "• Rhythm: RR changes (about 0.46–0.71 s) because the block ratio varies.\n• Flutter waves: Regular flutter waves between the QRS complexes in II.\n• Variable block: The flutter waves stay regular while the ratio to QRS changes, so the RR varies; it can look like AF — look for the sawtooth.",
   "annotations": {
    "realEcg": {
     "slot": "real-06179",
     "focus": [
      "II"
-    ]
+    ],
+    "dx": "Atrial flutter"
    }
   },
   "source_credit": "Source: PTB-XL #6179, PhysioNet, CC BY 4.0, filtered"
@@ -473,7 +503,7 @@
   "record": 16401,
   "topic_id": 6,
   "title": "Atrial flutter with 4:1 block",
-  "explanation": "• Flutter waves: Four sawtooth waves for each QRS, clearest in II, III and aVF.\n• Rate: Ventricular rate about 66 bpm.",
+  "explanation": "• Flutter waves: Four sawtooth waves for each QRS, clearest in II, III and aVF.\n• Rate: Ventricular rate about 66 bpm.\n• Atrial rate: Four times the ventricular rate here, about 260 per minute; typical flutter runs at about 250–350 per minute.",
   "annotations": {
    "realEcg": {
     "slot": "real-16401",
@@ -481,7 +511,8 @@
      "II",
      "III",
      "aVF"
-    ]
+    ],
+    "dx": "Atrial flutter"
    }
   },
   "source_credit": "Source: PTB-XL #16401, PhysioNet, CC BY 4.0, filtered"
@@ -490,14 +521,15 @@
   "record": 4478,
   "topic_id": 6,
   "title": "Atrial ectopic beats",
-  "explanation": "• Early beats: Narrow QRS complexes that come early — atrial (supraventricular) ectopics.\n• Pause: A short pause follows each early beat.",
+  "explanation": "• Early beats: Narrow QRS complexes that come early — atrial (supraventricular) ectopics.\n• Pause: A short pause follows each early beat.\n• P wave: The early beat has a P wave of a different shape (sometimes hidden in the T wave before it); the pause after it is usually not fully compensatory.",
   "annotations": {
    "realEcg": {
     "slot": "real-04478",
     "focus": [
      "rhythm",
      "II"
-    ]
+    ],
+    "dx": "Atrial ectopic beats"
    }
   },
   "source_credit": "Source: PTB-XL #4478, PhysioNet, CC BY 4.0, filtered"
@@ -506,14 +538,15 @@
   "record": 16425,
   "topic_id": 6,
   "title": "Atrial ectopics in trigeminy",
-  "explanation": "• Pattern: Two normal beats, then an early narrow beat — repeating.\n• QRS: The early beat's QRS looks like the normal ones (supraventricular).",
+  "explanation": "• Pattern: Two normal beats, then an early narrow beat — repeating.\n• QRS: The early beat's QRS looks like the normal ones (supraventricular).\n• Causes: Usually harmless: caffeine, alcohol, stress and lack of sleep; frequent atrial ectopics can come before AF.",
   "annotations": {
    "realEcg": {
     "slot": "real-16425",
     "focus": [
      "rhythm",
      "II"
-    ]
+    ],
+    "dx": "Atrial ectopic beats"
    }
   },
   "source_credit": "Source: PTB-XL #16425, PhysioNet, CC BY 4.0, filtered"
@@ -522,13 +555,14 @@
   "record": 2051,
   "topic_id": 7,
   "title": "Supraventricular tachycardia",
-  "explanation": "• Rate: About 155 bpm and perfectly regular.\n• QRS: Narrow.\n• P waves: Not seen clearly — hidden in or just after the QRS.",
+  "explanation": "• Rate: About 155 bpm and perfectly regular.\n• QRS: Narrow.\n• P waves: Not seen clearly — hidden in or just after the QRS.\n• Treatment: Vagal manoeuvres first (modified Valsalva), then adenosine if stable; synchronised DC cardioversion if unstable.",
   "annotations": {
    "realEcg": {
     "slot": "real-02051",
     "focus": [
      "II"
-    ]
+    ],
+    "dx": "Supraventricular tachycardia"
    }
   },
   "source_credit": "Source: PTB-XL #2051, PhysioNet, CC BY 4.0, filtered"
@@ -537,13 +571,14 @@
   "record": 3134,
   "topic_id": 7,
   "title": "Supraventricular tachycardia",
-  "explanation": "• Rate: About 169 bpm, regular.\n• QRS: Narrow, with no visible P waves.",
+  "explanation": "• Rate: About 169 bpm, regular.\n• QRS: Narrow, with no visible P waves.\n• Mechanism: Most regular narrow-complex tachycardias are re-entry: AVNRT (a circuit inside the AV node) or AVRT (an accessory pathway).",
   "annotations": {
    "realEcg": {
     "slot": "real-03134",
     "focus": [
      "II"
-    ]
+    ],
+    "dx": "Supraventricular tachycardia"
    }
   },
   "source_credit": "Source: PTB-XL #3134, PhysioNet, CC BY 4.0, filtered"
@@ -552,14 +587,15 @@
   "record": 7889,
   "topic_id": 7,
   "title": "Supraventricular tachycardia",
-  "explanation": "• Rate: About 160 bpm, regular, narrow QRS.\n• ST: Some ST depression — common during a fast tachycardia.",
+  "explanation": "• Rate: About 160 bpm, regular, narrow QRS.\n• ST: Some ST depression — common during a fast tachycardia.\n• ST depression: Rate-related ST depression is common during SVT and usually goes when the rhythm stops; on its own it does not mean coronary disease.",
   "annotations": {
    "realEcg": {
     "slot": "real-07889",
     "focus": [
      "II",
      "V1"
-    ]
+    ],
+    "dx": "Supraventricular tachycardia"
    }
   },
   "source_credit": "Source: PTB-XL #7889, PhysioNet, CC BY 4.0, filtered"
@@ -568,13 +604,14 @@
   "record": 8818,
   "topic_id": 7,
   "title": "Supraventricular tachycardia in a young adult",
-  "explanation": "• Rate: About 141 bpm, regular.\n• QRS: Narrow.",
+  "explanation": "• Rate: About 141 bpm, regular.\n• QRS: Narrow.\n• Young adults: AVNRT is the most common cause of regular palpitations that start and stop suddenly; it is more common in women.",
   "annotations": {
    "realEcg": {
     "slot": "real-08818",
     "focus": [
      "II"
-    ]
+    ],
+    "dx": "Supraventricular tachycardia"
    }
   },
   "source_credit": "Source: PTB-XL #8818, PhysioNet, CC BY 4.0, filtered"
@@ -583,7 +620,7 @@
   "record": 1173,
   "topic_id": 7,
   "title": "Regular narrow tachycardia: flutter 2:1",
-  "explanation": "• Rate: About 165 bpm, perfectly regular.\n• Clue: Flutter waves in II, III and aVF — a regular narrow tachycardia can be flutter with 2:1 block.",
+  "explanation": "• Rate: About 165 bpm, perfectly regular.\n• Clue: Flutter waves in II, III and aVF — a regular narrow tachycardia can be flutter with 2:1 block.\n• Adenosine: Adenosine briefly blocks the AV node, slowing the ventricular rate so the flutter waves show; it rarely stops flutter.",
   "annotations": {
    "realEcg": {
     "slot": "real-01173",
@@ -591,7 +628,8 @@
      "II",
      "III",
      "aVF"
-    ]
+    ],
+    "dx": "Atrial flutter"
    }
   },
   "source_credit": "Source: PTB-XL #1173, PhysioNet, CC BY 4.0, filtered"
@@ -600,14 +638,15 @@
   "record": 17300,
   "topic_id": 8,
   "title": "Ventricular ectopic beats (PVCs)",
-  "explanation": "• PVC: Two early, wide, oddly shaped beats with no P wave in front.\n• Pause: A longer pause follows each one.",
+  "explanation": "• PVC: Two early, wide, oddly shaped beats with no P wave in front.\n• Pause: A longer pause follows each one.\n• Compensatory pause: The sinus node is not reset, so the beats before and after the PVC are two normal RR intervals apart.",
   "annotations": {
    "realEcg": {
     "slot": "real-17300",
     "focus": [
      "rhythm",
      "II"
-    ]
+    ],
+    "dx": "Ventricular ectopic beats"
    }
   },
   "source_credit": "Source: PTB-XL #17300, PhysioNet, CC BY 4.0, filtered"
@@ -616,14 +655,15 @@
   "record": 10291,
   "topic_id": 8,
   "title": "Ventricular ectopic beats (PVCs)",
-  "explanation": "• PVC: Early wide beats; their T wave points the opposite way to the QRS.\n• Rest: Sinus rhythm in between.",
+  "explanation": "• PVC: Early wide beats; their T wave points the opposite way to the QRS.\n• Rest: Sinus rhythm in between.\n• Discordant T: A PVC's T wave normally points opposite to its QRS — this is expected, not ischaemia.",
   "annotations": {
    "realEcg": {
     "slot": "real-10291",
     "focus": [
      "rhythm",
      "II"
-    ]
+    ],
+    "dx": "Ventricular ectopic beats"
    }
   },
   "source_credit": "Source: PTB-XL #10291, PhysioNet, CC BY 4.0, filtered"
@@ -632,14 +672,15 @@
   "record": 18969,
   "topic_id": 8,
   "title": "A single PVC",
-  "explanation": "• PVC: One early, wide QRS with a deep opposite T wave.\n• Pause: The next sinus beat comes after a longer pause.",
+  "explanation": "• PVC: One early, wide QRS with a deep opposite T wave.\n• Pause: The next sinus beat comes after a longer pause.\n• Usually harmless: Single PVCs are common in healthy hearts; if frequent, look for low potassium or magnesium, caffeine, and structural heart disease.",
   "annotations": {
    "realEcg": {
     "slot": "real-18969",
     "focus": [
      "rhythm",
      "II"
-    ]
+    ],
+    "dx": "Ventricular ectopic beats"
    }
   },
   "source_credit": "Source: PTB-XL #18969, PhysioNet, CC BY 4.0, filtered"
@@ -648,14 +689,15 @@
   "record": 8569,
   "topic_id": 8,
   "title": "PVCs",
-  "explanation": "• PVC: Tall, wide early beats in II, III and aVF.\n• Rest: Narrow sinus beats between them.",
+  "explanation": "• PVC: Tall, wide early beats in II, III and aVF.\n• Rest: Narrow sinus beats between them.\n• Origin: A tall PVC in II, III and aVF (inferior axis) suggests an outflow-tract origin, the commonest type in a normal heart.",
   "annotations": {
    "realEcg": {
     "slot": "real-08569",
     "focus": [
      "rhythm",
      "II"
-    ]
+    ],
+    "dx": "Ventricular ectopic beats"
    }
   },
   "source_credit": "Source: PTB-XL #8569, PhysioNet, CC BY 4.0, filtered"
@@ -664,13 +706,14 @@
   "record": 628,
   "topic_id": 8,
   "title": "Ventricular bigeminy",
-  "explanation": "• Pattern: Every second beat is a premature ventricular complex (PVC).\n• PVC: Early, wide, bizarre QRS with no P wave in front; the T wave points the opposite way.\n• Pause: A longer pause follows each PVC.",
+  "explanation": "• Pattern: Every second beat is a premature ventricular complex (PVC).\n• PVC: Early, wide, bizarre QRS with no P wave in front; the T wave points the opposite way.\n• Pause: A longer pause follows each PVC.\n• Pulse: Early beats may be too weak to feel, so the pulse can seem half the ECG rate.",
   "annotations": {
    "realEcg": {
     "slot": "real-00628",
     "focus": [
      "II"
-    ]
+    ],
+    "dx": "Ventricular bigeminy"
    }
   },
   "source_credit": "Source: PTB-XL #628, PhysioNet, CC BY 4.0, filtered"
@@ -679,14 +722,15 @@
   "record": 4079,
   "topic_id": 8,
   "title": "Ventricular bigeminy",
-  "explanation": "• Pattern: Normal beat, PVC, normal beat, PVC…\n• PVC: Wide and early, followed by a pause.",
+  "explanation": "• Pattern: Normal beat, PVC, normal beat, PVC…\n• PVC: Wide and early, followed by a pause.\n• Causes: As for PVCs: low potassium or magnesium, ischaemia, heart failure and stimulants; digoxin toxicity classically causes bigeminy.",
   "annotations": {
    "realEcg": {
     "slot": "real-04079",
     "focus": [
      "rhythm",
      "II"
-    ]
+    ],
+    "dx": "Ventricular bigeminy"
    }
   },
   "source_credit": "Source: PTB-XL #4079, PhysioNet, CC BY 4.0, filtered"
@@ -695,14 +739,15 @@
   "record": 10355,
   "topic_id": 8,
   "title": "Ventricular bigeminy",
-  "explanation": "• Pattern: Every other beat is a wide PVC.\n• Coupling: Each PVC comes the same short time after the beat before it.",
+  "explanation": "• Pattern: Every other beat is a wide PVC.\n• Coupling: Each PVC comes the same short time after the beat before it.\n• Same focus: A fixed coupling interval and the same PVC shape show the PVCs come from one place.",
   "annotations": {
    "realEcg": {
     "slot": "real-10355",
     "focus": [
      "rhythm",
      "II"
-    ]
+    ],
+    "dx": "Ventricular bigeminy"
    }
   },
   "source_credit": "Source: PTB-XL #10355, PhysioNet, CC BY 4.0, filtered"
@@ -711,7 +756,7 @@
   "record": 14501,
   "topic_id": 8,
   "title": "Ventricular bigeminy",
-  "explanation": "• Pattern: Alternating narrow and wide beats, clearest in V1–V3.\n• PVC: Wide, with no P wave in front.",
+  "explanation": "• Pattern: Alternating narrow and wide beats, clearest in V1–V3.\n• PVC: Wide, with no P wave in front.\n• Where from: PVC shape points to its origin: negative in V1 (LBBB-like) suggests the right ventricle; positive in V1 (RBBB-like) suggests the left.",
   "annotations": {
    "realEcg": {
     "slot": "real-14501",
@@ -719,7 +764,8 @@
      "V1",
      "V2",
      "V3"
-    ]
+    ],
+    "dx": "Ventricular bigeminy"
    }
   },
   "source_credit": "Source: PTB-XL #14501, PhysioNet, CC BY 4.0, filtered"
@@ -728,14 +774,15 @@
   "record": 8872,
   "topic_id": 8,
   "title": "Ventricular bigeminy, large PVCs",
-  "explanation": "• PVC: Very large, wide complexes after each sinus beat.\n• T wave: Points the opposite way to the PVC's QRS.",
+  "explanation": "• PVC: Very large, wide complexes after each sinus beat.\n• T wave: Points the opposite way to the PVC's QRS.\n• Burden: Very frequent PVCs (more than about 10% of all beats) can weaken the left ventricle over time; a 24-hour Holter measures how many.",
   "annotations": {
    "realEcg": {
     "slot": "real-08872",
     "focus": [
      "rhythm",
      "II"
-    ]
+    ],
+    "dx": "Ventricular bigeminy"
    }
   },
   "source_credit": "Source: PTB-XL #8872, PhysioNet, CC BY 4.0, filtered"
@@ -744,14 +791,15 @@
   "record": 16356,
   "topic_id": 8,
   "title": "Ventricular trigeminy",
-  "explanation": "• Pattern: Two normal beats, then a wide PVC — repeating.\n• PVC: Tall, wide and early in II, III and aVF.",
+  "explanation": "• Pattern: Two normal beats, then a wide PVC — repeating.\n• PVC: Tall, wide and early in II, III and aVF.\n• Naming: Bigeminy: every 2nd beat is a PVC; trigeminy: every 3rd; quadrigeminy: every 4th.",
   "annotations": {
    "realEcg": {
     "slot": "real-16356",
     "focus": [
      "rhythm",
      "II"
-    ]
+    ],
+    "dx": "Ventricular trigeminy"
    }
   },
   "source_credit": "Source: PTB-XL #16356, PhysioNet, CC BY 4.0, filtered"
@@ -760,14 +808,15 @@
   "record": 9266,
   "topic_id": 8,
   "title": "Ventricular quadrigeminy",
-  "explanation": "• Pattern: Three normal beats, then a PVC — every fourth beat.\n• PVCs: Same shape each time (uniform).\n• Rate: Sinus tachycardia in between.",
+  "explanation": "• Pattern: Three normal beats, then a PVC — every fourth beat.\n• PVCs: Same shape each time (uniform).\n• Rate: Sinus tachycardia in between.\n• Uniform PVCs: Same shape means the same focus; treat the cause, such as low potassium, stimulants or ischaemia.",
   "annotations": {
    "realEcg": {
     "slot": "real-09266",
     "focus": [
      "rhythm",
      "II"
-    ]
+    ],
+    "dx": "Ventricular quadrigeminy"
    }
   },
   "source_credit": "Source: PTB-XL #9266, PhysioNet, CC BY 4.0, filtered"
@@ -776,14 +825,15 @@
   "record": 3496,
   "topic_id": 9,
   "title": "First-degree AV block",
-  "explanation": "• PR interval: About 0.30 s — longer than 0.20 s (5 small squares).\n• Conduction: Every P wave is followed by a QRS; no beats are dropped.",
+  "explanation": "• PR interval: About 0.30 s — longer than 0.20 s (5 small squares).\n• Conduction: Every P wave is followed by a QRS; no beats are dropped.\n• Causes: High vagal tone in athletes, beta-blockers, calcium-channel blockers, digoxin, inferior MI and degeneration of the conduction system.",
   "annotations": {
    "realEcg": {
     "slot": "real-03496",
     "focus": [
      "V1",
      "II"
-    ]
+    ],
+    "dx": "First-degree AV block"
    }
   },
   "source_credit": "Source: PTB-XL #3496, PhysioNet, CC BY 4.0, filtered"
@@ -792,13 +842,14 @@
   "record": 4780,
   "topic_id": 9,
   "title": "First-degree AV block",
-  "explanation": "• PR interval: About 0.24 s — over 0.20 s.\n• Rest: Otherwise normal; rate about 56 bpm.",
+  "explanation": "• PR interval: About 0.24 s — over 0.20 s.\n• Rest: Otherwise normal; rate about 56 bpm.\n• Management: Usually harmless and needs no treatment; review rate-slowing drugs.",
   "annotations": {
    "realEcg": {
     "slot": "real-04780",
     "focus": [
      "II"
-    ]
+    ],
+    "dx": "First-degree AV block"
    }
   },
   "source_credit": "Source: PTB-XL #4780, PhysioNet, CC BY 4.0, filtered"
@@ -807,7 +858,7 @@
   "record": 14009,
   "topic_id": 9,
   "title": "Second-degree AV block, Mobitz I (Wenckebach)",
-  "explanation": "• Group beating: Runs of beats, each run ended by a pause.\n• Dropped beat: In each pause a P wave arrives on time but has no QRS after it.\n• PR interval: Shortest after a pause, then longer with each beat (about 0.22 → 0.28 s). Small here: look at V1 with Gain ×2.",
+  "explanation": "• Group beating: Runs of beats, each run ended by a pause.\n• Dropped beat: In each pause a P wave arrives on time but has no QRS after it.\n• PR interval: Shortest after a pause, then longer with each beat (about 0.22 → 0.28 s). Small here: look at V1 with Gain ×2.\n• Site: The block is usually in the AV node (vagal tone, drugs, inferior MI); it is usually benign and rarely needs a pacemaker.",
   "annotations": {
    "realEcg": {
     "slot": "real-14009",
@@ -815,6 +866,7 @@
      "rhythm",
      "V1"
     ],
+    "dx": "Mobitz I (Wenckebach)",
     "gain": 2
    }
   },
@@ -824,7 +876,7 @@
   "record": 959,
   "topic_id": 9,
   "title": "Third-degree (complete) AV block",
-  "explanation": "• Atria: P waves regular at about 98 per minute.\n• Ventricles: Slow, regular escape rhythm at about 40 bpm.\n• No link: The PR keeps changing — P waves march through the QRS complexes.",
+  "explanation": "• Atria: P waves regular at about 98 per minute.\n• Ventricles: Slow, regular escape rhythm at about 40 bpm.\n• No link: The PR keeps changing — P waves march through the QRS complexes.\n• Escape: A narrow escape QRS means a junctional pacemaker (about 40–60 bpm); a wide one means a ventricular pacemaker (about 20–40 bpm), which is less reliable.",
   "annotations": {
    "realEcg": {
     "slot": "real-00959",
@@ -832,6 +884,7 @@
      "rhythm",
      "II"
     ],
+    "dx": "Complete heart block",
     "gain": 2
    }
   },
@@ -841,7 +894,7 @@
   "record": 621,
   "topic_id": 9,
   "title": "Right bundle branch block",
-  "explanation": "• V1: rSR′ (an 'M' shape) with an inverted T wave.\n• I and V6: Wide, slurred S wave.\n• QRS: 120 ms or more.",
+  "explanation": "• V1: rSR′ (an 'M' shape) with an inverted T wave.\n• I and V6: Wide, slurred S wave.\n• QRS: 120 ms or more.\n• Why: The right ventricle is activated late, through muscle, giving the late R′ in V1 and the slurred S in I and V6.",
   "annotations": {
    "realEcg": {
     "slot": "real-00621",
@@ -849,7 +902,8 @@
      "V1",
      "I",
      "V6"
-    ]
+    ],
+    "dx": "Right bundle branch block"
    }
   },
   "source_credit": "Source: PTB-XL #621, PhysioNet, CC BY 4.0, filtered"
@@ -858,14 +912,15 @@
   "record": 13015,
   "topic_id": 9,
   "title": "Right bundle branch block",
-  "explanation": "• V1: rSR′ with a tall R′.\n• I and V6: Broad S wave.",
+  "explanation": "• V1: rSR′ with a tall R′.\n• I and V6: Broad S wave.\n• Causes: Can be normal; also pulmonary embolism, atrial septal defect, ischaemic heart disease and degeneration of the conduction system.",
   "annotations": {
    "realEcg": {
     "slot": "real-13015",
     "focus": [
      "V1",
      "V6"
-    ]
+    ],
+    "dx": "Right bundle branch block"
    }
   },
   "source_credit": "Source: PTB-XL #13015, PhysioNet, CC BY 4.0, filtered"
@@ -874,14 +929,15 @@
   "record": 13100,
   "topic_id": 9,
   "title": "Right bundle branch block",
-  "explanation": "• V1: rSR′.\n• Lead I: Wide S wave.",
+  "explanation": "• V1: rSR′.\n• Lead I: Wide S wave.\n• T waves: T inversion in V1–V3 is expected in RBBB and is not ischaemia on its own.",
   "annotations": {
    "realEcg": {
     "slot": "real-13100",
     "focus": [
      "V1",
      "I"
-    ]
+    ],
+    "dx": "Right bundle branch block"
    }
   },
   "source_credit": "Source: PTB-XL #13100, PhysioNet, CC BY 4.0, filtered"
@@ -890,13 +946,14 @@
   "record": 17167,
   "topic_id": 9,
   "title": "Incomplete right bundle branch block",
-  "explanation": "• V1: Small rSr′.\n• QRS: Under 120 ms — so incomplete; often a normal finding.",
+  "explanation": "• V1: Small rSr′.\n• QRS: Under 120 ms — so incomplete; often a normal finding.\n• Normal variant: Common in healthy young people; an atrial septal defect can cause it, so listen for a fixed split second heart sound.",
   "annotations": {
    "realEcg": {
     "slot": "real-17167",
     "focus": [
      "V1"
-    ]
+    ],
+    "dx": "Incomplete RBBB"
    }
   },
   "source_credit": "Source: PTB-XL #17167, PhysioNet, CC BY 4.0, filtered"
@@ -905,7 +962,7 @@
   "record": 286,
   "topic_id": 9,
   "title": "Left bundle branch block",
-  "explanation": "• V1: Deep, wide negative complex.\n• I and V6: Broad, notched R wave with no septal q wave.\n• ST–T: Points the opposite way to the QRS — expected in LBBB.",
+  "explanation": "• V1: Deep, wide negative complex.\n• I and V6: Broad, notched R wave with no septal q wave.\n• ST–T: Points the opposite way to the QRS — expected in LBBB.\n• Causes: Almost always heart disease: ischaemic heart disease, hypertension, aortic stenosis, cardiomyopathy or conduction-system degeneration.",
   "annotations": {
    "realEcg": {
     "slot": "real-00286",
@@ -913,7 +970,8 @@
      "V1",
      "I",
      "V6"
-    ]
+    ],
+    "dx": "Left bundle branch block"
    }
   },
   "source_credit": "Source: PTB-XL #286, PhysioNet, CC BY 4.0, filtered"
@@ -922,7 +980,7 @@
   "record": 8332,
   "topic_id": 9,
   "title": "Left bundle branch block",
-  "explanation": "• V1–V3: Deep, wide QS complexes.\n• I and aVL: Broad, notched R waves.\n• Axis: Left axis deviation.",
+  "explanation": "• V1–V3: Deep, wide QS complexes.\n• I and aVL: Broad, notched R waves.\n• Axis: Left axis deviation.\n• Memory aid: WiLLiaM: a W shape in V1 and an M shape in V6 in left bundle branch block.",
   "annotations": {
    "realEcg": {
     "slot": "real-08332",
@@ -931,7 +989,8 @@
      "I",
      "aVL",
      "V6"
-    ]
+    ],
+    "dx": "Left bundle branch block"
    }
   },
   "source_credit": "Source: PTB-XL #8332, PhysioNet, CC BY 4.0, filtered"
@@ -940,14 +999,15 @@
   "record": 5871,
   "topic_id": 9,
   "title": "Left bundle branch block",
-  "explanation": "• V1–V3: Deep, wide negative complexes with ST elevation that follows from the LBBB.\n• V5–V6: Broad R waves with ST depression and T inversion.",
+  "explanation": "• V1–V3: Deep, wide negative complexes with ST elevation that follows from the LBBB.\n• V5–V6: Broad R waves with ST depression and T inversion.\n• STEMI in LBBB: ST changes are hard to read; the Sgarbossa criteria (ST elevation of 1 mm or more in the same direction as the QRS, or ST depression of 1 mm or more in V1–V3) help.",
   "annotations": {
    "realEcg": {
     "slot": "real-05871",
     "focus": [
      "V1",
      "V6"
-    ]
+    ],
+    "dx": "Left bundle branch block"
    }
   },
   "source_credit": "Source: PTB-XL #5871, PhysioNet, CC BY 4.0, filtered"
@@ -956,7 +1016,7 @@
   "record": 13115,
   "topic_id": 9,
   "title": "Bifascicular block (RBBB + LAFB)",
-  "explanation": "• V1: rSR′ — right bundle branch block.\n• Limb leads: Positive in I and aVL, negative in II, III and aVF — left anterior fascicular block.",
+  "explanation": "• V1: rSR′ — right bundle branch block.\n• Limb leads: Positive in I and aVL, negative in II, III and aVF — left anterior fascicular block.\n• What is blocked: The right bundle and the left anterior fascicle; only the left posterior fascicle still conducts.",
   "annotations": {
    "realEcg": {
     "slot": "real-13115",
@@ -965,7 +1025,8 @@
      "I",
      "II",
      "aVF"
-    ]
+    ],
+    "dx": "Bifascicular block"
    }
   },
   "source_credit": "Source: PTB-XL #13115, PhysioNet, CC BY 4.0, filtered"
@@ -974,7 +1035,7 @@
   "record": 16389,
   "topic_id": 9,
   "title": "Bifascicular block (RBBB + LAFB)",
-  "explanation": "• V1: RSR′.\n• Axis: Left axis deviation (deep S in II, III, aVF).\n• PR: Normal.",
+  "explanation": "• V1: RSR′.\n• Axis: Left axis deviation (deep S in II, III, aVF).\n• PR: Normal.\n• Risk: Can progress to complete heart block; with fainting it may need a pacemaker.",
   "annotations": {
    "realEcg": {
     "slot": "real-16389",
@@ -982,7 +1043,8 @@
      "V1",
      "II",
      "aVF"
-    ]
+    ],
+    "dx": "Bifascicular block"
    }
   },
   "source_credit": "Source: PTB-XL #16389, PhysioNet, CC BY 4.0, filtered"
@@ -991,14 +1053,15 @@
   "record": 2145,
   "topic_id": 9,
   "title": "Wolff–Parkinson–White pattern",
-  "explanation": "• PR interval: Short — under 0.12 s.\n• Delta wave: Slurred upstroke at the start of the QRS, clearest in lead I.\n• QRS: Starts early and is broadened by the delta wave.",
+  "explanation": "• PR interval: Short — under 0.12 s.\n• Delta wave: Slurred upstroke at the start of the QRS, clearest in lead I.\n• QRS: Starts early and is broadened by the delta wave.\n• Danger: AF with WPW can conduct very fast down the pathway and turn into VF; avoid AV-node blockers (adenosine, verapamil, digoxin, beta-blockers) in pre-excited AF.",
   "annotations": {
    "realEcg": {
     "slot": "real-02145",
     "focus": [
      "I",
      "aVL"
-    ]
+    ],
+    "dx": "WPW pattern"
    }
   },
   "source_credit": "Source: PTB-XL #2145, PhysioNet, CC BY 4.0, filtered"
@@ -1007,7 +1070,7 @@
   "record": 13415,
   "topic_id": 9,
   "title": "Wolff–Parkinson–White pattern (positive delta in V1)",
-  "explanation": "• PR: Short.\n• Delta wave: Slurred start to the QRS; V1–V2 are positive (tall R).\n• Rhythm: Sinus arrhythmia, about 50 bpm.",
+  "explanation": "• PR: Short.\n• Delta wave: Slurred start to the QRS; V1–V2 are positive (tall R).\n• Rhythm: Sinus arrhythmia, about 50 bpm.\n• Pathway side: A positive delta wave and QRS in V1 point to a left-sided accessory pathway.\n• Cure: Catheter ablation of the pathway.",
   "annotations": {
    "realEcg": {
     "slot": "real-13415",
@@ -1015,7 +1078,8 @@
      "V1",
      "V2",
      "II"
-    ]
+    ],
+    "dx": "WPW pattern"
    }
   },
   "source_credit": "Source: PTB-XL #13415, PhysioNet, CC BY 4.0, filtered"
@@ -1024,14 +1088,15 @@
   "record": 1641,
   "topic_id": 9,
   "title": "Ventricular paced rhythm",
-  "explanation": "• Spikes: A sharp pacing spike just before each QRS.\n• QRS: Wide with an LBBB-like shape — the right ventricle is paced first.\n• Rate: Regular at about 70 bpm.",
+  "explanation": "• Spikes: A sharp pacing spike just before each QRS.\n• QRS: Wide with an LBBB-like shape — the right ventricle is paced first.\n• Rate: Regular at about 70 bpm.\n• Paced T waves: A paced QRS has ST–T changes opposite to the QRS, as in LBBB — expected, not ischaemia.",
   "annotations": {
    "realEcg": {
     "slot": "real-01641",
     "focus": [
      "II",
      "V1"
-    ]
+    ],
+    "dx": "Paced rhythm"
    }
   },
   "source_credit": "Source: PTB-XL #1641, PhysioNet, CC BY 4.0, filtered"
@@ -1040,14 +1105,15 @@
   "record": 1674,
   "topic_id": 9,
   "title": "Ventricular paced rhythm",
-  "explanation": "• Spikes: Pacing spikes before every wide QRS, easy to see in V1–V3.\n• Rate: Regular, about 70 bpm.",
+  "explanation": "• Spikes: Pacing spikes before every wide QRS, easy to see in V1–V3.\n• Rate: Regular, about 70 bpm.\n• Capture: Every spike should be followed by a QRS; a spike with no QRS after it is failure to capture.",
   "annotations": {
    "realEcg": {
     "slot": "real-01674",
     "focus": [
      "V1",
      "II"
-    ]
+    ],
+    "dx": "Paced rhythm"
    }
   },
   "source_credit": "Source: PTB-XL #1674, PhysioNet, CC BY 4.0, filtered"
@@ -1056,14 +1122,15 @@
   "record": 14609,
   "topic_id": 9,
   "title": "Ventricular paced rhythm",
-  "explanation": "• Spikes: Tall pacing spikes before each QRS.\n• QRS: Wide; T waves point the opposite way.",
+  "explanation": "• Spikes: Tall pacing spikes before each QRS.\n• QRS: Wide; T waves point the opposite way.\n• Pacing sites: A spike before the P wave is atrial pacing, before the QRS is ventricular pacing; both is dual-chamber pacing.",
   "annotations": {
    "realEcg": {
     "slot": "real-14609",
     "focus": [
      "II",
      "V1"
-    ]
+    ],
+    "dx": "Paced rhythm"
    }
   },
   "source_credit": "Source: PTB-XL #14609, PhysioNet, CC BY 4.0, filtered"
@@ -1072,7 +1139,7 @@
   "record": 532,
   "topic_id": 10,
   "title": "Inferior STEMI",
-  "explanation": "• ST elevation: About 2–2.5 mm in II, III and aVF.\n• Reciprocal: ST depression in aVL.\n• Q waves: Deep Q waves in III and aVF.",
+  "explanation": "• ST elevation: About 2–2.5 mm in II, III and aVF.\n• Reciprocal: ST depression in aVL.\n• Q waves: Deep Q waves in III and aVF.\n• Artery: Usually the right coronary artery, sometimes the circumflex.",
   "annotations": {
    "realEcg": {
     "slot": "real-00532",
@@ -1081,7 +1148,8 @@
      "III",
      "aVF",
      "aVL"
-    ]
+    ],
+    "dx": "Inferior STEMI"
    }
   },
   "source_credit": "Source: PTB-XL #532, PhysioNet, CC BY 4.0, filtered"
@@ -1090,7 +1158,7 @@
   "record": 8075,
   "topic_id": 10,
   "title": "Inferior STEMI",
-  "explanation": "• ST elevation: About 1.5–2 mm in II, III and aVF.\n• Reciprocal: ST depression in aVL (and slightly in I).",
+  "explanation": "• ST elevation: About 1.5–2 mm in II, III and aVF.\n• Reciprocal: ST depression in aVL (and slightly in I).\n• Right ventricle: Record right-sided leads (V4R); ST elevation there means right ventricular infarction — avoid nitrates, as the blood pressure can fall.",
   "annotations": {
    "realEcg": {
     "slot": "real-08075",
@@ -1100,7 +1168,8 @@
      "aVF",
      "I",
      "aVL"
-    ]
+    ],
+    "dx": "Inferior STEMI"
    }
   },
   "source_credit": "Source: PTB-XL #8075, PhysioNet, CC BY 4.0, filtered"
@@ -1109,7 +1178,7 @@
   "record": 12899,
   "topic_id": 10,
   "title": "Early inferior STEMI",
-  "explanation": "• ST elevation: About 1.5–3 mm in II, III and aVF.\n• Reciprocal: ST depression in I and aVL (about 1–2 mm).",
+  "explanation": "• ST elevation: About 1.5–3 mm in II, III and aVF.\n• Reciprocal: ST depression in I and aVL (about 1–2 mm).\n• Also check: Inferior MI can cause bradycardia and AV block, because the right coronary artery supplies the AV node in most people.",
   "annotations": {
    "realEcg": {
     "slot": "real-12899",
@@ -1118,7 +1187,8 @@
      "III",
      "aVF",
      "aVL"
-    ]
+    ],
+    "dx": "Inferior STEMI"
    }
   },
   "source_credit": "Source: PTB-XL #12899, PhysioNet, CC BY 4.0, filtered"
@@ -1127,7 +1197,7 @@
   "record": 2993,
   "topic_id": 10,
   "title": "Inferolateral STEMI with posterior involvement",
-  "explanation": "• Inferior: ST elevation in II, III and aVF.\n• Lateral: ST elevation in V5–V6.\n• Posterior: ST depression in V1–V3 (about 2.5 mm in V2–V3) — the mirror image of posterior ST elevation.",
+  "explanation": "• Inferior: ST elevation in II, III and aVF.\n• Lateral: ST elevation in V5–V6.\n• Posterior: ST depression in V1–V3 (about 2.5 mm in V2–V3) — the mirror image of posterior ST elevation.\n• Posterior leads: ST elevation of 0.5 mm or more in V7–V9 confirms posterior involvement.",
   "annotations": {
    "realEcg": {
     "slot": "real-02993",
@@ -1137,7 +1207,8 @@
      "V2",
      "V3",
      "V6"
-    ]
+    ],
+    "dx": "Inferolateral STEMI"
    }
   },
   "source_credit": "Source: PTB-XL #2993, PhysioNet, CC BY 4.0, filtered"
@@ -1146,7 +1217,7 @@
   "record": 11944,
   "topic_id": 10,
   "title": "Anterior (anteroseptal) MI, evolving",
-  "explanation": "• Q waves: QS complexes in V1–V3.\n• ST elevation: About 1.5–2.5 mm in V1–V4.\n• T waves: Deeply inverted across V1–V4 — the infarct is evolving.",
+  "explanation": "• Q waves: QS complexes in V1–V3.\n• ST elevation: About 1.5–2.5 mm in V1–V4.\n• T waves: Deeply inverted across V1–V4 — the infarct is evolving.\n• Artery: Anterior MI usually means the left anterior descending artery (LAD).",
   "annotations": {
    "realEcg": {
     "slot": "real-11944",
@@ -1155,7 +1226,8 @@
      "V2",
      "V3",
      "V4"
-    ]
+    ],
+    "dx": "Anterior MI, evolving"
    }
   },
   "source_credit": "Source: PTB-XL #11944, PhysioNet, CC BY 4.0, filtered"
@@ -1164,7 +1236,7 @@
   "record": 20139,
   "topic_id": 10,
   "title": "Anterior MI, recent",
-  "explanation": "• Q waves: QS complexes in V1–V3 (no R-wave progression).\n• ST and T: ST elevation in V1–V4 with T inversion in V1–V5.\n• Also: Long PR (first-degree AV block).",
+  "explanation": "• Q waves: QS complexes in V1–V3 (no R-wave progression).\n• ST and T: ST elevation in V1–V4 with T inversion in V1–V5.\n• Also: Long PR (first-degree AV block).\n• Evolution: ST elevation comes first, Q waves within hours, then T inversion; the ST settles over days.",
   "annotations": {
    "realEcg": {
     "slot": "real-20139",
@@ -1173,7 +1245,8 @@
      "V2",
      "V3",
      "V4"
-    ]
+    ],
+    "dx": "Anterior MI, evolving"
    }
   },
   "source_credit": "Source: PTB-XL #20139, PhysioNet, CC BY 4.0, filtered"
@@ -1182,7 +1255,7 @@
   "record": 13858,
   "topic_id": 10,
   "title": "Anterior STEMI",
-  "explanation": "• ST elevation: About 1.5–3 mm in V1–V4.\n• Q waves: QS complexes in V1–V3.",
+  "explanation": "• ST elevation: About 1.5–3 mm in V1–V4.\n• Q waves: QS complexes in V1–V3.\n• Act now: STEMI needs immediate reperfusion: primary PCI if it can be done in time, otherwise fibrinolysis.",
   "annotations": {
    "realEcg": {
     "slot": "real-13858",
@@ -1191,7 +1264,8 @@
      "V2",
      "V3",
      "V4"
-    ]
+    ],
+    "dx": "Anterior STEMI"
    }
   },
   "source_credit": "Source: PTB-XL #13858, PhysioNet, CC BY 4.0, filtered"
@@ -1200,14 +1274,15 @@
   "record": 4106,
   "topic_id": 10,
   "title": "Old inferior MI",
-  "explanation": "• Q wave: Deep Q (QS) in III with a q in aVF.\n• ST: Back on the baseline — the infarct is old.",
+  "explanation": "• Q wave: Deep Q (QS) in III with a q in aVF.\n• ST: Back on the baseline — the infarct is old.\n• Pathological Q: Wider than 0.04 s (1 small square) or deeper than a quarter of the R wave; a Q in III alone can be normal.",
   "annotations": {
    "realEcg": {
     "slot": "real-04106",
     "focus": [
      "III",
      "aVF"
-    ]
+    ],
+    "dx": "Old inferior MI"
    }
   },
   "source_credit": "Source: PTB-XL #4106, PhysioNet, CC BY 4.0, filtered"
@@ -1216,7 +1291,7 @@
   "record": 11125,
   "topic_id": 10,
   "title": "Old inferior MI",
-  "explanation": "• Q waves: In II, III and aVF.\n• ST: No elevation now.",
+  "explanation": "• Q waves: In II, III and aVF.\n• ST: No elevation now.\n• Old MI: Q waves usually stay for life; ST elevation that persists weeks after an MI suggests a ventricular aneurysm.",
   "annotations": {
    "realEcg": {
     "slot": "real-11125",
@@ -1224,7 +1299,8 @@
      "II",
      "III",
      "aVF"
-    ]
+    ],
+    "dx": "Old inferior MI"
    }
   },
   "source_credit": "Source: PTB-XL #11125, PhysioNet, CC BY 4.0, filtered"
@@ -1233,7 +1309,7 @@
   "record": 14094,
   "topic_id": 10,
   "title": "Old inferior MI",
-  "explanation": "• Q waves: In II, III and aVF.\n• ST and T: Near normal.",
+  "explanation": "• Q waves: In II, III and aVF.\n• ST and T: Near normal.\n• Territory: II, III and aVF look at the inferior wall, supplied mostly by the right coronary artery.",
   "annotations": {
    "realEcg": {
     "slot": "real-14094",
@@ -1241,7 +1317,8 @@
      "II",
      "III",
      "aVF"
-    ]
+    ],
+    "dx": "Old inferior MI"
    }
   },
   "source_credit": "Source: PTB-XL #14094, PhysioNet, CC BY 4.0, filtered"
@@ -1250,14 +1327,15 @@
   "record": 1577,
   "topic_id": 10,
   "title": "Old inferior MI",
-  "explanation": "• Q wave: Deep Q in III.\n• Rate: Sinus, about 90 bpm.",
+  "explanation": "• Q wave: Deep Q in III.\n• Rate: Sinus, about 90 bpm.\n• Q in III: A Q wave in III alone is often normal and may shrink on a deep breath in; a Q in aVF too makes old inferior MI more likely.",
   "annotations": {
    "realEcg": {
     "slot": "real-01577",
     "focus": [
      "III",
      "aVF"
-    ]
+    ],
+    "dx": "Old inferior MI"
    }
   },
   "source_credit": "Source: PTB-XL #1577, PhysioNet, CC BY 4.0, filtered"
@@ -1266,7 +1344,7 @@
   "record": 4380,
   "topic_id": 10,
   "title": "Old anteroseptal MI",
-  "explanation": "• Q waves: QS complexes in V1–V3 — the R waves are lost.\n• Also: Low limb-lead voltage.",
+  "explanation": "• Q waves: QS complexes in V1–V3 — the R waves are lost.\n• Also: Low limb-lead voltage.\n• Septal leads: V1–V2 face the septum and V3–V4 the anterior wall; QS complexes there mean lost muscle.",
   "annotations": {
    "realEcg": {
     "slot": "real-04380",
@@ -1274,7 +1352,8 @@
      "V1",
      "V2",
      "V3"
-    ]
+    ],
+    "dx": "Old anterior MI"
    }
   },
   "source_credit": "Source: PTB-XL #4380, PhysioNet, CC BY 4.0, filtered"
@@ -1283,7 +1362,7 @@
   "record": 10281,
   "topic_id": 10,
   "title": "Old anterior MI",
-  "explanation": "• R waves: Absent in V2–V3 (QS) — poor R-wave progression.\n• ST: No acute elevation.",
+  "explanation": "• R waves: Absent in V2–V3 (QS) — poor R-wave progression.\n• ST: No acute elevation.\n• Mimics: Poor R-wave progression is also caused by LVH, LBBB, COPD or chest leads placed too high — check before calling it an old MI.",
   "annotations": {
    "realEcg": {
     "slot": "real-10281",
@@ -1291,7 +1370,8 @@
      "V2",
      "V3",
      "V4"
-    ]
+    ],
+    "dx": "Old anterior MI"
    }
   },
   "source_credit": "Source: PTB-XL #10281, PhysioNet, CC BY 4.0, filtered"
@@ -1300,7 +1380,7 @@
   "record": 8125,
   "topic_id": 10,
   "title": "Ischaemic T-wave inversion",
-  "explanation": "• T waves: Inverted in V3–V6 and flat in the limb leads.\n• Meaning: Likely ischaemia (subendocardial, lateral).",
+  "explanation": "• T waves: Inverted in V3–V6 and flat in the limb leads.\n• Meaning: Likely ischaemia (subendocardial, lateral).\n• Other causes: LVH strain, cardiomyopathy, pulmonary embolism (right chest leads), raised intracranial pressure and drugs; compare with old ECGs and check troponin.\n• Wellens pattern: Deep or biphasic T waves in V2–V3 after chest pain warn of a critical LAD narrowing.",
   "annotations": {
    "realEcg": {
     "slot": "real-08125",
@@ -1309,7 +1389,8 @@
      "V4",
      "V5",
      "V6"
-    ]
+    ],
+    "dx": "Ischaemic T-wave inversion"
    }
   },
   "source_credit": "Source: PTB-XL #8125, PhysioNet, CC BY 4.0, filtered"
@@ -1318,7 +1399,7 @@
   "record": 41,
   "topic_id": 11,
   "title": "Left axis deviation",
-  "explanation": "• Lead I: Positive.\n• II and aVF: Negative — deep S waves.\n• Axis: Beyond −30°. Here the cause is left anterior fascicular block.",
+  "explanation": "• Lead I: Positive.\n• II and aVF: Negative — deep S waves.\n• Axis: Beyond −30°. Here the cause is left anterior fascicular block.\n• Quick method: Lead I positive and aVF negative: then look at II — negative II means true left axis deviation.",
   "annotations": {
    "realEcg": {
     "slot": "real-00041",
@@ -1326,7 +1407,8 @@
      "I",
      "II",
      "aVF"
-    ]
+    ],
+    "dx": "Left axis deviation"
    }
   },
   "source_credit": "Source: PTB-XL #41, PhysioNet, CC BY 4.0, filtered"
@@ -1335,7 +1417,7 @@
   "record": 6476,
   "topic_id": 11,
   "title": "Left axis deviation (LAFB)",
-  "explanation": "• I and aVL: Positive.\n• II, III and aVF: Negative.\n• Axis: Beyond −30°.",
+  "explanation": "• I and aVL: Positive.\n• II, III and aVF: Negative.\n• Axis: Beyond −30°.\n• LAFB criteria: Axis −45° or beyond, qR in I and aVL, rS in II, III and aVF, QRS under 120 ms.",
   "annotations": {
    "realEcg": {
     "slot": "real-06476",
@@ -1344,7 +1426,8 @@
      "aVL",
      "II",
      "aVF"
-    ]
+    ],
+    "dx": "Left axis deviation"
    }
   },
   "source_credit": "Source: PTB-XL #6476, PhysioNet, CC BY 4.0, filtered"
@@ -1353,7 +1436,7 @@
   "record": 12177,
   "topic_id": 11,
   "title": "Left axis deviation (LAFB)",
-  "explanation": "• Lead I: Positive.\n• II, III, aVF: Negative.",
+  "explanation": "• Lead I: Positive.\n• II, III, aVF: Negative.\n• Causes: LAFB, LBBB, inferior MI, LVH, WPW and ventricular pacing.",
   "annotations": {
    "realEcg": {
     "slot": "real-12177",
@@ -1361,7 +1444,8 @@
      "I",
      "II",
      "aVF"
-    ]
+    ],
+    "dx": "Left axis deviation"
    }
   },
   "source_credit": "Source: PTB-XL #12177, PhysioNet, CC BY 4.0, filtered"
@@ -1370,7 +1454,7 @@
   "record": 13693,
   "topic_id": 11,
   "title": "Left axis deviation (LAFB)",
-  "explanation": "• Lead I: Positive; aVL positive.\n• II, III and aVF: Small r and deep S.",
+  "explanation": "• Lead I: Positive; aVL positive.\n• II, III and aVF: Small r and deep S.\n• Normal axis: −30° to +90°; −30° to −90° is left axis deviation.",
   "annotations": {
    "realEcg": {
     "slot": "real-13693",
@@ -1378,7 +1462,8 @@
      "I",
      "II",
      "aVF"
-    ]
+    ],
+    "dx": "Left axis deviation"
    }
   },
   "source_credit": "Source: PTB-XL #13693, PhysioNet, CC BY 4.0, filtered"
@@ -1387,7 +1472,7 @@
   "record": 9195,
   "topic_id": 11,
   "title": "Left axis deviation in a young adult",
-  "explanation": "• Lead I: Positive.\n• II and aVF: Negative.",
+  "explanation": "• Lead I: Positive.\n• II and aVF: Negative.\n• In the young: A marked left axis (beyond −45°) can be an isolated LAFB, but congenital defects such as an ostium primum ASD also cause it.",
   "annotations": {
    "realEcg": {
     "slot": "real-09195",
@@ -1395,7 +1480,8 @@
      "I",
      "II",
      "aVF"
-    ]
+    ],
+    "dx": "Left axis deviation"
    }
   },
   "source_credit": "Source: PTB-XL #9195, PhysioNet, CC BY 4.0, filtered"
@@ -1404,14 +1490,15 @@
   "record": 7419,
   "topic_id": 11,
   "title": "Right axis deviation",
-  "explanation": "• Lead I: Negative overall (small r, deeper S).\n• aVF: Positive.\n• Axis: Beyond +90°. Here the cause is left posterior fascicular block.",
+  "explanation": "• Lead I: Negative overall (small r, deeper S).\n• aVF: Positive.\n• Axis: Beyond +90°. Here the cause is left posterior fascicular block.\n• Causes of RAD: Right ventricular hypertrophy, pulmonary embolism, COPD, lateral MI and LPFB; normal in children and tall, thin adults. LPFB is called only after the others are excluded.",
   "annotations": {
    "realEcg": {
     "slot": "real-07419",
     "focus": [
      "I",
      "aVF"
-    ]
+    ],
+    "dx": "Right axis deviation"
    }
   },
   "source_credit": "Source: PTB-XL #7419, PhysioNet, CC BY 4.0, filtered"
@@ -1420,14 +1507,15 @@
   "record": 3425,
   "topic_id": 11,
   "title": "Left ventricular hypertrophy (voltage)",
-  "explanation": "• Voltage: S in V1 + R in V5 ≈ 46 mm — over 35 mm (Sokolow–Lyon).\n• Repolarisation: No strain pattern here: voltage criteria alone.",
+  "explanation": "• Voltage: S in V1 + R in V5 ≈ 46 mm — over 35 mm (Sokolow–Lyon).\n• Repolarisation: No strain pattern here: voltage criteria alone.\n• Causes: Long-standing hypertension, aortic stenosis, hypertrophic cardiomyopathy and coarctation; an echocardiogram confirms LVH better than the ECG.",
   "annotations": {
    "realEcg": {
     "slot": "real-03425",
     "focus": [
      "V1",
      "V5"
-    ]
+    ],
+    "dx": "Left ventricular hypertrophy"
    }
   },
   "source_credit": "Source: PTB-XL #3425, PhysioNet, CC BY 4.0, filtered"
@@ -1436,14 +1524,15 @@
   "record": 16813,
   "topic_id": 11,
   "title": "Left ventricular hypertrophy (voltage)",
-  "explanation": "• Voltage: S in V1 + R in V6 ≈ 51 mm — over 35 mm.\n• ST–T: No strain pattern.",
+  "explanation": "• Voltage: S in V1 + R in V6 ≈ 51 mm — over 35 mm.\n• ST–T: No strain pattern.\n• Cornell criteria: R in aVL + S in V3 over 28 mm in men or over 20 mm in women.",
   "annotations": {
    "realEcg": {
     "slot": "real-16813",
     "focus": [
      "V1",
      "V6"
-    ]
+    ],
+    "dx": "Left ventricular hypertrophy"
    }
   },
   "source_credit": "Source: PTB-XL #16813, PhysioNet, CC BY 4.0, filtered"
@@ -1452,7 +1541,7 @@
   "record": 5911,
   "topic_id": 11,
   "title": "Left ventricular hypertrophy (voltage)",
-  "explanation": "• Voltage: Very deep S in V1–V2; S in V1 + R in V5 ≈ 48 mm.\n• Rate: Sinus tachycardia, about 105 bpm.",
+  "explanation": "• Voltage: Very deep S in V1–V2; S in V1 + R in V5 ≈ 48 mm.\n• Rate: Sinus tachycardia, about 105 bpm.\n• Limb-lead clue: An R wave in aVL over 11 mm also suggests LVH.",
   "annotations": {
    "realEcg": {
     "slot": "real-05911",
@@ -1460,7 +1549,8 @@
      "V1",
      "V2",
      "V5"
-    ]
+    ],
+    "dx": "Left ventricular hypertrophy"
    }
   },
   "source_credit": "Source: PTB-XL #5911, PhysioNet, CC BY 4.0, filtered"
@@ -1469,14 +1559,15 @@
   "record": 20286,
   "topic_id": 11,
   "title": "Left ventricular hypertrophy",
-  "explanation": "• Voltage: S in V1 + R in V5 ≈ 36 mm — just over 35 mm.\n• Chest leads: Tall R waves in V4–V5.",
+  "explanation": "• Voltage: S in V1 + R in V5 ≈ 36 mm — just over 35 mm.\n• Chest leads: Tall R waves in V4–V5.\n• Sensitivity: ECG voltage misses many cases of LVH; a normal ECG does not rule it out.",
   "annotations": {
    "realEcg": {
     "slot": "real-20286",
     "focus": [
      "V1",
      "V5"
-    ]
+    ],
+    "dx": "Left ventricular hypertrophy"
    }
   },
   "source_credit": "Source: PTB-XL #20286, PhysioNet, CC BY 4.0, filtered"
@@ -1485,7 +1576,7 @@
   "record": 3077,
   "topic_id": 11,
   "title": "LVH with repolarisation changes",
-  "explanation": "• ST–T: ST depression and T inversion in I, aVL, V5 and V6.\n• Meaning: Strain pattern of LVH — ischaemia can look the same.",
+  "explanation": "• ST–T: ST depression and T inversion in I, aVL, V5 and V6.\n• Meaning: Strain pattern of LVH — ischaemia can look the same.\n• Strain shape: Downsloping ST depression with asymmetric T inversion, opposite to the tall QRS in the lateral leads.",
   "annotations": {
    "realEcg": {
     "slot": "real-03077",
@@ -1494,7 +1585,8 @@
      "aVL",
      "V5",
      "V6"
-    ]
+    ],
+    "dx": "Left ventricular hypertrophy"
    }
   },
   "source_credit": "Source: PTB-XL #3077, PhysioNet, CC BY 4.0, filtered"
@@ -1503,7 +1595,7 @@
   "record": 2417,
   "topic_id": 11,
   "title": "Right ventricular hypertrophy",
-  "explanation": "• V1: Dominant R wave — taller than the S wave.\n• T waves: Inverted in V1–V3 (right ventricular strain).\n• Axis: Normal here: right axis deviation is common in RVH but not required.",
+  "explanation": "• V1: Dominant R wave — taller than the S wave.\n• T waves: Inverted in V1–V3 (right ventricular strain).\n• Axis: Normal here: right axis deviation is common in RVH but not required.\n• Causes: Pulmonary hypertension, COPD, mitral stenosis, pulmonary stenosis and congenital heart disease.",
   "annotations": {
    "realEcg": {
     "slot": "real-02417",
@@ -1511,7 +1603,8 @@
      "V1",
      "V2",
      "V3"
-    ]
+    ],
+    "dx": "Right ventricular hypertrophy"
    }
   },
   "source_credit": "Source: PTB-XL #2417, PhysioNet, CC BY 4.0, filtered"
@@ -1520,13 +1613,14 @@
   "record": 16462,
   "topic_id": 11,
   "title": "Right ventricular hypertrophy",
-  "explanation": "• V1: R wave (about 9 mm) taller than the S wave, with T inversion.\n• Also: Incomplete RBBB pattern.",
+  "explanation": "• V1: R wave (about 9 mm) taller than the S wave, with T inversion.\n• Also: Incomplete RBBB pattern.\n• Criteria: R/S ratio over 1 in V1, R in V1 of 7 mm or more, right axis deviation, and right atrial enlargement (P over 2.5 mm in II).",
   "annotations": {
    "realEcg": {
     "slot": "real-16462",
     "focus": [
      "V1"
-    ]
+    ],
+    "dx": "Right ventricular hypertrophy"
    }
   },
   "source_credit": "Source: PTB-XL #16462, PhysioNet, CC BY 4.0, filtered"
@@ -1535,14 +1629,15 @@
   "record": 10109,
   "topic_id": 13,
   "title": "Long QT",
-  "explanation": "• QT: About 0.55 s at about 76 bpm.\n• Quick check: The QT is longer than half the RR interval (0.79 s).\n• QTc: About 0.62 s by Bazett — well above the upper limit.",
+  "explanation": "• QT: About 0.55 s at about 76 bpm.\n• Quick check: The QT is longer than half the RR interval (0.79 s).\n• QTc: About 0.62 s by Bazett — well above the upper limit.\n• Causes: Drugs (such as macrolides, antipsychotics, some antiemetics and methadone), low potassium, magnesium or calcium, and congenital long QT syndromes.\n• Risk: Torsades de pointes: stop the drug and correct the electrolytes.",
   "annotations": {
    "realEcg": {
     "slot": "real-10109",
     "focus": [
      "V2",
      "II"
-    ]
+    ],
+    "dx": "Long QT"
    }
   },
   "source_credit": "Source: PTB-XL #10109, PhysioNet, CC BY 4.0, filtered"
@@ -1551,7 +1646,7 @@
   "record": 16487,
   "topic_id": 13,
   "title": "Digoxin effect (AF on digoxin)",
-  "explanation": "• ST: Sloping ST depression in V4–V6 (the 'reverse tick').\n• Rhythm: Atrial fibrillation with a controlled rate.\n• Meaning: Digoxin effect, not toxicity on its own.",
+  "explanation": "• ST: Sloping ST depression in V4–V6 (the 'reverse tick').\n• Rhythm: Atrial fibrillation with a controlled rate.\n• Meaning: Digoxin effect, not toxicity on its own.\n• Toxicity signs: Nausea, yellow-tinged vision and arrhythmias such as bigeminy, AV block or atrial tachycardia with block; low potassium makes toxicity more likely.",
   "annotations": {
    "realEcg": {
     "slot": "real-16487",
@@ -1559,7 +1654,8 @@
      "V4",
      "V5",
      "V6"
-    ]
+    ],
+    "dx": "Digoxin effect"
    }
   },
   "source_credit": "Source: PTB-XL #16487, PhysioNet, CC BY 4.0, filtered"
@@ -1568,14 +1664,15 @@
   "record": "I42@470",
   "topic_id": 8,
   "title": "Ventricular tachycardia (sustained, monomorphic)",
-  "explanation": "• Rate: About 179 bpm and regular.\n• QRS: Wide and the same shape beat after beat (monomorphic).\n• P waves: Not seen — the ventricles drive the rhythm.",
+  "explanation": "• Rate: About 179 bpm and regular.\n• QRS: Wide and the same shape beat after beat (monomorphic).\n• P waves: Not seen — the ventricles drive the rhythm.\n• Wide and fast: Treat a regular broad-complex tachycardia as VT until proven otherwise, especially with known heart disease; AV dissociation, capture and fusion beats prove VT.\n• Treatment: No pulse: defibrillate. Pulse but unstable: synchronised DC shock. Stable: amiodarone.",
   "annotations": {
    "realEcg": {
     "slot": "real-i42-470",
     "focus": [
      "rhythm",
      "V1"
-    ]
+    ],
+    "dx": "Ventricular tachycardia"
    }
   },
   "source_credit": "Source: INCART 12-lead DB #I42, PhysioNet, ODC-BY 1.0, filtered"
@@ -1584,7 +1681,7 @@
   "record": "I25@447",
   "topic_id": 8,
   "title": "Non-sustained ventricular tachycardia",
-  "explanation": "• Run: Five wide beats in a row at about 160 bpm, clearest in V1–V3.\n• Around it: Narrow sinus beats before and after.\n• Name: Three or more ventricular beats at over 100 bpm lasting under 30 s = non-sustained VT.",
+  "explanation": "• Run: Five wide beats in a row at about 160 bpm, clearest in V1–V3.\n• Around it: Narrow sinus beats before and after.\n• Name: Three or more ventricular beats at over 100 bpm lasting under 30 s = non-sustained VT.\n• Significance: Common in structural heart disease; an echocardiogram looks for a weak ventricle or cardiomyopathy.",
   "annotations": {
    "realEcg": {
     "slot": "real-i25-447",
@@ -1592,7 +1689,8 @@
      "V1",
      "V2",
      "V3"
-    ]
+    ],
+    "dx": "Non-sustained VT"
    }
   },
   "source_credit": "Source: INCART 12-lead DB #I25, PhysioNet, ODC-BY 1.0, filtered"
@@ -1601,14 +1699,15 @@
   "record": "JS10189",
   "topic_id": 7,
   "title": "AV nodal re-entry tachycardia (AVNRT)",
-  "explanation": "• Rate: About 179 bpm, perfectly regular.\n• QRS: Narrow.\n• P waves: Hidden in the QRS — typical of AVNRT.",
+  "explanation": "• Rate: About 179 bpm, perfectly regular.\n• QRS: Narrow.\n• P waves: Hidden in the QRS — typical of AVNRT.\n• Pseudo-waves: A small pseudo-r′ in V1 or pseudo-S in II, III and aVF just after the QRS is the backward (retrograde) P wave of typical AVNRT.",
   "annotations": {
    "realEcg": {
     "slot": "real-js10189",
     "focus": [
      "II",
      "V1"
-    ]
+    ],
+    "dx": "AVNRT"
    }
   },
   "source_credit": "Source: Chapman-Shaoxing/Ningbo #JS10189, PhysioNet, CC BY 4.0, filtered"
@@ -1617,14 +1716,15 @@
   "record": "JS10382",
   "topic_id": 7,
   "title": "AV nodal re-entry tachycardia (AVNRT)",
-  "explanation": "• Rate: About 179 bpm, regular, narrow QRS.\n• ST: ST depression in the chest leads — common during a fast tachycardia.",
+  "explanation": "• Rate: About 179 bpm, regular, narrow QRS.\n• ST: ST depression in the chest leads — common during a fast tachycardia.\n• Cure: Catheter ablation of the slow pathway cures AVNRT in the large majority of patients.",
   "annotations": {
    "realEcg": {
     "slot": "real-js10382",
     "focus": [
      "II",
      "V1"
-    ]
+    ],
+    "dx": "AVNRT"
    }
   },
   "source_credit": "Source: Chapman-Shaoxing/Ningbo #JS10382, PhysioNet, CC BY 4.0, filtered"
@@ -1633,14 +1733,15 @@
   "record": "JS10361",
   "topic_id": 7,
   "title": "AV re-entry tachycardia (AVRT)",
-  "explanation": "• Rate: About 176 bpm, regular, narrow QRS.\n• Circuit: An accessory pathway carries the impulse back to the atria.",
+  "explanation": "• Rate: About 176 bpm, regular, narrow QRS.\n• Circuit: An accessory pathway carries the impulse back to the atria.\n• P waves: In AVRT the retrograde P wave usually falls after the QRS, in the ST segment, at least about 70 ms after the QRS starts.",
   "annotations": {
    "realEcg": {
     "slot": "real-js10361",
     "focus": [
      "II",
      "V1"
-    ]
+    ],
+    "dx": "AVRT"
    }
   },
   "source_credit": "Source: Chapman-Shaoxing/Ningbo #JS10361, PhysioNet, CC BY 4.0, filtered"
@@ -1649,14 +1750,15 @@
   "record": "JS10493",
   "topic_id": 7,
   "title": "AV re-entry tachycardia (AVRT), very fast",
-  "explanation": "• Rate: About 195 bpm.\n• ST: ST depression in II and V2–V4 during the tachycardia.",
+  "explanation": "• Rate: About 195 bpm.\n• ST: ST depression in II and V2–V4 during the tachycardia.\n• After it stops: Check the sinus-rhythm ECG for a short PR and a delta wave (WPW); a pathway that only conducts backwards leaves the resting ECG normal.",
   "annotations": {
    "realEcg": {
     "slot": "real-js10493",
     "focus": [
      "II",
      "V4"
-    ]
+    ],
+    "dx": "AVRT"
    }
   },
   "source_credit": "Source: Chapman-Shaoxing/Ningbo #JS10493, PhysioNet, CC BY 4.0, filtered"
@@ -1665,13 +1767,14 @@
   "record": "JS10174",
   "topic_id": 7,
   "title": "Atrial tachycardia",
-  "explanation": "• Rate: About 135 bpm, regular, narrow QRS.\n• Label: Classed as atrial tachycardia by the dataset's cardiologists: an ectopic atrial focus, not sinus.",
+  "explanation": "• Rate: About 135 bpm, regular, narrow QRS.\n• What it is: An ectopic focus in the atria firing faster than the sinus node; when seen, its P waves differ in shape from sinus P waves.\n• Clue: It often speeds up gradually at the start and slows at the end, unlike the sudden on–off of re-entry tachycardias.",
   "annotations": {
    "realEcg": {
     "slot": "real-js10174",
     "focus": [
      "II"
-    ]
+    ],
+    "dx": "Atrial tachycardia"
    }
   },
   "source_credit": "Source: Chapman-Shaoxing/Ningbo #JS10174, PhysioNet, CC BY 4.0, filtered"
@@ -1680,7 +1783,7 @@
   "record": "JS03611",
   "topic_id": 6,
   "title": "Atrial flutter with 2:1 block",
-  "explanation": "• Rate: About 134 bpm, regular.\n• Flutter waves: Sawtooth waves in II, III and aVF.",
+  "explanation": "• Rate: About 134 bpm, regular.\n• Flutter waves: Sawtooth waves in II, III and aVF.\n• Treatment: As for AF: rate control, anticoagulation by the same stroke-risk rules and cardioversion; ablation of the cavotricuspid isthmus often cures typical flutter.",
   "annotations": {
    "realEcg": {
     "slot": "real-js03611",
@@ -1688,7 +1791,8 @@
      "II",
      "III",
      "aVF"
-    ]
+    ],
+    "dx": "Atrial flutter"
    }
   },
   "source_credit": "Source: Chapman-Shaoxing/Ningbo #JS03611, PhysioNet, CC BY 4.0, filtered"
@@ -1697,7 +1801,7 @@
   "record": "JS09577",
   "topic_id": 9,
   "title": "Second-degree AV block, Mobitz I",
-  "explanation": "• Group beating: RR varies from about 0.96 to 1.82 s.\n• Dropped beat: In each pause a P wave has no QRS after it.\n• PR: Shortest after the pause, then longer (also first-degree block).",
+  "explanation": "• Group beating: RR varies from about 0.96 to 1.82 s.\n• Dropped beat: In each pause a P wave has no QRS after it.\n• PR: Shortest after the pause, then longer (also first-degree block).\n• Mobitz I or II: In Mobitz I the PR lengthens before the dropped beat; in Mobitz II the PR stays the same and the block is below the AV node — Mobitz II needs a pacemaker.",
   "annotations": {
    "realEcg": {
     "slot": "real-js09577",
@@ -1705,6 +1809,7 @@
      "rhythm",
      "II"
     ],
+    "dx": "Mobitz I (Wenckebach)",
     "gain": 2
    }
   },
@@ -1714,7 +1819,7 @@
   "record": "JS03956",
   "topic_id": 4,
   "title": "Early repolarisation in a teenager",
-  "explanation": "• ST: Concave ST elevation of about 1.5–2.3 mm in V2–V4, with tall upright T waves.\n• Context: Common and benign in young people; rate about 56 bpm.\n• Not a STEMI: No reciprocal ST depression and no Q waves.",
+  "explanation": "• ST: Concave ST elevation of about 1.5–2.3 mm in V2–V4, with tall upright T waves.\n• Context: Common and benign in young people; rate about 56 bpm.\n• Not a STEMI: No reciprocal ST depression and no Q waves.\n• Look for: Notching or slurring at the J point (end of the QRS) and changes that stay the same on repeat ECGs; compare with an old tracing if unsure.",
   "annotations": {
    "realEcg": {
     "slot": "real-js03956",
@@ -1722,7 +1827,8 @@
      "V2",
      "V3",
      "V4"
-    ]
+    ],
+    "dx": "Early repolarisation"
    }
   },
   "source_credit": "Source: Chapman-Shaoxing/Ningbo #JS03956, PhysioNet, CC BY 4.0, filtered"
@@ -1731,14 +1837,15 @@
   "record": "JS11517",
   "topic_id": 8,
   "title": "Ventricular fibrillation",
-  "explanation": "• Waves: Chaotic, irregular waves that change in shape and size.\n• No QRS: No clear QRS complexes and no P waves — no organised beats.\n• Meaning: Cardiac arrest rhythm: defibrillate.",
+  "explanation": "• Waves: Chaotic, irregular waves that change in shape and size.\n• No QRS: No clear QRS complexes and no P waves — no organised beats.\n• Meaning: Cardiac arrest rhythm: defibrillate.\n• Treatment: Start CPR and defibrillate as soon as possible; give adrenaline and amiodarone after the third shock.",
   "annotations": {
    "realEcg": {
     "slot": "real-js11517",
     "focus": [
      "rhythm",
      "II"
-    ]
+    ],
+    "dx": "Ventricular fibrillation"
    }
   },
   "source_credit": "Source: Chapman-Shaoxing/Ningbo #JS11517, PhysioNet, CC BY 4.0, filtered"
@@ -1747,14 +1854,15 @@
   "record": "JS11518",
   "topic_id": 8,
   "title": "Ventricular flutter",
-  "explanation": "• Waves: Regular, large sine-like waves; QRS and T cannot be told apart.\n• Note: Chest leads were not recorded in this tracing.",
+  "explanation": "• Waves: Regular, large sine-like waves; QRS and T cannot be told apart.\n• Note: Chest leads were not recorded in this tracing.\n• Danger: Very fast (about 250–350 per minute); it rarely produces a pulse and quickly becomes VF — treat as cardiac arrest if there is no pulse.",
   "annotations": {
    "realEcg": {
     "slot": "real-js11518",
     "focus": [
      "rhythm",
      "II"
-    ]
+    ],
+    "dx": "Ventricular flutter"
    }
   },
   "source_credit": "Source: Chapman-Shaoxing/Ningbo #JS11518, PhysioNet, CC BY 4.0, filtered"
@@ -1763,14 +1871,15 @@
   "record": "JS10650",
   "topic_id": 9,
   "title": "Junctional escape rhythm",
-  "explanation": "• Rate: About 40 bpm, regular.\n• QRS: Narrow.\n• P waves: None before the QRS — the AV junction is pacing the heart.",
+  "explanation": "• Rate: About 40 bpm, regular.\n• QRS: Narrow.\n• P waves: None before the QRS — the AV junction is pacing the heart.\n• Escape rhythm: The AV junction takes over at about 40–60 bpm when the sinus node slows or stops.\n• Retrograde P: P waves may be hidden or appear inverted just after the QRS.",
   "annotations": {
    "realEcg": {
     "slot": "real-js10650",
     "focus": [
      "rhythm",
      "II"
-    ]
+    ],
+    "dx": "Junctional rhythm"
    }
   },
   "source_credit": "Source: Chapman-Shaoxing/Ningbo #JS10650, PhysioNet, CC BY 4.0, filtered"
@@ -1779,7 +1888,7 @@
   "record": "JS12506",
   "topic_id": 9,
   "title": "Complete heart block, narrow escape",
-  "explanation": "• Ventricles: Regular, narrow QRS at about 44 bpm (junctional escape).\n• Atria: More P waves than QRS complexes; they are not linked to the QRS.",
+  "explanation": "• Ventricles: Regular, narrow QRS at about 44 bpm (junctional escape).\n• Atria: More P waves than QRS complexes; they are not linked to the QRS.\n• Causes: Degeneration of the conduction system, inferior MI (often temporary), drugs such as beta-blockers and digoxin, Lyme disease and heart surgery.",
   "annotations": {
    "realEcg": {
     "slot": "real-js12506",
@@ -1788,6 +1897,7 @@
      "II",
      "V2"
     ],
+    "dx": "Complete heart block",
     "gain": 2
    }
   },
@@ -1797,7 +1907,7 @@
   "record": "JS12509",
   "topic_id": 9,
   "title": "Complete heart block, narrow escape",
-  "explanation": "• Ventricles: Regular, narrow QRS at about 44 bpm.\n• Atria: P waves at a faster, independent rate, some hidden in the QRS or T.",
+  "explanation": "• Ventricles: Regular, narrow QRS at about 44 bpm.\n• Atria: P waves at a faster, independent rate, some hidden in the QRS or T.\n• Spot it: Mark the P waves on a paper edge: they march through at a steady rate, landing on QRS complexes and T waves, with no fixed PR.",
   "annotations": {
    "realEcg": {
     "slot": "real-js12509",
@@ -1805,6 +1915,7 @@
      "rhythm",
      "II"
     ],
+    "dx": "Complete heart block",
     "gain": 2
    }
   },
@@ -1814,7 +1925,7 @@
   "record": "JS12525",
   "topic_id": 9,
   "title": "Complete heart block, ventricular escape",
-  "explanation": "• Rate: Very slow — about 22 bpm.\n• QRS: Wide: the escape rhythm comes from the ventricles.\n• Urgency: Needs pacing.",
+  "explanation": "• Rate: Very slow — about 22 bpm.\n• QRS: Wide: the escape rhythm comes from the ventricles.\n• Urgency: Needs pacing.\n• Emergency care: Atropine, then transcutaneous pacing or an isoprenaline or adrenaline infusion while permanent pacing is arranged.",
   "annotations": {
    "realEcg": {
     "slot": "real-js12525",
@@ -1822,6 +1933,7 @@
      "rhythm",
      "II"
     ],
+    "dx": "Complete heart block",
     "gain": 2
    }
   },
@@ -1831,14 +1943,15 @@
   "record": "JS12483",
   "topic_id": 9,
   "title": "Complete heart block, paced",
-  "explanation": "• Spikes: A pacing spike before each wide QRS.\n• Rate: Regular at about 60 bpm, set by the pacemaker.",
+  "explanation": "• Spikes: A pacing spike before each wide QRS.\n• Rate: Regular at about 60 bpm, set by the pacemaker.\n• Permanent pacing: Third-degree AV block is a standard reason for a permanent pacemaker unless the cause is reversible.",
   "annotations": {
    "realEcg": {
     "slot": "real-js12483",
     "focus": [
      "II",
      "V1"
-    ]
+    ],
+    "dx": "Paced rhythm"
    }
   },
   "source_credit": "Source: Chapman-Shaoxing/Ningbo #JS12483, PhysioNet, CC BY 4.0, filtered"
@@ -1847,7 +1960,7 @@
   "record": "JS18951",
   "topic_id": 10,
   "title": "Anterior STEMI",
-  "explanation": "• ST elevation: About 4–5 mm in V2–V4.\n• Rate: Fast, about 133 bpm.",
+  "explanation": "• ST elevation: About 4–5 mm in V2–V4.\n• Rate: Fast, about 133 bpm.\n• Large territory: Big ST elevation across V2–V4 with tachycardia suggests a large anterior infarct, with a higher risk of heart failure and shock.",
   "annotations": {
    "realEcg": {
     "slot": "real-js18951",
@@ -1855,7 +1968,8 @@
      "V2",
      "V3",
      "V4"
-    ]
+    ],
+    "dx": "Anterior STEMI"
    }
   },
   "source_credit": "Source: Chapman-Shaoxing/Ningbo #JS18951, PhysioNet, CC BY 4.0, filtered"
@@ -1864,7 +1978,7 @@
   "record": "JS18953",
   "topic_id": 10,
   "title": "Anterior MI",
-  "explanation": "• ST elevation: About 1–2 mm in V1–V4.\n• QRS: Small or absent R waves in V1–V3.",
+  "explanation": "• ST elevation: About 1–2 mm in V1–V4.\n• QRS: Small or absent R waves in V1–V3.\n• Compare: Loss of R waves in V1–V3 with ST elevation; an old ECG helps tell new changes from old.",
   "annotations": {
    "realEcg": {
     "slot": "real-js18953",
@@ -1873,7 +1987,8 @@
      "V2",
      "V3",
      "V4"
-    ]
+    ],
+    "dx": "Anterior STEMI"
    }
   },
   "source_credit": "Source: Chapman-Shaoxing/Ningbo #JS18953, PhysioNet, CC BY 4.0, filtered"
@@ -1882,7 +1997,7 @@
   "record": "JS04120",
   "topic_id": 12,
   "title": "Low QRS voltage",
-  "explanation": "• Chest leads: Every QRS is under 10 mm tall (about 6–7 mm).\n• Limb leads: Small complexes too; sinus tachycardia about 116 bpm.\n• Causes: Pericardial effusion, hypothyroidism, obesity, COPD.",
+  "explanation": "• Chest leads: Every QRS is under 10 mm tall (about 6–7 mm).\n• Limb leads: Small complexes too; sinus tachycardia about 116 bpm.\n• Causes: Pericardial effusion, hypothyroidism, obesity, COPD.\n• Definition: QRS under 5 mm in all limb leads or under 10 mm in all chest leads.\n• With tachycardia: Low voltage with a fast rate raises concern for pericardial effusion: look for electrical alternans and get an echocardiogram.",
   "annotations": {
    "realEcg": {
     "slot": "real-js04120",
@@ -1890,7 +2005,8 @@
      "V1",
      "V3",
      "V5"
-    ]
+    ],
+    "dx": "Low QRS voltage"
    }
   },
   "source_credit": "Source: Chapman-Shaoxing/Ningbo #JS04120, PhysioNet, CC BY 4.0, filtered"
@@ -1899,14 +2015,15 @@
   "record": "JS10450",
   "topic_id": 11,
   "title": "Right ventricular hypertrophy",
-  "explanation": "• V1: Tall, dominant R wave.\n• Rate: Narrow-complex tachycardia, about 143 bpm.",
+  "explanation": "• V1: Tall, dominant R wave.\n• Rate: Narrow-complex tachycardia, about 143 bpm.\n• Tall R in V1: Other causes: posterior MI, RBBB, WPW with a left-sided pathway, and normal in children.",
   "annotations": {
    "realEcg": {
     "slot": "real-js10450",
     "focus": [
      "V1",
      "V2"
-    ]
+    ],
+    "dx": "Right ventricular hypertrophy"
    }
   },
   "source_credit": "Source: Chapman-Shaoxing/Ningbo #JS10450, PhysioNet, CC BY 4.0, filtered"
@@ -1915,14 +2032,15 @@
   "record": 14332,
   "topic_id": 9,
   "title": "First-degree AV block",
-  "explanation": "• PR interval: Longer than 0.20 s, the same every beat.\n• Conduction: Every P is followed by a QRS.",
+  "explanation": "• PR interval: Longer than 0.20 s, the same every beat.\n• Conduction: Every P is followed by a QRS.\n• Measure: From the start of the P wave to the start of the QRS; more than 5 small squares (0.20 s) is first-degree block.",
   "annotations": {
    "realEcg": {
     "slot": "real-14332",
     "focus": [
      "II",
      "V2"
-    ]
+    ],
+    "dx": "First-degree AV block"
    }
   },
   "source_credit": "Source: PTB-XL #14332, PhysioNet, CC BY 4.0, filtered"
@@ -1931,14 +2049,15 @@
   "record": 330,
   "topic_id": 6,
   "title": "Atrial fibrillation",
-  "explanation": "• Rhythm: Irregularly irregular; RR about 0.71–1.37 s.\n• P waves: None.",
+  "explanation": "• Rhythm: Irregularly irregular; RR about 0.71–1.37 s.\n• P waves: None.\n• Pulse: The radial pulse is irregularly irregular and may be slower than the heart rate at the apex (pulse deficit).",
   "annotations": {
    "realEcg": {
     "slot": "real-00330",
     "focus": [
      "rhythm",
      "II"
-    ]
+    ],
+    "dx": "Atrial fibrillation"
    }
   },
   "source_credit": "Source: PTB-XL #330, PhysioNet, CC BY 4.0, filtered"
@@ -1947,14 +2066,15 @@
   "record": 759,
   "topic_id": 6,
   "title": "Atrial fibrillation",
-  "explanation": "• Rhythm: Irregular, about 90 bpm.\n• Baseline: Fibrillation waves instead of P waves.",
+  "explanation": "• Rhythm: Irregular, about 90 bpm.\n• Baseline: Fibrillation waves instead of P waves.\n• Coarse or fine: Fibrillation waves can be coarse or so fine that the baseline looks flat; the irregular RR is the key sign.",
   "annotations": {
    "realEcg": {
     "slot": "real-00759",
     "focus": [
      "rhythm",
      "II"
-    ]
+    ],
+    "dx": "Atrial fibrillation"
    }
   },
   "source_credit": "Source: PTB-XL #759, PhysioNet, CC BY 4.0, filtered"
@@ -1963,14 +2083,15 @@
   "record": 10407,
   "topic_id": 6,
   "title": "Atrial fibrillation, fast rate",
-  "explanation": "• Rate: About 100 bpm; RR about 0.41–0.78 s.\n• Also: Low limb-lead voltage.",
+  "explanation": "• Rate: About 100 bpm; RR about 0.41–0.78 s.\n• Also: Low limb-lead voltage.\n• Rate control: A beta-blocker or a rate-limiting calcium-channel blocker is first line for most people; digoxin alone suits people with permanent AF who are inactive.",
   "annotations": {
    "realEcg": {
     "slot": "real-10407",
     "focus": [
      "rhythm",
      "II"
-    ]
+    ],
+    "dx": "Atrial fibrillation"
    }
   },
   "source_credit": "Source: PTB-XL #10407, PhysioNet, CC BY 4.0, filtered"
@@ -1979,14 +2100,15 @@
   "record": 12542,
   "topic_id": 6,
   "title": "Atrial fibrillation, slow rate",
-  "explanation": "• Rate: About 48 bpm.\n• Rhythm: Still irregular (RR about 0.94–1.63 s), no P waves.",
+  "explanation": "• Rate: About 48 bpm.\n• Rhythm: Still irregular (RR about 0.94–1.63 s), no P waves.\n• Check: A slow rate in AF without rate-control drugs suggests AV node disease; look at the medicines for digoxin or beta-blockers.",
   "annotations": {
    "realEcg": {
     "slot": "real-12542",
     "focus": [
      "rhythm",
      "II"
-    ]
+    ],
+    "dx": "Atrial fibrillation"
    }
   },
   "source_credit": "Source: PTB-XL #12542, PhysioNet, CC BY 4.0, filtered"
@@ -1995,14 +2117,15 @@
   "record": 18109,
   "topic_id": 6,
   "title": "Atrial fibrillation",
-  "explanation": "• Rhythm: Irregular, about 82 bpm.\n• QRS: Narrow.",
+  "explanation": "• Rhythm: Irregular, about 82 bpm.\n• QRS: Narrow.\n• Narrow QRS: Conduction below the AV node is normal; a wide QRS in AF means a bundle branch block or, if very fast and changing in shape, AF over an accessory pathway.",
   "annotations": {
    "realEcg": {
     "slot": "real-18109",
     "focus": [
      "rhythm",
      "II"
-    ]
+    ],
+    "dx": "Atrial fibrillation"
    }
   },
   "source_credit": "Source: PTB-XL #18109, PhysioNet, CC BY 4.0, filtered"
@@ -2011,14 +2134,15 @@
   "record": 492,
   "topic_id": 10,
   "title": "Old anteroseptal MI",
-  "explanation": "• Q waves: QS complex in V2 and only a tiny r in V3.\n• ST: No acute elevation.",
+  "explanation": "• Q waves: QS complex in V2 and only a tiny r in V3.\n• ST: No acute elevation.\n• Normal pattern: R waves normally grow from V1 to V4; a QS in V2 with a tiny r in V3 means R waves have been lost.",
   "annotations": {
    "realEcg": {
     "slot": "real-00492",
     "focus": [
      "V2",
      "V3"
-    ]
+    ],
+    "dx": "Old anterior MI"
    }
   },
   "source_credit": "Source: PTB-XL #492, PhysioNet, CC BY 4.0, filtered"
@@ -2027,7 +2151,7 @@
   "record": 4659,
   "topic_id": 10,
   "title": "Old anteroseptal MI",
-  "explanation": "• Q waves: Q waves in V1–V4; small q waves in II, III and aVF too.\n• Rate: Sinus, about 51 bpm.",
+  "explanation": "• Q waves: Q waves in V1–V4; small q waves in II, III and aVF too.\n• Rate: Sinus, about 51 bpm.\n• Inferior q waves: Small, narrow q waves in II, III and aVF can be normal; Q waves across V1–V4 are not.",
   "annotations": {
    "realEcg": {
     "slot": "real-04659",
@@ -2036,7 +2160,8 @@
      "V2",
      "V3",
      "V4"
-    ]
+    ],
+    "dx": "Old anterior MI"
    }
   },
   "source_credit": "Source: PTB-XL #4659, PhysioNet, CC BY 4.0, filtered"
@@ -2045,14 +2170,15 @@
   "record": 12605,
   "topic_id": 10,
   "title": "Old anteroseptal MI",
-  "explanation": "• Q waves: QS in V2, tiny r in V3.\n• ST: Back to baseline.",
+  "explanation": "• Q waves: QS in V2, tiny r in V3.\n• ST: Back to baseline.\n• Echo: An old anterior MI can leave a thin, poorly moving anterior wall; an echocardiogram measures how well the heart pumps.",
   "annotations": {
    "realEcg": {
     "slot": "real-12605",
     "focus": [
      "V2",
      "V3"
-    ]
+    ],
+    "dx": "Old anterior MI"
    }
   },
   "source_credit": "Source: PTB-XL #12605, PhysioNet, CC BY 4.0, filtered"
@@ -2061,14 +2187,15 @@
   "record": 1373,
   "topic_id": 10,
   "title": "Old inferior MI",
-  "explanation": "• Q waves: Q waves in III and aVF.\n• Rate: Sinus, about 55 bpm.",
+  "explanation": "• Q waves: Q waves in III and aVF.\n• Rate: Sinus, about 55 bpm.\n• Next: Confirm with the history and an echocardiogram; an old MI means lifelong secondary prevention.",
   "annotations": {
    "realEcg": {
     "slot": "real-01373",
     "focus": [
      "III",
      "aVF"
-    ]
+    ],
+    "dx": "Old inferior MI"
    }
   },
   "source_credit": "Source: PTB-XL #1373, PhysioNet, CC BY 4.0, filtered"
@@ -2077,14 +2204,15 @@
   "record": 7781,
   "topic_id": 10,
   "title": "Old inferior MI",
-  "explanation": "• Lead III: Q wave with an inverted T wave.\n• ST: No acute elevation.",
+  "explanation": "• Lead III: Q wave with an inverted T wave.\n• ST: No acute elevation.\n• T inversion: An inverted T wave can remain in the infarct leads long after an MI.",
   "annotations": {
    "realEcg": {
     "slot": "real-07781",
     "focus": [
      "III",
      "aVF"
-    ]
+    ],
+    "dx": "Old inferior MI"
    }
   },
   "source_credit": "Source: PTB-XL #7781, PhysioNet, CC BY 4.0, filtered"
@@ -2093,7 +2221,7 @@
   "record": 3304,
   "topic_id": 9,
   "title": "Left bundle branch block",
-  "explanation": "• V1–V3: Deep, wide negative complexes.\n• V5–V6: Broad R waves, no septal q.",
+  "explanation": "• V1–V3: Deep, wide negative complexes.\n• V5–V6: Broad R waves, no septal q.\n• New LBBB: With chest pain it needs urgent assessment for acute MI, especially if the patient is unstable.",
   "annotations": {
    "realEcg": {
     "slot": "real-03304",
@@ -2101,7 +2229,8 @@
      "V1",
      "V2",
      "V6"
-    ]
+    ],
+    "dx": "Left bundle branch block"
    }
   },
   "source_credit": "Source: PTB-XL #3304, PhysioNet, CC BY 4.0, filtered"
@@ -2110,7 +2239,7 @@
   "record": 10999,
   "topic_id": 9,
   "title": "Left bundle branch block with left axis",
-  "explanation": "• V1–V3: Deep, wide QS complexes.\n• Axis: Left axis deviation.",
+  "explanation": "• V1–V3: Deep, wide QS complexes.\n• Axis: Left axis deviation.\n• Next step: LBBB usually means structural heart disease, so an echocardiogram is advised.",
   "annotations": {
    "realEcg": {
     "slot": "real-10999",
@@ -2118,7 +2247,8 @@
      "V1",
      "I",
      "II"
-    ]
+    ],
+    "dx": "Left bundle branch block"
    }
   },
   "source_credit": "Source: PTB-XL #10999, PhysioNet, CC BY 4.0, filtered"
@@ -2127,14 +2257,15 @@
   "record": 1123,
   "topic_id": 9,
   "title": "Right bundle branch block",
-  "explanation": "• V1: rSR′.\n• Lead I: Wide S wave.",
+  "explanation": "• V1: rSR′.\n• Lead I: Wide S wave.\n• Memory aid: MaRRoW: an M shape in V1 and a W shape in V6 in right bundle branch block.",
   "annotations": {
    "realEcg": {
     "slot": "real-01123",
     "focus": [
      "V1",
      "I"
-    ]
+    ],
+    "dx": "Right bundle branch block"
    }
   },
   "source_credit": "Source: PTB-XL #1123, PhysioNet, CC BY 4.0, filtered"
@@ -2143,14 +2274,15 @@
   "record": 8758,
   "topic_id": 9,
   "title": "Right bundle branch block",
-  "explanation": "• V1: rSR′ ('M' shape).\n• V6: Slurred S wave.",
+  "explanation": "• V1: rSR′ ('M' shape).\n• V6: Slurred S wave.\n• New RBBB: With chest pain or breathlessness, think of pulmonary embolism or acute MI.",
   "annotations": {
    "realEcg": {
     "slot": "real-08758",
     "focus": [
      "V1",
      "V6"
-    ]
+    ],
+    "dx": "Right bundle branch block"
    }
   },
   "source_credit": "Source: PTB-XL #8758, PhysioNet, CC BY 4.0, filtered"
@@ -2159,7 +2291,7 @@
   "record": 10359,
   "topic_id": 9,
   "title": "Right bundle branch block",
-  "explanation": "• V1–V3: rSR′ complexes.\n• Rate: Sinus, about 61 bpm.",
+  "explanation": "• V1–V3: rSR′ complexes.\n• Rate: Sinus, about 61 bpm.\n• STEMI still visible: Unlike LBBB, RBBB does not hide ST elevation, so a STEMI can still be diagnosed.",
   "annotations": {
    "realEcg": {
     "slot": "real-10359",
@@ -2167,7 +2299,8 @@
      "V1",
      "V2",
      "V3"
-    ]
+    ],
+    "dx": "Right bundle branch block"
    }
   },
   "source_credit": "Source: PTB-XL #10359, PhysioNet, CC BY 4.0, filtered"
@@ -2176,7 +2309,7 @@
   "record": 6161,
   "topic_id": 9,
   "title": "Incomplete right bundle branch block",
-  "explanation": "• V1–V3: Small rSr′.\n• QRS: Under 120 ms.",
+  "explanation": "• V1–V3: Small rSr′.\n• QRS: Under 120 ms.\n• Complete or not: The same rSr′ shape with a QRS of 110–119 ms is incomplete; 120 ms or more is complete RBBB.",
   "annotations": {
    "realEcg": {
     "slot": "real-06161",
@@ -2184,7 +2317,8 @@
      "V1",
      "V2",
      "V3"
-    ]
+    ],
+    "dx": "Incomplete RBBB"
    }
   },
   "source_credit": "Source: PTB-XL #6161, PhysioNet, CC BY 4.0, filtered"
@@ -2193,7 +2327,7 @@
   "record": 9188,
   "topic_id": 11,
   "title": "Left axis deviation (LAFB)",
-  "explanation": "• Lead I: Positive.\n• II, III, aVF: Negative.",
+  "explanation": "• Lead I: Positive.\n• II, III, aVF: Negative.\n• LAFB alone: Usually needs no treatment; check for RBBB (bifascicular block) or a long PR as well.",
   "annotations": {
    "realEcg": {
     "slot": "real-09188",
@@ -2201,7 +2335,8 @@
      "I",
      "II",
      "aVF"
-    ]
+    ],
+    "dx": "Left axis deviation"
    }
   },
   "source_credit": "Source: PTB-XL #9188, PhysioNet, CC BY 4.0, filtered"
@@ -2210,7 +2345,7 @@
   "record": 12562,
   "topic_id": 11,
   "title": "Left axis deviation (LAFB)",
-  "explanation": "• I and aVL: Positive.\n• II, III, aVF: Deep S waves.",
+  "explanation": "• I and aVL: Positive.\n• II, III, aVF: Deep S waves.\n• Look-alike: Inferior MI also makes the inferior leads negative, but with Q waves (QS or Qr) rather than rS complexes.",
   "annotations": {
    "realEcg": {
     "slot": "real-12562",
@@ -2219,7 +2354,8 @@
      "aVL",
      "II",
      "aVF"
-    ]
+    ],
+    "dx": "Left axis deviation"
    }
   },
   "source_credit": "Source: PTB-XL #12562, PhysioNet, CC BY 4.0, filtered"
@@ -2228,14 +2364,15 @@
   "record": 1370,
   "topic_id": 11,
   "title": "LVH by voltage in a young adult",
-  "explanation": "• Voltage: S in V1 + R in V5/V6 ≈ 37 mm — over 35 mm.\n• Caution: High voltage alone is common in fit young people.",
+  "explanation": "• Voltage: S in V1 + R in V5/V6 ≈ 37 mm — over 35 mm.\n• Caution: High voltage alone is common in fit young people.\n• Look for more: Left atrial enlargement, a strain pattern or left axis deviation make true LVH more likely.",
   "annotations": {
    "realEcg": {
     "slot": "real-01370",
     "focus": [
      "V1",
      "V5"
-    ]
+    ],
+    "dx": "Left ventricular hypertrophy"
    }
   },
   "source_credit": "Source: PTB-XL #1370, PhysioNet, CC BY 4.0, filtered"
@@ -2244,14 +2381,15 @@
   "record": 6347,
   "topic_id": 11,
   "title": "Left ventricular hypertrophy (voltage)",
-  "explanation": "• Voltage: S in V1 + R in V5/V6 ≈ 42 mm.\n• Rest: Otherwise normal.",
+  "explanation": "• Voltage: S in V1 + R in V5/V6 ≈ 42 mm.\n• Rest: Otherwise normal.\n• Next step: Check the blood pressure and listen for aortic stenosis; an echocardiogram measures wall thickness.",
   "annotations": {
    "realEcg": {
     "slot": "real-06347",
     "focus": [
      "V1",
      "V5"
-    ]
+    ],
+    "dx": "Left ventricular hypertrophy"
    }
   },
   "source_credit": "Source: PTB-XL #6347, PhysioNet, CC BY 4.0, filtered"
@@ -2260,14 +2398,15 @@
   "record": 18190,
   "topic_id": 11,
   "title": "Left ventricular hypertrophy (voltage)",
-  "explanation": "• Voltage: S in V1 + R in V5/V6 ≈ 44 mm.\n• Rate: Sinus, about 66 bpm.",
+  "explanation": "• Voltage: S in V1 + R in V5/V6 ≈ 44 mm.\n• Rate: Sinus, about 66 bpm.\n• Strain: ST depression and T inversion in V5–V6 with LVH mean more severe hypertrophy and a worse outlook.",
   "annotations": {
    "realEcg": {
     "slot": "real-18190",
     "focus": [
      "V1",
      "V5"
-    ]
+    ],
+    "dx": "Left ventricular hypertrophy"
    }
   },
   "source_credit": "Source: PTB-XL #18190, PhysioNet, CC BY 4.0, filtered"
@@ -2276,13 +2415,14 @@
   "record": 1631,
   "topic_id": 4,
   "title": "Normal ECG",
-  "explanation": "• Rate: About 63 bpm, regular sinus.\n• Everything else: Normal axis, intervals, QRS and ST–T.",
+  "explanation": "• Rate: About 63 bpm, regular sinus.\n• Everything else: Normal axis, intervals, QRS and ST–T.\n• How to read: Rate, rhythm, axis, P waves, PR, QRS, ST, T and QT — in the same order every time, so nothing is missed.",
   "annotations": {
    "realEcg": {
     "slot": "real-01631",
     "focus": [
      "II"
-    ]
+    ],
+    "dx": "Normal ECG"
    }
   },
   "source_credit": "Source: PTB-XL #1631, PhysioNet, CC BY 4.0, filtered"
@@ -2291,13 +2431,14 @@
   "record": 13089,
   "topic_id": 4,
   "title": "Normal ECG",
-  "explanation": "• Rate: About 80 bpm.\n• P–QRS–T: Normal.",
+  "explanation": "• Rate: About 80 bpm.\n• P–QRS–T: Normal.\n• Rate tip: 300 ÷ large squares between two R waves; about 3.75 large squares gives about 80 bpm.",
   "annotations": {
    "realEcg": {
     "slot": "real-13089",
     "focus": [
      "II"
-    ]
+    ],
+    "dx": "Normal ECG"
    }
   },
   "source_credit": "Source: PTB-XL #13089, PhysioNet, CC BY 4.0, filtered"
@@ -2306,14 +2447,15 @@
   "record": 13945,
   "topic_id": 4,
   "title": "Normal ECG in a 5-year-old",
-  "explanation": "• Rate: About 92 bpm — normal for a child.\n• Voltage: Tall chest-lead complexes are normal at this age.",
+  "explanation": "• Rate: About 92 bpm — normal for a child.\n• Voltage: Tall chest-lead complexes are normal at this age.\n• Children: Normal rates are faster, the PR and QRS are shorter, and a tall R in V1 with T inversion in V1–V3 is normal in young children.",
   "annotations": {
    "realEcg": {
     "slot": "real-13945",
     "focus": [
      "V2",
      "V5"
-    ]
+    ],
+    "dx": "Normal ECG"
    }
   },
   "source_credit": "Source: PTB-XL #13945, PhysioNet, CC BY 4.0, filtered"
@@ -2322,14 +2464,15 @@
   "record": 4786,
   "topic_id": 8,
   "title": "A single PVC",
-  "explanation": "• PVC: One early, wide beat with no P wave in front.\n• Pause: A longer pause follows it.",
+  "explanation": "• PVC: One early, wide beat with no P wave in front.\n• Pause: A longer pause follows it.\n• Why wide: The impulse spreads from muscle cell to muscle cell rather than through the bundle branches, so the QRS is 120 ms or more.",
   "annotations": {
    "realEcg": {
     "slot": "real-04786",
     "focus": [
      "rhythm",
      "II"
-    ]
+    ],
+    "dx": "Ventricular ectopic beats"
    }
   },
   "source_credit": "Source: PTB-XL #4786, PhysioNet, CC BY 4.0, filtered"
@@ -2338,14 +2481,15 @@
   "record": 7577,
   "topic_id": 8,
   "title": "PVCs",
-  "explanation": "• PVCs: Two early, wide, tall beats.\n• Rest: Sinus rhythm.",
+  "explanation": "• PVCs: Two early, wide, tall beats.\n• Rest: Sinus rhythm.\n• Tests: Potassium, magnesium and thyroid function, and an echocardiogram if PVCs are frequent or there are symptoms or heart disease.",
   "annotations": {
    "realEcg": {
     "slot": "real-07577",
     "focus": [
      "rhythm",
      "II"
-    ]
+    ],
+    "dx": "Ventricular ectopic beats"
    }
   },
   "source_credit": "Source: PTB-XL #7577, PhysioNet, CC BY 4.0, filtered"
@@ -2354,14 +2498,15 @@
   "record": 13408,
   "topic_id": 8,
   "title": "PVCs",
-  "explanation": "• PVCs: Wide early beats among narrow sinus beats.\n• Rate: About 83 bpm.",
+  "explanation": "• PVCs: Wide early beats among narrow sinus beats.\n• Rate: About 83 bpm.\n• Shape: PVCs of one shape come from one focus (unifocal); different shapes (multifocal) suggest more irritable heart muscle.",
   "annotations": {
    "realEcg": {
     "slot": "real-13408",
     "focus": [
      "rhythm",
      "II"
-    ]
+    ],
+    "dx": "Ventricular ectopic beats"
    }
   },
   "source_credit": "Source: PTB-XL #13408, PhysioNet, CC BY 4.0, filtered"
@@ -2370,13 +2515,14 @@
   "record": 11155,
   "topic_id": 5,
   "title": "Sinus bradycardia",
-  "explanation": "• Rate: About 50 bpm.\n• P waves: Normal, before every QRS.",
+  "explanation": "• Rate: About 50 bpm.\n• P waves: Normal, before every QRS.\n• Next: A P before each QRS with a constant PR makes it sinus; then look for a cause such as drugs or hypothyroidism.",
   "annotations": {
    "realEcg": {
     "slot": "real-11155",
     "focus": [
      "II"
-    ]
+    ],
+    "dx": "Sinus bradycardia"
    }
   },
   "source_credit": "Source: PTB-XL #11155, PhysioNet, CC BY 4.0, filtered"
@@ -2385,13 +2531,14 @@
   "record": 19738,
   "topic_id": 5,
   "title": "Sinus bradycardia",
-  "explanation": "• Rate: About 56 bpm.\n• Rhythm: Regular sinus.",
+  "explanation": "• Rate: About 56 bpm.\n• Rhythm: Regular sinus.\n• Borderline: 50–59 bpm is usually harmless; ask about dizziness, fainting and medicines.",
   "annotations": {
    "realEcg": {
     "slot": "real-19738",
     "focus": [
      "II"
-    ]
+    ],
+    "dx": "Sinus bradycardia"
    }
   },
   "source_credit": "Source: PTB-XL #19738, PhysioNet, CC BY 4.0, filtered"
@@ -2400,13 +2547,14 @@
   "record": 1214,
   "topic_id": 5,
   "title": "Sinus tachycardia",
-  "explanation": "• Rate: About 111 bpm.\n• P waves: Upright before every QRS.",
+  "explanation": "• Rate: About 111 bpm.\n• P waves: Upright before every QRS.\n• Rate tip: 1500 ÷ small squares between two R waves; at about 111 bpm the RR is about 13–14 small squares.",
   "annotations": {
    "realEcg": {
     "slot": "real-01214",
     "focus": [
      "II"
-    ]
+    ],
+    "dx": "Sinus tachycardia"
    }
   },
   "source_credit": "Source: PTB-XL #1214, PhysioNet, CC BY 4.0, filtered"
@@ -2415,7 +2563,7 @@
   "record": "M42565531",
   "topic_id": 12,
   "title": "Tall, peaked T waves (hyperkalaemia pattern)",
-  "explanation": "• T waves: Tall, narrow-based and pointed — taller than the QRS in II, V3 and V4.\n• Rest: Sinus rhythm about 82 bpm; QRS narrow, P waves still present.\n• Next step: Check the potassium now. Peaked T waves can also be the first sign of a STEMI (hyperacute T).",
+  "explanation": "• T waves: Tall, narrow-based and pointed — taller than the QRS in II, V3 and V4.\n• Rest: Sinus rhythm about 82 bpm; QRS narrow, P waves still present.\n• Next step: Check the potassium now. Peaked T waves can also be the first sign of a STEMI (hyperacute T).\n• Progression: Peaked T waves, then flat or lost P waves and a long PR, then a wide QRS, a sine-wave pattern and VF or asystole; ECG changes need urgent treatment, starting with IV calcium to protect the heart.",
   "annotations": {
    "realEcg": {
     "slot": "real-m42565531",
@@ -2423,7 +2571,8 @@
      "II",
      "V3",
      "V4"
-    ]
+    ],
+    "dx": "Hyperkalaemia (peaked T waves)"
    }
   },
   "source_credit": "Source: MIMIC-IV-ECG #42565531, PhysioNet, ODbL 1.0, filtered"
@@ -2432,7 +2581,7 @@
   "record": "M47775256",
   "topic_id": 12,
   "title": "Low QRS voltage in the limb leads",
-  "explanation": "• Limb leads: Every QRS under 5 mm in I, II, III, aVR, aVL and aVF.\n• Chest leads: Normal size.\n• Causes: Pericardial effusion, hypothyroidism, obesity, COPD, infiltrative disease.",
+  "explanation": "• Limb leads: Every QRS under 5 mm in I, II, III, aVR, aVL and aVF.\n• Chest leads: Normal size.\n• Causes: Pericardial effusion, hypothyroidism, obesity, COPD, infiltrative disease.\n• Next: An echocardiogram looks for effusion or infiltration such as amyloidosis; check thyroid function.",
   "annotations": {
    "realEcg": {
     "slot": "real-m47775256",
@@ -2440,7 +2589,8 @@
      "I",
      "II",
      "III"
-    ]
+    ],
+    "dx": "Low QRS voltage"
    }
   },
   "source_credit": "Source: MIMIC-IV-ECG #47775256, PhysioNet, ODbL 1.0, filtered"
@@ -2457,7 +2607,8 @@
      "II",
      "V5",
      "V6"
-    ]
+    ],
+    "dx": "Digoxin effect"
    }
   },
   "source_credit": "Source: MIMIC-IV-ECG #40115793, PhysioNet, ODbL 1.0, filtered"
@@ -2473,7 +2624,8 @@
     "focus": [
      "II",
      "V5"
-    ]
+    ],
+    "dx": "Long QT"
    }
   },
   "source_credit": "Source: MIMIC-IV-ECG #44207606, PhysioNet, ODbL 1.0, filtered"
@@ -2482,14 +2634,15 @@
   "record": "M43069295",
   "topic_id": 13,
   "title": "Long QT",
-  "explanation": "• QT: About 0.51 s at about 63 bpm — QTc about 0.52 s.\n• Quick check: The T wave ends past the middle of the RR interval.\n• T waves: Large and broad.",
+  "explanation": "• QT: About 0.51 s at about 63 bpm — QTc about 0.52 s.\n• Quick check: The T wave ends past the middle of the RR interval.\n• T waves: Large and broad.\n• Bazett: QTc = QT ÷ √RR (in seconds); it over-corrects at fast heart rates.",
   "annotations": {
    "realEcg": {
     "slot": "real-m43069295",
     "focus": [
      "II",
      "V3"
-    ]
+    ],
+    "dx": "Long QT"
    }
   },
   "source_credit": "Source: MIMIC-IV-ECG #43069295, PhysioNet, ODbL 1.0, filtered"
@@ -2498,7 +2651,7 @@
   "record": "M48145591",
   "topic_id": 10,
   "title": "Widespread ST elevation (pericarditis pattern)",
-  "explanation": "• ST: Concave ST elevation in I, II and V2–V6.\n• aVR: ST depression — the mirror image.\n• Pericarditis vs STEMI: No reciprocal ST depression in other leads and no Q waves. The history decides between pericarditis and early repolarisation.",
+  "explanation": "• ST: Concave ST elevation in I, II and V2–V6.\n• aVR: ST depression — the mirror image.\n• Pericarditis vs STEMI: No reciprocal ST depression in other leads and no Q waves. The history decides between pericarditis and early repolarisation.\n• PR depression: PR depression (with PR elevation in aVR) supports pericarditis.\n• Spodick sign: A downward-sloping TP segment is another clue.",
   "annotations": {
    "realEcg": {
     "slot": "real-m48145591",
@@ -2507,7 +2660,8 @@
      "aVR",
      "V3",
      "V5"
-    ]
+    ],
+    "dx": "Pericarditis pattern"
    }
   },
   "source_credit": "Source: MIMIC-IV-ECG #48145591, PhysioNet, ODbL 1.0, filtered"

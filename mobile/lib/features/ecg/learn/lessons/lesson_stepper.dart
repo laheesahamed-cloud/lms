@@ -71,6 +71,7 @@ class _LessonStepperState extends State<LessonStepper> {
   }
 
   int _count = 0; // all steps shown, including JSON extra steps
+  final _tabKeys = <GlobalKey>[];
 
   void _go(int i) {
     if (i < 0 || i >= _count) return;
@@ -104,31 +105,55 @@ class _LessonStepperState extends State<LessonStepper> {
           ],
         ]),
       ),
-      // Step names sit under their own progress segment: same left edge as the
-      // page, never cut off (long names shrink to fit).
+      // Step names: under their own progress segment when they all fit;
+      // otherwise a row that scrolls sideways at full size (never shrunk to
+      // unreadable text), keeping the current step in view.
       Padding(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
-        child: Row(children: [
-          for (var i = 0; i < steps.length; i++) ...[
-            if (i > 0) const SizedBox(width: 5),
-            Expanded(
-              child: GestureDetector(
+        child: LayoutBuilder(builder: (context, box) {
+          TextStyle style(int i) => TextStyle(
+              fontSize: 12.5, fontWeight: i == _index ? FontWeight.w800 : FontWeight.w600, color: i == _index ? c.blue : c.muted);
+          final seg = (box.maxWidth - 5 * (steps.length - 1)) / steps.length;
+          // One painter measures every label (at the bold weight), then is freed.
+          final painter = TextPainter(textDirection: TextDirection.ltr, textScaler: MediaQuery.textScalerOf(context));
+          var fits = true;
+          for (var i = 0; i < steps.length && fits; i++) {
+            painter
+              ..text = TextSpan(text: steps[i].label, style: style(i).copyWith(fontWeight: FontWeight.w800))
+              ..layout();
+            fits = painter.width <= seg;
+          }
+          painter.dispose();
+          Widget tab(int i) => GestureDetector(
+                key: _tabKeys.length > i ? _tabKeys[i] : null,
                 onTap: () => _go(i),
                 behavior: HitTestBehavior.opaque,
                 child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: 9),
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerLeft,
-                    child: Text(steps[i].label,
-                        maxLines: 1,
-                        style: TextStyle(fontSize: 12.5, fontWeight: i == _index ? FontWeight.w800 : FontWeight.w600, color: i == _index ? c.blue : c.muted)),
-                  ),
+                  child: Text(steps[i].label, maxLines: 1, softWrap: false, style: style(i)),
                 ),
-              ),
-            ),
-          ],
-        ]),
+              );
+          if (fits) {
+            return Row(children: [
+              for (var i = 0; i < steps.length; i++) ...[
+                if (i > 0) const SizedBox(width: 5),
+                Expanded(child: tab(i)),
+              ],
+            ]);
+          }
+          while (_tabKeys.length < steps.length) {
+            _tabKeys.add(GlobalKey());
+          }
+          return SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(children: [
+              for (var i = 0; i < steps.length; i++) ...[
+                if (i > 0) const SizedBox(width: 16),
+                tab(i),
+              ],
+            ]),
+          );
+        }),
       ),
       Expanded(
         child: PageView.builder(
@@ -137,6 +162,13 @@ class _LessonStepperState extends State<LessonStepper> {
           onPageChanged: (i) {
             LearnHaptics.tap();
             setState(() => _index = i);
+            // Keep the current step's name in view in the scrolling tab row.
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              final ctx = i < _tabKeys.length ? _tabKeys[i].currentContext : null;
+              if (ctx != null) {
+                Scrollable.ensureVisible(ctx, alignment: 0.5, duration: const Duration(milliseconds: 220), curve: Curves.easeOutCubic);
+              }
+            });
           },
           itemBuilder: (context, i) => _StepPage(step: steps[i]),
         ),

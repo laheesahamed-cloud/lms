@@ -16,7 +16,7 @@ usage: python3 library_real.py <ptbxl rec dir> <incart dir> <chapman dir> [<mimi
 DATA = $ECG_DATA or ~/Desktop/data xyn/ecg/ECG files. Records already converted are reused; REBUILD=1 redoes them.
 (not -I: it needs the wfdb package from the user site)
 """
-import io, os, struct, sys
+import io, json, os, struct, sys
 
 import numpy as np
 
@@ -28,7 +28,80 @@ PIC_WIDTH, PIC_QUALITY = 1200, 85
 from convert_ptbxl import UV, convert, load  # noqa: E402
 
 BASICS, NORMAL, RATE, ATRIAL, SVT, VENT, COND, MI, CHAMBER, ELEC, DRUG = 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13
+# The SQL finds each topic by its title (ids can differ between databases).
+TOPIC_TITLES = {3: "Basics of Ecg", 4: "Normal Ecg", 5: "Rate and Rhythm abnormalities", 6: "Atrial Arrhythmias",
+                7: "Supraventricular Tachycardias", 8: "Ventricular Arrhythmias", 9: "Conduction Blocks",
+                10: "Ischemia & Myocardial Infarction", 11: "Axis & Chamber Abnormalities",
+                12: "Electrolyte & Metabolic Changes", 13: "Drug / QT Abnormalities"}
 PACED = {1641, 1674, 14609}
+
+# Teaching points added after each card's tracing points (slot -> [[label, text]]),
+# 2026-11-30: what the finding means, causes and next steps. Medical review done.
+TEACHING = json.load(open(os.path.join(HERE, "library-teaching.json")))
+
+
+def all_points(slot, points):
+    return list(points) + [tuple(p) for p in TEACHING.get(slot, [])]
+
+# Quiz answer for each card title (Quick Quiz choices; the Practice reveal shows the title).
+DX = {
+    "A normal 12-lead to learn the layout": "Normal ECG", "Normal 12-lead: R-wave progression": "Normal ECG",
+    "Normal ECG": "Normal ECG", "Normal ECG in a 5-year-old": "Normal ECG", "Normal ECG in a teenager": "Normal ECG",
+    "Normal ECG in a young adult": "Normal ECG", "Normal sinus rhythm": "Normal sinus rhythm",
+    "Normal variant: T inversion in III and V1": "Normal ECG", "Early repolarisation in a teenager": "Early repolarisation",
+    "Sinus arrhythmia": "Sinus arrhythmia", "Sinus bradycardia": "Sinus bradycardia",
+    "Sinus bradycardia in a young adult": "Sinus bradycardia", "Sinus bradycardia in an older adult": "Sinus bradycardia",
+    "Sinus tachycardia": "Sinus tachycardia", "Sinus tachycardia in a young adult": "Sinus tachycardia",
+    "Sinus tachycardia, just over 100": "Sinus tachycardia",
+    "Atrial ectopic beats": "Atrial ectopic beats", "Atrial ectopics in trigeminy": "Atrial ectopic beats",
+    "Atrial fibrillation": "Atrial fibrillation", "Atrial fibrillation with incomplete RBBB": "Atrial fibrillation",
+    "Atrial fibrillation with left axis deviation": "Atrial fibrillation", "Atrial fibrillation, fast rate": "Atrial fibrillation",
+    "Atrial fibrillation, slow rate": "Atrial fibrillation", "Atrial fibrillation, very irregular": "Atrial fibrillation",
+    "Atrial flutter with 2:1 block": "Atrial flutter", "Atrial flutter with 4:1 block": "Atrial flutter",
+    "Atrial flutter with variable block": "Atrial flutter", "Regular narrow tachycardia: flutter 2:1": "Atrial flutter",
+    "AV nodal re-entry tachycardia (AVNRT)": "AVNRT", "AV re-entry tachycardia (AVRT)": "AVRT",
+    "AV re-entry tachycardia (AVRT), very fast": "AVRT", "Atrial tachycardia": "Atrial tachycardia",
+    "Supraventricular tachycardia": "Supraventricular tachycardia",
+    "Supraventricular tachycardia in a young adult": "Supraventricular tachycardia",
+    "A single PVC": "Ventricular ectopic beats", "PVCs": "Ventricular ectopic beats",
+    "Ventricular ectopic beats (PVCs)": "Ventricular ectopic beats", "Ventricular bigeminy": "Ventricular bigeminy",
+    "Ventricular bigeminy, large PVCs": "Ventricular bigeminy", "Ventricular trigeminy": "Ventricular trigeminy",
+    "Ventricular quadrigeminy": "Ventricular quadrigeminy", "Non-sustained ventricular tachycardia": "Non-sustained VT",
+    "Ventricular tachycardia (sustained, monomorphic)": "Ventricular tachycardia",
+    "Ventricular fibrillation": "Ventricular fibrillation", "Ventricular flutter": "Ventricular flutter",
+    "First-degree AV block": "First-degree AV block", "Second-degree AV block, Mobitz I": "Mobitz I (Wenckebach)",
+    "Second-degree AV block, Mobitz I (Wenckebach)": "Mobitz I (Wenckebach)",
+    "Third-degree (complete) AV block": "Complete heart block", "Complete heart block, narrow escape": "Complete heart block",
+    "Complete heart block, ventricular escape": "Complete heart block", "Complete heart block, paced": "Paced rhythm",
+    "Junctional escape rhythm": "Junctional rhythm", "Right bundle branch block": "Right bundle branch block",
+    "Incomplete right bundle branch block": "Incomplete RBBB", "Left bundle branch block": "Left bundle branch block",
+    "Left bundle branch block with left axis": "Left bundle branch block",
+    "Bifascicular block (RBBB + LAFB)": "Bifascicular block", "Wolff–Parkinson–White pattern": "WPW pattern",
+    "Wolff–Parkinson–White pattern (positive delta in V1)": "WPW pattern", "Ventricular paced rhythm": "Paced rhythm",
+    "Inferior STEMI": "Inferior STEMI", "Early inferior STEMI": "Inferior STEMI",
+    "Inferolateral STEMI with posterior involvement": "Inferolateral STEMI", "Anterior STEMI": "Anterior STEMI",
+    "Anterior MI": "Anterior STEMI", "Anterior MI, recent": "Anterior MI, evolving",
+    "Anterior (anteroseptal) MI, evolving": "Anterior MI, evolving", "Old inferior MI": "Old inferior MI",
+    "Old anterior MI": "Old anterior MI", "Old anteroseptal MI": "Old anterior MI",
+    "Ischaemic T-wave inversion": "Ischaemic T-wave inversion",
+    "Widespread ST elevation (pericarditis pattern)": "Pericarditis pattern",
+    "Left axis deviation": "Left axis deviation", "Left axis deviation (LAFB)": "Left axis deviation",
+    "Left axis deviation in a young adult": "Left axis deviation", "Right axis deviation": "Right axis deviation",
+    "Left ventricular hypertrophy": "Left ventricular hypertrophy",
+    "Left ventricular hypertrophy (voltage)": "Left ventricular hypertrophy",
+    "LVH by voltage in a young adult": "Left ventricular hypertrophy",
+    "LVH with repolarisation changes": "Left ventricular hypertrophy",
+    "Right ventricular hypertrophy": "Right ventricular hypertrophy",
+    "Low QRS voltage": "Low QRS voltage", "Low QRS voltage in the limb leads": "Low QRS voltage",
+    "Tall, peaked T waves (hyperkalaemia pattern)": "Hyperkalaemia (peaked T waves)",
+    "Digoxin effect": "Digoxin effect", "Digoxin effect (AF on digoxin)": "Digoxin effect",
+    "Long QT": "Long QT", "Long QT with deep T-wave inversion": "Long QT",
+}
+
+
+def dx_of(title):
+    return DX[title]  # KeyError = a new card title needs its quiz answer above
+
 
 # (record, topic, title, focus leads ("rhythm" = open on the rhythm strip), gain, points)
 CARDS = [
@@ -388,8 +461,7 @@ CARDS = [
         ("Rate", "About 195 bpm."),
         ("ST", "ST depression in II and V2–V4 during the tachycardia.")]),
     ("JS10174", SVT, "Atrial tachycardia", ["II"], 1, [
-        ("Rate", "About 135 bpm, regular, narrow QRS."),
-        ("Label", "Classed as atrial tachycardia by the dataset's cardiologists: an ectopic atrial focus, not sinus.")]),
+        ("Rate", "About 135 bpm, regular, narrow QRS.")]),
     ("JS03611", ATRIAL, "Atrial flutter with 2:1 block", ["II", "III", "aVF"], 1, [
         ("Rate", "About 134 bpm, regular."),
         ("Flutter waves", "Sawtooth waves in II, III and aVF.")]),
@@ -738,17 +810,20 @@ def main(dirs):
         out.append(media_row(upload_dir, slot, "application/octet-stream", blob, "ecg"))
         out.append(media_row(upload_dir, f"{slot}-p", "image/webp", pic, "webp"))
         pos[topic] = pos.get(topic, 100) + 1
-        expl = "\n".join(f"• {k}: {v}" for k, v in points)
-        ann = {"realEcg": {"slot": slot, "focus": focus, **({"gain": gain} if gain != 1 else {})}}
+        expl = "\n".join(f"• {k}: {v}" for k, v in all_points(slot, points))
+        ann = {"realEcg": {"slot": slot, "focus": focus, "dx": dx_of(title), **({"gain": gain} if gain != 1 else {})}}
         src = source(rid)
         out.append(
             "INSERT INTO ecg_cards (topic_id, title, image_url, explanation, annotations_json, source_credit, position, is_active)\n"
-            f"  SELECT {topic}, {sql_str(title)}, 'ecg-learn:{slot}-p', {sql_str(expl)}, {sql_str(json.dumps(ann, ensure_ascii=False))}, {sql_str(src)}, {pos[topic]}, 1\n"
+            f"  SELECT t.id, {sql_str(title)}, 'ecg-learn:{slot}-p', {sql_str(expl)}, {sql_str(json.dumps(ann, ensure_ascii=False))}, {sql_str(src)}, {pos[topic]}, 1\n"
+            f"  FROM ecg_topics t WHERE t.title = {sql_str(TOPIC_TITLES[topic])}\n"
             # Already added = a card showing this ECG's picture (the source may have been edited in admin).
-            f"  FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM ecg_cards WHERE image_url = 'ecg-learn:{slot}-p');")
-    topics = ", ".join(str(t) for t in sorted(pos))
+            f"    AND NOT EXISTS (SELECT 1 FROM ecg_cards WHERE image_url = 'ecg-learn:{slot}-p') LIMIT 1;")
+        # Cards added before 2026-12-01 get the quiz answer (dx) too; title, text and source are left as edited.
+        out.append(f"UPDATE ecg_cards SET annotations_json = {sql_str(json.dumps(ann, ensure_ascii=False))} WHERE image_url = 'ecg-learn:{slot}-p';")
+    titles = ", ".join(sql_str(TOPIC_TITLES[t]) for t in sorted(pos))
     # ecg_topics.card_count is stored (OPTIMIZE 10.57): recount the topics touched.
-    out.append(f"UPDATE ecg_topics t SET t.card_count = (SELECT COUNT(*) FROM ecg_cards c WHERE c.topic_id = t.id) WHERE t.id IN ({topics});")
+    out.append(f"UPDATE ecg_topics t SET t.card_count = (SELECT COUNT(*) FROM ecg_cards c WHERE c.topic_id = t.id) WHERE t.title IN ({titles});")
     out.append("INSERT INTO system_settings (setting_key, setting_value) VALUES ('content_version', '2')\n"
                "  ON DUPLICATE KEY UPDATE setting_value = CAST(setting_value AS UNSIGNED) + 1;")
     out.append("COMMIT;")
@@ -756,8 +831,8 @@ def main(dirs):
     open(os.path.join(DATA, "sql", "ecg-library-real.sql"), "w").write("\n".join(out) + "\n")
     # Card text for tests and review (no media): docs/ecg/library-cards.json
     cards_json = [{"record": rid, "topic_id": topic, "title": title,
-                   "explanation": "\n".join(f"• {k}: {v}" for k, v in points),
-                   "annotations": {"realEcg": {"slot": slot_of(rid), "focus": focus, **({"gain": gain} if gain != 1 else {})}},
+                   "explanation": "\n".join(f"• {k}: {v}" for k, v in all_points(slot_of(rid), points)),
+                   "annotations": {"realEcg": {"slot": slot_of(rid), "focus": focus, "dx": dx_of(title), **({"gain": gain} if gain != 1 else {})}},
                    "source_credit": source(rid)} for rid, topic, title, focus, gain, points in CARDS]
     json.dump(cards_json, open(os.path.join(HERE, "library-cards.json"), "w"), ensure_ascii=False, indent=1)
     by = {}

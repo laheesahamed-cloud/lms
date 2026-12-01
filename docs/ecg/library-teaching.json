@@ -1,0 +1,946 @@
+{
+ "real-03779": [
+  [
+   "Paper",
+   "Each small square is 0.04 s and 1 mm; a large square is 0.20 s (25 mm/s, 10 mm/mV)."
+  ]
+ ],
+ "real-18055": [
+  [
+   "Why it matters",
+   "Poor R-wave progression (R under 3 mm in V3) can mean an old anterior MI, LVH, LBBB or chest leads placed too high."
+  ]
+ ],
+ "real-00317": [
+  [
+   "Sinus criteria",
+   "Rate 60–100 bpm, P upright in I and II, PR 0.12–0.20 s, QRS under 0.12 s."
+  ]
+ ],
+ "real-18460": [
+  [
+   "Normal intervals",
+   "PR 0.12–0.20 s, QRS under 0.12 s, QTc up to about 0.45 s in men and 0.46 s in women."
+  ]
+ ],
+ "real-11698": [
+  [
+   "Look for more",
+   "Before calling LVH in someone under 35, look for ST–T strain, left atrial enlargement or left axis deviation; voltage alone is not enough."
+  ]
+ ],
+ "real-13806": [
+  [
+   "Teenagers",
+   "Tall chest voltages and T inversion in V1–V2 (sometimes V3) can be normal juvenile patterns."
+  ]
+ ],
+ "real-09971": [
+  [
+   "When to worry",
+   "T inversion in III alone often turns upright on a deep breath in; T inversion in V3–V6, or in two neighbouring limb leads such as II, III and aVF, needs explaining."
+  ]
+ ],
+ "real-js03956": [
+  [
+   "Look for",
+   "Notching or slurring at the J point (end of the QRS) and changes that stay the same on repeat ECGs; compare with an old tracing if unsure."
+  ]
+ ],
+ "real-01631": [
+  [
+   "How to read",
+   "Rate, rhythm, axis, P waves, PR, QRS, ST, T and QT — in the same order every time, so nothing is missed."
+  ]
+ ],
+ "real-13089": [
+  [
+   "Rate tip",
+   "300 ÷ large squares between two R waves; about 3.75 large squares gives about 80 bpm."
+  ]
+ ],
+ "real-13945": [
+  [
+   "Children",
+   "Normal rates are faster, the PR and QRS are shorter, and a tall R in V1 with T inversion in V1–V3 is normal in young children."
+  ]
+ ],
+ "real-00012": [
+  [
+   "Causes",
+   "Sleep, athletic training, beta-blockers, rate-limiting calcium-channel blockers, digoxin, hypothyroidism, hypothermia, raised intracranial pressure and sick sinus syndrome."
+  ]
+ ],
+ "real-11247": [
+  [
+   "When to act",
+   "Treat only if it causes symptoms or low blood pressure; atropine is the first drug in the acute setting."
+  ]
+ ],
+ "real-02339": [
+  [
+   "Older adults",
+   "Look for sick sinus syndrome (pauses, brady–tachy episodes) and rate-slowing drugs such as beta-blockers, digoxin or diltiazem."
+  ]
+ ],
+ "real-17388": [
+  [
+   "Athletes",
+   "High vagal tone gives resting rates in the 40s; it is normal if the person is well and the rate rises normally with exercise."
+  ]
+ ],
+ "real-11155": [
+  [
+   "Next",
+   "A P before each QRS with a constant PR makes it sinus; then look for a cause such as drugs or hypothyroidism."
+  ]
+ ],
+ "real-19738": [
+  [
+   "Borderline",
+   "50–59 bpm is usually harmless; ask about dizziness, fainting and medicines."
+  ]
+ ],
+ "real-00698": [
+  [
+   "Causes",
+   "Pain, anxiety, fever, exercise, dehydration, blood loss, anaemia, sepsis, hypoxia, pulmonary embolism, hyperthyroidism, caffeine and drugs such as salbutamol."
+  ]
+ ],
+ "real-06443": [
+  [
+   "Treat the cause",
+   "Sinus tachycardia is a response, not a disease: treat the fever, pain or fluid loss rather than slowing the rate."
+  ]
+ ],
+ "real-03420": [
+  [
+   "Sinus or SVT?",
+   "Sinus tachycardia speeds up and slows down gradually with a normal P before each QRS; SVT starts and stops suddenly, often at 150 bpm or more with no visible P."
+  ]
+ ],
+ "real-01329": [
+  [
+   "Upper limit",
+   "The sinus rate rarely goes above about 220 minus the age; a regular narrow rhythm faster than that is unlikely to be sinus."
+  ]
+ ],
+ "real-12411": [
+  [
+   "Think",
+   "A mild tachycardia at rest can be the first sign of sepsis, pulmonary embolism, bleeding or hyperthyroidism — check the patient."
+  ]
+ ],
+ "real-08594": [
+  [
+   "Young adults",
+   "Anxiety, exercise, caffeine and dehydration are common causes; a persistently fast resting rate with no cause needs thyroid tests and a full blood count."
+  ]
+ ],
+ "real-01214": [
+  [
+   "Rate tip",
+   "1500 ÷ small squares between two R waves; at about 111 bpm the RR is about 13–14 small squares."
+  ]
+ ],
+ "real-13647": [
+  [
+   "Breathing",
+   "The rate rises on breathing in and falls on breathing out, as vagal tone changes."
+  ]
+ ],
+ "real-00149": [
+  [
+   "Not AF",
+   "The change is gradual and cyclical and every QRS has the same P wave in front; AF is irregularly irregular with no P waves."
+  ]
+ ],
+ "real-08215": [
+  [
+   "Stroke risk",
+   "AF raises the risk of stroke; assess it with CHA₂DS₂-VASc and consider anticoagulation."
+  ]
+ ],
+ "real-12147": [
+  [
+   "Mechanism",
+   "The atria fire chaotically at about 350–600 per minute; the AV node lets only some impulses through, so the ventricular rate is irregular."
+  ]
+ ],
+ "real-02673": [
+  [
+   "Fast AF",
+   "Look for a trigger (sepsis, thyrotoxicosis, alcohol, heart failure); if the patient is unstable, synchronised DC cardioversion."
+  ]
+ ],
+ "real-02035": [
+  [
+   "Where to look",
+   "Fibrillation waves are often clearest in V1 and II."
+  ]
+ ],
+ "real-00866": [
+  [
+   "Two findings",
+   "Report the rhythm (AF) and the QRS shape (incomplete RBBB) separately."
+  ]
+ ],
+ "real-13911": [
+  [
+   "Slow AF",
+   "Often from rate-control drugs (beta-blockers, digoxin) or AV node disease; AF that becomes regular and slow suggests complete heart block."
+  ]
+ ],
+ "real-16016": [
+  [
+   "Causes",
+   "Hypertension, valve disease (especially mitral), heart failure, ischaemic heart disease, thyrotoxicosis, alcohol and older age."
+  ]
+ ],
+ "real-17794": [
+  [
+   "Axis in AF",
+   "Work it out as usual: positive I with negative II and aVF is left axis deviation."
+  ]
+ ],
+ "real-00330": [
+  [
+   "Pulse",
+   "The radial pulse is irregularly irregular and may be slower than the heart rate at the apex (pulse deficit)."
+  ]
+ ],
+ "real-00759": [
+  [
+   "Coarse or fine",
+   "Fibrillation waves can be coarse or so fine that the baseline looks flat; the irregular RR is the key sign."
+  ]
+ ],
+ "real-10407": [
+  [
+   "Rate control",
+   "A beta-blocker or a rate-limiting calcium-channel blocker is first line for most people; digoxin alone suits people with permanent AF who are inactive."
+  ]
+ ],
+ "real-12542": [
+  [
+   "Check",
+   "A slow rate in AF without rate-control drugs suggests AV node disease; look at the medicines for digoxin or beta-blockers."
+  ]
+ ],
+ "real-18109": [
+  [
+   "Narrow QRS",
+   "Conduction below the AV node is normal; a wide QRS in AF means a bundle branch block or, if very fast and changing in shape, AF over an accessory pathway."
+  ]
+ ],
+ "real-00023": [
+  [
+   "Mechanism",
+   "A re-entry circuit around the tricuspid valve in the right atrium; the atrial rate is about 300 per minute."
+  ]
+ ],
+ "real-12986": [
+  [
+   "Rule",
+   "A regular narrow-complex tachycardia at about 150 bpm is atrial flutter with 2:1 block until proven otherwise."
+  ]
+ ],
+ "real-06179": [
+  [
+   "Variable block",
+   "The flutter waves stay regular while the ratio to QRS changes, so the RR varies; it can look like AF — look for the sawtooth."
+  ]
+ ],
+ "real-16401": [
+  [
+   "Atrial rate",
+   "Four times the ventricular rate here, about 260 per minute; typical flutter runs at about 250–350 per minute."
+  ]
+ ],
+ "real-js03611": [
+  [
+   "Treatment",
+   "As for AF: rate control, anticoagulation by the same stroke-risk rules and cardioversion; ablation of the cavotricuspid isthmus often cures typical flutter."
+  ]
+ ],
+ "real-04478": [
+  [
+   "P wave",
+   "The early beat has a P wave of a different shape (sometimes hidden in the T wave before it); the pause after it is usually not fully compensatory."
+  ]
+ ],
+ "real-16425": [
+  [
+   "Causes",
+   "Usually harmless: caffeine, alcohol, stress and lack of sleep; frequent atrial ectopics can come before AF."
+  ]
+ ],
+ "real-02051": [
+  [
+   "Treatment",
+   "Vagal manoeuvres first (modified Valsalva), then adenosine if stable; synchronised DC cardioversion if unstable."
+  ]
+ ],
+ "real-03134": [
+  [
+   "Mechanism",
+   "Most regular narrow-complex tachycardias are re-entry: AVNRT (a circuit inside the AV node) or AVRT (an accessory pathway)."
+  ]
+ ],
+ "real-07889": [
+  [
+   "ST depression",
+   "Rate-related ST depression is common during SVT and usually goes when the rhythm stops; on its own it does not mean coronary disease."
+  ]
+ ],
+ "real-08818": [
+  [
+   "Young adults",
+   "AVNRT is the most common cause of regular palpitations that start and stop suddenly; it is more common in women."
+  ]
+ ],
+ "real-01173": [
+  [
+   "Adenosine",
+   "Adenosine briefly blocks the AV node, slowing the ventricular rate so the flutter waves show; it rarely stops flutter."
+  ]
+ ],
+ "real-js10189": [
+  [
+   "Pseudo-waves",
+   "A small pseudo-r′ in V1 or pseudo-S in II, III and aVF just after the QRS is the backward (retrograde) P wave of typical AVNRT."
+  ]
+ ],
+ "real-js10382": [
+  [
+   "Cure",
+   "Catheter ablation of the slow pathway cures AVNRT in the large majority of patients."
+  ]
+ ],
+ "real-js10361": [
+  [
+   "P waves",
+   "In AVRT the retrograde P wave usually falls after the QRS, in the ST segment, at least about 70 ms after the QRS starts."
+  ]
+ ],
+ "real-js10493": [
+  [
+   "After it stops",
+   "Check the sinus-rhythm ECG for a short PR and a delta wave (WPW); a pathway that only conducts backwards leaves the resting ECG normal."
+  ]
+ ],
+ "real-js10174": [
+  [
+   "What it is",
+   "An ectopic focus in the atria firing faster than the sinus node; when seen, its P waves differ in shape from sinus P waves."
+  ],
+  [
+   "Clue",
+   "It often speeds up gradually at the start and slows at the end, unlike the sudden on–off of re-entry tachycardias."
+  ]
+ ],
+ "real-17300": [
+  [
+   "Compensatory pause",
+   "The sinus node is not reset, so the beats before and after the PVC are two normal RR intervals apart."
+  ]
+ ],
+ "real-10291": [
+  [
+   "Discordant T",
+   "A PVC's T wave normally points opposite to its QRS — this is expected, not ischaemia."
+  ]
+ ],
+ "real-18969": [
+  [
+   "Usually harmless",
+   "Single PVCs are common in healthy hearts; if frequent, look for low potassium or magnesium, caffeine, and structural heart disease."
+  ]
+ ],
+ "real-08569": [
+  [
+   "Origin",
+   "A tall PVC in II, III and aVF (inferior axis) suggests an outflow-tract origin, the commonest type in a normal heart."
+  ]
+ ],
+ "real-04786": [
+  [
+   "Why wide",
+   "The impulse spreads from muscle cell to muscle cell rather than through the bundle branches, so the QRS is 120 ms or more."
+  ]
+ ],
+ "real-07577": [
+  [
+   "Tests",
+   "Potassium, magnesium and thyroid function, and an echocardiogram if PVCs are frequent or there are symptoms or heart disease."
+  ]
+ ],
+ "real-13408": [
+  [
+   "Shape",
+   "PVCs of one shape come from one focus (unifocal); different shapes (multifocal) suggest more irritable heart muscle."
+  ]
+ ],
+ "real-00628": [
+  [
+   "Pulse",
+   "Early beats may be too weak to feel, so the pulse can seem half the ECG rate."
+  ]
+ ],
+ "real-04079": [
+  [
+   "Causes",
+   "As for PVCs: low potassium or magnesium, ischaemia, heart failure and stimulants; digoxin toxicity classically causes bigeminy."
+  ]
+ ],
+ "real-10355": [
+  [
+   "Same focus",
+   "A fixed coupling interval and the same PVC shape show the PVCs come from one place."
+  ]
+ ],
+ "real-14501": [
+  [
+   "Where from",
+   "PVC shape points to its origin: negative in V1 (LBBB-like) suggests the right ventricle; positive in V1 (RBBB-like) suggests the left."
+  ]
+ ],
+ "real-08872": [
+  [
+   "Burden",
+   "Very frequent PVCs (more than about 10% of all beats) can weaken the left ventricle over time; a 24-hour Holter measures how many."
+  ]
+ ],
+ "real-16356": [
+  [
+   "Naming",
+   "Bigeminy: every 2nd beat is a PVC; trigeminy: every 3rd; quadrigeminy: every 4th."
+  ]
+ ],
+ "real-09266": [
+  [
+   "Uniform PVCs",
+   "Same shape means the same focus; treat the cause, such as low potassium, stimulants or ischaemia."
+  ]
+ ],
+ "real-i42-470": [
+  [
+   "Wide and fast",
+   "Treat a regular broad-complex tachycardia as VT until proven otherwise, especially with known heart disease; AV dissociation, capture and fusion beats prove VT."
+  ],
+  [
+   "Treatment",
+   "No pulse: defibrillate. Pulse but unstable: synchronised DC shock. Stable: amiodarone."
+  ]
+ ],
+ "real-i25-447": [
+  [
+   "Significance",
+   "Common in structural heart disease; an echocardiogram looks for a weak ventricle or cardiomyopathy."
+  ]
+ ],
+ "real-js11517": [
+  [
+   "Treatment",
+   "Start CPR and defibrillate as soon as possible; give adrenaline and amiodarone after the third shock."
+  ]
+ ],
+ "real-js11518": [
+  [
+   "Danger",
+   "Very fast (about 250–350 per minute); it rarely produces a pulse and quickly becomes VF — treat as cardiac arrest if there is no pulse."
+  ]
+ ],
+ "real-03496": [
+  [
+   "Causes",
+   "High vagal tone in athletes, beta-blockers, calcium-channel blockers, digoxin, inferior MI and degeneration of the conduction system."
+  ]
+ ],
+ "real-04780": [
+  [
+   "Management",
+   "Usually harmless and needs no treatment; review rate-slowing drugs."
+  ]
+ ],
+ "real-14332": [
+  [
+   "Measure",
+   "From the start of the P wave to the start of the QRS; more than 5 small squares (0.20 s) is first-degree block."
+  ]
+ ],
+ "real-14009": [
+  [
+   "Site",
+   "The block is usually in the AV node (vagal tone, drugs, inferior MI); it is usually benign and rarely needs a pacemaker."
+  ]
+ ],
+ "real-js09577": [
+  [
+   "Mobitz I or II",
+   "In Mobitz I the PR lengthens before the dropped beat; in Mobitz II the PR stays the same and the block is below the AV node — Mobitz II needs a pacemaker."
+  ]
+ ],
+ "real-00959": [
+  [
+   "Escape",
+   "A narrow escape QRS means a junctional pacemaker (about 40–60 bpm); a wide one means a ventricular pacemaker (about 20–40 bpm), which is less reliable."
+  ]
+ ],
+ "real-js12506": [
+  [
+   "Causes",
+   "Degeneration of the conduction system, inferior MI (often temporary), drugs such as beta-blockers and digoxin, Lyme disease and heart surgery."
+  ]
+ ],
+ "real-js12509": [
+  [
+   "Spot it",
+   "Mark the P waves on a paper edge: they march through at a steady rate, landing on QRS complexes and T waves, with no fixed PR."
+  ]
+ ],
+ "real-js12525": [
+  [
+   "Emergency care",
+   "Atropine, then transcutaneous pacing or an isoprenaline or adrenaline infusion while permanent pacing is arranged."
+  ]
+ ],
+ "real-js12483": [
+  [
+   "Permanent pacing",
+   "Third-degree AV block is a standard reason for a permanent pacemaker unless the cause is reversible."
+  ]
+ ],
+ "real-00621": [
+  [
+   "Why",
+   "The right ventricle is activated late, through muscle, giving the late R′ in V1 and the slurred S in I and V6."
+  ]
+ ],
+ "real-13015": [
+  [
+   "Causes",
+   "Can be normal; also pulmonary embolism, atrial septal defect, ischaemic heart disease and degeneration of the conduction system."
+  ]
+ ],
+ "real-13100": [
+  [
+   "T waves",
+   "T inversion in V1–V3 is expected in RBBB and is not ischaemia on its own."
+  ]
+ ],
+ "real-01123": [
+  [
+   "Memory aid",
+   "MaRRoW: an M shape in V1 and a W shape in V6 in right bundle branch block."
+  ]
+ ],
+ "real-08758": [
+  [
+   "New RBBB",
+   "With chest pain or breathlessness, think of pulmonary embolism or acute MI."
+  ]
+ ],
+ "real-10359": [
+  [
+   "STEMI still visible",
+   "Unlike LBBB, RBBB does not hide ST elevation, so a STEMI can still be diagnosed."
+  ]
+ ],
+ "real-17167": [
+  [
+   "Normal variant",
+   "Common in healthy young people; an atrial septal defect can cause it, so listen for a fixed split second heart sound."
+  ]
+ ],
+ "real-06161": [
+  [
+   "Complete or not",
+   "The same rSr′ shape with a QRS of 110–119 ms is incomplete; 120 ms or more is complete RBBB."
+  ]
+ ],
+ "real-00286": [
+  [
+   "Causes",
+   "Almost always heart disease: ischaemic heart disease, hypertension, aortic stenosis, cardiomyopathy or conduction-system degeneration."
+  ]
+ ],
+ "real-08332": [
+  [
+   "Memory aid",
+   "WiLLiaM: a W shape in V1 and an M shape in V6 in left bundle branch block."
+  ]
+ ],
+ "real-05871": [
+  [
+   "STEMI in LBBB",
+   "ST changes are hard to read; the Sgarbossa criteria (ST elevation of 1 mm or more in the same direction as the QRS, or ST depression of 1 mm or more in V1–V3) help."
+  ]
+ ],
+ "real-03304": [
+  [
+   "New LBBB",
+   "With chest pain it needs urgent assessment for acute MI, especially if the patient is unstable."
+  ]
+ ],
+ "real-10999": [
+  [
+   "Next step",
+   "LBBB usually means structural heart disease, so an echocardiogram is advised."
+  ]
+ ],
+ "real-13115": [
+  [
+   "What is blocked",
+   "The right bundle and the left anterior fascicle; only the left posterior fascicle still conducts."
+  ]
+ ],
+ "real-16389": [
+  [
+   "Risk",
+   "Can progress to complete heart block; with fainting it may need a pacemaker."
+  ]
+ ],
+ "real-02145": [
+  [
+   "Danger",
+   "AF with WPW can conduct very fast down the pathway and turn into VF; avoid AV-node blockers (adenosine, verapamil, digoxin, beta-blockers) in pre-excited AF."
+  ]
+ ],
+ "real-13415": [
+  [
+   "Pathway side",
+   "A positive delta wave and QRS in V1 point to a left-sided accessory pathway."
+  ],
+  [
+   "Cure",
+   "Catheter ablation of the pathway."
+  ]
+ ],
+ "real-01641": [
+  [
+   "Paced T waves",
+   "A paced QRS has ST–T changes opposite to the QRS, as in LBBB — expected, not ischaemia."
+  ]
+ ],
+ "real-01674": [
+  [
+   "Capture",
+   "Every spike should be followed by a QRS; a spike with no QRS after it is failure to capture."
+  ]
+ ],
+ "real-14609": [
+  [
+   "Pacing sites",
+   "A spike before the P wave is atrial pacing, before the QRS is ventricular pacing; both is dual-chamber pacing."
+  ]
+ ],
+ "real-js10650": [
+  [
+   "Escape rhythm",
+   "The AV junction takes over at about 40–60 bpm when the sinus node slows or stops."
+  ],
+  [
+   "Retrograde P",
+   "P waves may be hidden or appear inverted just after the QRS."
+  ]
+ ],
+ "real-00532": [
+  [
+   "Artery",
+   "Usually the right coronary artery, sometimes the circumflex."
+  ]
+ ],
+ "real-08075": [
+  [
+   "Right ventricle",
+   "Record right-sided leads (V4R); ST elevation there means right ventricular infarction — avoid nitrates, as the blood pressure can fall."
+  ]
+ ],
+ "real-12899": [
+  [
+   "Also check",
+   "Inferior MI can cause bradycardia and AV block, because the right coronary artery supplies the AV node in most people."
+  ]
+ ],
+ "real-02993": [
+  [
+   "Posterior leads",
+   "ST elevation of 0.5 mm or more in V7–V9 confirms posterior involvement."
+  ]
+ ],
+ "real-11944": [
+  [
+   "Artery",
+   "Anterior MI usually means the left anterior descending artery (LAD)."
+  ]
+ ],
+ "real-20139": [
+  [
+   "Evolution",
+   "ST elevation comes first, Q waves within hours, then T inversion; the ST settles over days."
+  ]
+ ],
+ "real-13858": [
+  [
+   "Act now",
+   "STEMI needs immediate reperfusion: primary PCI if it can be done in time, otherwise fibrinolysis."
+  ]
+ ],
+ "real-js18951": [
+  [
+   "Large territory",
+   "Big ST elevation across V2–V4 with tachycardia suggests a large anterior infarct, with a higher risk of heart failure and shock."
+  ]
+ ],
+ "real-js18953": [
+  [
+   "Compare",
+   "Loss of R waves in V1–V3 with ST elevation; an old ECG helps tell new changes from old."
+  ]
+ ],
+ "real-04106": [
+  [
+   "Pathological Q",
+   "Wider than 0.04 s (1 small square) or deeper than a quarter of the R wave; a Q in III alone can be normal."
+  ]
+ ],
+ "real-11125": [
+  [
+   "Old MI",
+   "Q waves usually stay for life; ST elevation that persists weeks after an MI suggests a ventricular aneurysm."
+  ]
+ ],
+ "real-14094": [
+  [
+   "Territory",
+   "II, III and aVF look at the inferior wall, supplied mostly by the right coronary artery."
+  ]
+ ],
+ "real-01577": [
+  [
+   "Q in III",
+   "A Q wave in III alone is often normal and may shrink on a deep breath in; a Q in aVF too makes old inferior MI more likely."
+  ]
+ ],
+ "real-01373": [
+  [
+   "Next",
+   "Confirm with the history and an echocardiogram; an old MI means lifelong secondary prevention."
+  ]
+ ],
+ "real-07781": [
+  [
+   "T inversion",
+   "An inverted T wave can remain in the infarct leads long after an MI."
+  ]
+ ],
+ "real-04380": [
+  [
+   "Septal leads",
+   "V1–V2 face the septum and V3–V4 the anterior wall; QS complexes there mean lost muscle."
+  ]
+ ],
+ "real-10281": [
+  [
+   "Mimics",
+   "Poor R-wave progression is also caused by LVH, LBBB, COPD or chest leads placed too high — check before calling it an old MI."
+  ]
+ ],
+ "real-00492": [
+  [
+   "Normal pattern",
+   "R waves normally grow from V1 to V4; a QS in V2 with a tiny r in V3 means R waves have been lost."
+  ]
+ ],
+ "real-04659": [
+  [
+   "Inferior q waves",
+   "Small, narrow q waves in II, III and aVF can be normal; Q waves across V1–V4 are not."
+  ]
+ ],
+ "real-12605": [
+  [
+   "Echo",
+   "An old anterior MI can leave a thin, poorly moving anterior wall; an echocardiogram measures how well the heart pumps."
+  ]
+ ],
+ "real-08125": [
+  [
+   "Other causes",
+   "LVH strain, cardiomyopathy, pulmonary embolism (right chest leads), raised intracranial pressure and drugs; compare with old ECGs and check troponin."
+  ],
+  [
+   "Wellens pattern",
+   "Deep or biphasic T waves in V2–V3 after chest pain warn of a critical LAD narrowing."
+  ]
+ ],
+ "real-m48145591": [
+  [
+   "PR depression",
+   "PR depression (with PR elevation in aVR) supports pericarditis."
+  ],
+  [
+   "Spodick sign",
+   "A downward-sloping TP segment is another clue."
+  ]
+ ],
+ "real-00041": [
+  [
+   "Quick method",
+   "Lead I positive and aVF negative: then look at II — negative II means true left axis deviation."
+  ]
+ ],
+ "real-06476": [
+  [
+   "LAFB criteria",
+   "Axis −45° or beyond, qR in I and aVL, rS in II, III and aVF, QRS under 120 ms."
+  ]
+ ],
+ "real-12177": [
+  [
+   "Causes",
+   "LAFB, LBBB, inferior MI, LVH, WPW and ventricular pacing."
+  ]
+ ],
+ "real-13693": [
+  [
+   "Normal axis",
+   "−30° to +90°; −30° to −90° is left axis deviation."
+  ]
+ ],
+ "real-09195": [
+  [
+   "In the young",
+   "A marked left axis (beyond −45°) can be an isolated LAFB, but congenital defects such as an ostium primum ASD also cause it."
+  ]
+ ],
+ "real-09188": [
+  [
+   "LAFB alone",
+   "Usually needs no treatment; check for RBBB (bifascicular block) or a long PR as well."
+  ]
+ ],
+ "real-12562": [
+  [
+   "Look-alike",
+   "Inferior MI also makes the inferior leads negative, but with Q waves (QS or Qr) rather than rS complexes."
+  ]
+ ],
+ "real-07419": [
+  [
+   "Causes of RAD",
+   "Right ventricular hypertrophy, pulmonary embolism, COPD, lateral MI and LPFB; normal in children and tall, thin adults. LPFB is called only after the others are excluded."
+  ]
+ ],
+ "real-03425": [
+  [
+   "Causes",
+   "Long-standing hypertension, aortic stenosis, hypertrophic cardiomyopathy and coarctation; an echocardiogram confirms LVH better than the ECG."
+  ]
+ ],
+ "real-16813": [
+  [
+   "Cornell criteria",
+   "R in aVL + S in V3 over 28 mm in men or over 20 mm in women."
+  ]
+ ],
+ "real-05911": [
+  [
+   "Limb-lead clue",
+   "An R wave in aVL over 11 mm also suggests LVH."
+  ]
+ ],
+ "real-20286": [
+  [
+   "Sensitivity",
+   "ECG voltage misses many cases of LVH; a normal ECG does not rule it out."
+  ]
+ ],
+ "real-01370": [
+  [
+   "Look for more",
+   "Left atrial enlargement, a strain pattern or left axis deviation make true LVH more likely."
+  ]
+ ],
+ "real-06347": [
+  [
+   "Next step",
+   "Check the blood pressure and listen for aortic stenosis; an echocardiogram measures wall thickness."
+  ]
+ ],
+ "real-18190": [
+  [
+   "Strain",
+   "ST depression and T inversion in V5–V6 with LVH mean more severe hypertrophy and a worse outlook."
+  ]
+ ],
+ "real-03077": [
+  [
+   "Strain shape",
+   "Downsloping ST depression with asymmetric T inversion, opposite to the tall QRS in the lateral leads."
+  ]
+ ],
+ "real-02417": [
+  [
+   "Causes",
+   "Pulmonary hypertension, COPD, mitral stenosis, pulmonary stenosis and congenital heart disease."
+  ]
+ ],
+ "real-16462": [
+  [
+   "Criteria",
+   "R/S ratio over 1 in V1, R in V1 of 7 mm or more, right axis deviation, and right atrial enlargement (P over 2.5 mm in II)."
+  ]
+ ],
+ "real-js10450": [
+  [
+   "Tall R in V1",
+   "Other causes: posterior MI, RBBB, WPW with a left-sided pathway, and normal in children."
+  ]
+ ],
+ "real-js04120": [
+  [
+   "Definition",
+   "QRS under 5 mm in all limb leads or under 10 mm in all chest leads."
+  ],
+  [
+   "With tachycardia",
+   "Low voltage with a fast rate raises concern for pericardial effusion: look for electrical alternans and get an echocardiogram."
+  ]
+ ],
+ "real-m42565531": [
+  [
+   "Progression",
+   "Peaked T waves, then flat or lost P waves and a long PR, then a wide QRS, a sine-wave pattern and VF or asystole; ECG changes need urgent treatment, starting with IV calcium to protect the heart."
+  ]
+ ],
+ "real-m47775256": [
+  [
+   "Next",
+   "An echocardiogram looks for effusion or infiltration such as amyloidosis; check thyroid function."
+  ]
+ ],
+ "real-10109": [
+  [
+   "Causes",
+   "Drugs (such as macrolides, antipsychotics, some antiemetics and methadone), low potassium, magnesium or calcium, and congenital long QT syndromes."
+  ],
+  [
+   "Risk",
+   "Torsades de pointes: stop the drug and correct the electrolytes."
+  ]
+ ],
+ "real-16487": [
+  [
+   "Toxicity signs",
+   "Nausea, yellow-tinged vision and arrhythmias such as bigeminy, AV block or atrial tachycardia with block; low potassium makes toxicity more likely."
+  ]
+ ],
+ "real-m43069295": [
+  [
+   "Bazett",
+   "QTc = QT ÷ √RR (in seconds); it over-corrects at fast heart rates."
+  ]
+ ]
+}

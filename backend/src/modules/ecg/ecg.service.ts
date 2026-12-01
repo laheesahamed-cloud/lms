@@ -103,7 +103,9 @@ export class EcgService {
 
   // ── Student: quiz batch — admin-authored questions ──
   async getQuizBatch(count: number) {
-    const safeCount = Math.min(Math.max(1, count), 30);
+    // ?count=abc → NaN, which reached LIMIT and failed the query (500).
+    const n = Math.floor(Number(count));
+    const safeCount = Number.isFinite(n) ? Math.min(Math.max(1, n), 30) : 10;
 
     const [rows] = await this.db.execute<RowDataPacket[]>(
       `SELECT id, question_text, image_url, options_json, explanation
