@@ -133,6 +133,13 @@ class _EcgPracticeSessionPageState extends ConsumerState<EcgPracticeSessionPage>
   List<EcgCard>? _deck;
   int _i = 0;
   bool _revealed = false;
+  final _scroll = ScrollController();
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
 
   List<EcgCard> _deal(List<EcgCard> all) {
     final mine = widget.topicId == 0 ? [...all] : all.where((k) => k.topicId == widget.topicId).toList();
@@ -153,6 +160,8 @@ class _EcgPracticeSessionPageState extends ConsumerState<EcgPracticeSessionPage>
       }
       _revealed = false;
     });
+    // A new ECG starts at the top, not where the last answer was read.
+    if (_scroll.hasClients) _scroll.jumpTo(0);
   }
 
   @override
@@ -179,6 +188,8 @@ class _EcgPracticeSessionPageState extends ConsumerState<EcgPracticeSessionPage>
           final next = _i + 1 < deck.length ? deck[_i + 1].realEcgUrl : null;
           final pad = ecgSidePad(context, maxWidth: 1000);
           return ListView(
+            key: const ValueKey('ecg-practice-list'),
+            controller: _scroll,
             padding: EdgeInsets.fromLTRB(pad, 14, pad, 32 + MediaQuery.paddingOf(context).bottom),
             children: [
               PageHeader(

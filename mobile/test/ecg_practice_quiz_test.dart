@@ -13,7 +13,6 @@ import 'package:xyndrome/features/ecg/ecg_repository.dart';
 import 'package:xyndrome/features/ecg/learn/ecg_learn_repository.dart';
 import 'package:xyndrome/features/ecg/learn/lessons/real_ecg.dart';
 import 'package:xyndrome/theme/app_theme.dart';
-import 'package:xyndrome/widgets/page_header.dart';
 
 /// Practice Cases and Quick Quiz render from the real card data
 /// (docs/ecg/library-cards.json + lessons/00-home.json) at phone and iPad size,
@@ -121,11 +120,11 @@ void main() {
         await tester.pumpAndSettle();
         if (autoUpdateGoldenFiles) await expectLater(find.byKey(key), matchesGoldenFile('goldens/ecg_c/practice-$name-${dark ? 'dark' : 'light'}.png'));
         // The page's own list (not the ECG viewer's zoom/scroll inside it).
-        final page = find.ancestor(of: find.byType(PageHeader), matching: find.byType(Scrollable)).first;
+        final page = find.descendant(of: find.byKey(const ValueKey('ecg-practice-list')), matching: find.byType(Scrollable)).first;
         for (var i = 0; i < 4; i++) {
           expect(tester.takeException(), isNull);
-          await tester.drag(page, const Offset(0, 4000)); // back to the top for the new ECG
-          await tester.pumpAndSettle();
+          // A tall ECG (iPad landscape) can push the question below the built part of the list.
+          await tester.scrollUntilVisible(find.text('What does this ECG show?'), 300, scrollable: page);
           expect(find.text('What does this ECG show?'), findsOneWidget);
           await tester.scrollUntilVisible(find.text('Show answer'), 300, scrollable: page);
           await tester.ensureVisible(find.text('Show answer'));
