@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../widgets/locked_view.dart';
+import '../ecg_back.dart';
 import 'ecg_learn_repository.dart';
 import 'ecg_learn_ui.dart';
 import 'lessons/lesson_bodies.dart';
@@ -51,7 +52,10 @@ class _LearnScaffold extends ConsumerWidget {
           loading: () => const Center(child: CircularProgressIndicator()),
           error: (e, _) => _LearnError(error: e, onRetry: () => ref.invalidate(ecgLearnProvider)),
           data: (b) => LayoutBuilder(builder: (context, box) {
-            final wide = box.maxWidth >= _kSplitWidth;
+            // Rail beside the lesson only in landscape: an upright iPad gets the
+            // phone layout (no side menu), owner 2026-12-01.
+            final size = MediaQuery.sizeOf(context);
+            final wide = box.maxWidth >= _kSplitWidth && size.width > size.height;
             if (!wide) {
               return slug == null ? _LessonList(bundle: b, done: done) : _LessonView(bundle: b, slug: slug!, done: done);
             }
@@ -77,33 +81,31 @@ class _LearnScaffold extends ConsumerWidget {
 
 const _empty = EcgLearnLesson(slug: '', position: 0, title: '', short: '', icon: '', tone: '', content: {});
 
-/// App-style top bar: back, centred title.
+/// Top bar in the app's header style (widgets/page_header.dart): a chevron,
+/// then the title on the same row.
 class _NavBar extends StatelessWidget {
-  final String back;
   final String? title;
   final VoidCallback? onBack;
-  const _NavBar({required this.back, this.title, this.onBack});
+  const _NavBar({this.title, this.onBack});
   @override
   Widget build(BuildContext context) {
     final c = LearnColors.of(context);
     return SizedBox(
-      height: 44,
-      child: Stack(alignment: Alignment.center, children: [
+      height: 48,
+      child: Row(children: [
         if (onBack != null)
-          Positioned(
-            left: 4,
-            child: TextButton.icon(
-              onPressed: onBack,
-              icon: Icon(Icons.chevron_left_rounded, color: c.blue),
-              label: Text(back, style: TextStyle(color: c.blue, fontSize: 16, fontWeight: FontWeight.w600)),
-              style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 6)),
-            ),
-          ),
+          IconButton(
+            tooltip: 'Back',
+            onPressed: onBack,
+            icon: Icon(Icons.arrow_back_ios_new_rounded, size: 18, color: c.ink),
+          )
+        else
+          const SizedBox(width: 16),
         if (title != null)
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 110),
-            child: Text(title!, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: c.navy)),
+          Expanded(
+            child: Text(title!, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: c.navy)),
           ),
+        const SizedBox(width: 16),
       ]),
     );
   }
@@ -127,7 +129,7 @@ class _LessonList extends StatelessWidget {
     return ListView(
       padding: EdgeInsets.fromLTRB(16, 0, 16, 32 + MediaQuery.paddingOf(context).bottom),
       children: [
-        _NavBar(back: 'ECG', onBack: () => context.pop()),
+        Padding(padding: const EdgeInsets.only(top: 14), child: _NavBar(onBack: () => ecgBack(context))),
         Padding(
           padding: const EdgeInsets.fromLTRB(4, 2, 4, 0),
           child: Text(b.homeText('title', 'Interactive ECG lessons'),
@@ -211,7 +213,7 @@ class _LessonRow extends StatelessWidget {
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(lesson.title, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: selected ? c.blue : c.navy)),
                 const SizedBox(height: 2),
-                Text(lesson.short, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, color: c.muted)),
+                Text(lesson.short, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, height: 1.35, color: c.muted)),
               ]),
             ),
             const SizedBox(width: 8),
@@ -257,7 +259,7 @@ class _LessonView extends ConsumerWidget {
       },
       onNextLesson: slug != 'guided' && next != null ? () => context.pushReplacement('/app/ecg/learn/${next.slug}') : null,
       child: Column(children: [
-        _NavBar(back: rail ? '' : b.homeText('backLabel', 'Lessons'), title: lesson.title, onBack: rail ? null : () => context.pop()),
+        Padding(padding: const EdgeInsets.only(top: 14), child: _NavBar(title: lesson.title, onBack: rail ? null : () => context.canPop() ? context.pop() : context.go('/app/ecg/learn'))),
         // A new key per lesson so a lesson never reuses another's step state.
         Expanded(child: KeyedSubtree(key: ValueKey(slug), child: lessonBody(context, lesson, b))),
       ]),

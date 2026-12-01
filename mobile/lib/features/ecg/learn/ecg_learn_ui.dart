@@ -420,7 +420,15 @@ class LMiniTool extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
       radius: 14,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(label.toUpperCase(), style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, letterSpacing: 0.5, color: c.muted)),
+        // Two lines kept for the label in every tile, so values in a row of
+        // tiles line up even when one label wraps.
+        SizedBox(
+          height: MediaQuery.textScalerOf(context).scale(27),
+          child: Text(label.toUpperCase(),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontSize: 10.5, height: 1.25, fontWeight: FontWeight.w800, letterSpacing: 0.5, color: c.muted)),
+        ),
         const SizedBox(height: 3),
         Text.rich(TextSpan(children: [
           TextSpan(text: value, style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, letterSpacing: -0.4, color: c.navy)),
@@ -569,26 +577,57 @@ class EcgStripPainter extends CustomPainter {
     tp.paint(canvas, center - Offset(tp.width / 2, tp.height));
   }
 
+  /// Measures a label without drawing it (for overlap checks).
+  double _labelWidth(String text, double fontSize) => (TextPainter(
+        text: TextSpan(text: text, style: TextStyle(fontFamily: kLearnFont, fontSize: fontSize, fontWeight: FontWeight.w700)),
+        textDirection: TextDirection.ltr,
+      )..layout())
+          .width;
+
   void _markRR(Canvas canvas, double sx, double sy) {
-    final paint = Paint()..color = const Color(0xFF0E9A97)..strokeWidth = 2.2..style = PaintingStyle.stroke;
+    final line = colors.dark ? const Color(0xFF2DD4BF) : const Color(0xFF0E9A97);
+    final text = colors.dark ? const Color(0xFF5EEAD4) : const Color(0xFF087D7B);
+    final paint = Paint()..color = line..strokeWidth = 2.2..style = PaintingStyle.stroke;
     final marks = rrMarks(plot);
+    final lastRight = [-1e9, -1e9]; // per label row
     for (var i = 0; i < marks.length; i++) {
       final (x1, x2, sec) = marks[i];
-      final y = (34 + (i % 2) * 16) * sy;
+      final row = i % 2;
+      final y = (34 + row * 16) * sy;
       final a = x1 * sx, b = x2 * sx;
+      final arrow = math.min(7.0, (b - a) / 3);
       canvas.drawLine(Offset(a, y), Offset(b, y), paint);
-      canvas.drawPath(Path()..moveTo(b - 7, y - 5)..lineTo(b, y)..lineTo(b - 7, y + 5), paint);
-      canvas.drawPath(Path()..moveTo(a + 7, y - 5)..lineTo(a, y)..lineTo(a + 7, y + 5), paint);
-      _label(canvas, '${(sec * 1000).round()} ms', Offset((a + b) / 2, y - 3), const Color(0xFF087D7B), 11);
+      canvas.drawPath(Path()..moveTo(b - arrow, y - 5)..lineTo(b, y)..lineTo(b - arrow, y + 5), paint);
+      canvas.drawPath(Path()..moveTo(a + arrow, y - 5)..lineTo(a, y)..lineTo(a + arrow, y + 5), paint);
+      final label = '${(sec * 1000).round()} ms';
+      final w = _labelWidth(label, 11), mid = (a + b) / 2;
+      if (mid - w / 2 < lastRight[row] + 4) continue; // would overlap the label before it
+      lastRight[row] = mid + w / 2;
+      _label(canvas, label, Offset(mid, y - 3), text, 11);
     }
   }
 
   void _highlightRR(Canvas canvas, double sx, double sy, Size size) {
-    final paint = Paint()..color = const Color(0xFFED4761)..strokeWidth = 3..strokeCap = StrokeCap.round;
-    for (final (x1, x2, sec) in rrMarks(plot)) {
-      final y = (kStripH - 38) * sy;
-      canvas.drawLine(Offset(x1 * sx, y), Offset(x2 * sx, y), paint);
-      _label(canvas, '${sec.toStringAsFixed(2)}s', Offset((x1 + x2) / 2 * sx, y - 4), const Color(0xFFBB2945), 11);
+    final line = colors.dark ? const Color(0xFFFB7185) : const Color(0xFFED4761);
+    final text = colors.dark ? const Color(0xFFFDA4AF) : const Color(0xFFBB2945);
+    final paint = Paint()..color = line..strokeWidth = 3..strokeCap = StrokeCap.round;
+    final tick = Paint()..color = line..strokeWidth = 2;
+    final y = (kStripH - 38) * sy;
+    final lastRight = [-1e9, -1e9];
+    for (final (i, (x1, x2, sec)) in rrMarks(plot).indexed) {
+      final a = x1 * sx, b = x2 * sx;
+      // A small gap and end ticks keep neighbouring intervals apart.
+      canvas.drawLine(Offset(a + 2, y), Offset(b - 2, y), paint);
+      canvas.drawLine(Offset(a, y - 5), Offset(a, y + 5), tick);
+      canvas.drawLine(Offset(b, y - 5), Offset(b, y + 5), tick);
+      // Labels alternate above and below the line, and one that would still
+      // overlap its neighbour is left out rather than drawn on top of it.
+      final row = i % 2;
+      final label = '${sec.toStringAsFixed(2)}s';
+      final w = _labelWidth(label, 11), mid = (a + b) / 2;
+      if (mid - w / 2 < lastRight[row] + 3) continue;
+      lastRight[row] = mid + w / 2;
+      _label(canvas, label, Offset(mid, row == 0 ? y - 5 : y + 20), text, 11);
     }
   }
 
@@ -754,7 +793,10 @@ class _CaliperOverlayState extends State<CaliperOverlay> {
                       child: Center(
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-                          decoration: BoxDecoration(color: const Color(0xFF102041), borderRadius: BorderRadius.circular(9)),
+                          decoration: BoxDecoration(
+                            color: LearnColors.of(context).dark ? const Color(0xFF2563EB) : const Color(0xFF102041),
+                            borderRadius: BorderRadius.circular(9),
+                          ),
                           child: Text(widget.labels[i], style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w900)),
                         ),
                       ),
@@ -787,11 +829,18 @@ class MeasureLabel extends StatelessWidget {
   final String text;
   const MeasureLabel(this.text, {super.key});
   @override
-  Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
-        decoration: BoxDecoration(color: const Color(0xFFEAF4FF), borderRadius: BorderRadius.circular(9)),
-        child: Text(text, style: const TextStyle(color: Color(0xFF1762B7), fontSize: 10, fontWeight: FontWeight.w800)),
-      );
+  Widget build(BuildContext context) {
+    final c = LearnColors.of(context);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+      decoration: BoxDecoration(
+        color: c.dark ? const Color(0xFF1E3A5F) : const Color(0xFFEAF4FF),
+        borderRadius: BorderRadius.circular(9),
+      ),
+      child: Text(text,
+          style: TextStyle(color: c.dark ? const Color(0xFFBFDBFE) : const Color(0xFF1762B7), fontSize: 10, fontWeight: FontWeight.w800)),
+    );
+  }
 }
 
 // ── player ───────────────────────────────────────────────────────────────────
@@ -869,7 +918,7 @@ class EcgPlayerBar extends StatelessWidget {
                 child: Container(
                   width: 39, height: 39,
                   decoration: BoxDecoration(color: c.blue, shape: BoxShape.circle),
-                  child: Icon(controller.playing.value ? Icons.pause_rounded : Icons.play_arrow_rounded, color: Colors.white, size: 22),
+                  child: Icon(controller.playing.value ? Icons.pause_rounded : Icons.play_arrow_rounded, color: c.dark ? const Color(0xFF04121F) : Colors.white, size: 22),
                 ),
               ),
             ),

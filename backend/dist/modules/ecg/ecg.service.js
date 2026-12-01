@@ -75,7 +75,8 @@ let EcgService = class EcgService {
         return raw;
     }
     async getQuizBatch(count) {
-        const safeCount = Math.min(Math.max(1, count), 30);
+        const n = Math.floor(Number(count));
+        const safeCount = Number.isFinite(n) ? Math.min(Math.max(1, n), 30) : 10;
         const [rows] = await this.db.execute(`SELECT id, question_text, image_url, options_json, explanation
          FROM ecg_quiz_questions
         WHERE is_active = 1

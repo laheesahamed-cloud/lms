@@ -48,6 +48,16 @@ let EcgController = class EcgController {
             images: this.learn.imageUrls(this.baseUrl(req), Object.fromEntries(Object.entries(bundle.imageStamps).filter(([slot]) => !slot.startsWith('real-')))),
         };
     }
+    async practice(req, v, auth) {
+        const user = await this.authService.requireStudent(auth);
+        const hasPlan = !!(user?.__accessProfile?.hasActiveSubscription ?? user?.hasActiveSubscription);
+        const pool = await this.learn.practicePool();
+        if (!hasPlan)
+            return { version: pool.version, needsPlan: true };
+        if (v && Number(v) === pool.version)
+            return { version: pool.version, unchanged: true };
+        return { version: pool.version, cards: await this.learn.resolveCardMedia(this.baseUrl(req), pool.cards) };
+    }
     async learnImage(slot, sig, res) {
         if (!(0, signed_media_util_1.isValidMediaSignature)(`ecg-learn:${slot}`, sig))
             throw new common_1.NotFoundException('Image not found');
@@ -87,6 +97,15 @@ __decorate([
     __metadata("design:paramtypes", [Object, String, String]),
     __metadata("design:returntype", Promise)
 ], EcgController.prototype, "learnBundle", null);
+__decorate([
+    (0, common_1.Get)('practice'),
+    __param(0, (0, common_1.Req)()),
+    __param(1, (0, common_1.Query)('v')),
+    __param(2, (0, common_1.Headers)('authorization')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object, String, String]),
+    __metadata("design:returntype", Promise)
+], EcgController.prototype, "practice", null);
 __decorate([
     (0, common_1.Get)('learn/image/:slot'),
     __param(0, (0, common_1.Param)('slot')),

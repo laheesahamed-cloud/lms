@@ -14,6 +14,16 @@ export interface MediaStamp {
     ts: number;
     file: string | null;
 }
+export interface PoolCard {
+    id: number;
+    topic_id: number;
+    topic: string;
+    title: string;
+    explanation: string | null;
+    image_url: string | null;
+    annotations: any;
+    source_credit: string | null;
+}
 interface Bundle {
     version: number;
     home: any;
@@ -32,6 +42,8 @@ export declare class EcgLearnService implements OnApplicationBootstrap {
     private readonly db;
     private current;
     private building;
+    private pool;
+    private poolBuilding;
     constructor(db: Pool);
     onApplicationBootstrap(): void;
     bundle(): Promise<Bundle>;
@@ -45,6 +57,10 @@ export declare class EcgLearnService implements OnApplicationBootstrap {
     }>(root: string, cards: T[]): Promise<Array<T & {
         real_ecg_url?: string;
     }>>;
+    practicePool(): Promise<{
+        version: number;
+        cards: PoolCard[];
+    }>;
     imageBytes(slot: string): Promise<{
         mime: string;
         buffer: Buffer;

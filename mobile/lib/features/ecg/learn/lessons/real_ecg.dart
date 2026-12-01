@@ -1,7 +1,9 @@
+import 'dart:async';
 import 'dart:io' show gzip;
 import 'dart:math' as math;
 import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart' show compute;
 import 'package:flutter/material.dart';
 
 import '../../../../widgets/saved_network_image.dart';
@@ -68,34 +70,156 @@ class LessonMedia extends InheritedWidget {
   bool updateShouldNotify(LessonMedia old) => old.urls != urls;
 }
 
+/// Decoded tracings kept in memory: the few most recently viewed (each is
+/// 12 leads × 10 s of samples), so scrolling back is instant without holding a
+/// whole topic in memory.
 final _decoded = <String, RealEcgData>{};
+const _keepDecoded = 4;
 
-/// Loads (and keeps on the phone) the ECG for a slot. Tests swap [debugLoader].
+/// Loads ECGs one at a time, only when they are on screen, and keeps them on
+/// the phone. Downloads never run side by side: each waits for the one before
+/// it. After a load, at most ONE next ECG (the card below) is fetched to the
+/// phone in the background so it opens instantly — never more.
+/// Tests swap [debugLoader].
 class RealEcgSource {
   const RealEcgSource._();
   static Future<Uint8List?> Function(String slot, String? url)? debugLoader;
 
-  static Future<RealEcgData?> load(String slot, String? url) async {
-    final key = url ?? slot;
-    final hit = _decoded[key];
-    if (hit != null) return hit;
-    Uint8List? bytes;
-    final loader = debugLoader;
-    if (loader != null) {
-      bytes = await loader(slot, url);
-    } else if (url != null && url.isNotEmpty) {
-      final file = await savedImageFile(url);
-      bytes = file == null ? null : await file.readAsBytes();
+  static Future<void> _tail = Future.value();
+  static String? _prefetchUrl;
+  static final _inFlight = <String, Future<RealEcgData?>>{};
+
+  /// One queued job may take at most this long (download + decode). A stalled
+  /// download then fails into the normal "Try again" state and the queue moves
+  /// on, instead of every later ECG waiting behind it forever.
+  static const _jobLimit = Duration(seconds: 45);
+
+  /// On-screen viewers holding each ECG ([hold]/[release]). A queued load
+  /// whose viewers have all gone (a card flung past) is dropped before it
+  /// downloads. Keys loaded without a viewer (the home thumbnail) always run.
+  static final _held = <String, int>{};
+  static final _unheld = <String>{};
+
+  static String _key(String slot, String? url) => url ?? slot;
+
+  /// A viewer that shows [slot]/[url] is on screen.
+  static void hold(String slot, String? url) {
+    final k = _key(slot, url);
+    _held[k] = (_held[k] ?? 0) + 1;
+  }
+
+  /// That viewer left the screen.
+  static void release(String slot, String? url) {
+    final k = _key(slot, url);
+    final n = (_held[k] ?? 0) - 1;
+    if (n > 0) {
+      _held[k] = n;
+    } else if (_inFlight.containsKey(k)) {
+      _held[k] = 0; // queued: marks it as no longer wanted
+    } else {
+      _held.remove(k);
     }
-    final data = bytes == null ? null : RealEcgData.decode(bytes);
-    if (data != null) _decoded[key] = data;
-    return data;
+  }
+
+  static bool _abandoned(String key) => !_unheld.contains(key) && _held[key] == 0;
+
+  /// Runs [job] after every job queued before it (one download at a time).
+  static Future<T> _serial<T>(Future<T> Function() job) {
+    // Tests run each case in its own fake clock, where a queue carried over
+    // from the case before would never finish: they load directly.
+    if (debugLoader != null) return job();
+    final run = _tail.then((_) => job().timeout(_jobLimit));
+    _tail = run.then((_) {}, onError: (_) {});
+    return run;
+  }
+
+  static RealEcgData? cached(String slot, String? url) => _decoded[url ?? slot];
+
+  /// [held]: the caller called [hold] first, so the job may be dropped once
+  /// it is released. Otherwise the load always runs.
+  static Future<RealEcgData?> load(String slot, String? url, {bool held = false}) {
+    final key = _key(slot, url);
+    final hit = _decoded.remove(key);
+    if (hit != null) {
+      _decoded[key] = hit; // most recent last
+      return Future.value(hit);
+    }
+    if (!held) _unheld.add(key);
+    final pending = _inFlight[key];
+    if (pending != null) return pending;
+    final f = _serial(() async {
+        // Every viewer left while it waited in the queue: skip the download.
+        if (_abandoned(key)) return null;
+        Uint8List? bytes;
+        final loader = debugLoader;
+        if (loader != null) {
+          bytes = await loader(slot, url);
+        } else if (url != null && url.isNotEmpty) {
+          final file = await savedImageFile(url);
+          bytes = file == null ? null : await file.readAsBytes();
+        }
+        // Decoding (gzip + 60 000 samples) runs off the main thread so
+        // scrolling never stutters while an ECG opens.
+        // (Tests decode in place: their fake clock cannot wait on an isolate.)
+        final data = bytes == null
+            ? null
+            : loader != null
+                ? RealEcgData.decode(bytes)
+                : await compute(RealEcgData.decode, bytes);
+        if (data != null) {
+          _decoded[key] = data;
+          while (_decoded.length > _keepDecoded) {
+            _decoded.remove(_decoded.keys.first);
+          }
+        }
+        return data;
+    });
+    _inFlight[key] = f;
+    // Cleared when the queued job ends — or times out, so "Try again" starts
+    // a fresh load instead of getting the same failed one back.
+    f.whenComplete(() {
+      if (identical(_inFlight[key], f)) _inFlight.remove(key);
+      _unheld.remove(key);
+      if (_held[key] == 0) _held.remove(key);
+    }).ignore();
+    return f;
+  }
+
+  /// Saves the next ECG's file on the phone after the current one, so it opens
+  /// at once. Only the latest request is kept: scrolling fast never queues a
+  /// pile of downloads.
+  static void prefetch(String? url) {
+    if (url == null || url.isEmpty || debugLoader != null || _decoded.containsKey(url)) return;
+    _prefetchUrl = url;
+    _serial(() async {
+      if (_prefetchUrl != url) return; // a newer card asked since
+      _prefetchUrl = null;
+      await savedImageFile(url);
+    }).ignore();
   }
 }
 
 class RealEcg extends StatefulWidget {
   final J b;
-  const RealEcg(this.b, {super.key});
+
+  /// The ECG after this one (the next card), fetched to the phone once this
+  /// one has loaded. Null = nothing to prefetch.
+  final String? nextUrl;
+
+  /// Edge to edge: the tracing runs the full width of its card with square
+  /// sides (no frame around it); controls and captions keep [inset] padding.
+  final bool flush;
+  final double inset;
+
+  /// Colour the card's key leads (focus) blue. Off = a plain black printout
+  /// (Library switch off, Practice before "Show answer", Quick Quiz).
+  final bool highlight;
+
+  /// Start the download only after the card has stayed on screen a moment
+  /// (a list flung past does not queue a download per card it passes).
+  final bool settleFirst;
+  const RealEcg(this.b,
+      {super.key, this.nextUrl, this.flush = false, this.inset = 16, this.highlight = true, this.settleFirst = false});
   @override
   State<RealEcg> createState() => _RealEcgState();
 }
@@ -107,24 +231,63 @@ class _RealEcgState extends State<RealEcg> {
   late double _gain = widget.b['gain'].d(1) == 2 ? 2 : 1; // 10 or 20 mm/mV
 
   String get _slot => widget.b['slot'].s();
-  Set<String> get _focus => widget.b['focus'].list.map((f) => f.s()).toSet();
+  Set<String> get _focus => widget.highlight ? widget.b['focus'].list.map((f) => f.s()).toSet() : const {};
+
+  Timer? _settle;
+  String? _heldSlot, _heldUrl;
+  bool _started = false;
+
+  static const _settleDelay = Duration(milliseconds: 300);
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     final url = LessonMedia.of(context)[_slot];
-    if (_future == null || url != _url) {
+    if (!_started || url != _url) {
+      _started = true;
       _url = url;
-      _future = RealEcgSource.load(_slot, url);
+      _hold();
+      _settle?.cancel();
+      final waitFirst = widget.settleFirst && RealEcgSource.debugLoader == null && RealEcgSource.cached(_slot, _url) == null;
+      if (waitFirst) {
+        _future = null; // "Loading ECG…" until it has settled on screen
+        _settle = Timer(_settleDelay, () {
+          if (mounted) setState(() => _future = _load());
+        });
+      } else {
+        _future = _load();
+      }
     }
   }
 
-  /// The first focus entry picks the opening view (phone).
-  String _defaultView() {
-    final f = widget.b['focus'].list;
-    if (f.isEmpty || f.first.s() == 'rhythm') return 'rhythm';
-    return f.first.s().startsWith('V') ? 'chest' : 'limb';
+  void _hold() {
+    _release();
+    _heldSlot = _slot;
+    _heldUrl = _url;
+    RealEcgSource.hold(_heldSlot!, _heldUrl);
   }
+
+  void _release() {
+    if (_heldSlot == null) return;
+    RealEcgSource.release(_heldSlot!, _heldUrl);
+    _heldSlot = null;
+  }
+
+  @override
+  void dispose() {
+    _settle?.cancel();
+    _release();
+    super.dispose();
+  }
+
+  Future<RealEcgData?> _load() async {
+    final data = await RealEcgSource.load(_slot, _url, held: true);
+    if (data != null && mounted) RealEcgSource.prefetch(widget.nextUrl);
+    return data;
+  }
+
+  /// The first focus entry picks the opening view (phone).
+  String _defaultView() => '12';
 
   /// 10 ↔ 20 mm/mV, as on an ECG machine (small complexes become readable).
   Widget _gainChip(LearnColors c) => Semantics(
@@ -150,54 +313,88 @@ class _RealEcgState extends State<RealEcg> {
     final c = LearnColors.of(context);
     return FutureBuilder<RealEcgData?>(
       future: _future,
+      // Seen a moment ago: draw it at once instead of flashing "Loading".
+      initialData: RealEcgSource.cached(_slot, _url),
       builder: (context, snap) {
         final data = snap.data;
         Widget body;
         if (data == null) {
           final failed = snap.connectionState == ConnectionState.done;
-          body = Container(
-            height: 180,
-            decoration: BoxDecoration(color: c.paper, borderRadius: BorderRadius.circular(14), border: Border.all(color: c.paperBorder)),
-            alignment: Alignment.center,
-            child: failed
-                ? Column(mainAxisSize: MainAxisSize.min, children: [
-                    Text('Could not load this ECG', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: c.muted)),
-                    const SizedBox(height: 10),
-                    LButton('Try again', small: true, onTap: () => setState(() => _future = RealEcgSource.load(_slot, _url))),
-                  ])
-                : Text('Loading ECG…', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: c.muted)),
-          );
+          // About as tall as the ECG that will replace it, so the page does
+          // not jump when it arrives.
+          body = LayoutBuilder(builder: (context, box) {
+            final w = box.maxWidth;
+            final v = _view ?? _defaultView();
+            final h = w >= 640 ? 44 + w * 0.42 : (v == '12' || v == 'rhythm' ? 52 + w * 0.42 : 52 + w * 1.45);
+            return Container(
+              height: h,
+              decoration: BoxDecoration(
+                color: c.paper,
+                borderRadius: BorderRadius.circular(widget.flush ? 0 : 14),
+                border: widget.flush ? null : Border.all(color: c.paperBorder),
+              ),
+              alignment: Alignment.center,
+              child: failed
+                  ? Column(mainAxisSize: MainAxisSize.min, children: [
+                      Text('Could not load this ECG', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: c.muted)),
+                      const SizedBox(height: 10),
+                      LButton('Try again', small: true, onTap: () => setState(() => _future = _load())),
+                    ])
+                  : Column(mainAxisSize: MainAxisSize.min, children: [
+                      SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.2, color: c.blue)),
+                      const SizedBox(height: 10),
+                      Text('Loading ECG…', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: c.muted)),
+                    ]),
+            );
+          });
         } else {
           body = LayoutBuilder(builder: (context, box) {
-            if (box.maxWidth >= 640) {
+            // The full 12-lead (3 × 4 + a 10 s lead II strip) on every screen;
+            // pinch to zoom in on a lead. Phones can also open one group of
+            // leads at a larger size.
+            final w = box.maxWidth;
+            Widget pad(Widget x) => widget.flush ? Padding(padding: EdgeInsets.symmetric(horizontal: widget.inset), child: x) : x;
+            Widget full() => _Zoomable(child: _Wide(data: data, focus: _focus, width: w, gain: _gain));
+            if (w >= 640) {
               return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                Align(alignment: Alignment.centerRight, child: _gainChip(c)),
+                pad(Row(children: [
+                  Expanded(child: Text('Pinch to zoom · double-tap to reset', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: c.caption))),
+                  _gainChip(c),
+                ])),
                 const SizedBox(height: 10),
-                _Wide(data: data, focus: _focus, width: box.maxWidth, gain: _gain),
+                full(),
               ]);
             }
             final view = _view ?? _defaultView();
             return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Row(children: [
+              pad(Row(children: [
                 Expanded(
                   child: LSegmented(
-                    options: const [('limb', 'Limb'), ('chest', 'Chest'), ('rhythm', 'Rhythm II')],
+                    options: const [('12', '12-lead'), ('limb', 'Limb'), ('chest', 'Chest'), ('rhythm', 'Rhythm')],
                     selected: view,
                     onChanged: (v) => setState(() => _view = v),
                   ),
                 ),
                 const SizedBox(width: 8),
                 _gainChip(c),
-              ]),
+              ])),
               const SizedBox(height: 12),
-              _Phone(data: data, focus: _focus, view: view, width: box.maxWidth, gain: _gain),
+              if (view == '12') full() else _Phone(data: data, focus: _focus, view: view, width: w, gain: _gain),
+              if (view == '12')
+                pad(Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Text('Pinch to zoom · Limb, Chest and Rhythm show leads bigger',
+                      style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: c.caption)),
+                )),
             ]);
           });
         }
-        return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        return _SheetRadius(
+          radius: widget.flush ? 0 : 14,
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           body,
           Padding(
-            padding: const EdgeInsets.only(top: 7),
+            padding: EdgeInsets.fromLTRB(widget.flush ? widget.inset : 0, 7, widget.flush ? widget.inset : 0, 0),
             child: Row(children: [
               Expanded(
                 child: Text(widget.b['source'].s('Source: PTB-XL, PhysioNet, CC BY 4.0'),
@@ -205,10 +402,63 @@ class _RealEcgState extends State<RealEcg> {
               ),
             ]),
           ),
-        ]);
+        ]));
       },
     );
   }
+}
+
+/// Corner radius of the tracing (0 when it runs edge to edge in a card).
+class _SheetRadius extends InheritedWidget {
+  final double radius;
+  const _SheetRadius({required this.radius, required super.child});
+  static double of(BuildContext context) => context.dependOnInheritedWidgetOfExactType<_SheetRadius>()?.radius ?? 14;
+  @override
+  bool updateShouldNotify(_SheetRadius old) => old.radius != radius;
+}
+
+/// Pinch-zoom over a tracing (1×–4×). At 1× one finger scrolls the page as
+/// usual; once zoomed in, one finger moves around the ECG. Double-tap resets.
+class _Zoomable extends StatefulWidget {
+  final Widget child;
+  const _Zoomable({required this.child});
+  @override
+  State<_Zoomable> createState() => _ZoomableState();
+}
+
+class _ZoomableState extends State<_Zoomable> {
+  final _ctrl = TransformationController();
+  bool _zoomed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _ctrl.addListener(() {
+      final z = _ctrl.value.getMaxScaleOnAxis() > 1.02;
+      if (z != _zoomed) setState(() => _zoomed = z);
+    });
+  }
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+        onDoubleTap: () => _ctrl.value = Matrix4.identity(),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(_SheetRadius.of(context)),
+          child: InteractiveViewer(
+            transformationController: _ctrl,
+            minScale: 1,
+            maxScale: 4,
+            panEnabled: _zoomed,
+            child: widget.child,
+          ),
+        ),
+      );
 }
 
 /// One drawn row: leads side by side, each a time window of the record.
@@ -292,7 +542,7 @@ class _Sheet extends StatelessWidget {
       label: 'Real 12-lead ECG',
       image: true,
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(_SheetRadius.of(context)),
         child: CustomPaint(
           size: Size(width, total),
           painter: _SheetPainter(
@@ -359,7 +609,7 @@ class _SheetPainter extends CustomPainter {
           // Column change marker, as on a printed 12-lead.
           canvas.drawLine(Offset(x0, mid - 4 * pxPerMm), Offset(x0, mid + 4 * pxPerMm), Paint()..color = colors.trace..strokeWidth = 1.2);
         }
-        _label(canvas, kEcgLeads[l] + (rows[r].cells.length == 1 && b - a > 5 ? ' rhythm' : ''), Offset(x0 + 6, top + 4), isFocus);
+        _label(canvas, kEcgLeads[l], Offset(x0 + 4, top + 2), isFocus);
       }
       top += h;
     }
@@ -369,7 +619,8 @@ class _SheetPainter extends CustomPainter {
     final tp = TextPainter(
       text: TextSpan(
         text: text,
-        style: TextStyle(fontFamily: kLearnFont, fontSize: 11.5, fontWeight: FontWeight.w800, color: isFocus ? colors.blue : colors.ink),
+        // Smaller on a small 12-lead so labels cover less of the trace.
+        style: TextStyle(fontFamily: kLearnFont, fontSize: (pxPerMm * 6.5).clamp(9.0, 11.5), fontWeight: FontWeight.w800, color: isFocus ? colors.blue : colors.ink),
       ),
       textDirection: TextDirection.ltr,
     )..layout();

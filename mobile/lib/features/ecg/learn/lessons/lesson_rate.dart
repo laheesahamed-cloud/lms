@@ -79,11 +79,11 @@ class _RateLessonState extends State<RateLesson> {
             ),
             caption(capt.isNotEmpty ? capt[0].s() : '', capt.length > 1 ? capt[1].s() : ''),
           ]),
-          Row(children: [
+          IntrinsicHeight(child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Expanded(child: LMiniTool(label: 'R–R', value: sec.toStringAsFixed(2), unit: ' s')),
             const SizedBox(width: 8),
             Expanded(child: LMiniTool(label: cal['resultLabel'].s('Heart rate'), value: '$bpm', unit: ' bpm')),
-          ]),
+          ])),
           LSegmented(options: methods, selected: method, onChanged: (v) => setState(() => method = v)),
           LInfoBox('**$calculation**'),
         ],

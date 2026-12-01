@@ -111,5 +111,678 @@
     "next": "Next",
     "nextLesson": "Next lesson",
     "back": "Back"
-  }
+  },
+  "quizStrips": [
+    {
+      "id": "strip-atrial-1",
+      "dx": "Junctional rhythm",
+      "topic": "Atrial Arrhythmias",
+      "lead": "II",
+      "note": "Narrow QRS, about 50 bpm, inverted P just after each QRS",
+      "pattern": {
+        "seconds": 5,
+        "rhythm": {
+          "type": "regular",
+          "bpm": 50,
+          "start": 0.3
+        },
+        "morph": {
+          "pShape": "retro",
+          "p": 1.0
+        }
+      }
+    },
+    {
+      "id": "strip-atrial-2",
+      "dx": "Atrial ectopic beats",
+      "topic": "Atrial Arrhythmias",
+      "lead": "II",
+      "note": "Beat 4 comes early with a differently shaped P wave",
+      "pattern": {
+        "seconds": 5,
+        "rhythm": {
+          "type": "beats",
+          "times": [
+            0.4,
+            1.25,
+            2.1,
+            2.62,
+            3.55,
+            4.4
+          ],
+          "morphIndex": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ]
+        },
+        "morph": {},
+        "morphs": [
+          {
+            "p": 0.8,
+            "pDur": 0.06,
+            "pr": 0.14,
+            "pShape": "inverted"
+          }
+        ]
+      }
+    },
+    {
+      "id": "strip-ventricular-3",
+      "dx": "Ventricular escape rhythm",
+      "topic": "Ventricular Arrhythmias",
+      "lead": "II",
+      "note": "Slow, regular, wide complexes · no P waves",
+      "pattern": {
+        "seconds": 6,
+        "rhythm": {
+          "type": "regular",
+          "bpm": 32,
+          "start": 0.3
+        },
+        "morph": {
+          "pShape": "none",
+          "q": 0,
+          "r": 6,
+          "s": 4,
+          "qrsDur": 0.16,
+          "t": -3,
+          "tWidth": 0.09,
+          "qt": 0.48
+        }
+      }
+    },
+    {
+      "id": "strip-ventricular-4",
+      "dx": "Accelerated idioventricular rhythm",
+      "topic": "Ventricular Arrhythmias",
+      "lead": "II",
+      "note": "Wide complexes at about 75 bpm",
+      "pattern": {
+        "seconds": 5,
+        "rhythm": {
+          "type": "regular",
+          "bpm": 75,
+          "start": 0.3
+        },
+        "morph": {
+          "pShape": "none",
+          "q": 0,
+          "r": 6,
+          "s": 4,
+          "qrsDur": 0.16,
+          "t": -3,
+          "tWidth": 0.09,
+          "qt": 0.48
+        }
+      }
+    },
+    {
+      "id": "strip-ventricular-5",
+      "dx": "Asystole",
+      "topic": "Ventricular Arrhythmias",
+      "lead": "II",
+      "note": "No electrical activity",
+      "pattern": {
+        "seconds": 5,
+        "rhythm": {
+          "type": "none"
+        },
+        "morph": {}
+      }
+    },
+    {
+      "id": "strip-heartblocks-6",
+      "dx": "2:1 AV block",
+      "topic": "Conduction Blocks",
+      "lead": "II",
+      "note": "Every second P wave has no QRS",
+      "pattern": {
+        "seconds": 5,
+        "rhythm": {
+          "type": "av",
+          "pp": 0.6,
+          "conduct": [
+            1,
+            0
+          ]
+        },
+        "morph": {
+          "pr": 0.18
+        }
+      }
+    },
+    {
+      "id": "strip-heartblocks-7",
+      "dx": "High-grade AV block",
+      "topic": "Conduction Blocks",
+      "lead": "II",
+      "note": "Two P waves in a row without a QRS",
+      "pattern": {
+        "seconds": 5,
+        "rhythm": {
+          "type": "av",
+          "pp": 0.6,
+          "conduct": [
+            1,
+            0,
+            0
+          ]
+        },
+        "morph": {
+          "pr": 0.2
+        }
+      }
+    },
+    {
+      "id": "strip-wpw-8",
+      "dx": "WPW pattern",
+      "topic": "Conduction Blocks",
+      "lead": "II",
+      "note": "Short PR, slurred upstroke (delta wave), wide QRS",
+      "pattern": {
+        "seconds": 3,
+        "rhythm": {
+          "type": "regular",
+          "bpm": 72,
+          "start": 0.3
+        },
+        "morph": {
+          "pr": 0.1,
+          "delta": 3,
+          "qrsDur": 0.12,
+          "r": 8,
+          "s": 1,
+          "t": -1
+        }
+      }
+    },
+    {
+      "id": "strip-wpw-9",
+      "dx": "AF with pre-excitation",
+      "topic": "Supraventricular Tachycardias",
+      "lead": "II",
+      "note": "Irregular, very fast, wide complexes that vary in shape",
+      "pattern": {
+        "seconds": 4,
+        "baseline": "fib",
+        "rhythm": {
+          "type": "beats",
+          "times": [
+            0.25,
+            0.5,
+            0.82,
+            1.05,
+            1.4,
+            1.62,
+            1.9,
+            2.25,
+            2.48,
+            2.8,
+            3.05,
+            3.4,
+            3.7
+          ],
+          "morphIndex": [
+            0,
+            1,
+            2,
+            0,
+            1,
+            2,
+            1,
+            0,
+            2,
+            1,
+            0,
+            2,
+            1
+          ]
+        },
+        "morph": {
+          "pShape": "none",
+          "delta": 3,
+          "qrsDur": 0.14,
+          "r": 9,
+          "s": 1,
+          "t": -2,
+          "qt": 0.28,
+          "tWidth": 0.04
+        },
+        "morphs": [
+          {
+            "delta": 1,
+            "qrsDur": 0.1,
+            "r": 7
+          },
+          {
+            "delta": 4,
+            "qrsDur": 0.16,
+            "r": 10,
+            "t": -2.5
+          }
+        ]
+      }
+    },
+    {
+      "id": "strip-paced-10",
+      "dx": "Atrial pacing",
+      "topic": "Conduction Blocks",
+      "lead": "II",
+      "note": "A spike before each P wave",
+      "pattern": {
+        "seconds": 3,
+        "rhythm": {
+          "type": "regular",
+          "bpm": 70,
+          "start": 0.3
+        },
+        "morph": {
+          "paceA": true
+        }
+      }
+    },
+    {
+      "id": "strip-paced-11",
+      "dx": "Dual-chamber pacing",
+      "topic": "Conduction Blocks",
+      "lead": "V1",
+      "note": "Spikes before the P wave and before the QRS",
+      "pattern": {
+        "seconds": 3,
+        "rhythm": {
+          "type": "regular",
+          "bpm": 70,
+          "start": 0.3
+        },
+        "morph": {
+          "paceA": true,
+          "paceV": true,
+          "q": 0,
+          "r": 1.5,
+          "s": 9,
+          "qrsDur": 0.16,
+          "st": 1,
+          "t": 3,
+          "tWidth": 0.08,
+          "qt": 0.44
+        }
+      }
+    },
+    {
+      "id": "strip-paced-12",
+      "dx": "Pacemaker failure to capture",
+      "topic": "Conduction Blocks",
+      "lead": "V1",
+      "note": "Beat 3 and beat 5: a spike with nothing after it",
+      "pattern": {
+        "seconds": 5,
+        "rhythm": {
+          "type": "beats",
+          "times": [
+            0.4,
+            1.25,
+            2.1,
+            2.95,
+            3.8,
+            4.65
+          ],
+          "morphIndex": [
+            0,
+            0,
+            1,
+            0,
+            1,
+            0
+          ]
+        },
+        "morph": {
+          "pShape": "none",
+          "paceV": true,
+          "q": 0,
+          "r": 1.5,
+          "s": 9,
+          "qrsDur": 0.16,
+          "st": 1,
+          "t": 3,
+          "tWidth": 0.08,
+          "qt": 0.44
+        },
+        "morphs": [
+          {
+            "q": 0,
+            "r": 0,
+            "s": 0,
+            "st": 0,
+            "t": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "strip-ischemia-13",
+      "dx": "Hyperacute T waves",
+      "topic": "Ischemia & Myocardial Infarction",
+      "lead": "V3",
+      "note": "Tall, broad T waves",
+      "pattern": {
+        "seconds": 3,
+        "rhythm": {
+          "type": "regular",
+          "bpm": 72,
+          "start": 0.3
+        },
+        "morph": {
+          "t": 5.5,
+          "tWidth": 0.085
+        }
+      }
+    },
+    {
+      "id": "strip-ischemia-14",
+      "dx": "Right ventricular infarction",
+      "topic": "Ischemia & Myocardial Infarction",
+      "lead": "V4R",
+      "note": "Right-sided lead: ST elevation",
+      "pattern": {
+        "seconds": 3,
+        "rhythm": {
+          "type": "regular",
+          "bpm": 72,
+          "start": 0.3
+        },
+        "morph": {
+          "q": 0,
+          "r": 3,
+          "s": 6,
+          "st": 1.5,
+          "t": 2
+        }
+      }
+    },
+    {
+      "id": "strip-mimics-15",
+      "dx": "Digoxin effect",
+      "topic": "Drug / QT Abnormalities",
+      "lead": "V5",
+      "note": "Sagging ST depression (reverse tick), short QT",
+      "pattern": {
+        "seconds": 3,
+        "rhythm": {
+          "type": "regular",
+          "bpm": 70,
+          "start": 0.3
+        },
+        "morph": {
+          "st": -1.5,
+          "stShape": "sagging",
+          "qt": 0.32,
+          "t": 1.2,
+          "tWidth": 0.05
+        }
+      }
+    },
+    {
+      "id": "strip-mimics-16",
+      "dx": "Hypothermia (J waves)",
+      "topic": "Electrolyte & Metabolic Changes",
+      "lead": "II",
+      "note": "J (Osborn) waves, slow rate, long intervals",
+      "pattern": {
+        "seconds": 5,
+        "rhythm": {
+          "type": "regular",
+          "bpm": 45,
+          "start": 0.3
+        },
+        "morph": {
+          "j": 3,
+          "qt": 0.5,
+          "pr": 0.22
+        }
+      }
+    },
+    {
+      "id": "strip-mimics-17",
+      "dx": "Brugada pattern",
+      "topic": "Ischemia & Myocardial Infarction",
+      "lead": "V1",
+      "note": "Coved ST elevation into a negative T wave",
+      "pattern": {
+        "seconds": 3,
+        "rhythm": {
+          "type": "regular",
+          "bpm": 70,
+          "start": 0.3
+        },
+        "morph": {
+          "q": 0,
+          "r": 2,
+          "s": 3,
+          "st": 3,
+          "stShape": "coved",
+          "t": -2
+        }
+      }
+    },
+    {
+      "id": "strip-electrolytes-18",
+      "dx": "Hyperkalaemia (peaked T waves)",
+      "topic": "Electrolyte & Metabolic Changes",
+      "lead": "V3",
+      "note": "Tall, narrow, peaked T waves",
+      "pattern": {
+        "seconds": 3,
+        "rhythm": {
+          "type": "regular",
+          "bpm": 75,
+          "start": 0.3
+        },
+        "morph": {
+          "t": 6.5,
+          "tWidth": 0.045
+        }
+      }
+    },
+    {
+      "id": "strip-electrolytes-19",
+      "dx": "Severe hyperkalaemia (sine wave)",
+      "topic": "Electrolyte & Metabolic Changes",
+      "lead": "V3",
+      "note": "Wide complexes merge into a sine wave",
+      "pattern": {
+        "seconds": 5,
+        "rhythm": {
+          "type": "none"
+        },
+        "baseline": "sine",
+        "sineRate": 110,
+        "sineAmp": 6
+      }
+    },
+    {
+      "id": "strip-electrolytes-20",
+      "dx": "Hypokalaemia",
+      "topic": "Electrolyte & Metabolic Changes",
+      "lead": "V2",
+      "note": "Flat T, prominent U wave, ST depression",
+      "pattern": {
+        "seconds": 3,
+        "rhythm": {
+          "type": "regular",
+          "bpm": 75,
+          "start": 0.3
+        },
+        "morph": {
+          "t": 0.6,
+          "u": 1.4,
+          "st": -0.8
+        }
+      }
+    },
+    {
+      "id": "strip-electrolytes-21",
+      "dx": "Hypercalcaemia",
+      "topic": "Electrolyte & Metabolic Changes",
+      "lead": "II",
+      "note": "Short ST segment, short QT",
+      "pattern": {
+        "seconds": 3,
+        "rhythm": {
+          "type": "regular",
+          "bpm": 70,
+          "start": 0.3
+        },
+        "morph": {
+          "qt": 0.3
+        }
+      }
+    },
+    {
+      "id": "strip-electrolytes-22",
+      "dx": "Hypocalcaemia",
+      "topic": "Electrolyte & Metabolic Changes",
+      "lead": "II",
+      "note": "Long ST segment, long QT",
+      "pattern": {
+        "seconds": 3,
+        "rhythm": {
+          "type": "regular",
+          "bpm": 70,
+          "start": 0.3
+        },
+        "morph": {
+          "qt": 0.5
+        }
+      }
+    },
+    {
+      "id": "strip-qt-23",
+      "dx": "Long QT",
+      "topic": "Drug / QT Abnormalities",
+      "lead": "II",
+      "note": "Long QT",
+      "pattern": {
+        "seconds": 3,
+        "rhythm": {
+          "type": "regular",
+          "bpm": 70,
+          "start": 0.3
+        },
+        "morph": {
+          "qt": 0.52,
+          "tWidth": 0.08
+        }
+      }
+    }
+  ],
+  "quizConflicts": [
+    [
+      "Normal ECG",
+      "Normal sinus rhythm",
+      "Sinus arrhythmia",
+      "Early repolarisation"
+    ],
+    [
+      "Supraventricular tachycardia",
+      "AVNRT",
+      "AVRT",
+      "Atrial tachycardia",
+      "Atrial flutter"
+    ],
+    [
+      "Ventricular ectopic beats",
+      "Ventricular bigeminy",
+      "Ventricular trigeminy",
+      "Ventricular quadrigeminy"
+    ],
+    [
+      "Ventricular tachycardia",
+      "Non-sustained VT",
+      "Ventricular flutter",
+      "Accelerated idioventricular rhythm",
+      "AF with pre-excitation"
+    ],
+    [
+      "Atrial fibrillation",
+      "AF with pre-excitation",
+      "Digoxin effect",
+      "Low QRS voltage",
+      "Incomplete RBBB",
+      "Left axis deviation"
+    ],
+    [
+      "Complete heart block",
+      "Junctional rhythm",
+      "Paced rhythm",
+      "Ventricular escape rhythm",
+      "High-grade AV block"
+    ],
+    [
+      "First-degree AV block",
+      "Mobitz I (Wenckebach)",
+      "2:1 AV block",
+      "High-grade AV block"
+    ],
+    [
+      "Left axis deviation",
+      "Bifascicular block",
+      "Left bundle branch block"
+    ],
+    [
+      "Right bundle branch block",
+      "Incomplete RBBB",
+      "Bifascicular block"
+    ],
+    [
+      "Anterior STEMI",
+      "Anterior MI, evolving",
+      "Hyperacute T waves",
+      "Hyperkalaemia (peaked T waves)",
+      "Early repolarisation"
+    ],
+    [
+      "Inferior STEMI",
+      "Inferolateral STEMI",
+      "Right ventricular infarction",
+      "Pericarditis pattern"
+    ],
+    [
+      "Long QT",
+      "Hypocalcaemia",
+      "Hypokalaemia",
+      "Ischaemic T-wave inversion"
+    ],
+    [
+      "Hypercalcaemia",
+      "Digoxin effect"
+    ],
+    [
+      "Paced rhythm",
+      "Atrial pacing",
+      "Dual-chamber pacing",
+      "Pacemaker failure to capture"
+    ],
+    [
+      "Left ventricular hypertrophy",
+      "Sinus tachycardia"
+    ],
+    [
+      "WPW pattern",
+      "Sinus arrhythmia",
+      "Sinus bradycardia"
+    ],
+    [
+      "Old anterior MI",
+      "Low QRS voltage"
+    ],
+    [
+      "Severe hyperkalaemia (sine wave)",
+      "Ventricular tachycardia",
+      "Ventricular flutter"
+    ]
+  ]
 }

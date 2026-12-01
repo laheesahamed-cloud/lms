@@ -1159,3 +1159,91 @@ The repo keeps only code and text: `build_lessons.py`, `library_real.py`, `conve
 4. Ship the app build.
 
 Order matters: put the files in place before running the SQL, or the links point at missing files.
+
+---
+
+## Practice + Quiz with real ECGs (asked 2026-12-01)
+
+### Decisions (owner)
+- **App only.** The ECG home keeps its tiles; only what's inside changes.
+- **Library (Basics of ECG, Rhythm Library):** real ECGs open **plain black**. A **Highlight** switch colours the key leads blue. The choice is remembered on the phone; off by default.
+- **Practice Cases:** pick a topic or **All topics**. ECGs then come one at a time in a shuffled order:
+  1. A black ECG with no title.
+  2. **Show answer** reveals the diagnosis, the blue key leads and the points.
+  3. **Next.**
+  No scoring.
+- **Quick Quiz:** 10 random questions from all topics.
+  - Each question shows an ECG with "What does this ECG show?" and **4 diagnosis choices**. The wrong choices come from similar topics.
+  - No blue leads, before or after. Right/wrong only.
+  - At the end: the score plus a list of the ones missed.
+  - The pool is the **real ECGs plus the illustrated strips from ECG Learn**. The strips fill gaps open datasets lack (torsades, Brugada, severe hyperkalaemia, hypothermia J waves, pacing failure…) and are marked "Illustration". Admin-written quiz questions are not used.
+
+### Plan
+1. **Data:**
+   - Each real ECG card gets a clean `dx` (the quiz answer, e.g. "Atrial fibrillation") in `annotations.realEcg.dx`, set by `library_real.py`. The SQL updates existing cards by picture slot.
+   - `build_lessons.py` adds `home.quizStrips`: about 25 curated lesson strips, each with dx, topic and pattern.
+2. **Server:** `GET /api/ecg/practice` returns every active real-ECG card (EcgCard shape plus dx, topic id and title), built from memory per content version. Plan holders only; it uses no SQL once warm.
+3. **App:**
+   - `RealEcg(highlight:)`.
+   - Library: a Highlight switch in the topic header, saved in SharedPreferences.
+   - Practice topic picker plus a session page.
+   - Quick Quiz rebuilt on the practice pool plus `home.quizStrips`.
+4. **Tests** for every page at phone and iPad size; a local check; an iPhone build.
+
+### Changes (2026-12-01): built and tested locally; no build or deploy (owner: "no build for now")
+**Data**
+- `library_real.py`: `DX` gives each card title its quiz answer (47 answers) in `annotations.realEcg.dx`. The SQL also UPDATEs existing cards' annotations by picture slot, leaving titles, text and sources alone.
+- `build_lessons.py`:
+  - `home.quizStrips`: 23 lesson strips, each with dx, topic and pattern. The single-lead pericarditis strip was dropped, as it is too ambiguous on its own.
+  - `home.quizConflicts`: 18 groups of answers that must never be offered together (e.g. hyperacute T vs hyperkalaemia peaked T, SVT vs AVNRT/AVRT, AF vs digoxin effect, complete block vs junctional escape).
+
+**Server:** `GET /api/ecg/practice`, plan holders only.
+- Returns every active real-ECG card with topic and dx.
+- Built from one join per content version, then held in memory (0 rows warm).
+- Locally: 154 cards, 116 KB.
+
+**App**
+- **ECG home:** the random-ECG card plus a 2×2 grid in the Study/OSCE hub style: Interactive Lessons · ECG Library · Practice Cases · Quick Quiz. The "Basics of ECG" tile is removed; Basics topics are in the Library, which now lists all topics.
+- **Library topic page:** "Highlight key leads" switch (`ecg_highlight.dart`, saved in SharedPreferences, off by default) → `RealEcg(highlight:)`.
+- **Practice Cases** (`ecg_practice_page.dart`): topic list with counts plus "All topics" → a shuffled run.
+  - Each ECG shows black with "What does this ECG show?".
+  - Show answer reveals the title, blue leads and points; then Next ECG.
+  - At the end, Start again.
+- **Quick Quiz** (`ecg_real_quiz_page.dart`, replaces the admin-question quiz on `/app/ecg/quiz`):
+  - 10 questions with distinct answers.
+  - Real ECGs, or strips marked "Illustration".
+  - 4 choices: wrong ones from the same topic first, never from the answer's conflict group, and never two that mean the same thing.
+  - No blue; green/red after each answer; score plus a Missed list at the end.
+- New test `mobile/test/ecg_practice_quiz_test.dart`: topic list, a practice run and a full quiz round at phone and iPad size, light and dark. It also asserts no question shows two choices from one conflict group.
+- **851 of 851 ECG tests pass.**
+
+**Known:** on a phone the quiz choices sit below the ECG, so the student scrolls. To revisit in the ECG section redesign (mockups next).
+
+### ECG section redesign: option C (2026-12-01): built, tested, no build
+**Owner's choices and asks:**
+- Option C from `tools/mockups/ecg-section.html` (featured ECG plus quiet tiles).
+- Buttons in the app theme, not black.
+- Fix iPad portrait and landscape; no side menu on an upright iPad.
+
+**Home** (`ecg_home_parts.dart`, `ecg_page.dart`)
+- **ECG of the day:** a real tracing, the same for everyone that day. It shows lead II for 4 s on paper (92 px tall on a phone, 150 on an iPad) with "Can you read it?" and a blue **Read** pill that opens Practice with that ECG first (`?start=<card id>`).
+- **Four quiet tiles:**
+  - Lessons (19 interactive)
+  - Library (154 real ECGs)
+  - Practice (read, then reveal)
+  - Quiz (10 questions)
+  Each is a white or dark card with a small tinted icon. Two per row on a phone; one row of four on an iPad.
+- **Recently viewed:** the last 3 Library topics opened, kept on this phone (recorded when a topic opens).
+- Without the practice pool (no plan or offline), the old "open a random topic" card shows instead.
+
+**Practice:** one full-width ECG, then "What does this ECG show?", a blue **Show answer** button and a ghost **Skip**. After the reveal: the diagnosis and topic, the points in a card, and **Next ECG**.
+
+**Quiz:** a thin progress bar with "3 / 10" in the header, the question, the ECG and 4 choices, then **Next question**. The results screen shows a large score, a MISSED list and **New quiz**.
+
+**Buttons:** the app's own `AppButton` (brand blue primary, ghost).
+
+**iPad**
+- The topic page (ECG list beside the open ECG) and ECG Learn (lesson list beside the lesson) use the side layout **only in landscape**. An upright iPad gets the phone layout with no side menu.
+- The app's main side bar already shows only in landscape.
+
+**Tests:** `ecg_practice_quiz_test.dart` now also covers the ECG home and iPad landscape (25 tests). **All ECG tests pass.**

@@ -40,6 +40,24 @@ export declare class EcgController {
         needsPlan?: undefined;
         unchanged?: undefined;
     }>;
+    practice(req: Request, v?: string, auth?: string): Promise<{
+        version: number;
+        needsPlan: boolean;
+        unchanged?: undefined;
+        cards?: undefined;
+    } | {
+        version: number;
+        unchanged: boolean;
+        needsPlan?: undefined;
+        cards?: undefined;
+    } | {
+        version: number;
+        cards: (import("./ecg-learn.service").PoolCard & {
+            real_ecg_url?: string;
+        })[];
+        needsPlan?: undefined;
+        unchanged?: undefined;
+    }>;
     learnImage(slot: string, sig: string | undefined, res: Response): Promise<void>;
     topics(auth?: string): Promise<{
         topics: {

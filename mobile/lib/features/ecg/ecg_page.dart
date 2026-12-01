@@ -7,6 +7,8 @@ import 'package:go_router/go_router.dart';
 
 import '../../theme/tokens.dart';
 import '../../widgets/glass_card.dart';
+import 'ecg_back.dart';
+import 'ecg_home_parts.dart';
 import 'ecg_repository.dart';
 import '../../widgets/page_header.dart';
 import '../../widgets/shell_insets.dart';
@@ -23,7 +25,7 @@ extension EcgGroupX on EcgGroup {
   String get title => switch (this) {
     EcgGroup.basics => 'Basics of ECG',
     EcgGroup.rhythms => 'Rhythm Library',
-    EcgGroup.all => 'Practice Cases',
+    EcgGroup.all => 'ECG Library',
   };
 
   static EcgGroup fromSlug(String? slug) => switch (slug) {
@@ -88,75 +90,64 @@ class _EcgPageState extends ConsumerState<EcgPage> {
       child: RefreshIndicator(
         onRefresh: () async => ref.refresh(ecgTopicsProvider.future),
         child: ListView(
-          padding: EdgeInsets.fromLTRB(16, 14, 16, 28 + shellNavInset(context)),
+          padding: EdgeInsets.fromLTRB(ecgSidePad(context), 14, ecgSidePad(context), 28 + shellNavInset(context)),
           children: [
             const PageHeader(title: 'ECG'),
             const SizedBox(height: 12),
             ...[
-              _ExploreHero(loading: _opening, onTap: _openRandomTopic),
+              // Design C (tools/mockups/ecg-section.html): a real ECG of the
+              // day, four quiet tiles, recently viewed. Without the practice
+              // pool (no plan / offline) the old "open a random topic" card.
+              Builder(builder: (context) {
+                final pool = ref.watch(ecgPracticePoolProvider);
+                // Only a settled failure swaps in the old card; while it reloads
+                // (plan change, retry) keep the new card so the two never flip.
+                // Same card either way, so nothing flips: today's ECG when the
+                // practice list loads, otherwise it opens a random topic.
+                final failed = pool.hasError && !pool.isLoading;
+                final cards = pool.hasValue && !pool.hasError ? pool.value! : const <EcgCard>[];
+                final empty = pool.hasValue && !pool.hasError && cards.isEmpty;
+                return EcgOfTheDayCard(
+                  card: cards.isEmpty ? null : ecgOfTheDay(cards, DateTime.now()),
+                  onFallback: failed || empty ? _openRandomTopic : null,
+                  fallbackBusy: _opening,
+                );
+              }),
               const SizedBox(height: AppSpace.x3),
-              // ECG Learn (docs/ecg/ECG_LEARN_PLAN.md): the interactive lessons.
-              _HubTile(
-                icon: Icons.touch_app_outlined,
-                title: 'Interactive Lessons',
-                subtitle: 'Touch, measure and compare ECG strips',
-                accent: DashAccents.cyan,
-                onTap: () => context.push('/app/ecg/learn'),
-              ),
-              const SizedBox(height: AppSpace.x3),
-              IntrinsicHeight(
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Expanded(
-                      child: _HubTile(
-                        icon: Icons.school_outlined,
-                        title: 'Basics of ECG',
-                        subtitle: 'Leads, axis and reading a strip',
-                        accent: DashAccents.blue,
-                        onTap: () => context.push('/app/ecg/topics/basics'),
-                      ),
-                    ),
-                    const SizedBox(width: AppSpace.x3),
-                    Expanded(
-                      child: _HubTile(
-                        icon: Icons.favorite_outline_rounded,
-                        title: 'Rhythm Library',
-                        subtitle: 'Common and complex arrhythmias',
-                        accent: DashAccents.rose,
-                        onTap: () => context.push('/app/ecg/topics/rhythms'),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: AppSpace.x3),
-              IntrinsicHeight(
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Expanded(
-                      child: _HubTile(
-                        icon: Icons.monitor_heart_outlined,
-                        title: 'Practice Cases',
-                        subtitle: 'Real ECGs with full explanations',
-                        accent: DashAccents.green,
-                        onTap: () => context.push('/app/ecg/topics/all'),
-                      ),
-                    ),
-                    const SizedBox(width: AppSpace.x3),
-                    Expanded(
-                      child: _HubTile(
-                        icon: Icons.psychology_outlined,
-                        title: 'Quick Quiz',
-                        subtitle: 'Identify the ECG from the strip',
-                        accent: DashAccents.violet,
-                        onTap: () => context.push('/app/ecg/quiz'),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+              Builder(builder: (context) {
+                final n = ref.watch(ecgPracticePoolProvider).asData?.value.length;
+                return _HubGrid(tiles: [
+                  EcgQuietTile(
+                    icon: Icons.touch_app_outlined,
+                    tint: const Color(0xFF0A84FF),
+                    title: 'Lessons',
+                    subtitle: '19 interactive',
+                    onTap: () => context.push('/app/ecg/learn'),
+                  ),
+                  EcgQuietTile(
+                    icon: Icons.menu_book_outlined,
+                    tint: const Color(0xFFE5354F),
+                    title: 'Library',
+                    subtitle: n == null ? 'Real ECGs by topic' : '$n real ECGs',
+                    onTap: () => context.push('/app/ecg/topics/all'),
+                  ),
+                  EcgQuietTile(
+                    icon: Icons.visibility_outlined,
+                    tint: const Color(0xFF28A745),
+                    title: 'Practice',
+                    subtitle: 'Read, then reveal',
+                    onTap: () => context.push('/app/ecg/practice'),
+                  ),
+                  EcgQuietTile(
+                    icon: Icons.quiz_outlined,
+                    tint: const Color(0xFF9B51E0),
+                    title: 'Quiz',
+                    subtitle: '10 questions',
+                    onTap: () => context.push('/app/ecg/quiz'),
+                  ),
+                ]);
+              }),
+              const EcgRecentList(),
             ],
           ],
         ),
@@ -165,152 +156,37 @@ class _EcgPageState extends ConsumerState<EcgPage> {
   }
 }
 
-/// The full-width card over the grid.
-///
-/// Says the same thing every time, so it needs no data to draw and the page has
-/// nothing to wait for. The topic is picked when you tap it.
-class _ExploreHero extends StatelessWidget {
-  final bool loading;
-  final VoidCallback onTap;
-  const _ExploreHero({required this.loading, required this.onTap});
+/// Tiles two per row, equal heights (same layout as the Study and OSCE hubs).
+class _HubGrid extends StatelessWidget {
+  final List<Widget> tiles;
+  const _HubGrid({required this.tiles});
 
   @override
   Widget build(BuildContext context) {
-    final c = context.c;
-    final dark = Theme.of(context).brightness == Brightness.dark;
-    return GlassCard(
-      onTap: onTap,
-      tint: c.primary,
-      padding: EdgeInsets.zero,
-      child: Stack(
-        children: [
-          Positioned.fill(
-            child: IgnorePointer(
-              child: CustomPaint(
-                painter: _EcgTracePainter(
-                  colour: c.primary.withValues(alpha: dark ? 0.55 : 0.42),
-                ),
-              ),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(AppSpace.x4),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Row(
-                        children: [
-                          Icon(Icons.auto_awesome_rounded,
-                              size: 13, color: c.primary),
-                          const SizedBox(width: 6),
-                          Text('SOMETHING TO LOOK AT',
-                              style: TextStyle(
-                                  fontSize: 10.5,
-                                  fontWeight: FontWeight.w900,
-                                  letterSpacing: 1.4,
-                                  color: c.primary)),
-                        ],
-                      ),
-                      const SizedBox(height: 10),
-                      Text('Open a random ECG',
-                          style: TextStyle(
-                              fontSize: 24,
-                              height: 1.1,
-                              fontWeight: FontWeight.w900,
-                              letterSpacing: -0.7,
-                              color: c.inkStrong)),
-                      const SizedBox(height: 6),
-                      Text('A strip you have not looked at in a while.',
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                              fontSize: 13, height: 1.35, color: c.inkSoft)),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: AppSpace.x3),
-                if (loading)
-                  SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: CircularProgressIndicator(
-                        strokeWidth: 2.2, color: c.primary),
-                  )
-                else
-                  Icon(Icons.chevron_right_rounded,
-                      size: 24, color: c.inkMuted),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// A rhythm strip, drawn rather than shipped as an image: baseline, P, QRS, T,
-/// repeating across the card, fading in from the left so it never competes
-/// with the words sitting on it.
-class _EcgTracePainter extends CustomPainter {
-  final Color colour;
-  const _EcgTracePainter({required this.colour});
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (size.width <= 0 || size.height <= 0) return;
-
-    final baseline = size.height * 0.60;
-    final amp = size.height * 0.42;
-    const beat = 108.0;
-
-    final path = Path()..moveTo(0, baseline);
-    for (var x = 0.0; x < size.width + beat; x += beat) {
-      // Fractions of one beat: a flat run, the P bump, the QRS spike, a flat
-      // run, then the broader T.
-      path.lineTo(x + beat * 0.10, baseline);
-      path.quadraticBezierTo(
-        x + beat * 0.14,
-        baseline - amp * 0.20,
-        x + beat * 0.18,
-        baseline,
+    // iPad (portrait or landscape): all four in one row.
+    if (MediaQuery.sizeOf(context).width >= 700) {
+      return IntrinsicHeight(
+        child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          for (final (i, t) in tiles.indexed) ...[
+            if (i > 0) const SizedBox(width: AppSpace.x3),
+            Expanded(child: t),
+          ],
+        ]),
       );
-      path.lineTo(x + beat * 0.30, baseline);
-      path.lineTo(x + beat * 0.34, baseline + amp * 0.12); // Q
-      path.lineTo(x + beat * 0.38, baseline - amp); // R
-      path.lineTo(x + beat * 0.42, baseline + amp * 0.28); // S
-      path.lineTo(x + beat * 0.46, baseline);
-      path.lineTo(x + beat * 0.62, baseline);
-      path.quadraticBezierTo(
-        x + beat * 0.72,
-        baseline - amp * 0.34,
-        x + beat * 0.82,
-        baseline,
-      ); // T
-      path.lineTo(x + beat, baseline);
     }
-
-    canvas.drawPath(
-      path,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 2
-        ..strokeCap = StrokeCap.round
-        ..strokeJoin = StrokeJoin.round
-        ..shader = LinearGradient(
-          begin: Alignment.centerLeft,
-          end: Alignment.centerRight,
-          colors: [colour.withValues(alpha: 0), colour],
-          stops: const [0.28, 0.9],
-        ).createShader(Offset.zero & size),
-    );
+    return Column(children: [
+      for (var i = 0; i < tiles.length; i += 2) ...[
+        if (i > 0) const SizedBox(height: AppSpace.x3),
+        IntrinsicHeight(
+          child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Expanded(child: tiles[i]),
+            const SizedBox(width: AppSpace.x3),
+            Expanded(child: i + 1 < tiles.length ? tiles[i + 1] : const SizedBox.shrink()),
+          ]),
+        ),
+      ],
+    ]);
   }
-
-  @override
-  bool shouldRepaint(_EcgTracePainter old) => old.colour != colour;
 }
 
 /// The topic list, filtered to one of the two groups. Same tiles the page used
@@ -329,9 +205,9 @@ class EcgTopicsPage extends ConsumerWidget {
       child: RefreshIndicator(
         onRefresh: () async => ref.refresh(ecgTopicsProvider.future),
         child: ListView(
-          padding: EdgeInsets.fromLTRB(16, 14, 16, 28 + shellNavInset(context)),
+          padding: EdgeInsets.fromLTRB(ecgSidePad(context), 14, ecgSidePad(context), 28 + shellNavInset(context)),
           children: [
-            PageHeader(title: group.title),
+            PageHeader(title: group.title, onBack: () => ecgBack(context)),
             const SizedBox(height: 10),
             topicsAsync.when(
               loading: () => const Center(child: CircularProgressIndicator()),
@@ -349,6 +225,14 @@ class EcgTopicsPage extends ConsumerWidget {
                         : 'No ECG topics yet. Check back soon.',
                   );
                 }
+                // Two columns on an iPad (or a landscape phone), one on a phone.
+                final cols = MediaQuery.sizeOf(context).width >= 700 ? 2 : 1;
+                Widget tile(int i) => _TopicTile(
+                      index: i,
+                      topic: topics[i],
+                      c: c,
+                      onTap: () => context.push('/app/ecg/topic/${topics[i].id}'),
+                    );
                 return AnimationLimiter(
                   child: Column(
                     children: AnimationConfiguration.toStaggeredList(
@@ -358,17 +242,18 @@ class EcgTopicsPage extends ConsumerWidget {
                         child: FadeInAnimation(child: w),
                       ),
                       children: [
-                        for (var i = 0; i < topics.length; i++)
+                        for (var i = 0; i < topics.length; i += cols)
                           Padding(
                             padding: const EdgeInsets.only(bottom: AppSpace.x3),
-                            child: _TopicTile(
-                              index: i,
-                              topic: topics[i],
-                              c: c,
-                              onTap: () => context.push(
-                                '/app/ecg/topic/${topics[i].id}',
-                              ),
-                            ),
+                            child: cols == 1
+                                ? tile(i)
+                                : IntrinsicHeight(
+                                    child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                                      Expanded(child: tile(i)),
+                                      const SizedBox(width: AppSpace.x3),
+                                      Expanded(child: i + 1 < topics.length ? tile(i + 1) : const SizedBox()),
+                                    ]),
+                                  ),
                           ),
                       ],
                     ),
@@ -382,77 +267,6 @@ class EcgTopicsPage extends ConsumerWidget {
     );
   }
 }
-
-/// One of the four ways in — the Study hub's own grid tile, to the point: the
-/// same x3 padding, 40pt icon chip, 14.5 title and 11.5 subtitle, so the two
-/// screens' cards are the same object.
-class _HubTile extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final SectionAccent accent;
-  final VoidCallback onTap;
-  const _HubTile({
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-    required this.accent,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.c;
-    return GlassCard(
-      onTap: onTap,
-      tint: accent.color,
-      padding: const EdgeInsets.all(AppSpace.x3),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 40,
-            height: 40,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(AppRadius.inner),
-              // Solid against the washed card behind it, or the chip
-              // disappears into its own tint.
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: accent.grad,
-              ),
-            ),
-            child: Icon(icon, size: 20, color: Colors.white),
-          ),
-          const SizedBox(height: AppSpace.x3),
-          Text(
-            title,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontSize: 14.5,
-              fontWeight: FontWeight.w700,
-              letterSpacing: -0.2,
-              color: c.inkStrong,
-            ),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            subtitle,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontSize: 11.5, height: 1.3, color: c.inkSoft),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-// ── Topic tile ────────────────────────────────────────────────────────────────
 
 class _TopicTile extends StatelessWidget {
   final int index;
