@@ -29,7 +29,7 @@
 :root:not([data-theme="dark"]) .student-app-shell .dashboard-page,
 :root:not([data-theme="dark"]) .student-route-page,
 :root:not([data-theme="dark"]) .student-app-shell .student-route-page {
-  --sa-bg: linear-gradient(180deg, #eef4fc 0%, #e4ecf7 45%, #dce6f4 100%);
+  --sa-bg: linear-gradient(180deg, #eff3f9 0%, #e7ecf3 45%, #e0e7f0 100%);
   --sa-ink: #0F172A;
   --sa-text-2: #64748B;
   --sa-text-3: #6b7689;
@@ -714,16 +714,6 @@ html[data-lms-runtime="native"][data-lms-form-factor="phone"] .study-dust-layer 
   animation: study-answer-shake 320ms cubic-bezier(0.36, 0.07, 0.19, 0.97);
 }
 
-.study-question-card.is-expanded .study-question-toggle {
-  position: relative;
-  right: auto;
-  bottom: auto;
-  z-index: 5;
-  margin-top: 2px;
-  margin-left: auto;
-  padding: 0 12px;
-}
-
 .study-correct-burst {
   position: absolute;
   top: -18px;
@@ -826,10 +816,7 @@ html[data-lms-runtime="native"][data-lms-form-factor="phone"] .study-dust-layer 
 .study-action-card:active,
 .study-answer-option:active,
 .study-plan-row:active,
-.study-course-row:active,
-.study-upcoming-row:active,
-.study-streak-link:active,
-.study-question-toggle:active {
+.study-upcoming-row:active {
   transform: scale(0.97);
 }
 
@@ -989,6 +976,15 @@ html[data-lms-runtime="native"][data-lms-form-factor="phone"] .study-dust-layer 
   background: radial-gradient(circle at center, rgba(var(--sa-purple-rgb), 0.055) 0%, transparent 70%);
 }
 
+/* Website: no bottom glow. The route's slide-in wrapper has a transform, so
+   this "fixed" blob acted as absolute: at -12% it added an empty band past the
+   content, and at the bottom edge it showed as a pale patch above the tab bar. */
+html:not([data-lms-runtime="native"]) .dashboard-page::after,
+html:not([data-lms-runtime="native"]) .student-route-page::after {
+  content: none !important;
+  display: none !important;
+}
+
 /* During a quiz/exam the screen stacks several backdrop-blur panels over these
    blobs — the heaviest compositing combo in the app. The ambient glow is purely
    decorative here, so remove the blobs entirely on the quiz-taking screen. */
@@ -1123,7 +1119,6 @@ html[data-lms-runtime="native"] .lms-quiz-taking-page .lms-exam-header {
   .student-route-page::before,
   .student-route-page::after,
   .study-streak-icon,
-  .study-hero-name strong,
   .study-hub-shell > .study-continue-card,
   .study-hub-shell > .study-streak-card,
   .study-hub-shell > .study-readiness-stack,
@@ -1303,10 +1298,6 @@ html[data-lms-runtime="native"][data-lms-form-factor="phone"] .study-hub-page .s
    fade+rise 500ms cubic-bezier(0.16,1,0.3,1) staggered 45ms per card;
    rail fill 850ms delayed 200ms behind the card. */
 
-.study-metric--animate:not(.is-inview) .study-mini-rail__fill {
-  transform: scaleX(0);
-}
-
 .study-hub-page .study-heatmap__cell.is-active .study-heatmap__dot {
   border: 0;
   background: linear-gradient(135deg, #f59e0b, #f97316);
@@ -1344,12 +1335,10 @@ html[data-lms-runtime="native"][data-lms-form-factor="phone"] .study-hub-page .s
   .study-hub-page .study-hub-topbar,
 	  .study-hub-page .study-continue-card,
 	  .study-hub-page .study-metric-grid,
-	  .study-hub-page .study-medical-audit-grid,
 	  .study-hub-page .study-streak-card,
 	  .study-hub-page .study-section-head,
 	  .study-hub-page .study-action-grid,
   .study-hub-page .study-readiness-stack,
-  .study-hub-page .study-mood-card,
   .study-hub-page .study-question-card {
     grid-column: 1 / -1;
   }

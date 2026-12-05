@@ -52,7 +52,7 @@ function getCourseStatus(progress) {
   if (progress >= 100) {
     return {
       label: 'Completed',
-      className: 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-400/25 dark:bg-emerald-400/10 dark:text-emerald-200',
+      className: 'border-[color-mix(in_srgb,var(--app-success)_35%,transparent)] bg-[var(--app-success-soft)] text-[var(--app-success-text)]',
     };
   }
 
@@ -92,9 +92,9 @@ export function CourseProgressCard({ title, description = '', meta, progress, in
           <h2 className="lms-card-title line-clamp-2 dark:text-white max-[520px]:text-[14px]" title={title}>
             {title}
           </h2>
-          {/* "Ready" is the default state of a course that has not been started, so
-              it says nothing; only a real state gets a pill. */}
-          {status.label !== 'Ready' ? (
+          {/* Only a finished course gets a pill: "In progress" made started and
+              not-started cards different heights, and the bar already shows it. */}
+          {status.label === 'Completed' ? (
             <span className={cx('mt-2 inline-flex rounded-full border px-2 py-0.5 text-[11px] font-black uppercase', status.className)}>
               {status.label}
             </span>

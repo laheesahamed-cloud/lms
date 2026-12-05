@@ -38,7 +38,7 @@
 /* ── deck list ─────────────────────────────────────────────── */
 .xfc-deck-head {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 132px 34px;
+  grid-template-columns: minmax(0, 1fr) 132px 44px; /* 10.80: 44 = play button touch size; 34 cut it off on phones */
   align-items: center;
   padding: 0 10px 2px;
   font-size: 11px;
@@ -57,7 +57,7 @@
 }
 .xfc-deck-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 132px 34px;
+  grid-template-columns: minmax(0, 1fr) 132px 44px; /* 10.80: 44 = play button touch size; 34 cut it off on phones */
   align-items: center;
   border-top: 1px solid var(--line-soft);
   min-height: 44px;

@@ -23,6 +23,11 @@ export async function bulkSetQuizStatus(quizIds, status) {
   return response.data;
 }
 
+export async function bulkSetQuizFree(quizIds, isFree) {
+  const response = await apiClient.post('/admin/quizzes/bulk-free', { quizIds, isFree: isFree ? 1 : 0 }, { timeout: 60000 });
+  return response.data;
+}
+
 export async function fetchQuizzesSummary(params) {
   const response = await apiClient.get('/admin/quizzes/summary', { params: params || {} });
   return response.data;

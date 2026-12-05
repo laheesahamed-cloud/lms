@@ -49,6 +49,32 @@ export interface ContentRef {
     type: 'ecg_card' | 'auscultation_card';
     id: number;
 }
+export interface PictureImage {
+    media: string;
+    caption?: string;
+    kind?: 'real' | 'drawn';
+}
+export interface PictureQuestion {
+    q: string;
+    a: string;
+    marks?: number;
+    points?: string[];
+    media?: string | null;
+    kind?: 'real' | 'drawn';
+}
+export interface PictureStation {
+    stem: string;
+    images: PictureImage[];
+    questions: PictureQuestion[];
+}
+export interface ImageCredit {
+    source: string;
+    author?: string;
+    licence: string;
+    url?: string;
+}
+export type StationType = 'short' | 'long' | 'picture';
+export declare function stationTypeOf(value: unknown): StationType;
 export interface CaseDocument {
     version: number;
     scenes: Scene[];
@@ -61,6 +87,9 @@ export interface CaseDocument {
     }>;
     investigations: Array<{
         modality: 'ecg' | 'cxr' | 'echo' | 'labs' | 'other';
+        name?: string;
+        group?: string;
+        result?: string;
         ref?: ContentRef | null;
         media?: string | null;
         findings?: string[];
@@ -103,6 +132,8 @@ export interface CaseDocument {
             a: string;
         }>;
     };
+    picture?: PictureStation;
+    credits?: Record<string, ImageCredit>;
     simulation?: Record<string, unknown>;
     clinical_review?: Record<string, unknown>;
 }
@@ -142,6 +173,15 @@ export declare class OsceService {
         sortOrder: number;
         isActive: boolean;
         caseCount: number;
+        locked: boolean;
+    }[]>;
+    searchCases(query: string, userId?: number): Promise<{
+        id: number;
+        title: string;
+        slug: string;
+        stationType: StationType;
+        courseTitle: string;
+        subjectName: string;
         locked: boolean;
     }[]>;
     listRegions(baseUrl: string, userId?: number): Promise<{
@@ -217,7 +257,7 @@ export declare class OsceService {
     setImageModel(model: string): Promise<{
         model: string;
     }>;
-    canGenerateSlot(slotKey: string): boolean;
+    canGenerateSlot(slotKey: string, doc?: CaseDocument | null): boolean;
     categoryName(categoryId: number): Promise<string>;
     listStudentCourses(userId: number): Promise<{
         id: number;
@@ -254,7 +294,7 @@ export declare class OsceService {
         isFree: boolean;
         courseId: number;
         categoryId: number;
-        stationType: string;
+        stationType: StationType;
         sortOrder: number;
         systemKey: string | null;
         systemName: string | null;
@@ -272,7 +312,7 @@ export declare class OsceService {
         summary?: string;
         difficulty?: string;
         caseData?: CaseDocument;
-        stationType?: 'short' | 'long';
+        stationType?: StationType;
         createdBy?: number | null;
         slug?: string;
     }): Promise<{
@@ -287,7 +327,7 @@ export declare class OsceService {
         isFree: boolean;
         courseId: number;
         categoryId: number;
-        stationType: string;
+        stationType: StationType;
         sortOrder: number;
         systemKey: string | null;
         systemName: string | null;
@@ -307,7 +347,7 @@ export declare class OsceService {
         isFree: boolean;
         courseId: number;
         categoryId: number;
-        stationType: string;
+        stationType: StationType;
         sortOrder: number;
         systemKey: string | null;
         systemName: string | null;
@@ -326,7 +366,7 @@ export declare class OsceService {
         isFree: boolean;
         courseId: number;
         categoryId: number;
-        stationType: string;
+        stationType: StationType;
         sortOrder: number;
         systemKey: string | null;
         systemName: string | null;
@@ -342,7 +382,7 @@ export declare class OsceService {
         caseData?: CaseDocument;
         isPublic?: boolean;
         isFree?: boolean;
-        stationType?: 'short' | 'long';
+        stationType?: StationType;
     }): Promise<{
         caseData: CaseDocument;
         id: number;
@@ -355,7 +395,7 @@ export declare class OsceService {
         isFree: boolean;
         courseId: number;
         categoryId: number;
-        stationType: string;
+        stationType: StationType;
         sortOrder: number;
         systemKey: string | null;
         systemName: string | null;
@@ -465,7 +505,7 @@ export declare class OsceService {
         isFree: boolean;
         courseId: number;
         categoryId: number;
-        stationType: string;
+        stationType: StationType;
         sortOrder: number;
         systemKey: string | null;
         systemName: string | null;
@@ -484,7 +524,7 @@ export declare class OsceService {
         isFree: boolean;
         courseId: number;
         categoryId: number;
-        stationType: string;
+        stationType: StationType;
         sortOrder: number;
         systemKey: string | null;
         systemName: string | null;
@@ -515,6 +555,26 @@ export declare class OsceService {
                 full: string;
                 thumb: string;
             } | null> | undefined;
+            summary: {
+                connect: {
+                    from: string;
+                    to: number;
+                }[];
+                graph: {
+                    step: number;
+                    title: string;
+                    body: string;
+                    signs: {
+                        id: any;
+                        name: any;
+                        short: any;
+                        category: any;
+                    }[];
+                }[];
+                keyPoints?: string[];
+                osceTips?: string[];
+            };
+            picture?: PictureStation;
             scenes: {
                 image: {
                     full: string;
@@ -606,6 +666,9 @@ export declare class OsceService {
                     height: null;
                 } | null;
                 modality: "ecg" | "cxr" | "echo" | "labs" | "other";
+                name?: string;
+                group?: string;
+                result?: string;
                 ref?: ContentRef | null;
                 media?: string | null;
                 findings?: string[];
@@ -619,6 +682,9 @@ export declare class OsceService {
                     mime: string | null;
                 } | null;
                 modality: "ecg" | "cxr" | "echo" | "labs" | "other";
+                name?: string;
+                group?: string;
+                result?: string;
                 ref?: ContentRef | null;
                 media?: string | null;
                 findings?: string[];
@@ -643,25 +709,6 @@ export declare class OsceService {
                 }>;
             }[];
             related: Record<string, unknown>[];
-            summary: {
-                connect: {
-                    from: string;
-                    to: number;
-                }[];
-                graph: {
-                    step: number;
-                    title: string;
-                    body: string;
-                    signs: {
-                        id: any;
-                        name: any;
-                        short: any;
-                        category: any;
-                    }[];
-                }[];
-                keyPoints?: string[];
-                osceTips?: string[];
-            };
             version: number;
             treatment?: Array<{
                 group: string;
@@ -677,6 +724,7 @@ export declare class OsceService {
                     a: string;
                 }>;
             };
+            credits?: Record<string, ImageCredit>;
             simulation?: Record<string, unknown>;
             clinical_review?: Record<string, unknown>;
         };
@@ -698,7 +746,7 @@ export declare class OsceService {
         isFree: boolean;
         courseId: number;
         categoryId: number;
-        stationType: string;
+        stationType: StationType;
         sortOrder: number;
         systemKey: string | null;
         systemName: string | null;

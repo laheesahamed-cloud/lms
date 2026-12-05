@@ -427,3 +427,50 @@ appear:
    `osce_long_case_page.dart`.
 
 `treatment` (commit `80fb2d8c`) is a complete worked example of all five.
+
+---
+
+## 11. Picture stations (added 2026-11-23)
+
+A third `station_type`, **`picture`** — the OSPE format: the student is shown
+an ECG, film, CTG, report, instrument or clinical photo and answers questions
+about it. Plan and case list: `docs/osce/OSCE_CONTENT_PLAN.md`,
+`docs/osce/CASE_LIST.md`.
+
+**Document** (`CaseDocument.picture` + `credits`, in `osce.service.ts`):
+
+```ts
+picture: {
+  stem: string;                                    // scenario, never the diagnosis
+  images: [{ media: 'pic:1', caption?, kind: 'real' | 'drawn' }];
+  questions: [{ q, a, marks?, points?: string[], media?: 'pic:q2', kind? }];
+}
+credits: { 'pic:1': { source, author?, licence, url? } }   // shown under the image
+```
+
+Key notes / exam tips / checklist reuse `summary.keyPoints`,
+`summary.osceTips`, `practice.checklist`.
+
+**Rules built in**
+- `kind: 'real'` images (diagnostics, clinical photos) can never be
+  AI-generated — `canGenerateSlot(slot, doc)` refuses them; only `drawn`
+  (instruments, diagrams, steps) can be.
+- Case text is never AI-generated for a picture station (`cases/generate`
+  returns 400). Create empty and fill in, or import JSON.
+- Publishing is locked until every main picture (`picture.images`) is uploaded.
+- `station_type` ENUM widened to `('short','long','picture')` by a critical
+  boot step in `ensureOsceTables` (`CRITICAL_SCHEMA_VERSION 2026-11-23.1`).
+
+**Where it lives**
+- Server: `osce.service.ts` (types, `stationTypeOf`, slots, prompt, hydrate),
+  `osce-admin.controller.ts`, `osce-import.service.ts` (imports `picture`).
+- Admin: `PictureEditor.jsx` (tab "Picture & questions"), `PICTURE_TABS` in
+  `AdminOscePage.jsx`, `PicturePreview` in `CasePreview.jsx`.
+- Flutter: `osce_picture_case_page.dart` (design option A — mockups in
+  `tools/mockups/osce-picture-station.html`), `OscePictureCase` +
+  `oscePictureCaseProvider` in `osce_repository.dart`, route
+  `/app/osce/:slug?type=picture`, PICTURE chip in `osce_page.dart`.
+  The student's "Got it / Missed" is saved as progress `seen` entries
+  (`q1:got`, `q2:missed`).
+- Checker: `docs/osce/validate_case.py` handles `picture` and refuses
+  university / batch names in any station (content rule 1).

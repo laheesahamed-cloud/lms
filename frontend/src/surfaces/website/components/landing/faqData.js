@@ -10,7 +10,7 @@ export const FAQ_ITEMS = [
   },
   {
     q: 'Does it work on my phone?',
-    a: 'Yes. xyndrome works on the web and as a mobile app on both iOS and Android, so your notes, questions and progress stay in sync wherever you study.',
+    a: 'Yes. xyndrome works on the web and as an app on iPhone and iPad (Android is coming soon), so your notes, questions and progress stay in sync wherever you study.',
   },
   {
     q: 'Is the content up to date and reliable?',

@@ -18,9 +18,9 @@
 :root[data-theme="dark"] {
   /* Flat xyndrome cards (XYNDROME_DARK_PLAN.md Phase 1): no edge-highlight
      lines, no inset — flat surface + one soft ambient shadow. */
-  --ds-card-shadow: 0 20px 46px -30px rgba(0, 0, 0, 0.66);
-  --ds-card-shadow-hover: 0 20px 46px -30px rgba(0, 0, 0, 0.66);
-  --ds-card-shadow-raised: 0 20px 46px -30px rgba(0, 0, 0, 0.66);
+  --ds-card-shadow: none;
+  --ds-card-shadow-hover: none;
+  --ds-card-shadow-raised: none;
   --ds-floating-shadow: 0 28px 72px -34px rgba(0, 0, 0, 0.78);
   --ds-nav-shadow: 1px 0 0 var(--line-soft);
   --ds-nav-active-shadow:

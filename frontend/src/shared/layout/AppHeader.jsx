@@ -275,6 +275,7 @@ const breadcrumbRouteLabels = {
     '/quizzes/new': 'Create Assessment',
     '/subscriptions': 'Subscriptions',
     '/finance': 'Finance',
+    '/analytics': 'Analytics',
     '/ai-notes': 'Lessons',
     '/announcements': 'Announcements',
     '/reports': 'Reports',
@@ -1312,9 +1313,9 @@ export function AppHeader({ title, subtitle, actions = null, className = '', bre
           </button>
 
           <div className="study-topbar-title">
-            {effectiveBreadcrumbPlacement !== 'below' && breadcrumbNode ? breadcrumbNode : effectiveSubtitle ? (
-              <span>{effectiveSubtitle}</span>
-            ) : null}
+            {/* 10.75: no small line under the page title on the student website
+                (owner: remove "Study Library", "Spaced Review"…, like Plans). */}
+            {effectiveBreadcrumbPlacement !== 'below' && breadcrumbNode ? breadcrumbNode : null}
             <h1>{effectiveTitle}</h1>
             {effectiveBreadcrumbPlacement === 'below' ? breadcrumbNode : null}
           </div>

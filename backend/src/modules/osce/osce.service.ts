@@ -4,6 +4,7 @@ import { mkdir, writeFile, unlink, readdir, rename, readFile } from 'fs/promises
 import { join, basename } from 'path';
 import { DATABASE_CONNECTION } from '../../database/database.tokens';
 import { signMedia } from '../../common/utils/signed-media.util';
+import { searchWords, wordSearchFilter } from '../../common/utils/word-search';
 
 /** Where the Auscultation library keeps its clips (AuscultationService.AUDIO_DIR). */
 const AUSCULTATION_AUDIO_DIR = () => join(process.cwd(), 'uploads', 'sound-clips');
@@ -48,6 +49,45 @@ export interface Sign {
 
 export interface ContentRef { type: 'ecg_card' | 'auscultation_card'; id: number }
 
+/**
+ * Picture station (station_type = 'picture'): the OSPE format — the student is
+ * shown an ECG, X-ray, CTG, report, instrument or clinical photo and answers
+ * questions about it one at a time. Images are ordinary slots (`pic:1`, `pic:2`,
+ * a question's own `pic:q3`), so upload, inbox and the shot list work unchanged.
+ *
+ * `kind` matters: a 'real' image (a diagnostic or a clinical photograph) must
+ * never be AI-generated, only uploaded; 'drawn' (instruments, diagrams, steps)
+ * may be generated.
+ */
+export interface PictureImage {
+  media: string;                       // slot key, e.g. 'pic:1'
+  caption?: string;                    // shown under the image; never the diagnosis
+  kind?: 'real' | 'drawn';
+}
+export interface PictureQuestion {
+  q: string;
+  a: string;                           // model answer
+  marks?: number;
+  points?: string[];                   // what earns the marks
+  media?: string | null;               // optional image shown with this question only
+  kind?: 'real' | 'drawn';             // of that image (same rule as PictureImage)
+}
+export interface PictureStation {
+  stem: string;
+  images: PictureImage[];
+  questions: PictureQuestion[];
+}
+/** Attribution for an image slot. Open-licence (CC BY) images must show it. */
+export interface ImageCredit { source: string; author?: string; licence: string; url?: string }
+
+export type StationType = 'short' | 'long' | 'picture';
+
+/** Any incoming value → one of the three stored station types (default short). */
+export function stationTypeOf(value: unknown): StationType {
+  const v = String(value || '').toLowerCase();
+  return v === 'long' ? 'long' : v === 'picture' ? 'picture' : 'short';
+}
+
 export interface CaseDocument {
   version: number;
   scenes: Scene[];
@@ -55,6 +95,11 @@ export interface CaseDocument {
   chain: Array<{ step: number; title: string; media?: string | null; body?: string }>;
   investigations: Array<{
     modality: 'ecg' | 'cxr' | 'echo' | 'labs' | 'other';
+    // Shown in the app's test list (2026-11-23): a short test name ("LFT"),
+    // a group (blood · imaging · fluid · ecg · other) and the one-line result.
+    name?: string;
+    group?: string;
+    result?: string;
     ref?: ContentRef | null;
     media?: string | null;
     findings?: string[];
@@ -84,6 +129,12 @@ export interface CaseDocument {
     checklist: Array<{ section: string; items: string[] }>;
     questions: Array<{ q: string; a: string }>;
   };
+  // Picture stations only (station_type = 'picture'). Key notes, exam tips and
+  // the marking checklist reuse summary.keyPoints / summary.osceTips /
+  // practice.checklist, so they share the existing editors and renderers.
+  picture?: PictureStation;
+  /** slot key → attribution, shown under open-licence images. */
+  credits?: Record<string, ImageCredit>;
   // Carried through untouched by the editor and the JSON importer. Random-OSCE
   // practice authoring and clinical-review metadata; nothing renders them yet.
   simulation?: Record<string, unknown>;
@@ -102,7 +153,10 @@ export interface CaseDocument {
 // One rule: 4:3 for everything, portrait only for the whole patient. Both are
 // canonical ratios, so the image model renders them natively instead of
 // approximating — which is what went wrong with 3:2 and 2:1.
-export const BODY_SPEC = { ratio: '3:4', width: 1536, height: 2048 };
+// 2026-11-23: every OSCE picture is 4:3, the patient photo too (owner's call:
+// "make all the pics into 4:3"). The app fits older portrait photos inside
+// the 4:3 frame and keeps their markers on the picture.
+export const BODY_SPEC = { ratio: '4:3', width: 1536, height: 1152 };
 export const STANDARD_SPEC = { ratio: '4:3', width: 1536, height: 1152 };
 
 export const SLOT_SPECS: Record<string, { ratio: string; width: number; height: number }> = {
@@ -262,6 +316,42 @@ export class OsceService {
       }));
   }
 
+  /* ───────────────────────── search ───────────────────────── */
+
+  /**
+   * App OSCE home search: published stations whose title has every typed word
+   * at a word start. FULLTEXT (ft_osce_cases_title) reads only the matching
+   * rows; LIMIT 20 caps what comes back. One extra query reads the student's
+   * own subscription rows (by user id) for the padlock flag — locked stations
+   * are shown, never hidden (same rule as the lists).
+   */
+  async searchCases(query: string, userId?: number) {
+    const words = searchWords(query);
+    const filter = wordSearchFilter(['c.title'], words);
+    if (!filter) return [];
+    const [rows] = await this.db.execute<RowDataPacket[]>(
+      `SELECT c.id, c.title, c.slug, c.station_type, c.is_free, c.course_id,
+              co.course_title, cat.name AS category_name
+         FROM osce_cases c
+         LEFT JOIN courses co ON co.id = c.course_id
+         LEFT JOIN osce_categories cat ON cat.id = c.category_id
+        WHERE ${filter.sql} AND c.status = 'published' AND c.is_public = 1
+        ORDER BY c.title
+        LIMIT 20`,
+      filter.params
+    );
+    const profile = userId && rows.length ? await this.accessProfile(userId) : null;
+    return rows.map((r) => ({
+      id: Number(r.id),
+      title: String(r.title),
+      slug: String(r.slug),
+      stationType: stationTypeOf(r.station_type),
+      courseTitle: r.course_title ? String(r.course_title) : '',
+      subjectName: r.category_name ? String(r.category_name) : '',
+      locked: profile ? !this.caseInScope(r, profile) : false,
+    }));
+  }
+
   /* ─────────────────────── body map ──────────────────────── */
 
   /**
@@ -281,9 +371,9 @@ export class OsceService {
     for (const key of REGION_ORDER) buckets.set(key, []);
 
     for (const item of cases) {
-      // A long case is a conversation with no examination findings, so it has
-      // nothing to place on a body.
-      if (String((item as any).stationType) === 'long') continue;
+      // A long case is a conversation and a picture station is a film or a
+      // photo — neither has examination findings to place on a body.
+      if (stationTypeOf((item as any).stationType) !== 'short') continue;
 
       const full = await this.getCaseById(Number((item as any).id));
       if (!full) continue;
@@ -574,8 +664,20 @@ export class OsceService {
    * looks like with no model of the signal underneath, so it will happily draw
    * "AF" over visible P waves. Link a real card instead.
    */
-  canGenerateSlot(slotKey: string) {
-    return !slotKey.startsWith('ix:');
+  canGenerateSlot(slotKey: string, doc?: CaseDocument | null) {
+    if (slotKey.startsWith('ix:')) return false;
+    // A picture station's image is usually the real thing being examined (an
+    // ECG, a film, a clinical photo). Only images the author marked 'drawn' —
+    // instruments, diagrams, procedure steps — may be generated.
+    if (slotKey.startsWith('pic:')) {
+      const all = [
+        ...(doc?.picture?.images || []),
+        ...(doc?.picture?.questions || []).map((q) => ({ media: q.media, kind: q.kind })),
+      ];
+      const hit = all.find((i) => i.media === slotKey);
+      return hit?.kind === 'drawn';
+    }
+    return true;
   }
 
   /** The category's name, used to steer generation ("Cardiology", "Lumps"). */
@@ -698,7 +800,7 @@ export class OsceService {
       isFree: Number(r.is_free) === 1,
       courseId: Number(r.course_id || 0),
       categoryId: Number(r.category_id || 0),
-      stationType: String(r.station_type || 'short'),
+      stationType: stationTypeOf(r.station_type),
       sortOrder: Number(r.sort_order || 0),
       systemKey: r.category_id ? String(r.category_id) : null,
       systemName: r.category_name ? String(r.category_name) : null,
@@ -758,7 +860,7 @@ export class OsceService {
     summary?: string;
     difficulty?: string;
     caseData?: CaseDocument;
-    stationType?: 'short' | 'long';
+    stationType?: StationType;
     createdBy?: number | null;
     /** Import keeps the author's own slug; otherwise it's derived from the title. */
     slug?: string;
@@ -791,7 +893,7 @@ export class OsceService {
         slug,
         input.summary ?? null,
         ['core', 'intermediate', 'advanced'].includes(String(input.difficulty)) ? String(input.difficulty) : 'core',
-        input.stationType === 'long' ? 'long' : 'short',
+        stationTypeOf(input.stationType),
         JSON.stringify(doc),
         input.createdBy ?? null,
       ]
@@ -859,7 +961,7 @@ export class OsceService {
   async updateCase(id: number, patch: {
     title?: string; summary?: string; difficulty?: string;
     categoryId?: number; caseData?: CaseDocument; isPublic?: boolean; isFree?: boolean;
-    stationType?: 'short' | 'long';
+    stationType?: StationType;
   }) {
     const existing = await this.getCaseById(id);
     if (!existing) throw new NotFoundException('Case not found');
@@ -873,7 +975,7 @@ export class OsceService {
     if (patch.caseData !== undefined) { sets.push('case_data = ?'); params.push(JSON.stringify(patch.caseData)); }
     if (patch.isFree !== undefined) { sets.push('is_free = ?'); params.push(patch.isFree ? 1 : 0); }
     if (patch.stationType !== undefined) {
-      sets.push('station_type = ?'); params.push(patch.stationType === 'long' ? 'long' : 'short');
+      sets.push('station_type = ?'); params.push(stationTypeOf(patch.stationType));
     }
     if (patch.categoryId !== undefined) {
       const [catRows] = await this.db.execute<RowDataPacket[]>(
@@ -921,8 +1023,16 @@ export class OsceService {
       push(step.media, `Pathophysiology ${step.step} — ${step.title}`, '');
     }
     for (const ix of doc.investigations || []) {
-      if (!ix.ref) push(ix.media, `Investigation — ${ix.modality.toUpperCase()}`, '');
+      if (!ix.ref) push(ix.media, `Investigation — ${ix.name || ix.modality.toUpperCase()}`, '');
     }
+    (doc.picture?.images || []).forEach((img, i) => {
+      const real = img.kind !== 'drawn';
+      push(img.media, `Picture ${i + 1}${img.caption ? ` — ${img.caption}` : ''}`,
+        real ? 'REAL image only (upload) — a diagnostic or clinical photo is never generated.' : 'Drawn image.');
+    });
+    (doc.picture?.questions || []).forEach((q, i) => {
+      push(q.media, `Question ${i + 1} image`, 'Shown with this question only.');
+    });
     return out;
   }
 
@@ -1131,9 +1241,9 @@ export class OsceService {
       );
       const what = scene?.title || slotKey.slice(6).replace(/-/g, ' ');
       if (slotKey.startsWith('scene:body')) {
-        return `Full-length clinical photograph of a standing patient, front on, in a hospital `
-          + `gown, whole body head to toe inside the frame, plain neutral background, even `
-          + `lighting. ${clean} ${shape}`;
+        return `Clinical photograph of a patient sitting on an examination couch, front on, in a `
+          + `hospital gown, head to knees inside a landscape frame with space either side, plain `
+          + `neutral background, even lighting. ${clean} ${shape}`;
       }
       return `Medical illustration of the ${what}, textbook anatomical accuracy, clean neutral `
         + `background, even lighting, centred in frame. ${clean} ${shape}`;
@@ -1143,6 +1253,17 @@ export class OsceService {
       const step = (doc.chain || []).find((c) => c.media === slotKey);
       return `Simple medical illustration of a single concept: ${step?.title || ''}. `
         + `${step?.body || ''} One clear subject, clean neutral background. ${clean} ${shape}`;
+    }
+
+    if (slotKey.startsWith('pic:')) {
+      // Only reached for images marked 'drawn' (canGenerateSlot). A simple,
+      // accurate teaching drawing — the author's caption says what it shows.
+      const img = (doc.picture?.images || []).find((i) => i.media === slotKey);
+      const q = (doc.picture?.questions || []).find((x) => x.media === slotKey);
+      const what = img?.caption || q?.q || found.title;
+      return `Simple, accurate medical teaching illustration for an OSCE station on ${found.title}: `
+        + `${what}. Clean flat style, neutral background, the subject large and centred. `
+        + `${clean} ${shape}`;
     }
 
     if (slotKey.startsWith('ix:')) {
@@ -1304,21 +1425,26 @@ export class OsceService {
     // `favourite` is omitted by the checklist/seen calls and vice versa, so each
     // field keeps its stored value unless this call actually carries one —
     // otherwise ticking a box would silently un-favourite the station.
+    const favourite = body.favourite === undefined ? null : (body.favourite ? 1 : 0);
     await this.db.execute(
       `INSERT INTO osce_progress
          (user_id, case_id, checklist_json, seen_json, completed_at, is_favourite)
-       VALUES (?, ?, ?, ?, ?, ?)
+       VALUES (?, ?, ?, ?, ?, COALESCE(?, 0))
        ON DUPLICATE KEY UPDATE
          checklist_json = COALESCE(VALUES(checklist_json), checklist_json),
          seen_json      = COALESCE(VALUES(seen_json), seen_json),
          completed_at   = COALESCE(VALUES(completed_at), completed_at),
-         is_favourite   = COALESCE(VALUES(is_favourite), is_favourite)`,
+         is_favourite   = COALESCE(?, is_favourite)`,
+      // is_favourite is NOT NULL: a first save with no favourite (a checklist
+      // tick) used to insert NULL and fail with a 500. A new row now starts at
+      // 0; an existing row keeps its value unless this call carries one.
       [
         userId, caseId,
         body.checklist === undefined ? null : JSON.stringify(body.checklist),
         body.seen === undefined ? null : JSON.stringify(body.seen),
         body.completed ? new Date() : null,
-        body.favourite === undefined ? null : (body.favourite ? 1 : 0),
+        favourite,
+        favourite,
       ]
     );
     return { saved: true };
@@ -1422,6 +1548,25 @@ export class OsceService {
     const isLong = String((found as any).stationType || '') === 'long'
       || (doc as any).stationType === 'long';
 
+    // Picture station: every image slot becomes a URL, and each image carries
+    // its own credit line so the app never has to look it up.
+    const credits = doc.credits || {};
+    const picture = doc.picture
+      ? {
+          stem: String(doc.picture.stem || ''),
+          images: (doc.picture.images || []).map((img) => ({
+            ...img,
+            image: url(img.media),
+            credit: credits[img.media] || null,
+          })),
+          questions: (doc.picture.questions || []).map((q) => ({
+            ...q,
+            image: url(q.media),
+            credit: q.media ? credits[q.media] || null : null,
+          })),
+        }
+      : null;
+
     const related = await this.resolveRelated(doc.related, publishedOnly, found.slug);
 
     // Summary & Connect: each mechanism with the findings it explains, resolved
@@ -1452,6 +1597,7 @@ export class OsceService {
       caseData: {
         ...doc,
         scenes, signs, chain, investigations, sounds, related,
+        ...(picture ? { picture } : {}),
         summary: { ...(doc.summary || {}), connect: doc.summary?.connect || [], graph: connect },
         // A long case is a conversation; it uses the shared art instead of
         // per-case scene images.

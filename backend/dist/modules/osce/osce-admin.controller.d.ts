@@ -1,6 +1,6 @@
 import type { Request } from 'express';
 import { AuthService } from '../auth/auth.service';
-import { OsceService, CaseDocument } from './osce.service';
+import { OsceService, CaseDocument, StationType } from './osce.service';
 import { OsceImportService } from './osce-import.service';
 import { OsceGeneratorService } from './osce-generator.service';
 import { SmartNotesImageApiService } from '../smart-notes/smart-notes-image-api.service';
@@ -77,7 +77,7 @@ export declare class OsceAdminController {
             isFree: boolean;
             courseId: number;
             categoryId: number;
-            stationType: string;
+            stationType: StationType;
             sortOrder: number;
             systemKey: string | null;
             systemName: string | null;
@@ -98,7 +98,7 @@ export declare class OsceAdminController {
             isFree: boolean;
             courseId: number;
             categoryId: number;
-            stationType: string;
+            stationType: StationType;
             sortOrder: number;
             systemKey: string | null;
             systemName: string | null;
@@ -135,7 +135,7 @@ export declare class OsceAdminController {
         title: string;
         summary?: string;
         difficulty?: string;
-        stationType?: 'short' | 'long';
+        stationType?: StationType;
     }, auth?: string): Promise<{
         caseData: CaseDocument;
         id: number;
@@ -148,7 +148,7 @@ export declare class OsceAdminController {
         isFree: boolean;
         courseId: number;
         categoryId: number;
-        stationType: string;
+        stationType: StationType;
         sortOrder: number;
         systemKey: string | null;
         systemName: string | null;
@@ -213,7 +213,7 @@ export declare class OsceAdminController {
         categoryId: number;
         title: string;
         notes?: string;
-        stationType?: 'short' | 'long';
+        stationType?: StationType;
     }, auth?: string): Promise<{
         case: {
             caseData: CaseDocument;
@@ -227,7 +227,7 @@ export declare class OsceAdminController {
             isFree: boolean;
             courseId: number;
             categoryId: number;
-            stationType: string;
+            stationType: StationType;
             sortOrder: number;
             systemKey: string | null;
             systemName: string | null;
@@ -244,7 +244,7 @@ export declare class OsceAdminController {
         caseData?: CaseDocument;
         isPublic?: boolean;
         isFree?: boolean;
-        stationType?: 'short' | 'long';
+        stationType?: StationType;
     }, auth?: string): Promise<{
         caseData: CaseDocument;
         id: number;
@@ -257,7 +257,7 @@ export declare class OsceAdminController {
         isFree: boolean;
         courseId: number;
         categoryId: number;
-        stationType: string;
+        stationType: StationType;
         sortOrder: number;
         systemKey: string | null;
         systemName: string | null;
@@ -273,6 +273,26 @@ export declare class OsceAdminController {
                 full: string;
                 thumb: string;
             } | null> | undefined;
+            summary: {
+                connect: {
+                    from: string;
+                    to: number;
+                }[];
+                graph: {
+                    step: number;
+                    title: string;
+                    body: string;
+                    signs: {
+                        id: any;
+                        name: any;
+                        short: any;
+                        category: any;
+                    }[];
+                }[];
+                keyPoints?: string[];
+                osceTips?: string[];
+            };
+            picture?: import("./osce.service").PictureStation;
             scenes: {
                 image: {
                     full: string;
@@ -364,6 +384,9 @@ export declare class OsceAdminController {
                     height: null;
                 } | null;
                 modality: "ecg" | "cxr" | "echo" | "labs" | "other";
+                name?: string;
+                group?: string;
+                result?: string;
                 ref?: import("./osce.service").ContentRef | null;
                 media?: string | null;
                 findings?: string[];
@@ -377,6 +400,9 @@ export declare class OsceAdminController {
                     mime: string | null;
                 } | null;
                 modality: "ecg" | "cxr" | "echo" | "labs" | "other";
+                name?: string;
+                group?: string;
+                result?: string;
                 ref?: import("./osce.service").ContentRef | null;
                 media?: string | null;
                 findings?: string[];
@@ -401,25 +427,6 @@ export declare class OsceAdminController {
                 }>;
             }[];
             related: Record<string, unknown>[];
-            summary: {
-                connect: {
-                    from: string;
-                    to: number;
-                }[];
-                graph: {
-                    step: number;
-                    title: string;
-                    body: string;
-                    signs: {
-                        id: any;
-                        name: any;
-                        short: any;
-                        category: any;
-                    }[];
-                }[];
-                keyPoints?: string[];
-                osceTips?: string[];
-            };
             version: number;
             treatment?: Array<{
                 group: string;
@@ -435,6 +442,7 @@ export declare class OsceAdminController {
                     a: string;
                 }>;
             };
+            credits?: Record<string, import("./osce.service").ImageCredit>;
             simulation?: Record<string, unknown>;
             clinical_review?: Record<string, unknown>;
         };
@@ -456,7 +464,7 @@ export declare class OsceAdminController {
         isFree: boolean;
         courseId: number;
         categoryId: number;
-        stationType: string;
+        stationType: StationType;
         sortOrder: number;
         systemKey: string | null;
         systemName: string | null;
@@ -501,7 +509,7 @@ export declare class OsceAdminController {
         isFree: boolean;
         courseId: number;
         categoryId: number;
-        stationType: string;
+        stationType: StationType;
         sortOrder: number;
         systemKey: string | null;
         systemName: string | null;
@@ -520,7 +528,7 @@ export declare class OsceAdminController {
         isFree: boolean;
         courseId: number;
         categoryId: number;
-        stationType: string;
+        stationType: StationType;
         sortOrder: number;
         systemKey: string | null;
         systemName: string | null;

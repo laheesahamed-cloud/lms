@@ -171,24 +171,10 @@ function QuizStartConfirmationSheet({ prompt, onCancel, onConfirm }) {
 
 function CoursePicker({ courses, onSelect, pageMode = 'practice' }) {
   const isExamPage = pageMode === 'exam';
-  const totalSets = courses.reduce((sum, course) => sum + course.quizzes.length, 0);
-  const setLabel = isExamPage ? 'exam set' : 'practice set';
 
   return (
     <section className="student-lessons-hub">
-      <div className="student-lessons-section-head student-quiz-course-picker-head mb-5 flex flex-wrap items-end justify-between gap-3">
-        <div className="lms-quiz-mascot-strip student-lessons-mascot-strip">
-          <div>
-            <h2 className="m-0 text-[19px] font-black uppercase leading-tight text-ink-strong dark:text-white max-[520px]:text-[16px]">Choose a Course</h2>
-            <p className="m-0 mt-1 text-[13px] leading-relaxed text-ink-soft max-[520px]:text-[12px]">{totalSets} {setLabel}{totalSets !== 1 ? 's' : ''} available</p>
-          </div>
-        </div>
-        <span className="student-lessons-count-pill student-quiz-course-count-pill rounded-full border border-line-soft bg-surface-2 px-3 py-1 text-[11px] font-extrabold text-ink-muted">
-          {courses.length} {courses.length === 1 ? 'course' : 'courses'}
-        </span>
-      </div>
-
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,260px),1fr))] gap-3 max-[520px]:grid-cols-1 max-[520px]:gap-2">
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,260px),1fr))] gap-3 max-[520px]:grid-cols-1">
         {courses.map((course, index) => {
           const total = course.quizzes.length;
           const done = course.quizzes.filter(isQuizDone).length;
@@ -422,7 +408,12 @@ function QuizCourseView({ courseName, quizzes, onBack, bookmarkedIds, onBookmark
     || withProgress.find((c) => c.done === 0)
     || withProgress[0];
   const selected = withProgress.find((c) => c.key === selectedKey) || fallback;
-  const next = selected?.quizzes.find((q) => !isQuizDone(q));
+  // Continue points at the first unfinished set in the order the list below
+  // shows it (grouped by topic for a subject), not the catalogue's order.
+  const shownOrder = !selected ? [] : current === 'full-course'
+    ? selected.quizzes
+    : groupQuizzesByTopic(selected).flatMap((topic) => topic.quizzes);
+  const next = shownOrder.find((q) => !isQuizDone(q));
 
   useEffect(() => {
     // Keep the chosen card in view in the slider.
@@ -594,6 +585,13 @@ export function StudentQuizzesPage({ pageMode = 'practice' }) {
   const [examTypeFilter, setExamTypeFilter] = useState('all');
   const [courseFilter,  setCourseFilter]  = useState('all');
   const [accessPromptQuiz, setAccessPromptQuiz] = useState(null);
+  // 10.88: Escape closes the locked-set popup too.
+  useEffect(() => {
+    if (!accessPromptQuiz) return undefined;
+    const onKey = (event) => { if (event.key === 'Escape') setAccessPromptQuiz(null); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [accessPromptQuiz]);
   const [startPrompt, setStartPrompt] = useState(null);
 
   useEffect(() => {
@@ -602,7 +600,7 @@ export function StudentQuizzesPage({ pageMode = 'practice' }) {
     const body = document.body;
     const metaThemeColor = document.querySelector('meta[name="theme-color"]');
     const root = document.documentElement;
-    const dashboardThemeColors = { light: '#dce6f4', dark: '#060d22' };
+    const dashboardThemeColors = { light: '#e0e7f0', dark: '#060d22' };
     const getTheme = () => (root.dataset.theme === 'dark' ? 'dark' : 'light');
     const syncRouteThemeColor = () => {
       metaThemeColor?.setAttribute('content', dashboardThemeColors[getTheme()]);
@@ -746,14 +744,14 @@ export function StudentQuizzesPage({ pageMode = 'practice' }) {
             Exams entry (it's grouped under Q-Bank), so this segmented control is
             how students reach exams from the first course-list page. */}
         {courseFilter === 'all' ? (
-          <div className="mb-4 flex justify-center">
+          <div className="mb-5 mt-4 flex justify-center">
             {PLATFORM.isNative ? (
               <div className="relative flex w-full max-w-[420px] rounded-full border border-line-soft bg-surface-card p-1">
                 {/* Sliding thumb glides between the two segments — native polish. */}
                 <span
                   aria-hidden="true"
                   className={cx(
-                    'pointer-events-none absolute inset-y-1 left-1 w-[calc(50%_-_4px)] rounded-full bg-brand-primary transition-transform duration-300 ease-[cubic-bezier(.22,1,.36,1)] motion-reduce:transition-none',
+                    'pointer-events-none absolute inset-y-1 left-1 w-[calc(50%_-_4px)] rounded-full bg-[var(--app-primary)] transition-transform duration-300 ease-[cubic-bezier(.22,1,.36,1)] motion-reduce:transition-none',
                     isExamPage ? 'translate-x-full' : 'translate-x-0',
                   )}
                 />
@@ -781,14 +779,14 @@ export function StudentQuizzesPage({ pageMode = 'practice' }) {
                 </button>
               </div>
             ) : (
-              <div className="grid w-full max-w-[420px] grid-cols-2 gap-1 rounded-full border border-line-soft bg-surface-card p-1">
+              <div className="qbank-mode-switch grid w-full max-w-[420px] grid-cols-2 gap-1 rounded-full border border-line-soft bg-surface-card p-1">
                 <button
                   type="button"
                   aria-pressed={!isExamPage}
                   onClick={() => { if (isExamPage) navigate('/quizzes'); }}
                   className={cx(
                     'min-h-10 appearance-none rounded-full border-0 px-4 text-[13px] font-extrabold transition-colors',
-                    isExamPage ? 'text-ink-soft' : 'bg-brand-primary text-white',
+                    isExamPage ? 'text-ink-soft' : 'bg-[var(--app-primary)] text-white',
                   )}
                 >
                   Practice
@@ -799,7 +797,7 @@ export function StudentQuizzesPage({ pageMode = 'practice' }) {
                   onClick={() => { if (!isExamPage) navigate('/exams'); }}
                   className={cx(
                     'min-h-10 appearance-none rounded-full border-0 px-4 text-[13px] font-extrabold transition-colors',
-                    isExamPage ? 'bg-brand-primary text-white' : 'text-ink-soft',
+                    isExamPage ? 'bg-[var(--app-primary)] text-white' : 'text-ink-soft',
                   )}
                 >
                   Exams
@@ -887,7 +885,7 @@ export function StudentQuizzesPage({ pageMode = 'practice' }) {
           onClick={() => setAccessPromptQuiz(null)}
         >
           <div
-            className="fixed left-1/2 top-1/2 w-[min(380px,calc(100vw-32px))] -translate-x-1/2 -translate-y-1/2 rounded-[var(--ds-card-radius-compact)] border border-line-soft bg-surface-card-elevated p-5 shadow-[var(--ds-floating-shadow)] dark:border-white/[0.09]"
+            className="fixed left-1/2 top-1/2 w-[min(720px,calc(100vw-32px))] -translate-x-1/2 -translate-y-1/2 rounded-[var(--ds-card-radius-compact)] app-gate-dialog border border-line-soft p-5 shadow-[var(--ds-floating-shadow)] dark:border-white/[0.09]"
             role="dialog"
             aria-modal="true"
             aria-labelledby="quiz-access-title"
@@ -895,16 +893,30 @@ export function StudentQuizzesPage({ pageMode = 'practice' }) {
           >
             {/* 10.23 W7: a locked set is "Continue in the app" — decided from the
                 list the browser holds, no request. */}
-            <AppOnlyGate contentLabel={isExamPage ? 'exam' : 'practice set'} title="Continue in the app" />
-            <div className="mt-3 grid">
-              <button
-                type="button"
-                className={cx(ui.secondaryButton, 'min-h-11 px-4 text-xs')}
-                onClick={() => setAccessPromptQuiz(null)}
-              >
-                Close
-              </button>
-            </div>
+            <AppOnlyGate
+              contentLabel={isExamPage ? 'exam' : 'practice set'}
+              title={`This ${isExamPage ? 'exam' : 'set'} is part of a plan`}
+              message="Buy a plan here, or keep going in the Xyndrome app."
+              hint="Made for the smoothest, best study experience."
+              action={(
+                <button
+                  type="button"
+                  className="app-gate-plans"
+                  onClick={() => { setAccessPromptQuiz(null); navigate('/subscriptions'); }}
+                >
+                  View plans
+                </button>
+              )}
+            />
+            {/* 10.88: close with the X or a tap outside — no Close button. */}
+            <button
+              type="button"
+              aria-label="Close"
+              className="absolute right-3 top-3 z-[1] grid h-9 w-9 border-0 bg-transparent place-items-center rounded-full text-[#5d6475] transition-colors hover:bg-black/[0.06] dark:text-[#a1a7b5] dark:hover:bg-white/[0.08]"
+              onClick={() => setAccessPromptQuiz(null)}
+            >
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
+            </button>
           </div>
         </div>
       ), document.body) : null}

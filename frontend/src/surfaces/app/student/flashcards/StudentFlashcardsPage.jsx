@@ -432,7 +432,7 @@ function DeckListView({ onStart }) {
               </div>
             )}
             {!loading && !error && data.decks.length > 0 && !hasDue ? (
-              <p className="xfc-allclear">🎉 You’re all caught up — nothing due right now.</p>
+              <p className="xfc-allclear">You’re all caught up — nothing due right now.</p>
             ) : null}
           </>
         ) : (

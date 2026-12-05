@@ -4,7 +4,7 @@ import { createCourse, deleteCourse, fetchCourses, updateCourse } from '../../..
 import { createTopic, deleteTopic, fetchTopic, fetchTopics, updateTopic } from '../../../../shared/api/topics.api.js';
 import { createSubtopic, deleteSubtopic, fetchSubtopics, updateSubtopic } from '../../../../shared/api/subtopics.api.js';
 import { adminDeleteAiNote, adminFixCountsFinish, adminFixCountsSet, adminFixCountsQuick,
-  adminFixCountsStart, adminListStructureLessons, adminMoveStructureItem, adminSearch, adminUpdateAiNote } from '../../../../shared/api/aiNotes.api.js';
+  adminBulkSetLessonsFree, adminFixCountsStart, adminListStructureLessons, adminMoveStructureItem, adminSearch, adminUpdateAiNote } from '../../../../shared/api/aiNotes.api.js';
 import { createLesson } from '../../../../shared/api/lessons.api.js';
 import { getErrorMessage } from '../../../../shared/api/client.js';
 import { AppHeader } from '../../../../shared/layout/AppHeader.jsx';
@@ -511,6 +511,9 @@ export function StructurePage() {
   // the open topic, publish / hide in place, and search every lesson by title.
   const [lessonForm, setLessonForm] = useState(null); // { title, isFree, saving }
   const [togglingLessonId, setTogglingLessonId] = useState(null);
+  // Lessons ticked in the open topic, for "Make free" / "Make paid".
+  const [selectedLessonIds, setSelectedLessonIds] = useState(() => new Set());
+  const [freeBusy, setFreeBusy] = useState(false);
   const [lessonQuery, setLessonQuery] = useState('');
   const [lessonHits, setLessonHits] = useState(null); // null = not searched
   const lessonRequestsRef = useRef(new Map());
@@ -1307,6 +1310,49 @@ export function StructurePage() {
     }
   }
 
+  // A selection belongs to the topic it was made in.
+  useEffect(() => {
+    setSelectedLessonIds(new Set());
+  }, [selectedTopicId]);
+
+  function toggleLessonSelected(id) {
+    setSelectedLessonIds((current) => {
+      const next = new Set(current);
+      if (next.has(id)) next.delete(id); else next.add(id);
+      return next;
+    });
+  }
+
+  async function setSelectedLessonsFree(isFree) {
+    const ids = [...selectedLessonIds];
+    if (!ids.length || freeBusy) return;
+    const label = `${ids.length} lesson${ids.length === 1 ? '' : 's'}`;
+    const question = isFree
+      ? `Make ${label} free? Students without a plan will be able to open them.`
+      : `Make ${label} paid? Only students with a plan will be able to open them.`;
+    if (!window.confirm(question)) return;
+    setFreeBusy(true);
+    try {
+      const result = await adminBulkSetLessonsFree(ids, isFree);
+      // Only the free flag changed, so update the rows on screen instead of re-reading.
+      const picked = new Set(ids);
+      const key = String(selectedSubjectId || '');
+      setLessonsBySubject((current) => (current[key]
+        ? { ...current, [key]: { ...current[key], rows: current[key].rows.map((row) => (picked.has(row.id) ? { ...row, isFree } : row)) } }
+        : current));
+      setSelectedLessonIds(new Set());
+      const word = isFree ? 'free' : 'paid';
+      flashMessage({
+        error: '',
+        success: `${result.changed} lesson${result.changed === 1 ? '' : 's'} made ${word}${result.unchanged ? ` (${result.unchanged} already ${word})` : ''}.`,
+      });
+    } catch (error) {
+      flashMessage({ error: getErrorMessage(error, 'Unable to change free / paid'), success: '' });
+    } finally {
+      setFreeBusy(false);
+    }
+  }
+
   // The open subject's lessons (loaded when the subject was opened).
   const openSubjectLessons = lessonsBySubject[String(selectedSubjectId || '')];
   const openSubjectRows = useMemo(() => openSubjectLessons?.rows || [], [openSubjectLessons]);
@@ -1567,13 +1613,52 @@ export function StructurePage() {
               ) : null}
               {lessonsLoading ? <LoadingGrid /> : null}
               {!lessonsLoading && lessons.length === 0 ? <EmptyFolder>No lessons in this topic.</EmptyFolder> : null}
-              {!lessonsLoading && lessons.length > 0 ? (
+              {!lessonsLoading && lessons.length > 0 ? (() => {
+                const allSelected = lessons.every((lesson) => selectedLessonIds.has(lesson.id));
+                const someSelected = !allSelected && lessons.some((lesson) => selectedLessonIds.has(lesson.id));
+                return (
+                <>
+                <div className={cx(
+                  'sticky top-3 z-10 mb-2 flex flex-wrap items-center justify-between gap-2 rounded-xl border px-3.5 py-2',
+                  selectedLessonIds.size
+                    ? 'border-brand-primary/30 bg-surface-card-elevated shadow-[var(--ds-card-shadow)]'
+                    : 'border-line-soft bg-surface-card',
+                )}>
+                  <label className="flex cursor-pointer items-center gap-2.5 text-[13.5px] font-bold text-ink-strong">
+                    <input
+                      type="checkbox"
+                      className="size-4 !min-h-0 cursor-pointer accent-brand-primary"
+                      aria-label="Select all lessons in this topic"
+                      checked={allSelected}
+                      ref={(node) => { if (node) node.indeterminate = someSelected; }}
+                      onChange={(event) => setSelectedLessonIds(event.target.checked ? new Set(lessons.map((lesson) => lesson.id)) : new Set())}
+                    />
+                    {selectedLessonIds.size ? `${selectedLessonIds.size} selected` : 'Select all'}
+                  </label>
+                  {selectedLessonIds.size ? (
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button type="button" className={cx(ui.secondaryAction, '!min-h-9 !px-3')} onClick={() => setSelectedLessonIds(new Set())} disabled={freeBusy}>Clear</button>
+                      <button type="button" className={cx(ui.secondaryAction, '!min-h-9 !px-3')} onClick={() => setSelectedLessonsFree(false)} disabled={freeBusy}>Make paid</button>
+                      <button type="button" className={cx(ui.primaryAction, '!min-h-9 !px-3')} onClick={() => setSelectedLessonsFree(true)} disabled={freeBusy}>
+                        {freeBusy ? 'Working…' : 'Make free'}
+                      </button>
+                    </div>
+                  ) : null}
+                </div>
                 <div className={structureUi.rowList}>
                   {lessons.map((lesson, index) => {
                     const title = lesson.title || 'Untitled lesson';
                     return (
+                      <div key={lesson.id} className="flex items-center gap-2.5">
+                      <input
+                        type="checkbox"
+                        className="size-4 shrink-0 !min-h-0 cursor-pointer accent-brand-primary"
+                        aria-label={`Select ${title}`}
+                        checked={selectedLessonIds.has(lesson.id)}
+                        onChange={() => toggleLessonSelected(lesson.id)}
+                      />
+                      <div className="min-w-0 flex-1">
                       <StructureRow
-                        key={lesson.id}
                         index={index}
                         title={title}
                         meta={[
@@ -1601,10 +1686,14 @@ export function StructurePage() {
                           </button>
                         )}
                       />
+                      </div>
+                      </div>
                     );
                   })}
                 </div>
-              ) : null}
+                </>
+                );
+              })() : null}
             </>
           ) : null}
         </section>

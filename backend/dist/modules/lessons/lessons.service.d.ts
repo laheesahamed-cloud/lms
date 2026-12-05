@@ -365,6 +365,12 @@ export declare class LessonsService {
         ok: boolean;
         respread: boolean;
     }>;
+    canvasAdminBulkFree(lessonIds: number[], isFree: 0 | 1, token: string): Promise<{
+        ok: boolean;
+        isFree: 0 | 1;
+        changed: number;
+        unchanged: number;
+    }>;
     canvasAdminFindOne(id: number, token: string, engineKey?: CanvasEngineKey): Promise<{
         id: number;
         title: string;
@@ -387,7 +393,7 @@ export declare class LessonsService {
         topicName: string | null;
         subtopicName: string | null;
         lessonPdfUrl: string;
-        lessonProgressStatus: "not_started" | "in_progress" | "completed";
+        lessonProgressStatus: "completed" | "not_started" | "in_progress";
         lessonProgressPercent: number;
         lessonCompletedAt: string | null;
         lessonCompleted: boolean;
@@ -585,7 +591,7 @@ export declare class LessonsService {
         topicName: string | null;
         subtopicName: string | null;
         lessonPdfUrl: string;
-        lessonProgressStatus: "not_started" | "in_progress" | "completed";
+        lessonProgressStatus: "completed" | "not_started" | "in_progress";
         lessonProgressPercent: number;
         lessonCompletedAt: string | null;
         lessonCompleted: boolean;
@@ -632,7 +638,7 @@ export declare class LessonsService {
         topicName: string | null;
         subtopicName: string | null;
         lessonPdfUrl: string;
-        lessonProgressStatus: "not_started" | "in_progress" | "completed";
+        lessonProgressStatus: "completed" | "not_started" | "in_progress";
         lessonProgressPercent: number;
         lessonCompletedAt: string | null;
         lessonCompleted: boolean;

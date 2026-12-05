@@ -6,7 +6,11 @@
  * colour under the bar and passes `overDark` so the bar never mismatches the
  * section behind it. Brand echo: the CTA is the only element with solid indigo bg.
  */
+import { lazy, Suspense, useState } from 'react';
 import { Link } from 'react-router-dom';
+
+// Loaded on the first Get Started click (email / Google / Apple sheet).
+const GetStartedSheet = lazy(() => import('../GetStartedSheet.jsx'));
 
 const ASSET = (typeof import.meta !== 'undefined' && import.meta.env?.BASE_URL) || '/';
 const LOGO_LIGHTBG = `${ASSET}brand/xyndrome-logo-mark-light.webp`; // dark logo for light bg
@@ -16,12 +20,12 @@ const NAV_LINKS = [
   { label: 'Subjects', href: '#subjects' },
   { label: 'Features', href: '#features' },
   { label: 'About', href: '#about' },
-  { label: 'Give it a try', to: '/try' }, // the free demo page
 ];
 
-export function LandingNav({ ctaTo = '/register', signInTo = '/login', overDark = true }) {
+export function LandingNav({ signInTo = '/login', overDark = true }) {
   // Frosted/dark-text only when the bar is NOT over a dark section.
   const scrolled = !overDark;
+  const [joinOpen, setJoinOpen] = useState(false);
 
   const linkColor = scrolled ? 'text-[#111118]/70 hover:text-[#111118]' : 'text-white/80 hover:text-white';
 
@@ -61,22 +65,39 @@ export function LandingNav({ ctaTo = '/register', signInTo = '/login', overDark 
         </nav>
 
         <div className="ml-auto flex shrink-0 items-center gap-3 md:ml-0">
+          {/* Desktop: Sign In link + Get Started (opens the sign-up sheet). */}
           <Link
             to={signInTo}
-            className={['hidden text-[14px] font-semibold no-underline transition-colors duration-200 sm:inline-flex', linkColor].join(' ')}
+            className={['hidden h-10 !min-h-0 items-center text-[14px] font-semibold no-underline transition-colors duration-200 sm:inline-flex', linkColor].join(' ')}
           >
             Sign In
           </Link>
-          <Link
-            to={ctaTo}
-            className="hidden min-[375px]:inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-[14px] font-bold text-white no-underline transition-shadow duration-300 hover:shadow-[0_0_28px_rgba(82,116,243,0.7),0_0_8px_rgba(74,163,244,0.4)]"
+          <button
+            type="button"
+            onClick={() => setJoinOpen(true)}
+            className="hidden h-10 !min-h-0 cursor-pointer items-center gap-1.5 rounded-xl border-0 px-4 font-[inherit] text-[14px] !font-bold leading-none text-white transition-shadow duration-300 hover:shadow-[0_0_28px_rgba(82,116,243,0.7),0_0_8px_rgba(74,163,244,0.4)] sm:inline-flex"
             style={{ background: 'linear-gradient(135deg,#4aa3f4 0%,#5274f3 52%,#6d35df 100%)', boxShadow: '0 0 18px rgba(82,116,243,0.5), 0 0 6px rgba(74,163,244,0.3)' }}
           >
             Get Started
             <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
               <path d="M2 7h10M8 3l4 4-4 4" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
+          </button>
+          {/* Small screens: only a small Sign In. */}
+          <Link
+            to={signInTo}
+            className={[
+              'inline-flex h-9 !min-h-0 translate-y-[4px] items-center rounded-lg border px-3.5 text-[13px] font-bold leading-none no-underline transition-colors duration-200 sm:hidden',
+              scrolled ? 'border-[#111118]/15 text-[#111118]' : 'border-white/30 text-white',
+            ].join(' ')}
+          >
+            Sign In
           </Link>
+          {joinOpen ? (
+            <Suspense fallback={null}>
+              <GetStartedSheet onClose={() => setJoinOpen(false)} />
+            </Suspense>
+          ) : null}
         </div>
       </div>
     </header>

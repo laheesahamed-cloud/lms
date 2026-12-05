@@ -16,11 +16,14 @@
     <meta property="og:description" content="Your notes, Q-Bank, flashcards, mock exams and study planner in one app. Built for Sri Lankan medical students." />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://xyndrome.lk/" />
-    <meta property="og:image" content="https://xyndrome.lk/pwa-icon-512.png" />
+    <meta property="og:image" content="https://xyndrome.lk/og-image.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="xyndrome: master medical exams. Notes, MCQs, flashcards and mock exams for Sri Lankan medical students." />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Your All-in-One MBBS Study Partner | xyndrome" />
     <meta name="twitter:description" content="Your notes, Q-Bank, flashcards, mock exams and study planner in one app. Built for Sri Lankan medical students." />
-    <meta name="twitter:image" content="https://xyndrome.lk/pwa-icon-512.png" />
+    <meta name="twitter:image" content="https://xyndrome.lk/og-image.jpg" />
     <meta name="theme-color" content="#05070d" />
     <meta name="color-scheme" content="light dark" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
@@ -68,6 +71,17 @@
       #lms-boot-splash {
         display: none;
       }
+      /* Homepage text for search engines (docs/SEO.md S2.4): real words in the
+         first HTML, kept off screen. React replaces #root on boot, so visitors
+         never see it. Same words as the homepage. */
+      .lms-prerender {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: normal;
+      }
       html[data-lms-boot-splash="on"] body.app-booting #lms-boot-splash {
         position: fixed;
         inset: 0;
@@ -97,7 +111,28 @@
     </style>
   </head>
   <body class="app-booting">
-    <div id="root"><div id="lms-boot-splash" aria-hidden="true"><strong>xyndrome</strong></div></div>
+    <div id="root"><div id="lms-boot-splash" aria-hidden="true"><strong>xyndrome</strong></div>
+      <article id="lms-prerender" class="lms-prerender">
+        <h1>Master medical exams with xyndrome.</h1>
+        <p>The all-in-one study app for Sri Lankan medical students. Notes you can write on, 20,000+ exam-style MCQs with explanations, flashcards, timed mock exams and a study planner, on the web, iPhone and iPad. Android is coming soon.</p>
+        <p><a href="/try">Give it a free try</a> · <a href="/auth/register">Create your free account</a> · <a href="/auth/login">Sign in</a></p>
+        <h2>Who it is for</h2>
+        <p>Local Final MBBS students at Sri Lankan medical faculties and KDU, and Sri Lankans who studied medicine abroad preparing for the SLMC ERPM. Covers Medicine, Surgery, Paediatrics, Obstetrics and Gynaecology, and Psychiatry, with 1,744+ lessons.</p>
+        <p><a href="/erpm">ERPM MCQs and notes</a> · <a href="/final-mbbs">Final MBBS MCQs and notes</a></p>
+        <h2>What is inside</h2>
+        <h3>Notes you can actually write on, not just read.</h3>
+        <p>Write, draw and highlight on top of every lesson, so it becomes your own notes.</p>
+        <h3>A question bank that teaches you, not just tests you.</h3>
+        <p>SBA and True/False questions, each with a full explanation, key points and why every wrong option is wrong.</p>
+        <h3>Flashcards you can build yourself, not just ours.</h3>
+        <p>High-yield decks plus your own cards, with spaced repetition.</p>
+        <h3>Walk into the real exam already calm.</h3>
+        <p>Timed mock exams and model papers.</p>
+        <h3>Plan your week, and actually get reminded.</h3>
+        <p>A study planner with tasks, due dates and reminders.</p>
+        <p><a href="/terms">Terms</a> · <a href="/privacy-policy">Privacy</a> · <a href="/refund-policy">Refunds</a></p>
+      </article>
+    </div>
     <script type="module">
       import('/src/main.jsx');
     </script>

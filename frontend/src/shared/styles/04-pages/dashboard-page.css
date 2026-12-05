@@ -191,30 +191,6 @@
   z-index: 1;
 }
 
-.study-hero-name {
-  max-width: 100%;
-}
-
-.study-hero-name-nowrap {
-  display: block !important;
-  flex-wrap: nowrap !important;
-  align-items: baseline !important;
-  gap: 0 !important;
-  white-space: nowrap !important;
-  overflow: hidden !important;
-  text-overflow: ellipsis !important;
-  min-width: 0 !important;
-  max-width: 100% !important;
-  width: fit-content !important;
-}
-
-.study-hero-name-nowrap,
-.study-hero-name-nowrap > span,
-.study-hero-name-nowrap > strong {
-  white-space: nowrap !important;
-  flex: 0 0 auto !important;
-}
-
 .study-continue-card .study-eyebrow {
   position: relative;
   z-index: 3;
@@ -226,46 +202,6 @@
   overflow: visible;
   text-overflow: clip;
   white-space: nowrap;
-}
-
-.study-hero-name {
-  display: grid;
-  align-items: start;
-  gap: 4px;
-  margin-bottom: 8px;
-  color: var(--sa-ink);
-  font: var(--type-display);
-  letter-spacing: 0;
-  min-width: 0;
-  overflow: visible;
-  text-overflow: clip;
-  white-space: normal;
-}
-
-.study-hero-greeting {
-  display: block;
-  color: var(--sa-ink);
-  font-size: 0.54em;
-  font-weight: 800;
-  line-height: 1;
-  white-space: nowrap;
-}
-
-.study-hero-name strong {
-  background: var(--study-primary-cta-bg);
-  background-clip: text;
-  -webkit-background-clip: text;
-  color: transparent;
-  font: inherit;
-  white-space: nowrap !important;
-  -webkit-text-fill-color: transparent;
-}
-
-:root[data-theme="dark"] .study-hero-name strong {
-  background: var(--study-primary-cta-bg);
-  background-clip: text;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
 }
 
 .study-hero-lead {
@@ -946,100 +882,6 @@
   border-left-color: rgba(148, 163, 184, 0.12);
 }
 
-.study-mood-card {
-  position: relative;
-  display: grid;
-  gap: 12px;
-  margin-top: 14px;
-  overflow: hidden;
-  padding: 18px;
-  /* Unified card shell — see CARD_DARK_MODE_PLAN.md */
-  border: 1px solid var(--line-soft);
-  border-radius: var(--ds-card-radius);
-  background: var(--surface-card);
-  box-shadow: var(--ds-card-shadow);
-}
-
-.study-mood-orbit {
-  position: absolute;
-  right: -34px;
-  top: -42px;
-  width: 128px;
-  height: 128px;
-  border: 1px solid rgba(var(--sa-primary-rgb), 0.18);
-  border-radius: 999px;
-  pointer-events: none;
-}
-
-.study-mood-orbit::before {
-  position: absolute;
-  left: 18px;
-  bottom: 18px;
-  width: 12px;
-  height: 12px;
-  border-radius: 999px;
-  background: var(--sa-primary);
-  box-shadow: 0 0 22px rgba(var(--sa-primary-rgb), 0.46);
-  content: "";
-}
-
-.study-mood-main {
-  position: relative;
-  display: grid;
-  grid-template-columns: 44px minmax(0, 1fr);
-  gap: 12px;
-  align-items: center;
-}
-
-.study-mood-main strong {
-  display: block;
-  margin-top: 3px;
-  overflow-wrap: anywhere;
-  color: var(--sa-ink);
-  font-family: var(--sa-font-display);
-  font-size: var(--type-size-xl);
-  font-weight: 800;
-  line-height: 1.15;
-}
-
-.study-mood-card p {
-  position: relative;
-  max-width: 48rem;
-  margin: 0;
-  color: var(--sa-text-2);
-  font-size: var(--type-size-sm);
-  font-weight: 800;
-  line-height: 1.45;
-}
-
-.study-mood-meter {
-  position: relative;
-  height: 7px;
-  overflow: hidden;
-  border-radius: 999px;
-  background: var(--sa-surface-2);
-}
-
-.study-mood-meter span {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: var(--sa-primary);
-}
-
-.study-mood-card small {
-  position: relative;
-  color: var(--sa-text-3);
-  font-size: var(--type-size-2xs);
-  font-weight: 800;
-}
-
-:root[data-theme="dark"] .study-mood-card {
-  border: 1px solid var(--line-soft);
-  background: var(--surface-card);
-  box-shadow: var(--ds-card-shadow);
-}
-
 .study-section-head {
   display: flex;
   align-items: center;
@@ -1343,63 +1185,6 @@
   color: var(--sa-ink);
 }
 
-.study-question-toggle {
-  position: relative;
-  z-index: 5;
-  display: flex;
-  width: max-content;
-  min-height: 30px;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid rgba(var(--sa-primary-rgb), 0.12);
-  border-radius: 10px;
-  background:
-    linear-gradient(135deg, rgba(var(--sa-primary-rgb), 0.12), rgba(var(--sa-purple-rgb), 0.08)),
-    rgba(var(--sa-surface-rgb), 0.5);
-  color: var(--sa-primary);
-  cursor: pointer;
-  font: var(--type-ui);
-  font-size: var(--type-size-2xs);
-  letter-spacing: 0;
-  box-shadow: none;
-  -webkit-backdrop-filter: blur(8px) saturate(112%);
-  backdrop-filter: blur(8px) saturate(112%);
-  isolation: isolate;
-  transition:
-    background var(--sa-dur) var(--sa-ease),
-    border-color var(--sa-dur) var(--sa-ease),
-    color var(--sa-dur) var(--sa-ease);
-}
-
-.study-question-card.is-collapsed .study-question-toggle {
-  position: absolute;
-  right: 14px;
-  bottom: 14px;
-  z-index: 5;
-  margin-top: 0;
-  margin-left: auto;
-  padding: 0 12px;
-  background:
-    linear-gradient(135deg, rgba(var(--sa-primary-rgb), 0.15), rgba(var(--sa-purple-rgb), 0.1)),
-    rgba(var(--sa-surface-rgb), 0.72);
-}
-
-.study-question-toggle:hover {
-  border-color: rgba(var(--sa-primary-rgb), 0.2);
-  background:
-    linear-gradient(135deg, rgba(var(--sa-primary-rgb), 0.16), rgba(var(--sa-purple-rgb), 0.1)),
-    rgba(var(--sa-surface-rgb), 0.56);
-}
-
-.study-question-toggle:active {
-  transform: none;
-}
-
-.study-question-toggle:focus-visible {
-  outline: 2px solid var(--sa-primary);
-  outline-offset: 2px;
-}
-
 .study-soft-icon {
   display: inline-grid;
   width: 44px;
@@ -1430,10 +1215,6 @@
 
 .study-continue-card__copy {
     padding-right: 0;
-  }
-
-.study-hero-name {
-    max-width: calc(100% - 108px);
   }
 
 .study-level-summary {
@@ -1479,8 +1260,6 @@
 
 .study-continue-card { padding: 20px; min-height: 228px; }
 
-.study-hero-name { font-size: var(--type-size-3xl); letter-spacing: 0; }
-
 .study-action-card { min-height: 116px; padding: 14px 8px 12px; }
 
 .study-action-card strong { font-size: var(--type-size-xs); }
@@ -1494,10 +1273,6 @@
 
 .study-continue-card__copy {
     padding-right: 0;
-  }
-
-.study-hero-name {
-    max-width: calc(100% - 88px);
   }
 }
 
@@ -1546,8 +1321,7 @@
 .study-continue-card { grid-column: 1 / -1; min-height: 300px; }
 
 .study-streak-card,
-  .study-readiness-stack,
-  .study-mood-card { margin-top: 0; }
+  .study-readiness-stack { margin-top: 0; }
 
 .study-streak-card    { grid-column: 1 / 2; align-self: stretch; }
 
@@ -1556,8 +1330,6 @@
     align-self: stretch;
     grid-template-rows: minmax(132px, 1fr) auto;
   }
-
-.study-mood-card      { grid-column: 1 / -1; }
 
 .study-section-head          { grid-column: 1 / -1; margin: 12px 4px 4px; }
 
@@ -1649,15 +1421,13 @@
   contain: strict;
 }
 
-.study-streak-icon .study-mascot,
-.study-mood-main .study-mascot {
+.study-streak-icon .study-mascot {
   width: 100%;
   height: 100%;
   min-width: 0;
 }
 
-.study-streak-icon .study-mascot__svg,
-.study-mood-main .study-mascot__svg {
+.study-streak-icon .study-mascot__svg {
   width: 100%;
   height: 100%;
   animation: none;
@@ -1665,10 +1435,6 @@
 
 .study-streak-icon .study-mascot__svg {
   filter: drop-shadow(0 2px 8px rgba(255, 226, 137, 0.4));
-}
-
-.study-mood-main .study-mascot__svg {
-  filter: none;
 }
 
 .dashboard-page .study-action-grid > .study-action-card,
@@ -1742,13 +1508,6 @@
   margin-bottom: 8px;
 }
 
-.study-hub-page .study-hero-name {
-  color: #f8fbff;
-  font-size: 38px;
-  line-height: 1.02;
-}
-
-.study-hub-page .study-hero-name > span,
 .study-hub-page .study-hero-lead b {
   color: #f8fbff;
 }
@@ -1805,11 +1564,7 @@
   background: var(--surface-card);
 }
 
-:root:not([data-theme="dark"]) .dashboard-page.study-hub-page .study-hero-name,
-:root:not([data-theme="dark"]) .dashboard-page.study-hub-page .study-hero-name > span,
 :root:not([data-theme="dark"]) .dashboard-page.study-hub-page .study-hero-lead b,
-:root:not([data-theme="dark"]) .student-app-shell .dashboard-page.study-hub-page .study-hero-name,
-:root:not([data-theme="dark"]) .student-app-shell .dashboard-page.study-hub-page .study-hero-name > span,
 :root:not([data-theme="dark"]) .student-app-shell .dashboard-page.study-hub-page .study-hero-lead b {
   color: #0F172A;
 }
@@ -1923,37 +1678,9 @@
   background: linear-gradient(90deg, #22c55e, #a78bfa);
 }
 
-.study-metric--animate {
-  opacity: 0;
-  transform: translateY(14px);
-}
-
-.study-metric--animate.is-inview {
-  opacity: 1;
-  transform: translateY(0);
-  transition:
-    opacity 500ms cubic-bezier(0.16, 1, 0.3, 1),
-    transform 500ms cubic-bezier(0.16, 1, 0.3, 1);
-  transition-delay: calc(var(--metric-index, 0) * 45ms);
-}
-
 .study-mini-rail .study-mini-rail__fill {
   transform: scaleX(var(--rail-scale, 0));
   transform-origin: left center;
-}
-
-.study-metric--animate.is-inview .study-mini-rail__fill {
-  transition: transform 850ms cubic-bezier(0.16, 1, 0.3, 1);
-  transition-delay: calc(200ms + var(--metric-index, 0) * 45ms);
-}
-
-@media (prefers-reduced-motion: reduce) {
-
-.study-metric--animate {
-    opacity: 1;
-    transform: none;
-    transition: none;
-  }
 }
 
 .study-hub-page .study-streak-card {
@@ -2047,20 +1774,6 @@
   font-size: var(--type-size-xs);
 }
 
-.study-hub-page .study-streak-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  min-height: 44px;
-  border: 0;
-  background: transparent;
-  color: #7da7ff;
-  cursor: pointer;
-  font: inherit;
-  font-weight: 800;
-  padding: 0;
-}
-
 :root:not([data-theme="dark"]) .dashboard-page.study-hub-page .study-streak-card,
 :root:not([data-theme="dark"]) .student-app-shell .dashboard-page.study-hub-page .study-streak-card {
   border-color: var(--line-soft);
@@ -2124,11 +1837,6 @@
 :root:not([data-theme="dark"]) .dashboard-page.study-hub-page .study-streak-footer b,
 :root:not([data-theme="dark"]) .student-app-shell .dashboard-page.study-hub-page .study-streak-footer b {
   color: #b45309;
-}
-
-:root:not([data-theme="dark"]) .dashboard-page.study-hub-page .study-streak-link,
-:root:not([data-theme="dark"]) .student-app-shell .dashboard-page.study-hub-page .study-streak-link {
-  color: #5274f3;
 }
 
 .study-hub-page .study-section-head--quick {
@@ -2249,30 +1957,17 @@
 }
 
 .study-hub-page .study-readiness-stack,
-.study-hub-page .study-mood-card,
 .study-hub-page .study-question-card {
   margin-top: 18px;
-}
-
-.study-hub-page .study-readiness-stack + .study-mood-card--mobile {
-  margin-top: 10px;
 }
 
 .study-hub-page .study-plan-card,
 .study-hub-page .study-course-progress-card,
 .study-hub-page .study-upcoming-card,
 .study-hub-page .study-analytics-card,
-.study-hub-page .study-mood-card,
 .study-hub-page .study-question-card {
   border: 1px solid var(--line-soft);
   background: var(--surface-card);
-}
-
-.study-hub-page .study-medical-audit-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 10px;
-  margin-top: 14px;
 }
 
 .study-hub-page .study-course-progress-card,
@@ -2329,9 +2024,7 @@
   line-height: 1.1;
 }
 
-.study-hub-page .study-course-overview small,
-.study-hub-page .study-server-clock,
-.study-hub-page .study-analytics-source {
+.study-hub-page .study-course-overview small {
   display: block;
   margin-top: 4px;
   color: #94a3b8;
@@ -2340,13 +2033,11 @@
   line-height: 1.25;
 }
 
-.study-hub-page .study-course-list,
 .study-hub-page .study-upcoming-list {
   display: grid;
   gap: 8px;
 }
 
-.study-hub-page .study-course-row,
 .study-hub-page .study-upcoming-row {
   width: 100%;
   border: 1px solid rgba(148, 163, 184, 0.13);
@@ -2357,24 +2048,12 @@
   text-align: left;
 }
 
-.study-hub-page .study-course-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-rows: auto 5px;
-  gap: 8px 10px;
-  align-items: center;
-  min-height: 58px;
-  padding: 9px 10px;
-}
-
-.study-hub-page .study-course-row span,
 .study-hub-page .study-upcoming-copy {
   display: grid;
   min-width: 0;
   gap: 3px;
 }
 
-.study-hub-page .study-course-row strong,
 .study-hub-page .study-upcoming-copy strong {
   overflow: hidden;
   color: #eef4ff;
@@ -2385,7 +2064,6 @@
   white-space: nowrap;
 }
 
-.study-hub-page .study-course-row small,
 .study-hub-page .study-upcoming-copy small {
   overflow: hidden;
   color: #94a3b8;
@@ -2394,29 +2072,6 @@
   line-height: 1.2;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.study-hub-page .study-course-row em {
-  color: var(--sa-primary-soft, #93c5fd);
-  font-size: var(--type-size-xs);
-  font-style: normal;
-  font-weight: 900;
-}
-
-.study-hub-page .study-course-row i {
-  display: block;
-  grid-column: 1 / -1;
-  height: 5px;
-  overflow: hidden;
-  border-radius: 999px;
-  background: rgba(148, 163, 184, 0.18);
-}
-
-.study-hub-page .study-course-row i b {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: var(--sa-primary, #2563eb);
 }
 
 .study-hub-page .study-upcoming-row {
@@ -2489,67 +2144,83 @@
   line-height: 1;
 }
 
-.study-hub-page .study-analytics-card .study-score-chart-wrap {
+/* Readiness bars — same chart as the phone app's Study Hub. */
+.study-readiness-chart { margin-top: 6px; }
+.study-readiness-chart__plot {
   position: relative;
-  width: 100%;
-  height: 56px;
-  margin-top: 2px;
+  height: 78px;
+  margin-left: 22px;
+  border-bottom: 1px solid var(--line-soft, rgba(15, 23, 42, 0.12));
 }
-
-.study-hub-page .study-analytics-card .study-score-chart {
-  display: block;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-
-.study-hub-page .study-score-chart__line {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  animation: scoreTrendDraw 1000ms cubic-bezier(0.23, 1, 0.32, 1) forwards;
-}
-
-.study-hub-page .study-score-chart__area {
-  opacity: 0;
-  animation: scoreTrendArea 700ms ease-out 280ms forwards;
-}
-
-.study-hub-page .study-score-chart__dot {
+.study-readiness-chart__line {
   position: absolute;
-  width: 9px;
-  height: 9px;
+  left: 0;
+  right: 0;
+  height: 0;
+  border-top: 1px dashed;
+}
+.study-readiness-chart__line b {
+  position: absolute;
+  left: -22px;
+  top: -7px;
+  font-size: 9.5px;
+  font-weight: 600;
+  line-height: 1;
+}
+.study-readiness-chart__line.is-75 { border-color: rgba(52, 211, 153, 0.8); color: #34d399; }
+.study-readiness-chart__line.is-50 { border-color: rgba(251, 191, 36, 0.8); color: #f2a900; }
+.study-readiness-chart__bar {
+  position: absolute;
+  bottom: 0;
+  width: clamp(6px, 4.4%, 22px);
+  transform: translateX(-50%);
+  border-radius: 4px 4px 0 0;
+}
+.study-readiness-chart__bar.is-green { background: #34d399; }
+.study-readiness-chart__bar.is-amber { background: #fbbf24; }
+.study-readiness-chart__bar.is-red { background: #fb7185; }
+.study-readiness-chart__bar.is-empty { background: color-mix(in srgb, var(--ink-muted, #94a3b8) 45%, transparent); }
+.study-readiness-chart__foot {
+  position: relative;
+  height: 26px;
+  margin-left: 22px;
+}
+.study-readiness-chart__day {
+  position: absolute;
+  top: 5px;
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  transform: translateX(-50%);
+}
+.study-readiness-chart__dots { display: flex; gap: 2px; }
+.study-readiness-chart__dots i {
+  width: 4px;
+  height: 4px;
   border-radius: 999px;
-  background: var(--sa-primary);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--sa-primary) 22%, transparent);
-  transform: translate(-50%, -50%) scale(0.4);
-  opacity: 0;
-  animation: scoreTrendDot 380ms cubic-bezier(0.23, 1, 0.32, 1) 900ms forwards;
+  background: var(--line-soft, rgba(15, 23, 42, 0.14));
+}
+.study-readiness-chart__dots i.is-on { background: var(--sa-primary, #2563eb); }
+.study-readiness-chart__day small {
+  font-size: 9.5px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--ink-strong, #0f172a);
+}
+.study-readiness-chart__caption {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  margin: 4px 0 0 !important;
+  font-size: 11.5px !important;
+  color: var(--ink-soft, #64748b) !important;
+}
+.study-readiness-empty {
+  margin: 8px 0 !important;
+  font-size: 13px !important;
+  color: var(--ink-soft, #64748b) !important;
 }
 
-@keyframes scoreTrendDraw {
-  to { stroke-dashoffset: 0; }
-}
-
-@keyframes scoreTrendArea {
-  to { opacity: 1; }
-}
-
-@keyframes scoreTrendDot {
-  to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .study-hub-page .study-score-chart__line,
-  .study-hub-page .study-score-chart__area,
-  .study-hub-page .study-score-chart__dot {
-    animation: none;
-    stroke-dashoffset: 0;
-    opacity: 1;
-    transform: translate(-50%, -50%) scale(1);
-  }
-}
-
-.study-hub-page .study-course-row:focus-visible,
 .study-hub-page .study-upcoming-row:focus-visible {
   outline: 2px solid var(--sa-primary);
   outline-offset: 2px;
@@ -2572,21 +2243,17 @@
 
 :root:not([data-theme="dark"]) .dashboard-page.study-hub-page .study-course-ring span,
 :root:not([data-theme="dark"]) .dashboard-page.study-hub-page .study-course-overview strong,
-:root:not([data-theme="dark"]) .dashboard-page.study-hub-page .study-course-row strong,
 :root:not([data-theme="dark"]) .dashboard-page.study-hub-page .study-upcoming-copy strong,
 :root:not([data-theme="dark"]) .dashboard-page.study-hub-page .study-analytics-grid strong,
 :root:not([data-theme="dark"]) .student-app-shell .dashboard-page.study-hub-page .study-course-ring span,
 :root:not([data-theme="dark"]) .student-app-shell .dashboard-page.study-hub-page .study-course-overview strong,
-:root:not([data-theme="dark"]) .student-app-shell .dashboard-page.study-hub-page .study-course-row strong,
 :root:not([data-theme="dark"]) .student-app-shell .dashboard-page.study-hub-page .study-upcoming-copy strong,
 :root:not([data-theme="dark"]) .student-app-shell .dashboard-page.study-hub-page .study-analytics-grid strong {
   color: #0F172A;
 }
 
-:root:not([data-theme="dark"]) .dashboard-page.study-hub-page .study-course-row,
 :root:not([data-theme="dark"]) .dashboard-page.study-hub-page .study-upcoming-row,
 :root:not([data-theme="dark"]) .dashboard-page.study-hub-page .study-analytics-grid span,
-:root:not([data-theme="dark"]) .student-app-shell .dashboard-page.study-hub-page .study-course-row,
 :root:not([data-theme="dark"]) .student-app-shell .dashboard-page.study-hub-page .study-upcoming-row,
 :root:not([data-theme="dark"]) .student-app-shell .dashboard-page.study-hub-page .study-analytics-grid span {
   border-color: rgba(96, 165, 250, 0.12);
@@ -2594,19 +2261,13 @@
 }
 
 :root:not([data-theme="dark"]) .dashboard-page.study-hub-page .study-course-overview small,
-:root:not([data-theme="dark"]) .dashboard-page.study-hub-page .study-course-row small,
 :root:not([data-theme="dark"]) .dashboard-page.study-hub-page .study-upcoming-copy small,
-:root:not([data-theme="dark"]) .dashboard-page.study-hub-page .study-server-clock,
 :root:not([data-theme="dark"]) .dashboard-page.study-hub-page .study-analytics-grid small,
 :root:not([data-theme="dark"]) .dashboard-page.study-hub-page .study-analytics-grid em,
-:root:not([data-theme="dark"]) .dashboard-page.study-hub-page .study-analytics-source,
 :root:not([data-theme="dark"]) .student-app-shell .dashboard-page.study-hub-page .study-course-overview small,
-:root:not([data-theme="dark"]) .student-app-shell .dashboard-page.study-hub-page .study-course-row small,
 :root:not([data-theme="dark"]) .student-app-shell .dashboard-page.study-hub-page .study-upcoming-copy small,
-:root:not([data-theme="dark"]) .student-app-shell .dashboard-page.study-hub-page .study-server-clock,
 :root:not([data-theme="dark"]) .student-app-shell .dashboard-page.study-hub-page .study-analytics-grid small,
-:root:not([data-theme="dark"]) .student-app-shell .dashboard-page.study-hub-page .study-analytics-grid em,
-:root:not([data-theme="dark"]) .student-app-shell .dashboard-page.study-hub-page .study-analytics-source {
+:root:not([data-theme="dark"]) .student-app-shell .dashboard-page.study-hub-page .study-analytics-grid em {
   color: #66738d;
 }
 
@@ -2687,10 +2348,6 @@
     user-select: auto;
   }
 
-.study-hub-page .study-question-card.has-desktop-answers .study-question-toggle {
-    display: none;
-  }
-
 .study-hub-page .study-question-card .study-answer-list {
     gap: 7px;
   }
@@ -2709,27 +2366,14 @@
   align-items: stretch;
 }
 
-.study-hub-page .study-hero-grid > .study-continue-card,
-.study-hub-page .study-hero-grid > .study-mood-card {
+.study-hub-page .study-hero-grid > .study-continue-card {
   grid-column: 1 / -1;
-}
-
-.study-hub-page .study-hero-grid > .study-mood-card {
-  margin-top: 0;
-}
-
-.study-hub-page .study-mood-card--desktop {
-  display: none;
 }
 
 /* Course progress in the hero row (replaced the Study status card, 2026-11-20). */
 .study-hub-page .study-hero-grid > .study-course-progress-card {
   grid-column: 1 / -1;
   margin-top: 0;
-}
-
-.study-hub-page .study-mood-card--mobile {
-  display: grid;
 }
 
 .study-hub-page .study-plan-card {
@@ -2761,21 +2405,12 @@
   }
 
 .study-hub-page .study-hero-grid > .study-continue-card,
-  .study-hub-page .study-hero-grid > .study-mood-card,
   .study-hub-page .study-hero-grid > .study-course-progress-card {
     grid-column: auto;
   }
 
 .study-hub-page .study-hero-grid > .study-course-progress-card {
     align-content: center;
-  }
-
-.study-hub-page .study-hero-grid > .study-mood-card {
-    min-height: 300px;
-    height: 300px;
-    align-content: center;
-    gap: 10px;
-    padding: 16px;
   }
 
 .study-hub-page .study-hero-grid > .study-continue-card {
@@ -2791,12 +2426,6 @@
     height: 112px;
   }
 
-.study-hub-page .study-hero-grid .study-hero-name {
-  margin-bottom: 6px;
-  font-size: 34px;
-  line-height: 1.03;
-}
-
 .study-hub-page .study-hero-grid .study-hero-lead {
     margin-top: 8px;
   }
@@ -2811,36 +2440,6 @@
 
 .study-hub-page .study-hero-grid .study-continue-card__copy {
     max-width: calc(100% - 104px);
-  }
-
-.study-hub-page .study-hero-grid > .study-mood-card .study-mood-main {
-    grid-template-columns: 40px minmax(0, 1fr);
-    gap: 10px;
-  }
-
-.study-hub-page .study-hero-grid > .study-mood-card .study-mood-main strong {
-    font-size: var(--type-size-base);
-  }
-
-.study-hub-page .study-hero-grid > .study-mood-card p {
-    font-size: var(--type-size-xs);
-    line-height: 1.35;
-  }
-
-.study-hub-page .study-mood-card--desktop {
-    display: grid;
-  }
-
-.study-hub-page .study-mood-card--mobile {
-    display: none;
-  }
-}
-
-@media (max-width: 540px) {
-
-.study-hub-page .study-hero-name-nowrap {
-    font-size: 26px !important;
-    line-height: 1.02 !important;
   }
 }
 
@@ -2874,17 +2473,6 @@
 .study-hub-page .study-hero-grid .study-continue-card .study-eyebrow {
     margin-bottom: 4px;
     font-size: var(--type-size-2xs);
-  }
-
-.study-hub-page .study-hero-grid .study-hero-name {
-    margin-bottom: 4px;
-    font-size: 30px;
-    line-height: 1;
-  }
-
-.study-hub-page .study-hero-grid .study-hero-name-nowrap {
-    font-size: 24px !important;
-    line-height: 1 !important;
   }
 
 .study-hub-page .study-hero-grid .study-hero-lead {
@@ -2945,14 +2533,6 @@
 .study-hub-page .study-hero-grid .study-continue-card__copy {
     max-width: calc(100% - 76px);
   }
-
-.study-hub-page .study-hero-grid .study-hero-name {
-    font-size: var(--type-size-3xl);
-  }
-
-.study-hub-page .study-hero-grid .study-hero-name-nowrap {
-    font-size: var(--type-size-2xl) !important;
-  }
 }
 
 @media (min-width: 1080px) {
@@ -2962,7 +2542,6 @@
   }
 
 .study-hub-page .study-hero-grid > .study-continue-card,
-  .study-hub-page .study-hero-grid > .study-mood-card,
   .study-hub-page .study-hero-grid > .study-course-progress-card {
     grid-column: auto;
   }
@@ -2971,23 +2550,8 @@
     align-content: center;
   }
 
-.study-hub-page .study-hero-grid > .study-mood-card {
-    min-height: 300px;
-    height: 300px;
-    align-content: center;
-    padding: 22px;
-  }
-
 .study-hub-page .study-hero-grid .study-continue-card__copy {
     max-width: calc(100% - clamp(138px, 12vw, 178px));
-  }
-
-.study-hub-page .study-mood-card--desktop {
-    display: grid;
-  }
-
-.study-hub-page .study-mood-card--mobile {
-    display: none;
   }
 }
 
@@ -3009,7 +2573,6 @@
 
 :root[data-theme="light"] .dashboard-page.study-hub-page .study-square-action,
 :root[data-theme="light"] .dashboard-page.study-hub-page .study-plan-card,
-:root[data-theme="light"] .dashboard-page.study-hub-page .study-mood-card,
 :root[data-theme="light"] .dashboard-page.study-hub-page .study-question-card {
   border-color: rgba(15, 23, 42, 0.10) !important;
   background: rgba(255, 255, 255, 0.9) !important;
@@ -3156,7 +2719,6 @@
   .study-action-card,
   .study-streak-card,
   .study-plan-card,
-  .study-mood-card,
   .study-question-card
 )::before,
 :root .dashboard-page :where(
@@ -3164,7 +2726,6 @@
   .study-action-card,
   .study-streak-card,
   .study-plan-card,
-  .study-mood-card,
   .study-question-card
 )::after {
   background: none !important;
@@ -3173,8 +2734,7 @@
 }
 
 :root .dashboard-page :where(
-  .study-hero-soft-shape,
-  .study-mood-orbit
+  .study-hero-soft-shape
 ) {
   display: none !important;
 }
@@ -3184,19 +2744,10 @@
   .study-action-card,
   .study-streak-card,
   .study-plan-card,
-  .study-mood-card,
   .study-question-card
-) :where(h1, h2, h3, h4, strong, em, .study-hero-name, .study-hero-name > span) {
+) :where(h1, h2, h3, h4, strong, em) {
   color: var(--lms-app-card-title, var(--ink-strong)) !important;
   -webkit-text-fill-color: var(--lms-app-card-title, var(--ink-strong)) !important;
-}
-
-:root .dashboard-page .study-continue-card .study-hero-name > strong.study-hero-name-nowrap {
-  background: var(--study-primary-cta-bg, var(--brand-gradient-primary)) !important;
-  background-clip: text !important;
-  -webkit-background-clip: text !important;
-  color: transparent !important;
-  -webkit-text-fill-color: transparent !important;
 }
 
 :root .dashboard-page :where(
@@ -3204,7 +2755,6 @@
   .study-action-card,
   .study-streak-card,
   .study-plan-card,
-  .study-mood-card,
   .study-question-card
 ) :where(p, small, .study-eyebrow, .study-hero-lead) {
   color: var(--lms-app-card-muted, var(--ink-soft)) !important;
@@ -3391,4 +2941,539 @@
   .app-gate, .lms-empty-state, .student-lessons-category
 ) {
   border-color: transparent !important;
+}
+
+/* Phones/tablets: the collapsed "Question of the day" used to float the
+   Answer button over the bottom-right corner with only ~104px kept clear,
+   so long questions ran underneath it. Put the button on its own line. */
+@media (max-width: 1079px) {
+  /* The whole question always shows (no cut-off and fade); the button sits
+     close under it so the card has no empty strip at the bottom. */
+  .study-question-card.is-collapsed .study-question-text {
+    max-height: none;
+    padding-right: 0;
+    overflow: visible;
+  }
+  .study-question-card.is-collapsed::before,
+  .study-question-card.is-collapsed::after {
+    display: none;
+  }
+}
+
+/* Greeting above the Continue card (same place as the app's Study Hub). */
+.study-hub-greeting {
+  display: grid;
+  gap: 4px;
+  margin: 6px 2px 16px;
+}
+.study-hub-greeting h2 {
+  margin: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--sa-ink, #0f172a);
+  font: var(--type-display);
+  font-size: clamp(24px, 6.4vw, 30px);
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+.study-hub-greeting h2 strong {
+  background: var(--study-primary-cta-bg);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+.study-hub-greeting p {
+  margin: 0;
+  font-size: 14px;
+  color: var(--ink-soft, #64748b);
+}
+
+/* The name moved out of the Continue card, so on phones/tablets it fits its
+   content instead of keeping the old fixed height (empty strip at the bottom). */
+@media (max-width: 1079px) {
+  .study-hub-page .study-hero-grid > .study-continue-card,
+  .study-hub-page .study-continue-card {
+    min-height: 0;
+  }
+}
+
+/* Today's route: flat rows (no box around each goal), thin line between. */
+html:root .dashboard-page.study-hub-page .study-plan-card .study-plan-list {
+  gap: 0;
+}
+html:root .dashboard-page.study-hub-page .study-plan-card .study-plan-row {
+  border: 0 !important;
+  border-top: 1px solid var(--line-soft, rgba(15, 23, 42, 0.08)) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  padding: 11px 2px !important;
+}
+html:root .dashboard-page.study-hub-page .study-plan-card .study-plan-row:first-child {
+  border-top: 0 !important;
+  padding-top: 4px !important;
+}
+html:root .dashboard-page.study-hub-page .study-plan-card .study-plan-row:last-child {
+  padding-bottom: 2px !important;
+}
+
+/* Study Hub stat cards, same as the app (dashboard_page.dart _MetricRow):
+   tint = accent at 12% (14% dark), text = accent darkened 42% in light mode.
+   Courses violet · Avg marks green, number red <45 / amber 45-75 / green >75 ·
+   Streak peach with orange text. The change line uses the app's success /
+   error colours. */
+/* 10.71: the semantic colours come from theme.css only (Apple set, as Plans). */
+html:root .dashboard-page.study-hub-page .study-metric {
+  border: 0 !important;
+  border-radius: 14px !important;
+  background: var(--metric-tint) !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+html:root .dashboard-page.study-hub-page .study-metric--cyan { --metric-tint: color-mix(in srgb, #8b5cf6 12%, #fff); --metric-ink: #51358f; }
+html:root .dashboard-page.study-hub-page .study-metric--violet { --metric-tint: color-mix(in srgb, #34d399 12%, #fff); --metric-ink: #1e7a59; }
+html:root .dashboard-page.study-hub-page .study-metric--amber { --metric-tint: color-mix(in srgb, #fdba74 12%, #fff); --metric-ink: #ea580c; }
+:root[data-theme="dark"] .dashboard-page.study-hub-page .study-metric--cyan { --metric-tint: color-mix(in srgb, #8b5cf6 14%, #16181f); --metric-ink: #8b5cf6; }
+:root[data-theme="dark"] .dashboard-page.study-hub-page .study-metric--violet { --metric-tint: color-mix(in srgb, #34d399 14%, #16181f); --metric-ink: #34d399; }
+:root[data-theme="dark"] .dashboard-page.study-hub-page .study-metric--amber { --metric-tint: color-mix(in srgb, #fdba74 14%, #16181f); --metric-ink: #fdba74; }
+/* Avg marks number by score, like the app. */
+html:root .dashboard-page.study-hub-page .study-metric.is-value-rose { --metric-value: #92424d; }
+html:root .dashboard-page.study-hub-page .study-metric.is-value-amber { --metric-value: #926f15; }
+html:root .dashboard-page.study-hub-page .study-metric.is-value-green { --metric-value: #1e7a59; }
+:root[data-theme="dark"] .dashboard-page.study-hub-page .study-metric.is-value-rose { --metric-value: #fb7185; }
+:root[data-theme="dark"] .dashboard-page.study-hub-page .study-metric.is-value-amber { --metric-value: #fbbf24; }
+:root[data-theme="dark"] .dashboard-page.study-hub-page .study-metric.is-value-green { --metric-value: #34d399; }
+html:root .dashboard-page.study-hub-page .study-metric strong {
+  color: var(--metric-value, var(--metric-ink)) !important;
+}
+html:root .dashboard-page.study-hub-page .study-metric span {
+  color: color-mix(in srgb, var(--metric-ink) 80%, transparent) !important;
+}
+html:root .dashboard-page.study-hub-page .study-metric .study-mini-rail__fill {
+  background: var(--metric-ink) !important;
+}
+html:root .dashboard-page.study-hub-page .study-metric .study-metric__hint--up {
+  color: var(--app-success) !important;
+}
+html:root .dashboard-page.study-hub-page .study-metric .study-metric__hint--down {
+  color: var(--app-error) !important;
+}
+/* App order and sizes (_MetricChip): number 19px/800, then LABEL 11px/700
+   capitals, then the hint 10.5px (bold only when it shows a change). */
+html:root .dashboard-page.study-hub-page .study-metric > div > strong {
+  order: 1 !important;
+  font-size: 19px !important;
+  font-weight: 800 !important;
+}
+html:root .dashboard-page.study-hub-page .study-metric > div > span {
+  order: 2 !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.05em !important;
+  text-transform: uppercase !important;
+}
+html:root .dashboard-page.study-hub-page .study-metric > div > p {
+  order: 3 !important;
+  font-size: 10.5px !important;
+  font-weight: 400 !important;
+  color: var(--ink-muted) !important;
+}
+html:root .dashboard-page.study-hub-page .study-metric > div > p:is(.study-metric__hint--up, .study-metric__hint--down) {
+  font-weight: 700 !important;
+}
+
+/* Card labels and titles, same as the app (dashboard_page.dart):
+   small labels 10px/800 grey · "Continue…" 11px violet · "Question of the
+   day" 11px amber · card titles 16px/800. */
+html:root .dashboard-page.study-hub-page.study-hub-page .study-eyebrow.study-eyebrow {
+  font-size: 10px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.08em !important;
+  color: #8e8e93 !important;
+}
+html:root .dashboard-page.study-hub-page.study-hub-page .study-continue-card .study-eyebrow.study-eyebrow {
+  font-size: 11px !important;
+  color: #7c3aed !important;
+}
+html:root .dashboard-page.study-hub-page.study-hub-page .study-qotd-eyebrow.study-eyebrow {
+  font-size: 11px !important;
+  color: #926f15 !important;
+}
+:root[data-theme="dark"] .dashboard-page.study-hub-page.study-hub-page .study-eyebrow.study-eyebrow { color: #8294ae !important; }
+:root[data-theme="dark"] .dashboard-page.study-hub-page.study-hub-page .study-continue-card .study-eyebrow.study-eyebrow { color: #38bdf8 !important; }
+:root[data-theme="dark"] .dashboard-page.study-hub-page.study-hub-page .study-qotd-eyebrow.study-eyebrow { color: #fbbf24 !important; }
+html:root .dashboard-page.study-hub-page.study-hub-page .study-plan-card__head strong {
+  font-size: 16px !important;
+  font-weight: 800 !important;
+}
+
+/* Question of the day, laid out like the app (dashboard_page.dart):
+   question 15/600 dark ink, small grey topic line, answers 14.5/400. */
+html:root .dashboard-page.study-hub-page.study-hub-page .study-question-card--app .study-question-text {
+  margin: 6px 0 0 !important;
+  font-size: 15px !important;
+  font-weight: 600 !important;
+  line-height: 1.35 !important;
+  color: var(--ink-strong, #1c1c1e) !important;
+  -webkit-line-clamp: unset !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+html:root .dashboard-page.study-hub-page.study-hub-page .study-question-card--app .study-qotd-crumb {
+  margin: 4px 0 10px !important;
+  font-size: 12.5px !important;
+  font-weight: 500 !important;
+  line-height: 1.3 !important;
+  color: #8e8e93 !important;
+}
+html:root .dashboard-page.study-hub-page.study-hub-page .study-question-card--app .study-answer-option strong {
+  font-size: 14.5px !important;
+  font-weight: 400 !important;
+  line-height: 1.35 !important;
+  color: var(--ink-strong, #1c1c1e) !important;
+}
+:root[data-theme="dark"] .dashboard-page.study-hub-page.study-hub-page .study-question-card--app .study-qotd-crumb { color: #8294ae !important; }
+
+/* Plans card (2026-12-05): free-plan students only; one row — icon, copy, button. */
+.study-plans-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0 0 16px;
+  padding: 16px 18px;
+}
+.study-plans-card__icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--app-primary) 12%, transparent);
+  color: var(--app-primary);
+}
+:root[data-theme="dark"] .study-plans-card__icon { background: color-mix(in srgb, var(--app-primary) 18%, transparent); color: var(--app-primary); }
+.study-plans-card__copy { flex: 1; min-width: 0; }
+.study-plans-card__copy strong { display: block; font-size: 15px; font-weight: 600; line-height: 1.3; color: var(--ink-strong, #1c1c1e); }
+.study-plans-card__copy p { margin: 2px 0 0; font-size: 13px; line-height: 1.35; color: #8e8e93; }
+:root[data-theme="dark"] .study-plans-card__copy p { color: #8294ae; }
+.study-plans-card .study-button { flex: none; white-space: nowrap; }
+/* Small screens: stay one slim row (owner, 2026-12-05) — smaller icon,
+   tighter text, compact button on the right. */
+@media (max-width: 560px) {
+  .study-plans-card { gap: 10px; padding: 12px 12px 12px 14px; }
+  .study-plans-card__icon { width: 34px; height: 34px; border-radius: 10px; }
+  .study-plans-card__icon svg { width: 17px; height: 17px; }
+  .study-plans-card__copy strong { font-size: 14px; }
+  .study-plans-card__copy p { font-size: 12px; }
+  .study-plans-card .study-button { min-height: 36px; padding: 0 14px; font-size: 13.5px; }
+}
+@media (max-width: 400px) {
+  .study-plans-card__copy p { display: none; }
+}
+/* One row on phones (owner, 2026-12-05): short title + short line, each on
+   one line, and a slim card (beats the 24px card padding in student-cards.css). */
+.study-plans-card__short { display: none; }
+.study-plans-card__copy :is(strong, p) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 560px) {
+  .study-plans-card__long { display: none; }
+  .study-plans-card__short { display: inline; }
+  :root:not(#_):not(#__):not(#___) .student-app-shell .study-hub-shell > .study-card.study-plans-card,
+  :root:not(#_):not(#__):not(#___) .study-plans-card.study-card { padding: 12px 12px 12px 14px !important; }
+  :root:not(#_):not(#__):not(#___) .study-plans-card .study-button { min-height: 36px !important; height: 36px; }
+}
+@media (max-width: 400px) {
+  .study-plans-card__copy p { display: block; }
+}
+@media (max-width: 350px) {
+  .study-plans-card__icon { display: none !important; }
+}
+
+/* ============================================================
+   10.69 — Calm Study Hub (2026-12-05)
+   Owner: the page made them dizzy, and text had different sizes,
+   greys, opacities and alignment. Same colours and cards; this block
+   only (a) stops motion and (b) puts all text on one scale.
+   The rules above use !important and :root:not(#_), so this block
+   uses both (one more id level) and sits last in the file.
+   Scale: label 11px caps 700 · small 12px 500 · body 13–14px ·
+   card title 16px 700 · section title 18px 700 · weights ≤ 700.
+   ============================================================ */
+
+/* (a) Motion: no looping animations, no dust, no section-by-section
+   slide-in. 10.77: the Continue-card mascot keeps its glow, float and
+   sparks (owner asked for them back). The page itself still fades in once (route reveal). */
+:root:not(#_):not(#__) .dashboard-page.study-hub-page .study-dust-layer,
+:root:not(#_):not(#__) .dashboard-page.study-hub-page .study-hero-soft-shape {
+  display: none !important;
+}
+
+:root:not(#_):not(#__) .dashboard-page.study-hub-page :is(
+  .study-hub-shell--ready > *,
+  .study-streak-icon,
+  .study-streak-icon *,
+  .study-level-summary__icon,
+  .study-level-summary__icon *
+),
+:root:not(#_):not(#__) .dashboard-page.study-hub-page .study-streak-icon::before,
+:root:not(#_):not(#__) .dashboard-page.study-hub-page .study-streak-icon::after,
+:root:not(#_):not(#__) .dashboard-page.study-hub-page .study-streak-icon *::before,
+:root:not(#_):not(#__) .dashboard-page.study-hub-page .study-streak-icon *::after {
+  animation: none !important;
+}
+
+/* (b) Labels — every small capital label is the same size, weight and grey. */
+:root:not(#_):not(#__) .dashboard-page.study-hub-page :is(
+  .study-eyebrow,
+  .study-metric > div > span,
+  .study-streak-days > span,
+  .study-plan-row small
+) {
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.06em !important;
+  text-transform: uppercase !important;
+  color: #64748b !important;
+  -webkit-text-fill-color: #64748b !important;
+  opacity: 1 !important;
+}
+
+/* Card titles (the line under each label) and the Course progress head. */
+:root:not(#_):not(#__) .dashboard-page.study-hub-page :is(
+  .study-eyebrow + strong,
+  .study-course-head > strong,
+  .study-streak-top strong:not(.study-streak-days strong)
+) {
+  font-size: 16px !important;
+  font-weight: 700 !important;
+  color: #0f172a !important;
+  line-height: 1.3 !important;
+}
+
+/* Section title ("Quick actions"). */
+:root:not(#_):not(#__) .dashboard-page.study-hub-page .study-section-head strong {
+  font-size: 18px !important;
+  font-weight: 700 !important;
+}
+
+/* Small text — one size, one weight, one grey. */
+:root:not(#_):not(#__) .dashboard-page.study-hub-page :is(
+  .study-metric > div > p,
+  .study-course-line span,
+  .study-course-line em,
+  .study-course-overview small,
+  .study-streak-footer span,
+  .study-heatmap__label,
+  .study-plan-row em,
+  .study-qotd-crumb,
+  .study-readiness-chart__caption,
+  .study-level-summary__message p,
+  .study-level-summary small,
+  .study-analytics-card small,
+  .study-analytics-card em
+) {
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  color: #64748b !important;
+  -webkit-text-fill-color: #64748b !important;
+  opacity: 1 !important;
+}
+
+/* Keep the meaning colours on small text that carries them. */
+:root:not(#_):not(#__) .dashboard-page.study-hub-page .study-metric .study-metric__hint--up { color: var(--app-success) !important; -webkit-text-fill-color: var(--app-success) !important; }
+:root:not(#_):not(#__) .dashboard-page.study-hub-page .study-metric .study-metric__hint--down { color: var(--app-error) !important; -webkit-text-fill-color: var(--app-error) !important; }
+:root:not(#_):not(#__) .dashboard-page.study-hub-page .study-heatmap__cell.is-today .study-heatmap__label,
+:root:not(#_):not(#__) .dashboard-page.study-hub-page .study-streak-footer b { color: #b45309 !important; -webkit-text-fill-color: #b45309 !important; font-weight: 700 !important; }
+
+/* Body text. */
+:root:not(#_):not(#__) .dashboard-page.study-hub-page :is(.study-empty-copy, .study-plans-card__copy p) {
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  color: #64748b !important;
+}
+
+:root:not(#_):not(#__) .dashboard-page.study-hub-page .study-hero-lead {
+  font-size: 15px !important;
+  font-weight: 600 !important;
+}
+
+:root:not(#_):not(#__) .dashboard-page.study-hub-page .study-plan-row strong,
+:root:not(#_):not(#__) .dashboard-page.study-hub-page .study-level-summary__message strong {
+  font-size: 14px !important;
+  font-weight: 700 !important;
+}
+
+/* Chips, links, quick-action names: 12px 600. */
+:root:not(#_):not(#__) .dashboard-page.study-hub-page :is(
+  .study-chip-row span,
+  .study-course-head > button,
+  .study-plan-card__head > button,
+  .study-action-card strong
+) {
+  font-size: 12px !important;
+  font-weight: 600 !important;
+}
+
+/* Numbers: 700, never 800/900. */
+:root:not(#_):not(#__) .dashboard-page.study-hub-page :is(
+  .study-metric > div > strong,
+  .study-streak-days > strong,
+  .study-course-ring span,
+  .study-course-overview strong,
+  .study-analytics-card strong,
+  .study-plan-row__icon,
+  .study-answer-option > span,
+  .study-level-summary strong,
+  .study-hero-lead b,
+  .study-hub-greeting h2,
+  .study-hub-greeting h2 *
+) {
+  font-weight: 700 !important;
+}
+
+:root:not(#_):not(#__) .dashboard-page.study-hub-page .study-metric > div > strong {
+  font-size: 22px !important;
+}
+
+/* Stat tiles: left-aligned like every other card. */
+:root:not(#_):not(#__) .dashboard-page.study-hub-page .study-metric,
+:root:not(#_):not(#__) .dashboard-page.study-hub-page .study-metric > div {
+  text-align: left !important;
+  align-items: flex-start !important;
+  justify-items: start !important;
+}
+
+:root:not(#_):not(#__) .dashboard-page.study-hub-page .study-button > span {
+  font-weight: 700 !important;
+}
+
+:root:not(#_):not(#__) .dashboard-page.study-hub-page .study-answer-option > strong {
+  font-size: 14px !important;
+}
+
+/* 10.93: Study Hub stat cards, ONE final look (owner: "looks kinda not good").
+   Before: 9px padding, three lines jammed into 74px, a caps label under the
+   number and three unrelated number colours (purple / maroon / orange).
+   Now: number, then the label in sentence case, then the hint; one neutral
+   number colour, only the trend coloured (Apple green / red), roomy padding,
+   height follows the content. */
+:root:not(#_):not(#__):not(#___) .student-app-shell .dashboard-page.study-hub-page .study-metric {
+  height: auto !important; /* an older rule fixed it at 74px and clipped the hint */
+  padding: 14px 16px !important; /* same space as the old card (owner: "keep the same space") */
+  min-height: 0 !important;
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important; /* icon on its own row, text below (owner) */
+  grid-template-rows: auto !important;
+  justify-items: center !important; /* centred (owner: "center them") */
+  align-items: start !important;
+  text-align: center !important;
+  row-gap: 8px !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+:root:not(#_):not(#__):not(#___) .student-app-shell .dashboard-page.study-hub-page .study-metric > div {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  gap: 4px !important;
+}
+:root:not(#_):not(#__):not(#___) .student-app-shell .dashboard-page.study-hub-page .study-metric > div > span {
+  color: var(--ink-soft, #5d6475) !important;
+  font-size: 12.5px !important;
+  font-weight: 500 !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  line-height: 1.3 !important;
+}
+:root:not(#_):not(#__):not(#___) .student-app-shell .dashboard-page.study-hub-page .study-metric > div > strong {
+  color: var(--ink-strong, #0f172a) !important;
+  font-size: 24px !important;
+  font-weight: 700 !important;
+  line-height: 1.1 !important;
+  letter-spacing: -0.01em !important;
+}
+:root:not(#_):not(#__):not(#___) .student-app-shell .dashboard-page.study-hub-page .study-metric > div > p {
+  margin: 0 !important;
+  color: var(--ink-muted, #64748b) !important;
+  font-size: 12.5px !important;
+  font-weight: 500 !important;
+  line-height: 1.3 !important;
+}
+:root:not(#_):not(#__):not(#___) .student-app-shell .dashboard-page.study-hub-page .study-metric > div > p.study-metric__hint--up {
+  color: var(--app-success-text) !important;
+}
+:root:not(#_):not(#__):not(#___) .student-app-shell .dashboard-page.study-hub-page .study-metric > div > p.study-metric__hint--down {
+  color: var(--app-error) !important;
+}
+:root:not(#_):not(#__):not(#___) .student-app-shell .dashboard-page.study-hub-page .study-metric .study-metric__icon {
+  display: grid;
+  place-items: center;
+  color: var(--metric-icon, var(--app-primary)) !important;
+  opacity: 1 !important;
+}
+:root:not(#_):not(#__):not(#___) .student-app-shell .dashboard-page.study-hub-page .study-metric .study-metric__icon svg {
+  width: 24px;
+  height: 24px;
+}
+:root:not(#_):not(#__):not(#___) .student-app-shell .dashboard-page.study-hub-page .study-metric .study-mini-rail {
+  display: none !important;
+}
+/* Apple system colours: Courses blue, Avg. marks purple, Streak orange. */
+.study-hub-page .study-metric--cyan { --metric-icon: var(--app-primary); }
+.study-hub-page .study-metric--violet { --metric-icon: #af52de; }
+.study-hub-page .study-metric--amber { --metric-icon: var(--app-warning); }
+:root[data-theme="dark"] .study-hub-page .study-metric--violet { --metric-icon: #bf5af2; }
+
+/* 10.97: Quick actions, ONE final look (owner: "quick actions, how can we fix them").
+   Before: 6 small pills in one row on desktop ("Weak areas" wrapped and was cut
+   off at the edge), 48px pills with 7px padding on phones. Now: a 3×2 grid at
+   every width, icon on top and the name under it, centred — same as the stats
+   above and the Study page cards. Icon colours unchanged. */
+:root:not(#_):not(#__):not(#___) .student-app-shell .dashboard-page.study-hub-page .study-action-grid {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 12px !important;
+  overflow: visible !important;
+}
+:root:not(#_):not(#__):not(#___) .student-app-shell .dashboard-page.study-hub-page .study-action-card {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  width: auto !important;
+  height: auto !important;
+  min-width: 0 !important;
+  min-height: 88px !important;
+  padding: 14px 8px !important;
+  border: 1px solid var(--line-soft) !important;
+  border-radius: var(--ds-card-radius) !important;
+  background: var(--surface-card) !important;
+  box-shadow: var(--ds-card-shadow) !important;
+  text-align: center !important;
+}
+:root:not(#_):not(#__):not(#___) .student-app-shell .dashboard-page.study-hub-page .study-action-card > span {
+  width: 40px !important;
+  height: 40px !important;
+  border-radius: 12px !important;
+  flex: none !important;
+}
+:root:not(#_):not(#__):not(#___) .student-app-shell .dashboard-page.study-hub-page .study-action-card strong {
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  line-height: 1.2 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  max-width: 100% !important;
+}
+
+:root:not(#_):not(#__):not(#___) .student-app-shell .dashboard-page.study-hub-page .study-action-card > span svg {
+  width: 20px !important;
+  height: 20px !important;
 }

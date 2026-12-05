@@ -29,30 +29,29 @@
   background-color: transparent !important;
 }
 
-/* All study shortcuts live in ONE card; rows are separated by dividers. */
+/* 10.91: four separate cards laid out like the Q-Bank course cards
+   (owner: "make as 4 cards", "make it 2x2"): 2×2 at every width,
+   12px gap, icon beside the title, description underneath, no arrow. */
 .student-study-card-stack {
   display: grid;
-  border: 1px solid var(--line-soft);
-  border-radius: var(--ds-card-radius);
-  background: var(--surface-card);
-  box-shadow: var(--ds-card-shadow);
-  overflow: hidden;
+  grid-template-columns: repeat(2, minmax(0, 1fr)); /* always 2×2 at every width */
+  gap: 12px;
 }
 
 .student-study-row {
   display: grid;
-  grid-template-columns: 46px minmax(0, 1fr) 20px;
+  grid-template-columns: 40px minmax(0, 1fr);
+  grid-template-areas: "icon title";
   align-items: center;
-  gap: 14px;
-  padding: 16px 20px;
-  border-top: 1px solid var(--line-soft);
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--ds-card-radius);
+  background: var(--surface-card);
+  box-shadow: var(--ds-card-shadow);
   color: var(--ink-strong);
   text-decoration: none;
   transition: background var(--lms-motion-duration-hover, 150ms) var(--lms-motion-ease-out, ease);
-}
-
-.student-study-row:first-child {
-  border-top: 0;
 }
 
 .student-study-row.is-lessons {
@@ -72,7 +71,7 @@
 }
 
 .student-study-row.is-bookmarks {
-  --student-study-tone: #10b981;
+  --student-study-tone: #8b5cf6; /* 10.91: was green, too close to Lessons teal */
 }
 
 .student-study-row.is-drugs {
@@ -84,10 +83,6 @@
     background: color-mix(in srgb, var(--surface-card) 90%, var(--student-study-tone, var(--color-primary)) 10%);
   }
 
-  .student-study-row:hover .student-study-row__chev {
-    color: var(--student-study-tone, var(--color-primary));
-    transform: translateX(2px);
-  }
 }
 
 .student-study-row:focus-visible {
@@ -102,81 +97,57 @@
 
 .student-study-row__icon {
   display: grid;
-  width: 46px;
-  height: 46px;
+  grid-area: icon;
+  width: 40px;
+  height: 40px;
   place-items: center;
-  border-radius: 14px;
+  border-radius: 12px;
   background: color-mix(in srgb, var(--student-study-tone, var(--color-primary)) 14%, transparent);
   color: var(--student-study-tone, var(--color-primary));
 }
 
 .student-study-row__icon svg {
-  width: 23px;
-  height: 23px;
+  width: 21px;
+  height: 21px;
 }
 
 .student-study-row__copy {
-  display: grid;
-  min-width: 0;
-  gap: 3px;
-}
-
-.student-study-row__copy span {
-  color: var(--ink-muted);
-  font-size: 11px;
-  font-weight: 900;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  display: contents;
 }
 
 .student-study-row__copy strong {
   color: var(--ink-strong);
-  font-size: 17px;
-  font-weight: 900;
-  line-height: 1.15;
+  grid-area: title;
+  font-size: 16px; /* 10.91: type scale item 16 / 700 */
+  font-weight: 700;
+  line-height: 1.25;
 }
 
-.student-study-row__copy small {
-  color: var(--ink-soft);
-  font-size: 12.5px;
-  font-weight: 650;
-  line-height: 1.35;
-}
 
-.student-study-row__chev {
-  width: 20px;
-  height: 20px;
-  color: var(--ink-muted);
-  transition: transform var(--lms-motion-duration-hover, 150ms) var(--lms-motion-ease-out, ease),
-    color var(--lms-motion-duration-hover, 150ms) var(--lms-motion-ease-out, ease);
-}
 
 @media (max-width: 760px) {
   .student-study-shell {
     gap: 12px;
   }
+}
 
+@media (max-width: 520px) {
+  /* 2×2 on phones too (owner: "make it 2x2"): cards are narrow, so the
+     icon sits above the title. */
   .student-study-row {
-    grid-template-columns: 42px minmax(0, 1fr) 18px;
-    gap: 12px;
-    padding: 14px 16px;
-  }
-
-  .student-study-row__icon {
-    width: 42px;
-    height: 42px;
-    border-radius: 12px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "icon" "title";
+    justify-items: start;
+    gap: 10px;
+    border-radius: var(--ds-card-radius-compact, var(--ds-card-radius));
+    padding: 14px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .student-study-row,
-  .student-study-row__chev {
+  .student-study-row {
     transition: none;
   }
 
-  .student-study-row:hover .student-study-row__chev {
-    transform: none;
-  }
 }
 

@@ -1,0 +1,645 @@
+# Medicine A lesson gap fixes: change list
+
+SQL file: `~/Downloads/medicine-update-a.sql` (rebuilt 2026-11-25). **Not imported** anywhere; never run on `lms_db`.
+Gap report: `docs/lesson-gaps/medicine-a.md`. Topics 15 Cardiology, 24 Respiratory, 25 Nephrology, 71 Gastroenterology (course 10).
+
+## Totals and safety
+- 82 existing lessons get **+278 new cards** and **3 corrections**; **10 new lessons**.
+- Every source item (teaching pages and every MCQ stem/option) is now taught somewhere; core exam gaps in every lesson were also filled.
+- Only UPDATE and guarded INSERT. No DELETE, DROP, TRUNCATE, ALTER or CREATE.
+- Each lesson UPDATE runs only if `MD5(note_data)` still equals the version this file was built from; a lesson edited live since then is skipped.
+- New lessons: INSERT … WHERE NOT EXISTS on the title; subtopic found by name; placed last in their subtopic; topic/course `lesson_count` adjusted; `content_version` raised once.
+- Tested on scratch DB `meda_scratch` (fresh copy): run 1 changed 92 rows, run 2 changed 0; every course-10 lesson's JSON valid; content_version +1.
+- No student text and no SQL comment names the source: no lecture/notes/source/tutorial wording, no PDF names, page numbers, , institute or doctor names (scanned). The patch files carry no source comments either.
+- Every new card was checked line by line by independent medical reviewers (pass 1: 45 lines corrected; pass 2: 40 lines corrected or de-duplicated).
+- Back up `lessons` before importing in phpMyAdmin.
+
+## Corrections to existing text
+- L987 Cardiac tamponade: Kussmaul's sign was listed as a tamponade sign → now "usually absent in tamponade; typical of constrictive pericarditis".
+- L975 Stable angina: key point called CCTA the "diagnostic gold standard" → "first-line diagnostic test".
+- L148 Lupus nephritis: the summary box described IgA, membranous, minimal change and FSGS → rewritten for lupus nephritis.
+
+## Lines that need a clinical check
+
+### Debatable points flagged by the reviewers
+- L260 ACS: LBBB, RBBB or paced rhythm with ongoing ischaemia treated as STEMI (ESC 2023); streptokinase 1.5 MU over 30–60 min.
+- L266 AF: rhythm control "younger, symptomatic, first presentation (older texts: under 65)" + ESC 2024 early rhythm control line.
+- L267 Hypertension: emergency threshold kept at ≥180/120 to match the existing card (ESC uses ≥180/110).
+- L265 / L985 Rheumatic fever prophylaxis durations (10 years or age 21; with persistent valve disease 10 years or age 40).
+- L104 TB: older WHO Category IV "≥4 effective drugs for 18–24 months"; tuberculin positive in <40% of late HIV; strongly positive Mantoux ≥15 mm; Middlebrook as liquid medium.
+- L108 Lung abscess: chronic if >6 weeks. L110 Asthma: wording of older BTS/SIGN step 4. NEW Malignant mesothelioma: median survival ~12 months.
+- NEW Tropical pulmonary eosinophilia: "rare in Sri Lanka now".
+- L141 CKD: KDIGO iron (ferritin ≤500 µg/L, TSAT ≤30%) and ESA start Hb <100 g/L (KDIGO 2012). L148: class V treatment threshold. L1037 MCD: 1–2% mortality (older figure).
+- L142 RRT: PD "may suit" haemodynamically unstable patients (CRRT is usual in ICU).
+- L1103 Hepatitis D: fulminant hepatitis "more than HBV alone"; L160 ALF: superinfection as the higher-risk setting.
+- L1107 Hepatic encephalopathy: lactulose about 30 mL 3–4 times daily, titrated to 2–3 soft stools.
+- L205 IBD: clubbing and pyoderma gangrenosum placement in the activity table. L1105: secondary prophylaxis wording (carvedilol vs propranolol/nadolol). L162: liver biopsy observation times.
+- NEW Intestinal tuberculosis: "commoner than Crohn's disease in Sri Lanka".
+
+### Lines written from standard textbook knowledge (not in the sources)
+- L260 Acute coronary syndrome (ACS): ECG within 10 minutes
+- L260 Acute coronary syndrome (ACS): last row corrected (tutorial "Old = persistence of ST elevation"; persistent ST elevation = LV aneurysm)
+- L260 Acute coronary syndrome (ACS): CK-MB for reinfarction; enoxaparin "until PCI or discharge"; GP IIb/IIIa mainly bail-out in PCI; heart failure as beta-blocker caution
+- L260 Acute coronary syndrome (ACS): SK antigenic, not repeated; LBBB now STEMI-equivalent (ESC 2023); SK hypotension handling
+- L975 Stable angina & chronic coronary syndrome: nicorandil is a K-channel OPENER (tutorial says blocker); nitrate-free interval; positive exercise test definition; impaired glucose tolerance kept from tutorial
+- L52 Heart failure: eplerenone switch; digoxin reduces admissions; current anticoagulation indications
+- L261 Valvular heart disease: examination & murmurs: standard pulse associations (tested in p24 MCQ 22)
+- L983 Aortic stenosis (AS): murmur loudness does not track severity
+- L985 Mitral stenosis (MS): OS–the PDFs interval / murmur length as severity signs; ESC 1.5 cm² threshold
+- L264 Infective endocarditis (IE): drug levels; shorter gentamicin use in current regimens; line infection/drug fever examples
+- L264 Infective endocarditis (IE): ESC 2023 regimen detail (30–60 min, azithromycin/clarithromycin/doxycycline; clindamycin no longer advised)
+- L265 Acute rheumatic fever & rheumatic heart disease: normal ASOT does not exclude RF; age-specific upper limit
+- L265 Acute rheumatic fever & rheumatic heart disease: carbamazepine for chorea; AHA age 21 for carditis without residual disease
+- L990 Atrial septal defect (ASD): murmur from flow not the defect; low IE risk in secundum ASD
+- L994 Eisenmenger syndrome: Graham Steell name for PR murmur; drug classes
+- L988 Constrictive pericarditis: TB 4–8 week rule (ESC); RHD not copied as a cause
+- L267 Systemic hypertension: threshold ≥ 180/110–120 (ESC ≥ 180/110; ACC/AHA > 180/120)
+- L260 Acute coronary syndrome (ACS): lipoprotein(a), CKD as risk markers
+- L260 Acute coronary syndrome (ACS): RCA supplies the AV node; reciprocal lead groups; ESC 2023 bundle branch block wording
+- L260 Acute coronary syndrome (ACS): survival vs symptom drugs; short-acting nifedipine harm; failed-lysis handling
+- L260 Acute coronary syndrome (ACS): prognostic factors, early vs late VF, posteromedial papillary muscle supply, stunning/hibernation
+- L975 Stable angina & chronic coronary syndrome: false positives in young women, exercise hypotension, aspirin effect size, vasospastic angina care
+- L52 Heart failure: triggers of decompensation
+- L52 Heart failure: complications list
+- L266 Atrial fibrillation (AF): adenosine does not terminate AF; untreated ventricular rate
+- L261 Valvular heart disease: examination & murmurs: standard the PDFs splitting and JVP waveform tables
+- L983 Aortic stenosis (AS): Williams syndrome features
+- L984 Aortic regurgitation (AR): ectopia lentis
+- L985 Mitral stenosis (MS): calcified valve loses OS; RHD prophylaxis duration
+- L986 Mitral regurgitation (MR): flow MDM and the PDFs in severe MR
+- L264 Infective endocarditis (IE): jet-lesion risk, low-risk lesions
+- L265 Acute rheumatic fever & rheumatic heart disease: attack rate 0.3–3%
+- L267 Systemic hypertension: Sokolow–Lyon, renal size difference, RAD not hypertensive
+- L982 Bradycardia & heart block: features separating cardiac syncope, seizure and vasovagal attacks
+- L987 Cardiac tamponade: comparison table
+- L990 Atrial septal defect (ASD): Qp:Qs explanation
+- NEW Restrictive cardiomyopathy (RCM): whole lesson below is standard textbook knowledge
+- NEW Mitral valve prolapse (MVP): whole lesson below is standard textbook knowledge
+- NEW Tricuspid regurgitation & right-sided valve disease: whole lesson below is standard textbook knowledge
+- L102 Bronchiectasis: upper-lobe pattern in CF/ABPA/TB is standard textbook fact
+- L103 Chronic obstructive pulmonary disease (COPD): mMRC grade wording (standard GOLD scale)
+- L103 Chronic obstructive pulmonary disease (COPD): NICE asthma clue
+- L104 Tuberculosis: phlyctenular conjunctivitis as primary-TB hypersensitivity sign
+- L104 Tuberculosis: 5 mm cut-off in HIV
+- L104 Tuberculosis: Mantoux 10 mm positive cut-off (infection, not activity)
+- L104 Tuberculosis: WHO 2021 pre-XDR / XDR definitions
+- L105 Pleural effusion & empyema: current view on steroids in TB pleurisy
+- L106 Pneumonia: early vs late HAP cut-off and organisms
+- L106 Pneumonia: current Mycoplasma test (PCR)
+- L107 Acute respiratory distress syndrome (ARDS): AECC 1994 criteria
+- L107 Acute respiratory distress syndrome (ARDS): AIP description
+- L108 Lung abscess: acute vs chronic cut-off
+- L110 Asthma: GINA vs UK threshold
+- L114 Pulmonary embolism (PE): cautious fluid and vasopressor practice (ESC 2019)
+- NEW Tropical pulmonary eosinophilia: whole lesson below is standard textbook knowledge (filarial TPE)
+- L102 Bronchiectasis: halitosis, cyanosis in advanced disease, coarse vs fine crackles, cystic CT/CXR pattern are standard textbook facts
+- L103 Chronic obstructive pulmonary disease (COPD): warm peripheries, bounding pulse, headache and papilloedema with CO2 retention are standard textbook facts
+- L104 Tuberculosis: clubbing uncommon in TB, uveitis, laryngeal TB infectious are standard textbook facts
+- L104 Tuberculosis: isoniazid psychosis/seizures and the fish/cheese reaction, streptomycin vestibular toxicity, DOTS preventing resistance are standard textbook facts
+- L105 Pleural effusion & empyema: sign patterns are standard textbook facts
+- L105 Pleural effusion & empyema: collapse causes and hemidiaphragm palsy signs are standard textbook facts
+- L105 Pleural effusion & empyema: units, neutrophil vs lymphocyte fluid, amoebic liver abscess, uraemic effusion are standard textbook facts
+- L105 Pleural effusion & empyema: CXR landmarks are standard textbook facts
+- L106 Pneumonia: blood-culture yield, pneumococcal resistance and bronchoscopy role are standard textbook facts
+- L106 Pneumonia: Mycoplasma lacks a cell wall; psittacosis complications; shoulder-tip pain are standard textbook facts
+- L106 Pneumonia: acute bronchitis and vaccination are standard textbook facts
+- L107 Acute respiratory distress syndrome (ARDS): blood-gas pattern and furosemide point are standard textbook facts
+- L108 Lung abscess: segment anatomy and post-pneumonia cover are standard textbook facts
+- L109 Pneumothorax: sign details are standard textbook facts
+- L110 Asthma: clubbing not in asthma, stridor, pulsus paradoxus, thoracoabdominal paradox, blood-gas values are standard textbook facts
+- L110 Asthma: sedation, pregnancy, theophylline loading, hypokalaemia points are standard textbook facts
+- L110 Asthma: older BTS/SIGN step wording is standard textbook fact (pre-2019 guidance)
+- L110 Asthma: device types and systemic steroid side effects are standard textbook facts
+- L111 Diffuse parenchymal (interstitial) lung disease: overview: pneumoconiosis and hypersensitivity pneumonitis features, AS fibrobullous disease are standard textbook facts
+- L111 Diffuse parenchymal (interstitial) lung disease: overview: core template gap (complications & prognosis)
+- L112 Bronchial (lung) carcinoma: clubbing causes and HPOA details are standard textbook facts
+- L112 Bronchial (lung) carcinoma: haemoptysis causes and bronchial carcinoid facts are standard textbook facts
+- L112 Bronchial (lung) carcinoma: carcinoid details are standard textbook facts
+- L112 Bronchial (lung) carcinoma: Pancoast details and SIADH tests are standard textbook facts
+- L113 Respiratory failure: ABG interpretation facts are standard textbook facts
+- L113 Respiratory failure: oxygen step-down, NIV/intubation choice, no bicarbonate/stimulants are standard textbook facts (BTS O2 and NIV guidance)
+- L114 Pulmonary embolism (PE): anticoagulate while awaiting imaging (ESC 2019), DVT signs often absent, nephrotic risk are standard textbook facts
+- L1071 Idiopathic pulmonary fibrosis (IPF): core template gap (supportive care, complications) — standard textbook facts
+- L1072 Sarcoidosis: core template gap (Scadding stages are named but not defined) — standard textbook fact
+- NEW Malignant mesothelioma: whole lesson is standard textbook fact (BTS 2018 mesothelioma guidance; immunotherapy per NICE/ESMO)
+- L142 Renal replacement therapy (RRT): standard comparison of HD vs PD indications
+- L145 Nephrotic syndrome: extra child biopsy triggers (low C3, impaired kidney function, age <1 or >12 years)
+- L145 Nephrotic syndrome: IV albumin with loop diuretic as the current form of "plasma"
+- L147 Nephritic syndrome & acute glomerulonephritis: erythromycin if penicillin-allergic
+- L151 Urinary tract infection (UTI): any growth on suprapubic aspirate is significant
+- L151 Urinary tract infection (UTI): ceftriaxone as example IV agent; older oral list limited by resistance
+- L1038 Membranoproliferative glomerulonephritis (MPGN): type II = dense deposit disease with C3 nephritic factor; type I subendothelial deposits
+- L115 Acute kidney injury (AKI): causes of a high or low urea out of proportion to creatinine; scrub typhus as an AKI cause
+- L141 Chronic kidney disease (CKD): normal kidney length; further causes of large kidneys; uraemic immune suppression; tetany and acidosis
+- L141 Chronic kidney disease (CKD): KDIGO iron thresholds and ESA start; avoid transfusion in transplant candidates
+- L142 Renal replacement therapy (RRT): PD fluid composition and glucose strengths, icodextrin; catheter lengths and exact osmolality not copied (vary by product)
+- L144 Glomerulonephritis: overview: types of proteinuria; dipstick detects albumin, misses light chains
+- L144 Glomerulonephritis: overview: timing of haematuria in the stream; CT KUB rather than IVU
+- L144 Glomerulonephritis: overview: meaning of urinary casts and urine bilirubin
+- L145 Nephrotic syndrome: childhood share of minimal change; older albumin threshold labelled
+- L145 Nephrotic syndrome: meaning of selectivity
+- L145 Nephrotic syndrome: mechanisms of bone loss and hypovolaemic collapse
+- L147 Nephritic syndrome & acute glomerulonephritis: latency by site; skin infection commoner in the tropics; C4 normal; no steroids; loop rather than thiazide
+- L147 Nephritic syndrome & acute glomerulonephritis: causes of a nephritic vs nephrotic picture (MCQ 14-16 options)
+- L147 Nephritic syndrome & acute glomerulonephritis: oliguria <400 mL/day (source "<700" not copied); microscopic polyangiitis (source "PAN"); GPA features
+- L147 Nephritic syndrome & acute glomerulonephritis: standard poor prognostic features
+- L148 Lupus nephritis: class V treatment
+- L149 Autosomal dominant polycystic kidney disease (ADPKD): features separating an enlarged kidney from the spleen; kidney anatomy
+- L151 Urinary tract infection (UTI): quinolones now avoided for cystitis; treatment length by drug
+- L151 Urinary tract infection (UTI): ≥10 WBC/µL unspun (source "10 WBC/hpf"); renal TB work-up
+- L1035 Membranous nephropathy: Ponticelli-type regimen named; IgA as commonest primary GN
+- L1037 Minimal change disease: KDIGO 2021 first-episode steroid length; longer first course does not reduce relapses (source statement corrected)
+- L1042 Diabetic kidney disease: papillary necrosis
+- L1043 Acute interstitial nephritis (AIN): chronic interstitial nephritis causes; urate nephropathy and analgesic nephropathy mechanisms
+- L1044 Kidney stones (nephrolithiasis): stone work-up list; size threshold for intervention
+- NEW Renal cell carcinoma: whole lesson from standard textbook knowledge (no tutorial passage)
+- L1099 Acute hepatitis: current antiviral guidance for acute HBV / HCV (AASLD / EASL)
+- L162 Cirrhosis & portal hypertension: protein 1.2–1.5 g/kg/day and 35 kcal/kg/day (EASL nutrition guidance); older figure kept as "older guidance"
+- L162 Cirrhosis & portal hypertension: 1 kg/day loss allowed when peripheral oedema present; stop diuretics for severe hyponatraemia / AKI / encephalopathy
+- L1107 Hepatic encephalopathy: EEG slowing with triphasic waves
+- L172 Autoimmune hepatitis (AIH): anti-SLA is specific for AIH and linked with more severe disease
+- L181 MASLD / MASH (formerly NAFLD / NASH): vitamin E for non-diabetic non-cirrhotic MASH; pioglitazone with T2DM (AASLD / EASL)
+- L205 Inflammatory bowel disease (IBD): overview & comparison: pyoderma gangrenosum marked variable; aphthous ulcers row; spinal disease independent; NSAID caution
+- L1114 Crohn's disease: fistula symptoms (pneumaturia, faecaluria, vaginal passage of stool)
+- L208 Acute diarrhoea (gastroenteritis): standard WHO cholera management
+- L1111 Peptic ulcer disease & Helicobacter pylori: Maastricht VI threshold (clarithromycin resistance > 15%); older texts > 20%
+- NEW Amoebic liver abscess: right-lobe predominance, ultrasound, "anchovy sauce" pus, luminal agent, rupture sites
+- NEW Intestinal tuberculosis: current treatment length (6 months, WHO / Sri Lanka NPTCCD) with 9 months kept as older guidance; circumferential ulcer, investigations list
+- L1099 Acute hepatitis: breakfast best tolerated (appetite falls through the day); methionine as older paracetamol antidote
+- L1099 Acute hepatitis: urobilinogen pattern, mild splenomegaly, hepatitis-associated aplastic anaemia
+- L1099 Acute hepatitis: standard differential lists
+- L160 Acute liver failure (ALF): standard causes of ALF; Reye's syndrome; dengue in Sri Lanka
+- L160 Acute liver failure (ALF): acute vs chronic clues; hypoglycaemia mechanism; jaundice may lag
+- L1104 Hepatitis E: HEV 239 vaccine licensed in China
+- L162 Cirrhosis & portal hypertension: rifampicin not a cause; SOS distinct from Budd–Chiari; LFT pattern in cirrhosis
+- L162 Cirrhosis & portal hypertension: standard ascitic fluid interpretation
+- L162 Cirrhosis & portal hypertension: standard percutaneous liver biopsy practice
+- L162 Cirrhosis & portal hypertension: standard examination technique
+- L1105 Acute variceal bleeding: cautious crystalloid, no routine FFP (Baveno VII); NSBB not in acute bleed
+- L1106 Spontaneous bacterial peritonitis (SBP): relative adrenal insufficiency in septic shock with cirrhosis
+- L1107 Hepatic encephalopathy: Fischer ratio; seizures and pupils; agitation
+- L179 Alcohol-related liver disease (ALD): methylprednisolone equivalent (AASLD)
+- L184 Primary biliary cholangitis (PBC): core template points (pruritus, fatigue, xanthelasma, LFT pattern)
+- L207 Colorectal carcinoma (CRC): standard management of colorectal liver metastases
+- L208 Acute diarrhoea (gastroenteritis): standard features of amoebic colitis
+- L209 Chronic diarrhoea: approach: small-bowel vs colonic markers; obstructive jaundice steatorrhoea
+- L1113 Acute pancreatitis: non-pancreatic causes of hyperamylasaemia; further infective causes
+- L1111 Peptic ulcer disease & Helicobacter pylori: PPI pharmacology; Virchow's node; Maastricht VI 14 days
+- NEW Chronic pancreatitis: standard textbook content for the whole lesson
+- NEW Dysphagia: approach: standard textbook content for the whole lesson
+
+## Per lesson
+
+### Topic 15 Cardiology
+- **L260 Acute coronary syndrome (ACS)** (+12 cards)
+  - new card: ## Clinical features — chest pain of ACS
+  - new card: Investigations — STEMI ECG criteria
+  - new card: Investigations — ECG evolution in STEMI
+  - new card: Investigations — cardiac biomarker timing
+  - new card: ## Management — first steps, NSTE-ACS and adjuncts
+  - new card: ## Management — reperfusion timing and thrombolysis
+  - new card: Complications — management of MI complications
+  - new card: ## Management — discharge plan and how antiplatelets work
+  - new card: ## Causes — plaque events and other risk markers
+  - new card: ## Investigations — ECG interpretation points
+  - new card: ## Management — what improves survival, and lysis practicalities
+  - new card: ## Complications — prognosis, papillary rupture and stunned myocardium
+- **L975 Stable angina & chronic coronary syndrome** (+5 cards, 1 correction)
+  - new card: Pathophysiology — stable angina vs ACS
+  - new card: Management — anti-anginal side effects
+  - new card: ## Management — newer anti-anginals and practical points
+  - new card: ## Investigations — resting ECG and exercise testing
+  - new card: ## Management — vasospastic angina and survival benefit
+  - corrected to: CCTA is the first-line diagnostic test for suspected chronic coronary syndrome.
+- **L52 Heart failure** (+4 cards)
+  - new card: ## Management — acute pulmonary oedema: extra points
+  - new card: ## Management — chronic HF: practical drug points
+  - new card: ## Classification — acute vs chronic, and triggers
+  - new card: ## Complications and common exam traps
+- **L266 Atrial fibrillation (AF)** (+3 cards)
+  - new card: ## Clinical features — signs and extra points
+  - new card: ## Management — choosing rate or rhythm control
+  - new card: ## Management — key AF drug facts
+- **L261 Valvular heart disease: examination & murmurs** (+3 cards)
+  - new card: Clinical features — arterial pulse types
+  - new card: Clinical features — splitting of the second heart sound
+  - new card: Clinical features — JVP waveform clues
+- **L983 Aortic stenosis (AS)** (+2 cards)
+  - new card: ## Clinical features — more signs and severity
+  - new card: ## Causes — supravalvular AS and exam traps
+- **L984 Aortic regurgitation (AR)** (+2 cards)
+  - new card: ## Clinical features — symptoms, signs and severity
+  - new card: ## Clinical features — clues to the cause
+- **L985 Mitral stenosis (MS)** (+3 cards)
+  - new card: ## Clinical features — auscultation and pulmonary hypertension
+  - new card: ## Investigations — ECG, CXR and valvotomy
+  - new card: ## Clinical features — exam traps in MS
+- **L986 Mitral regurgitation (MR)** (+3 cards)
+  - new card: ## Clinical features — signs and severity
+  - new card: ## Investigations — ECG, CXR, echo and surgery
+  - new card: ## Clinical features — sudden MR and signs of severe MR
+- **L264 Infective endocarditis (IE)** (+6 cards)
+  - new card: ## Classification — prosthetic valve endocarditis
+  - new card: ## Clinical features — more signs and embolic pattern
+  - new card: ## Investigations — supportive tests
+  - new card: ## Management — gentamicin safety and persistent fever
+  - new card: ## Prevention — antibiotic prophylaxis (ESC 2023)
+  - new card: ## Causes — which lesions carry the highest risk
+- **L265 Acute rheumatic fever & rheumatic heart disease** (+6 cards)
+  - new card: ## Pathophysiology — pathology points
+  - new card: ## Clinical features — detail of the major criteria
+  - new card: ## Investigations — evidence of streptococcal infection
+  - new card: ## Management — acute episode and prophylaxis detail
+  - new card: ## Causes & risk factors — attack rate and criteria traps
+  - new card: ## Management — steroids, chorea and prevention advice
+- **L262 Congenital heart disease in adults: overview** (+1 cards)
+  - new card: Comparison — clinical signs of TOF vs Eisenmenger
+- **L989 Ventricular septal defect (VSD)** (+4 cards)
+  - new card: ## Clinical features — signs and look-alikes
+  - new card: ## Investigations — ECG and CXR by severity
+  - new card: ## Management — closure indications and complications
+  - new card: ## Clinical features — when the shunt reverses
+- **L990 Atrial septal defect (ASD)** (+2 cards)
+  - new card: ## Clinical features — examination and complications
+  - new card: ## Clinical features — more ASD facts
+- **L993 Tetralogy of Fallot (TOF)** (+2 cards)
+  - new card: ## Clinical features — signs in an adult
+  - new card: ## Management — palliative shunt and complications
+- **L994 Eisenmenger syndrome** (+3 cards)
+  - new card: ## Clinical features — examination signs
+  - new card: ## Investigations — ECG and CXR
+  - new card: ## Management — pulmonary vasodilators
+- **L987 Cardiac tamponade** (+4 cards, 1 correction)
+  - new card: ## Clinical features — pericardial effusion before tamponade
+  - new card: ## Investigations — pericardial effusion workup
+  - new card: Differential diagnosis — tamponade vs constriction vs restrictive cardiomyopathy
+  - new card: ## Clinical features — chest and fluid points
+  - corrected to: **Kussmaul's sign** (==rise in JVP== on inspiration): usually ==absent== in tamponade; typical of ==constriction==
+- **L988 Constrictive pericarditis** (+4 cards)
+  - new card: ## Clinical features — features by mechanism
+  - new card: ## Investigations — CXR and ECG
+  - new card: ## Management — timing of pericardiectomy
+  - new card: ## Clinical features — what constriction does not cause
+- **L267 Systemic hypertension** (+8 cards)
+  - new card: Classification — ACC/AHA 2017 and ISH 2020
+  - new card: ## Causes — secondary hypertension in detail
+  - new card: Complications — hypertensive retinopathy (Keith–Wagener–Barker)
+  - new card: ## Complications — malignant hypertension
+  - new card: Management — preferred drugs by comorbidity
+  - new card: ## Management — drug thresholds and emergencies
+  - new card: ## Investigations — looking for the cause
+  - new card: ## Investigations — target-organ damage, risk and renal artery clues
+- **L982 Bradycardia & heart block** (+1 cards)
+  - new card: ## Clinical features — Stokes–Adams attack vs other collapse
+- **L992 Coarctation of the aorta** (+1 cards)
+  - new card: ## Clinical features — BP gradient and collateral murmur
+- **NEW lesson: Restrictive cardiomyopathy (RCM)** (subtopic "Heart failure & cardiomyopathy", 8 cards)
+  - card: ## Definition & epidemiology
+  - card: ## Causes
+  - card: ## Pathophysiology
+  - card: ## Clinical features
+  - card: ## Differential diagnosis — constrictive pericarditis
+  - card: ## Investigations
+  - card: ## Management
+  - card: ## Complications & prognosis
+- **NEW lesson: Mitral valve prolapse (MVP)** (subtopic "Valvular heart disease", 7 cards)
+  - card: ## Definition & epidemiology
+  - card: ## Causes & associations
+  - card: ## Pathophysiology
+  - card: ## Clinical features
+  - card: ## Investigations
+  - card: ## Management
+  - card: ## Complications & prognosis
+- **NEW lesson: Tricuspid regurgitation & right-sided valve disease** (subtopic "Valvular heart disease", 8 cards)
+  - card: ## Definition
+  - card: ## Causes
+  - card: ## Clinical features — tricuspid regurgitation
+  - card: ## Clinical features — other right-sided lesions
+  - card: ## Differential diagnosis
+  - card: ## Investigations
+  - card: ## Management
+  - card: ## Complications
+
+### Topic 24 Respiratory
+- **L102 Bronchiectasis** (+5 cards)
+  - new card: ## Classification — localised vs diffuse
+  - new card: ## Investigations — further tests
+  - new card: ## Management — infective exacerbation and airway clearance extras
+  - new card: ## Complications — infective and systemic
+  - new card: ## Clinical features — further signs and imaging clues
+- **L103 Chronic obstructive pulmonary disease (COPD)** (+7 cards)
+  - new card: Pathophysiology — by site of damage
+  - new card: ## Assessment — history, signs and symptom scores
+  - new card: Differential — COPD vs asthma
+  - new card: ## Investigations — lung volumes and gas transfer
+  - new card: ## Management — NIV indications, rehabilitation and surgery
+  - new card: ## Complications of COPD
+  - new card: ## Complications — cor pulmonale with CO₂ retention
+- **L104 Tuberculosis** (+9 cards)
+  - new card: ## Pathophysiology — why TB is hard to kill
+  - new card: ## Clinical features — miliary TB and TB in HIV
+  - new card: ## Investigations — CXR limits, Mantoux and confirming TB
+  - new card: Management — first-line drug actions and daily doses
+  - new card: Management — older WHO treatment categories
+  - new card: ## Management — programme care and drug interactions
+  - new card: ## Clinical features — presentations and examination
+  - new card: ## Investigations — older sputum routine and Mantoux size
+  - new card: ## Management — principles and drug side effects
+- **L105 Pleural effusion & empyema** (+5 cards)
+  - new card: ## Causes — tuberculous pleural effusion
+  - new card: Differential — chest signs compared
+  - new card: ## Clinical features — reading the signs
+  - new card: ## Causes — fluid clues and less common causes
+  - new card: ## Investigations — normal chest X-ray landmarks
+- **L106 Pneumonia** (+11 cards)
+  - new card: ## Causes — routes, risk factors and timing
+  - new card: Causes — organism-specific clues
+  - new card: ## Clinical features — Mycoplasma and Legionella in detail
+  - new card: Clinical features — typical vs atypical at the bedside
+  - new card: ## Investigations — sputum quality and supportive tests
+  - new card: ## Management — home, ward or ICU
+  - new card: ## Complications — slow resolution and non-response
+  - new card: ## Investigations — microbiology pearls
+  - new card: ## Clinical features — more organism clues
+  - new card: ## Management — choosing antibiotics and prevention
+  - new card: ## Differential — acute bronchitis
+- **L107 Acute respiratory distress syndrome (ARDS)** (+3 cards)
+  - new card: ## Definitions — older AECC criteria
+  - new card: ## Differential — acute interstitial pneumonia
+  - new card: ## Clinical features — blood gases and response to treatment
+- **L108 Lung abscess** (+5 cards)
+  - new card: ## Causes — primary, secondary and less common organisms
+  - new card: ## Investigations — clues from the pattern
+  - new card: ## Management — antibiotic choices and drainage
+  - new card: ## Causes — where aspiration abscesses form
+  - new card: ## Management — abscess after pneumonia
+- **L109 Pneumothorax** (+2 cards)
+  - new card: ## Management — older BTS 2010 rules
+  - new card: ## Clinical features — further points
+- **L110 Asthma** (+10 cards)
+  - new card: ## Triggers — occupational, household and food
+  - new card: Classification — older severity grades (no longer used)
+  - new card: ## Investigations — peak-flow criteria and other tests
+  - new card: Management — drug classes
+  - new card: Management — GINA Track 2 steps (SABA reliever)
+  - new card: ## Management — acute attack: further points
+  - new card: ## Clinical features — signs that point elsewhere and severity extras
+  - new card: ## Management — acute attack: safety points
+  - new card: Management — older BTS/SIGN steps (before 2019)
+  - new card: ## Management — inhaler devices and steroid side effects
+- **L111 Diffuse parenchymal (interstitial) lung disease: overview** (+4 cards)
+  - new card: ## Investigations — chest X-ray and extra zone clues
+  - new card: ## Causes — lung involvement in connective tissue disease
+  - new card: ## Causes — occupational, hypersensitivity and other zone clues
+  - new card: ## Complications & prognosis
+- **L112 Bronchial (lung) carcinoma** (+8 cards)
+  - new card: ## Types — NSCLC subtypes in more detail
+  - new card: ## Clinical features — local spread to nearby structures
+  - new card: ## Paraneoplastic syndromes — neurological, blood and skin
+  - new card: ## Management — local airway treatments and radiation effects
+  - new card: ## Clinical features — clubbing and HPOA
+  - new card: ## Differential — causes of haemoptysis
+  - new card: ## Types — bronchial carcinoid and other points
+  - new card: ## Clinical features — Pancoast and SIADH extras
+- **L113 Respiratory failure** (+3 cards)
+  - new card: ## Causes — lung failure vs pump failure
+  - new card: ## Investigations — reading the blood gas
+  - new card: ## Management — oxygen-induced hypercapnia
+- **L114 Pulmonary embolism (PE)** (+4 cards)
+  - new card: ## Clinical features — signs of massive PE and pleural signs
+  - new card: ## Investigations — CXR, ECG and D-dimer clues
+  - new card: ## Management — supportive care in massive PE
+  - new card: ## Management — while awaiting imaging
+- **L1071 Idiopathic pulmonary fibrosis (IPF)** (+2 cards)
+  - new card: ## Management — supportive care
+  - new card: ## Complications — further points
+- **L1072 Sarcoidosis** (+1 cards)
+  - new card: Investigations — chest X-ray (Scadding) stages
+- **NEW lesson: Tropical pulmonary eosinophilia** (subtopic "Respiratory infections", 7 cards)
+  - card: ## Definition
+  - card: ## Pathophysiology
+  - card: ## Clinical features
+  - card: ## Investigations
+  - card: ## Differential diagnosis
+  - card: ## Management
+  - card: ## Complications
+- **NEW lesson: Malignant mesothelioma** (subtopic "Pleural disease", 8 cards)
+  - card: ## Definition
+  - card: ## Causes & risk factors
+  - card: Pathophysiology
+  - card: ## Clinical features
+  - card: ## Investigations
+  - card: ## Differential diagnosis
+  - card: ## Management
+  - card: ## Complications & prognosis
+
+### Topic 25 Nephrology
+- **L115 Acute kidney injury (AKI)** (+4 cards)
+  - new card: ## Causes — common causes in Sri Lanka and injury mechanisms
+  - new card: ## Clinical features — non-oliguric AKI and the polyuric phase
+  - new card: ## Management — other triggers for urgent dialysis
+  - new card: ## Investigations — reading the blood urea
+- **L141 Chronic kidney disease (CKD)** (+5 cards)
+  - new card: ## Causes — further causes and kidney size
+  - new card: ## Management — what to add at each stage
+  - new card: ## Complications — anaemia, hyperparathyroidism and serositis
+  - new card: ## Clinical features — kidney size, calcium and immunity
+  - new card: ## Management — treating anaemia of CKD
+- **L142 Renal replacement therapy (RRT)** (+3 cards)
+  - new card: ## Pathophysiology — how dialysis removes solutes and water
+  - new card: ## Management — when HD is preferred over PD
+  - new card: ## Management — the dialyser and peritoneal dialysis fluid
+- **L144 Glomerulonephritis: overview** (+7 cards)
+  - new card: Pathophysiology — how glomerular injury produces each feature
+  - new card: ## Clinical features — the six ways glomerular disease presents
+  - new card: ## Investigations — reading proteinuria and haematuria
+  - new card: Investigations — kinds of proteinuria
+  - new card: ## Investigations — dipstick limits and immune versus non-immune damage
+  - new card: ## Investigations — where haematuria comes from
+  - new card: Investigations — reading the urine full report
+- **L145 Nephrotic syndrome** (+6 cards)
+  - new card: ## Causes — secondary causes to look for
+  - new card: ## Investigations — urine findings and when to biopsy a child
+  - new card: ## Management — diet and resistant oedema
+  - new card: ## Clinical features — blood pressure and the childhood pattern
+  - new card: ## Investigations — protein selectivity and wider screen
+  - new card: ## Complications — bone, circulation and kidney
+- **L147 Nephritic syndrome & acute glomerulonephritis** (+7 cards)
+  - new card: ## Pathophysiology — post-streptococcal GN and crescent formation
+  - new card: ## Management — acute nephritic syndrome at the bedside
+  - new card: ## Prognosis — outcomes of acute nephritic syndrome
+  - new card: ## Causes — post-streptococcal GN in detail
+  - new card: ## Causes — nephritic versus nephrotic picture
+  - new card: ## Investigations — urine, chest X-ray and rapidly progressive GN
+  - new card: ## Prognosis — markers of a poor outcome
+- **L148 Lupus nephritis** (+2 cards, 1 correction)
+  - new card: ## Investigations — screening and monitoring for flares
+  - new card: ## Management — other agents and class V
+  - corrected to: Kidney involvement in up to half of SLE · Biopsy class (ISN/RPS) guides treatment · Class IV diffuse proliferative is commonest and most severe · Low 
+- **L149 Autosomal dominant polycystic kidney disease (ADPKD)** (+2 cards)
+  - new card: ## Clinical features — blood count and pain
+  - new card: ## Clinical features — examining enlarged kidneys
+- **L151 Urinary tract infection (UTI)** (+6 cards)
+  - new card: ## Pathophysiology — routes of infection and vulnerable groups
+  - new card: ## Investigations — collecting urine and reading the result
+  - new card: ## Management — complicated UTI, pyelonephritis and prostatitis
+  - new card: ## Management — older regimens and treatment length
+  - new card: ## Clinical features — elderly patients and prostatitis
+  - new card: ## Investigations — pyuria counts and renal tuberculosis
+- **L1034 IgA nephropathy** (+1 cards)
+  - new card: ## Causes — further associations and biopsy patterns
+- **L1035 Membranous nephropathy** (+2 cards)
+  - new card: ## Causes — full list of secondary causes
+  - new card: ## Management — older regimen and older wording
+- **L1036 Focal segmental glomerulosclerosis (FSGS)** (+1 cards)
+  - new card: ## Causes — FSGS as a secondary scar
+- **L1037 Minimal change disease** (+4 cards)
+  - new card: ## Pathophysiology — pathology and immune basis
+  - new card: ## Complications — why infection and thrombosis occur
+  - new card: ## Prognosis — relapsing course and relapse terms
+  - new card: ## Prognosis — relapse pattern and course length
+- **L1038 Membranoproliferative glomerulonephritis (MPGN)** (+1 cards)
+  - new card: ## Classification — older type I and type II
+- **L143 Hyperkalaemia** (+1 cards)
+  - new card: ## Clinical features — hypotension and first checks
+- **L1042 Diabetic kidney disease** (+1 cards)
+  - new card: ## Clinical features — findings that fit and do not fit
+- **L1043 Acute interstitial nephritis (AIN)** (+1 cards)
+  - new card: ## Differential diagnosis — chronic interstitial nephritis
+- **L1044 Kidney stones (nephrolithiasis)** (+1 cards)
+  - new card: ## Investigations — recurrent stone formers
+- **NEW lesson: Renal cell carcinoma** (subtopic "Infection, cystic & other kidney disease", 7 cards)
+  - card: ## Definition and epidemiology
+  - card: ## Causes and risk factors
+  - card: ## Pathophysiology
+  - card: ## Clinical features
+  - card: ## Investigations
+  - card: ## Management
+  - card: ## Complications and prognosis
+
+### Topic 71 Gastroenterology & liver
+- **L158 Approach to jaundice** (+1 cards)
+  - new card: ## Clinical features — clues by type of jaundice
+- **L1099 Acute hepatitis** (+8 cards)
+  - new card: ## Definitions — acute hepatitis syndrome and chronic hepatitis
+  - new card: ## Causes — further acute causes and causes of chronic hepatitis
+  - new card: ## Clinical features — phases of acute viral hepatitis
+  - new card: ## Management — general measures and when to admit
+  - new card: ## Management — antivirals in acute viral hepatitis
+  - new card: ## Management — further practical points
+  - new card: ## Clinical features — further findings in acute viral hepatitis
+  - new card: Differential diagnosis — tender hepatomegaly and fever with hepatosplenomegaly
+- **L1100 Hepatitis A** (+2 cards)
+  - new card: ## Investigations — timing of anti-HAV IgM
+  - new card: ## Management — practical points in hepatitis A
+- **L1101 Hepatitis B** (+2 cards)
+  - new card: ## Investigations — HBV antigens and serology timeline
+  - new card: ## Clinical features — further consequences of HBV
+- **L1103 Hepatitis D (delta)** (+1 cards)
+  - new card: Investigations — co-infection vs superinfection serology
+- **L162 Cirrhosis & portal hypertension** (+9 cards)
+  - new card: ## Definitions — macronodular and micronodular cirrhosis
+  - new card: ## Clinical features — further stigmata and complications
+  - new card: ## Investigations — aims, baseline tests and prognosis
+  - new card: ## Management — general measures in cirrhosis
+  - new card: ## Management — starting and monitoring diuretics for ascites
+  - new card: ## Causes — further points
+  - new card: Investigations — reading the ascitic tap
+  - new card: ## Investigations — percutaneous liver biopsy
+  - new card: ## Clinical features — examining for splenomegaly
+- **L1105 Acute variceal bleeding** (+2 cards)
+  - new card: ## Management — further points in variceal haemorrhage
+  - new card: ## Management — fluids, clotting and drug timing
+- **L1106 Spontaneous bacterial peritonitis (SBP)** (+2 cards)
+  - new card: ## Management — antibiotic course and prophylaxis options
+  - new card: ## Management — septic shock in SBP
+- **L1107 Hepatic encephalopathy** (+4 cards)
+  - new card: ## Classification — types A, B and C
+  - new card: ## Clinical features — further signs and precipitants
+  - new card: ## Management — supportive care and second-line measures
+  - new card: ## Pathophysiology — amino acids and further clinical points
+- **L172 Autoimmune hepatitis (AIH)** (+3 cards)
+  - new card: ## Associations — HLA type and other autoimmune diseases
+  - new card: ## Investigations — further blood findings
+  - new card: ## Classification — further points
+- **L179 Alcohol-related liver disease (ALD)** (+3 cards)
+  - new card: ## Pathophysiology — histology by stage
+  - new card: ## Investigations — further findings
+  - new card: ## Pathophysiology — fat accumulation and steroid choice
+- **L181 MASLD / MASH (formerly NAFLD / NASH)** (+2 cards)
+  - new card: ## Management — other drug options and follow-up
+  - new card: ## Clinical features and investigations — further points
+- **L183 Hereditary haemochromatosis (HH)** (+2 cards)
+  - new card: ## Clinical features — further organ involvement
+  - new card: ## Investigations — classic iron profile
+- **L205 Inflammatory bowel disease (IBD): overview & comparison** (+2 cards)
+  - new card: Clinical features — extra-intestinal features and disease activity
+  - new card: ## Clinical features — enteropathic arthritis
+- **L1114 Crohn's disease** (+3 cards)
+  - new card: ## Clinical features — fistula sites and other points
+  - new card: ## Investigations — further tests
+  - new card: ## Management and complications — further points
+- **L1115 Ulcerative colitis (UC)** (+3 cards)
+  - new card: ## Investigations — further findings
+  - new card: ## Management — topical steroids and complications to watch
+  - new card: ## Complications — further points
+- **L209 Chronic diarrhoea: approach** (+2 cards)
+  - new card: ## Definitions and infective causes
+  - new card: ## Clinical features — small-bowel vs colonic clues and further causes
+- **L208 Acute diarrhoea (gastroenteritis)** (+2 cards)
+  - new card: ## Management — cholera
+  - new card: ## Clinical features — amoebic colitis
+- **L1111 Peptic ulcer disease & Helicobacter pylori** (+2 cards)
+  - new card: ## Management — H. pylori regimen details
+  - new card: ## Management — proton pump inhibitors and further points
+- **L160 Acute liver failure (ALF)** (+2 cards)
+  - new card: ## Causes — full list of acute liver failure
+  - new card: ## Clinical features — acute failure vs chronic liver disease
+- **L1102 Hepatitis C** (+1 cards)
+  - new card: ## Causes — incubation and infectivity
+- **L1104 Hepatitis E** (+1 cards)
+  - new card: ## Investigations and prevention — further points
+- **L182 Wilson's disease** (+1 cards)
+  - new card: ## Pathophysiology — normal copper handling
+- **L184 Primary biliary cholangitis (PBC)** (+1 cards)
+  - new card: ## Clinical features
+- **L207 Colorectal carcinoma (CRC)** (+1 cards)
+  - new card: ## Management — liver metastases
+- **L1116 Irritable bowel syndrome (IBS)** (+1 cards)
+  - new card: ## Clinical features — further points
+- **L1113 Acute pancreatitis** (+1 cards)
+  - new card: ## Investigations — other causes of a raised amylase
+- **L1110 Gastro-oesophageal reflux disease (GORD)** (+1 cards)
+  - new card: ## Management — further points
+- **NEW lesson: Amoebic liver abscess** (subtopic "Liver: approach & acute disease", 6 cards)
+  - card: ## Definition
+  - card: ## Pathophysiology
+  - card: ## Clinical features
+  - card: ## Investigations
+  - card: ## Management
+  - card: ## Complications
+- **NEW lesson: Intestinal tuberculosis** (subtopic "Lower GI", 7 cards)
+  - card: ## Definition
+  - card: ## Causes
+  - card: ## Pathophysiology
+  - card: ## Clinical features
+  - card: ## Investigations
+  - card: ## Management
+  - card: ## Complications
+- **NEW lesson: Chronic pancreatitis** (subtopic "Upper GI & pancreas", 6 cards)
+  - card: ## Definition
+  - card: ## Causes
+  - card: ## Pathophysiology
+  - card: ## Clinical features
+  - card: ## Investigations
+  - card: ## Management
+- **NEW lesson: Dysphagia: approach** (subtopic "Upper GI & pancreas", 6 cards)
+  - card: ## Definition
+  - card: ## Causes
+  - card: ## Clinical features
+  - card: ## Investigations
+  - card: ## Management
+  - card: ## Complications
+
+## Internal files
+Kit (patches, coverage checklists, reviewer notes, build.py): side-session-notes/local_8884fd86…/med_a_fix/. Rebuild: `cd /tmp && python3 -P <kit>/build.py lms_db`.

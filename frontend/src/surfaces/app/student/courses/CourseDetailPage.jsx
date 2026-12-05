@@ -8,45 +8,8 @@ import {
   updateStudentLessonProgress,
 } from '../../../../shared/api/courses.api.js';
 import { getLessonAiNote, listAiNotes } from '../../../../shared/api/aiNotes.api.js';
-import {
-  fetchStudentQuizzes,
-  fetchStudentResults,
-  readStudentQuizzesCache,
-  readStudentResultsCache,
-} from '../../../../shared/api/quizAttempts.api.js';
 import { getErrorMessage } from '../../../../shared/api/client.js';
 import { FeedbackNotice } from '../../../../shared/ui/FeedbackNotice.jsx';
-
-const COURSE_SUBJECT_PALETTES = [
-  { key: 'rose', group: 'warm', match: /(cardio|heart|coronar|arrhythm|myocard)/i, rgb: '214, 91, 145', bg: 'rgba(253, 242, 248, 0.86)', soft: 'rgba(214, 91, 145, 0.13)', border: 'rgba(214, 91, 145, 0.25)', text: '#d65b91' },
-  { key: 'teal', group: 'cool', match: /(ha?emat|blood|transfusion|anaemia|anemia)/i, rgb: '43, 169, 155', bg: 'rgba(240, 253, 250, 0.86)', soft: 'rgba(43, 169, 155, 0.13)', border: 'rgba(43, 169, 155, 0.25)', text: '#2ba99b' },
-  { key: 'sky', group: 'cool', match: /(resp|lung|pulmo|asthma|copd)/i, rgb: '58, 159, 205', bg: 'rgba(240, 249, 255, 0.86)', soft: 'rgba(58, 159, 205, 0.13)', border: 'rgba(58, 159, 205, 0.25)', text: '#3a9fcd' },
-  { key: 'violet', group: 'violet', match: /(neuro|brain|stroke|seizure|parkinson)/i, rgb: '139, 107, 217', bg: 'rgba(245, 243, 255, 0.86)', soft: 'rgba(139, 107, 217, 0.13)', border: 'rgba(139, 107, 217, 0.25)', text: '#8b6bd9' },
-  { key: 'green', group: 'green', match: /(rheum|joint|arthritis|ortho|anatomy|bone)/i, rgb: '53, 168, 107', bg: 'rgba(240, 253, 244, 0.86)', soft: 'rgba(53, 168, 107, 0.13)', border: 'rgba(53, 168, 107, 0.25)', text: '#35a86b' },
-  { key: 'amber', group: 'warm', match: /(endocr|diabet|thyroid|micro|infect|physio)/i, rgb: '201, 151, 52', bg: 'rgba(254, 252, 232, 0.88)', soft: 'rgba(201, 151, 52, 0.14)', border: 'rgba(201, 151, 52, 0.25)', text: '#c99734' },
-  { key: 'indigo', group: 'violet', match: /(renal|kidney|nephro|uro)/i, rgb: '102, 119, 216', bg: 'rgba(238, 242, 255, 0.88)', soft: 'rgba(102, 119, 216, 0.13)', border: 'rgba(102, 119, 216, 0.25)', text: '#6677d8' },
-  { key: 'orange', group: 'warm', match: /(surg|path|trauma|emergency)/i, rgb: '207, 125, 60', bg: 'rgba(255, 247, 237, 0.9)', soft: 'rgba(207, 125, 60, 0.14)', border: 'rgba(207, 125, 60, 0.25)', text: '#cf7d3c' },
-];
-
-function hashSubjectPalette(label) {
-  return [...String(label || 'subject')].reduce((hash, char) => ((hash << 5) - hash + char.charCodeAt(0)) | 0, 0);
-}
-
-function getBaseSubjectPalette(label) {
-  const text = String(label || '');
-  return COURSE_SUBJECT_PALETTES.find((palette) => palette.match?.test(text)) ||
-    COURSE_SUBJECT_PALETTES[Math.abs(hashSubjectPalette(text)) % COURSE_SUBJECT_PALETTES.length];
-}
-
-function subjectAccentStyle(palette) {
-  return {
-    '--course-map-accent-rgb': palette.rgb,
-    '--course-map-accent': palette.text,
-    '--course-map-accent-bg': palette.bg,
-    '--course-map-accent-soft': palette.soft,
-    '--course-map-accent-border': palette.border,
-  };
-}
 
 function clampPercent(value) {
   const numeric = Number(value || 0);
@@ -132,13 +95,6 @@ function matchCourseRecord(row, course) {
   const courseTitle = normalizeLookup(course.courseTitle);
   const rowCourseTitle = normalizeLookup(row.courseTitle || row.courseName || row.course);
   return Boolean(courseTitle && rowCourseTitle && courseTitle === rowCourseTitle);
-}
-
-function formatAttemptDate(value) {
-  if (!value) return 'No attempts yet';
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return 'No attempts yet';
-  return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 }
 
 function getWeakExamAreas(results) {
@@ -308,280 +264,140 @@ function buildCourseAnalytics(course, subjects, resources, quizzes = [], results
   };
 }
 
-function describeStudyTime(lessonCount) {
-  const minutes = Math.max(0, Number(lessonCount || 0)) * 15;
-  if (!minutes) return null;
-  if (minutes < 60) return `${minutes} min`;
-  const hours = minutes / 60;
-  return Number.isInteger(hours) ? `${hours} hr${hours === 1 ? '' : 's'}` : `${hours.toFixed(1)} hrs`;
-}
-
 // Plain-English, one-line read on where the learner stands — built only from real data.
-function buildCourseSummary(analytics) {
-  const { totalLessons, completedLessons, courseProgress } = analytics;
-  if (!totalLessons) return 'No lessons are published for this course yet.';
-
-  const remaining = Math.max(0, totalLessons - completedLessons);
-  if (remaining === 0) {
-    return `All ${totalLessons} lessons are complete — revisit anything you'd like to keep sharp.`;
-  }
-
-  const remainingTime = describeStudyTime(remaining);
-  const tail = remainingTime ? ` — about ${remainingTime} of study left` : '';
-
-  if (completedLessons === 0) {
-    return `A fresh start: ${totalLessons} lessons ahead${tail}.`;
-  }
-  return `You're ${courseProgress}% through — ${completedLessons} of ${totalLessons} lessons done, ${remaining} to go${tail}.`;
-}
-
 // Short, quiet second line that only appears when there is something worth flagging.
-function buildCourseFootnote(analytics) {
-  const notes = [];
-  if (analytics.activeLessons > 0) {
-    notes.push(`${formatCountLabel(analytics.activeLessons, 'lesson')} in progress`);
-  }
-  if (analytics.lockedLessons > 0) {
-    notes.push(`${analytics.lockedLessons} locked behind your plan`);
-  }
-  if (analytics.averageScore !== null) {
-    notes.push(`${analytics.averageScore}% average across ${formatCountLabel(analytics.courseResults.length, 'attempt')}`);
-  }
-  return notes.join('  ·  ');
-}
-
-function StatLine({ value, sub, label }) {
-  return (
-    <div className="csum-stat">
-      <dt>{label}</dt>
-      <dd>
-        <span className="csum-stat-value">{value}</span>
-        {sub ? <span className="csum-stat-sub">{sub}</span> : null}
-      </dd>
-    </div>
-  );
-}
-
-function CourseSummaryHead({ course, analytics, eyebrow, onOpenLesson }) {
+// 10.96: laid out like the Flutter app's course page (mobile course_detail_page.dart):
+// progress ring, title, one full-width button, three small tiles, a Progress
+// bar, then subject cards that expand to their numbered lessons.
+function CourseSummaryHead({ course, analytics, onOpenLesson }) {
   const recommendation = analytics.recommendation;
-  const summary = buildCourseSummary(analytics);
-  const footnote = buildCourseFootnote(analytics);
-
+  const pct = clampPercent(analytics.courseProgress);
+  const r = 58;
+  const circ = 2 * Math.PI * r;
+  const allDone = analytics.totalLessons > 0 && analytics.completedLessons >= analytics.totalLessons;
   return (
-    <header className="csum-head" aria-labelledby="csum-title">
-      <span className="csum-eyebrow">{eyebrow}</span>
-      <h1 id="csum-title" className="csum-title">{course.courseTitle}</h1>
-      <p className="csum-lede">{summary}</p>
-      {footnote ? <p className="csum-footnote">{footnote}</p> : null}
-
-      <div className="csum-progress" aria-label={`${analytics.courseProgress} percent complete`}>
-        <span
-          className="csum-progress-track"
-          role="progressbar"
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={analytics.courseProgress}
-        >
-          <span className="csum-progress-fill" style={{ transform: `scaleX(${analytics.courseProgress / 100})` }} />
-        </span>
-        <span className="csum-progress-meta">
-          <b>{analytics.courseProgress}%</b> complete
-        </span>
+    <header className="cfl-hero" aria-labelledby="csum-title">
+      <div className="cfl-ring" role="img" aria-label={`${pct} percent complete`}>
+        <svg width="132" height="132" viewBox="0 0 132 132" aria-hidden="true">
+          <circle cx="66" cy="66" r={r} className="cfl-ring-track" />
+          <circle
+            cx="66" cy="66" r={r}
+            className="cfl-ring-fill"
+            strokeDasharray={circ}
+            strokeDashoffset={circ * (1 - pct / 100)}
+            transform="rotate(-90 66 66)"
+          />
+        </svg>
+        <span className="cfl-ring-label"><b>{Math.round(pct)}%</b><small>Complete</small></span>
       </div>
-
-      {recommendation ? <div className="csum-divider" aria-hidden="true" /> : null}
-
-      {recommendation ? (
-        <p className="csum-next">
-          <span className="csum-next-label">Next up</span>
-          <span className="csum-next-title">{recommendation.lesson.lessonTitle}</span>
-          <span className="csum-next-reason">{recommendation.reason}</span>
-        </p>
+      <h1 id="csum-title" className="cfl-title">{course.courseTitle}</h1>
+      {allDone ? (
+        <p className="cfl-done">Course complete</p>
+      ) : recommendation ? (
+        <button type="button" className="cfl-cta" onClick={() => onOpenLesson(recommendation.lesson)}>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l10-6.5-10-6.5Z" /></svg>
+          {analytics.completedLessons > 0 ? 'Continue learning' : 'Start course'}
+        </button>
       ) : null}
-
-      <div className="csum-actions">
-        {recommendation ? (
-          <button type="button" className="csum-btn csum-btn--primary" onClick={() => onOpenLesson(recommendation.lesson)}>
-            {recommendation.label}
-          </button>
-        ) : null}
-      </div>
     </header>
   );
 }
 
-function CourseStatStrip({ analytics, subjectCount }) {
-  const remaining = Math.max(0, analytics.totalLessons - analytics.completedLessons);
-  const stats = [
-    { label: 'Lessons done', value: analytics.completedLessons, sub: `of ${analytics.totalLessons}` },
-    { label: 'In progress', value: analytics.activeLessons },
-    { label: 'Left to do', value: remaining },
-    { label: 'Locked', value: analytics.lockedLessons },
-    { label: 'Subjects', value: subjectCount },
-    { label: 'Study time', value: analytics.estimatedTime.replace('~', '') },
+function CourseGlance({ analytics, subjectCount }) {
+  const tiles = [
+    { label: 'Lessons', value: analytics.totalLessons, icon: <path d="M5.5 4.5h6A2.5 2.5 0 0 1 14 7v12H7.5a2 2 0 0 1-2-2V4.5ZM14 7a2.5 2.5 0 0 1 2.5-2.5h2v12.5H14" /> },
+    { label: 'Completed', value: analytics.completedLessons, icon: <><circle cx="12" cy="12" r="8" /><path d="m8.5 12.2 2.4 2.4 4.6-4.8" /></> },
+    { label: 'Subjects', value: subjectCount, icon: <><rect x="4.5" y="4.5" width="6" height="6" rx="1.5" /><rect x="13.5" y="4.5" width="6" height="6" rx="1.5" /><rect x="4.5" y="13.5" width="6" height="6" rx="1.5" /><rect x="13.5" y="13.5" width="6" height="6" rx="1.5" /></> },
   ];
   return (
-    <dl className="csum-stats" aria-label="Course at a glance">
-      {stats.map((item) => (
-        <StatLine key={item.label} value={item.value} sub={item.sub} label={item.label} />
+    <div className="cfl-glance">
+      {tiles.map((t) => (
+        <div className="cfl-tile" key={t.label}>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{t.icon}</svg>
+          <strong className="tabular-nums">{t.value}</strong>
+          <span>{t.label}</span>
+        </div>
       ))}
-    </dl>
+    </div>
   );
 }
 
-function ProgressBreakdown({ analytics }) {
-  const segments = [
-    { key: 'finished', label: 'Finished', value: analytics.completedLessons, tone: 'done' },
-    { key: 'active', label: 'In progress', value: analytics.activeLessons, tone: 'active' },
-    { key: 'remaining', label: 'Not started', value: analytics.notStartedLessons, tone: 'remaining' },
-    { key: 'locked', label: 'Locked', value: analytics.lockedLessons, tone: 'locked' },
-  ];
-  const total = Math.max(analytics.totalLessons, 1);
-
+function CourseProgress({ analytics }) {
+  const pct = clampPercent(analytics.courseProgress);
   return (
-    <section className="csum-section" aria-labelledby="csum-breakdown-title">
-      <div className="csum-section-head">
-        <h2 id="csum-breakdown-title">Progress breakdown</h2>
-      </div>
-      <div className="csum-bar" aria-hidden="true">
-        {segments.filter((segment) => segment.value > 0).map((segment) => (
-          <span key={segment.key} className={`is-${segment.tone}`} style={{ flexGrow: segment.value / total }} />
-        ))}
-      </div>
-      <ul className="csum-bar-legend">
-        {segments.map((segment) => (
-          <li key={segment.key}>
-            <i className={`is-${segment.tone}`} aria-hidden="true" />
-            <span>{segment.label}</span>
-            <b>{segment.value}</b>
-          </li>
-        ))}
-      </ul>
+    <section className="cfl-section" aria-labelledby="cfl-progress-title">
+      <h2 id="cfl-progress-title">Progress</h2>
+      <span className="cfl-bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}>
+        <span style={{ transform: `scaleX(${pct / 100})` }} />
+      </span>
+      <p className="cfl-note">{analytics.completedLessons} of {analytics.totalLessons} lessons done</p>
     </section>
   );
 }
 
-function PracticeSection({ analytics }) {
-  const hasQBank = analytics.linkedQuizzes.length || analytics.courseResults.length;
+// 10.96: subject cards like the Flutter app: tap to expand the numbered lesson
+// list; each card opens on its own; a finished lesson shows the green tick,
+// a locked one a lock.
+function SubjectList({ subjects, onOpenLesson }) {
+  const [openIds, setOpenIds] = useState(() => new Set());
+  const toggle = (id) => setOpenIds((current) => {
+    const next = new Set(current);
+    if (next.has(id)) next.delete(id); else next.add(id);
+    return next;
+  });
   return (
-    <section className="csum-section" aria-labelledby="csum-practice-title">
-      <div className="csum-section-head">
-        <h2 id="csum-practice-title">Practice &amp; exams</h2>
-        {hasQBank ? (
-          <span className="csum-section-note">
-            Last attempt {formatAttemptDate(analytics.lastAttempt?.submittedAt || analytics.lastAttempt?.createdAt)}
-          </span>
-        ) : null}
-      </div>
-
-      {hasQBank ? (
-        <>
-          <dl className="csum-stats csum-stats--inline">
-            <StatLine label="Attempts" value={analytics.courseResults.length} />
-            <StatLine label="Average" value={analytics.averageScore === null ? '—' : `${analytics.averageScore}%`} />
-            <StatLine label="Best" value={analytics.bestScore === null ? '—' : `${analytics.bestScore}%`} />
-            <StatLine label="Linked sets" value={analytics.linkedQuizzes.length} />
-          </dl>
-          {analytics.weakExamAreas.length ? (
-            <ul className="csum-tags">
-              {analytics.weakExamAreas.map((area) => (
-                <li key={area.label} className="csum-tag is-weak">
-                  <b>{area.average}%</b>
-                  {area.label}
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="csum-quiet">No weak exam areas yet — keep practising to surface them here.</p>
-          )}
-        </>
-      ) : (
-        <p className="csum-quiet">No quiz or exam data is linked to this course yet. Completed attempts will show your average, best score and weak areas here.</p>
-      )}
-    </section>
-  );
-}
-
-function FocusTopics({ analytics, onOpenLesson }) {
-  const rows = [
-    ...analytics.currentTopics,
-    ...analytics.weakTopics,
-    ...analytics.strongTopics.slice(0, 3),
-  ].filter((topic, index, list) => list.findIndex((item) => item.id === topic.id) === index).slice(0, 8);
-
-  return (
-    <section className="csum-section" aria-labelledby="csum-focus-title">
-      <div className="csum-section-head">
-        <h2 id="csum-focus-title">Where to focus</h2>
-        <span className="csum-section-note">{formatCountLabel(rows.length, 'topic')}</span>
-      </div>
-      {rows.length ? (
-        <ul className="csum-rows">
-          {rows.map((topic) => (
-            <li className={`csum-row is-${topic.status.toLowerCase().replace(/\s+/g, '-')}`} key={topic.id}>
-              <span className="csum-row-dot" aria-hidden="true" />
-              <span className="csum-row-copy">
-                <strong>{topic.topicName}</strong>
-                <small>{topic.subjectName} · {topic.completedLessons}/{topic.totalLessons} lessons</small>
-              </span>
-              <span className="csum-row-meter">
-                <span className="csum-line"><span style={{ transform: `scaleX(${topic.progress / 100})` }} /></span>
-                <span className="csum-row-figure"><b>{topic.progress}%</b><em>{topic.status}</em></span>
-              </span>
-              {topic.nextLesson ? (
-                <button type="button" className="csum-open" onClick={() => onOpenLesson(topic.nextLesson)}>
-                  Open
+    <section className="cfl-section" aria-labelledby="csum-subjects-title">
+      <h2 id="csum-subjects-title">Subjects</h2>
+      {subjects.length === 0 ? <p className="cfl-note">No subjects in this course yet.</p> : (
+        <ul className="cfl-subjects">
+          {subjects.map((subject) => {
+            const lessons = getAllLessons([subject]);
+            const progress = clampPercent(subject.progressPercent);
+            const isOpen = openIds.has(subject.id);
+            const panelId = `cfl-subject-${subject.id}`;
+            return (
+              <li className={`cfl-subject${isOpen ? ' is-open' : ''}`} key={subject.id}>
+                <button type="button" className="cfl-subject-head" aria-expanded={isOpen} aria-controls={panelId} onClick={() => toggle(subject.id)}>
+                  <span className="cfl-subject-icon" aria-hidden="true">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"><path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2v-10Z" /></svg>
+                  </span>
+                  <span className="cfl-subject-copy">
+                    <strong>{subject.subjectName}</strong>
+                    <small>{formatCountLabel(lessons.length, 'lesson')} · {Math.round(progress)}%</small>
+                  </span>
+                  <svg className="cfl-chev" width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 10l5 5 5-5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
                 </button>
-              ) : null}
-            </li>
-          ))}
+                {progress > 0 ? (
+                  <span className="cfl-bar cfl-bar--thin" aria-hidden="true"><span style={{ transform: `scaleX(${progress / 100})` }} /></span>
+                ) : null}
+                {isOpen ? (
+                  <ol className="cfl-lessons" id={panelId}>
+                    {lessons.length === 0 ? <li className="cfl-note cfl-empty">No lessons here yet.</li> : lessons.map((lesson, index) => {
+                      const done = lesson.status === 'completed';
+                      const locked = Boolean(lesson.accessLocked);
+                      return (
+                        <li key={lesson.id}>
+                          <button type="button" className={`cfl-lesson${locked ? ' is-locked' : ''}${done ? ' is-done' : ''}`} onClick={() => onOpenLesson(lesson)}>
+                            <span className="cfl-lesson-num">{index + 1}</span>
+                            <span className="cfl-lesson-title">{lesson.lessonTitle}</span>
+                            {!locked && done ? (
+                              <span className="cfl-tick" aria-label="Finished"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 12.5 4 4L18 8" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg></span>
+                            ) : locked ? (
+                              <svg className="cfl-lesson-end" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-label="Locked"><rect x="5.5" y="10.5" width="13" height="9" rx="2" stroke="currentColor" strokeWidth="1.8" /><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" stroke="currentColor" strokeWidth="1.8" /></svg>
+                            ) : (
+                              <svg className="cfl-lesson-end is-go" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 6l6 6-6 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                            )}
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ol>
+                ) : null}
+              </li>
+            );
+          })}
         </ul>
-      ) : (
-        <p className="csum-quiet">No topic progress is available yet.</p>
       )}
-    </section>
-  );
-}
-
-function SubjectList({ subjects, analytics, onOpenLesson }) {
-  return (
-    <section className="csum-section" aria-labelledby="csum-subjects-title">
-      <div className="csum-section-head">
-        <h2 id="csum-subjects-title">Subjects</h2>
-        <span className="csum-section-note">{formatCountLabel(subjects.length, 'subject')}</span>
-      </div>
-      <ul className="csum-rows">
-        {subjects.map((subject) => {
-          const topics = analytics.topicAnalytics.filter((topic) => topic.subjectId === subject.id);
-          const nextTopic = topics.find((topic) => topic.nextLesson && topic.status === 'Current') ||
-            topics.find((topic) => topic.nextLesson && topic.status === 'Needs work') ||
-            topics.find((topic) => topic.nextLesson);
-          const progress = clampPercent(subject.progressPercent);
-          const status = progress >= 80 ? 'Strong' : progress <= 35 ? 'Needs work' : 'Developing';
-          return (
-            <li
-              className="csum-row csum-row--subject"
-              key={subject.id}
-              style={subjectAccentStyle(getBaseSubjectPalette(subject.subjectName))}
-            >
-              <span className="csum-row-marker" aria-hidden="true" />
-              <span className="csum-row-copy">
-                <strong>{subject.subjectName}</strong>
-                <small>{formatCountLabel(subject.totalTopicsCount || subject.topics?.length || 0, 'topic')} · {subject.completedLessonsCount || 0}/{subject.totalLessonsCount || 0} lessons</small>
-              </span>
-              <span className="csum-row-meter">
-                <span className="csum-line is-accent"><span style={{ transform: `scaleX(${progress / 100})` }} /></span>
-                <span className="csum-row-figure"><b>{progress}%</b><em>{status}</em></span>
-              </span>
-              {nextTopic?.nextLesson ? (
-                <button type="button" className="csum-open" onClick={() => onOpenLesson(nextTopic.nextLesson)}>
-                  Open
-                </button>
-              ) : null}
-            </li>
-          );
-        })}
-      </ul>
     </section>
   );
 }
@@ -808,32 +624,11 @@ export function CourseDetailPage({
   const course = data?.course || null;
   const subjects = useMemo(() => data?.subjects || [], [data?.subjects]);
   const courseResources = useMemo(() => getCourseResources(data), [data]);
-  const [studentQuizzes, setStudentQuizzes] = useState(() => readStudentQuizzesCache() || []);
-  const [studentResults, setStudentResults] = useState(() => readStudentResultsCache() || []);
+  // 10.94: the Practice & exams card is gone, so no quiz list or results here.
   const courseAnalytics = useMemo(
-    () => buildCourseAnalytics(course, subjects, courseResources, studentQuizzes, studentResults),
-    [course, subjects, courseResources, studentQuizzes, studentResults]
+    () => buildCourseAnalytics(course, subjects, courseResources),
+    [course, subjects, courseResources]
   );
-
-  useEffect(() => {
-    let cancelled = false;
-
-    async function loadAssessmentData() {
-      const [quizRows, resultRows] = await Promise.all([
-        fetchStudentQuizzes().catch(() => readStudentQuizzesCache() || []),
-        fetchStudentResults().catch(() => readStudentResultsCache() || []),
-      ]);
-
-      if (cancelled) return;
-      setStudentQuizzes(Array.isArray(quizRows) ? quizRows : []);
-      setStudentResults(Array.isArray(resultRows) ? resultRows : []);
-    }
-
-    loadAssessmentData();
-    return () => {
-      cancelled = true;
-    };
-  }, []);
 
   const applyLessonProgressUpdate = useCallback((targetLessonId, payload) => {
     setData((current) => {
@@ -1026,30 +821,17 @@ export function CourseDetailPage({
     );
   }
 
-  const eyebrow = subjects[0]?.subjectName
-    ? `${subjects[0].subjectName}${subjects.length > 1 ? ` +${subjects.length - 1} more` : ''}`
-    : 'Course summary';
-
   return (
     <main ref={pageRef} className="dashboard-page study-hub-page lms-course-detail-page lms-course-summary-page">
       <section className="study-hub-shell course-detail-shell csum-shell">
         {error ? <FeedbackNotice tone="error">{error}</FeedbackNotice> : null}
 
-        <div className="csum-stack">
-          <div className="csum-card">
-            <CourseSummaryHead
-              course={course}
-              analytics={courseAnalytics}
-              eyebrow={eyebrow}
-              onOpenLesson={handleOpenLesson}
-            />
-          </div>
-          <div className="csum-card"><CourseStatStrip analytics={courseAnalytics} subjectCount={subjects.length} /></div>
-          <div className="csum-card"><ProgressBreakdown analytics={courseAnalytics} /></div>
-          <div className="csum-card"><PracticeSection analytics={courseAnalytics} /></div>
-          <div className="csum-card"><FocusTopics analytics={courseAnalytics} onOpenLesson={handleOpenLesson} /></div>
-          <div className="csum-card"><SubjectList subjects={subjects} analytics={courseAnalytics} onOpenLesson={handleOpenLesson} /></div>
-          <div className="csum-card"><ResourceList resources={courseResources} /></div>
+        <div className="cfl">
+          <CourseSummaryHead course={course} analytics={courseAnalytics} onOpenLesson={handleOpenLesson} />
+          <CourseGlance analytics={courseAnalytics} subjectCount={subjects.length} />
+          <CourseProgress analytics={courseAnalytics} />
+          <SubjectList subjects={subjects} onOpenLesson={handleOpenLesson} />
+          {courseResources.length ? <div className="csum-card"><ResourceList resources={courseResources} /></div> : null}
         </div>
       </section>
     </main>

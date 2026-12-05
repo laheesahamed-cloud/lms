@@ -1,0 +1,1 @@
+var e=`https://apps.apple.com/app/xyndrome/id6789023999`;export{e as t};

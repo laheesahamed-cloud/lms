@@ -570,17 +570,7 @@ export function AiNotesListPage({
             </div>
           ) : (
             <section className="student-lessons-hub">
-              <div className="student-lessons-section-head mb-5 flex flex-wrap items-end justify-between gap-3">
-                <div className="lms-quiz-mascot-strip student-lessons-mascot-strip">
-                  <div>
-                    <h2 className="m-0 text-[19px] font-black uppercase leading-tight text-ink-strong dark:text-white max-[520px]:text-[16px]">Choose a Lesson</h2>
-                    <p className="m-0 mt-1 text-[13px] leading-relaxed text-ink-soft max-[520px]:text-[12px]">{notes.length} lesson{notes.length !== 1 ? 's' : ''} available</p>
-                  </div>
-                </div>
-                <span className="student-lessons-count-pill rounded-full border border-line-soft bg-surface-2 px-3 py-1 text-[11px] font-extrabold text-ink-muted">
-                  {filteredHierarchy.length} {filteredHierarchy.length === 1 ? 'course' : 'courses'}
-                </span>
-              </div>
+              {/* 10.99: "Choose a Lesson · 1745 lessons available · 5 courses" heading removed (owner) — the page title already says Lessons. */}
               {examTypes.length > 0 ? (
                 <div className="student-lessons-filter-bar mb-4">
                   <button
@@ -602,7 +592,7 @@ export function AiNotesListPage({
                   ))}
                 </div>
               ) : null}
-              <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,260px),1fr))] gap-3 max-[520px]:grid-cols-1 max-[520px]:gap-2">
+              <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,260px),1fr))] gap-3 max-[520px]:grid-cols-1">
                 {filteredHierarchy.map((course, i) => (
                   <CourseCard key={i} index={i} course={course} onClick={() => selectCourse(course.label)} />
                 ))}

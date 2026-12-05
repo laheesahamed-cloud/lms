@@ -10,7 +10,7 @@
     "test": "npm run build",
     "test:smoke": "npm run build",
     "build": "vite build",
-    "postbuild": "node ../scripts/build/sync-root-index.mjs",
+    "postbuild": "node ../scripts/build/sync-root-index.mjs && node ../scripts/build/prerender-exam-pages.mjs",
     "build:web": "VITE_LMS_BUILD_TARGET=web vite build --mode web",
     "build:cap": "VITE_LMS_BUILD_TARGET=native CAPACITOR_BUILD=1 vite build --mode capacitor",
     "build:desktop": "VITE_LMS_BUILD_TARGET=desktop vite build --mode desktop",

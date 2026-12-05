@@ -973,6 +973,34 @@ export class AiService {
     throw new BadGatewayException('Gemini request failed after retries');
   }
 
+  // 10.67: admin Analytics advisor. The active provider is kept for 60 s, so
+  // asking several questions in a row reads the settings row once.
+  private advisorProvider: { at: number; value: RuntimeAiProviderConfig } | null = null;
+
+  private async advisorRuntimeProvider(): Promise<RuntimeAiProviderConfig> {
+    if (this.advisorProvider && Date.now() - this.advisorProvider.at < 60_000) return this.advisorProvider.value;
+    const value = await this.resolveRuntimeProvider();
+    this.advisorProvider = { at: Date.now(), value };
+    return value;
+  }
+
+  /** Name and model of the provider the advisor will use (never the key). */
+  async describeAdvisorProvider() {
+    try {
+      const p = await this.advisorRuntimeProvider();
+      return { ready: Boolean(p.apiKey), label: p.providerLabel, model: p.model, source: p.source };
+    } catch (error) {
+      return { ready: false, label: '', model: '', source: '', error: this.extractErrorMessage(error) };
+    }
+  }
+
+  /** One JSON prompt through the Settings provider; returns the parsed object. */
+  async runAdvisorJson(prompt: string) {
+    const provider = await this.advisorRuntimeProvider();
+    const text = await this.runJsonPrompt(prompt, provider);
+    return { data: this.parseJson(text, provider.providerKey) as Record<string, unknown>, provider: { label: provider.providerLabel, model: provider.model } };
+  }
+
   private async resolveRuntimeProvider(): Promise<RuntimeAiProviderConfig> {
     const configuredProvider = await this.getActiveAiProviderFromSettings();
     if (configuredProvider) {

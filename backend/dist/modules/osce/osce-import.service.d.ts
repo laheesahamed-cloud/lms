@@ -1,10 +1,10 @@
 import { Pool } from 'mysql2/promise';
-import { CaseDocument, OsceService } from './osce.service';
+import { CaseDocument, OsceService, StationType } from './osce.service';
 export interface ImportRow {
     index: number;
     slug: string;
     title: string;
-    stationType: 'short' | 'long';
+    stationType: StationType;
     courseRef: string;
     topicRef: string;
     refKey: string;

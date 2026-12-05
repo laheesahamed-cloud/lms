@@ -18,6 +18,7 @@ export declare class AuthController {
     private readonly moduleRef;
     private readonly logger;
     constructor(authService: AuthService, configService: ConfigService, moduleRef: ModuleRef);
+    private noteSignIn;
     private withAppStart;
     login(loginDto: LoginDto, nativeHeader: string | undefined, appClient: string | undefined, lastNoticeId: string | undefined, request: any, response: any): Promise<any>;
     register(registerDto: RegisterDto, nativeHeader: string | undefined, request: any, response: any): Promise<any>;

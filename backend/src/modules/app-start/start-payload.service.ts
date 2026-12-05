@@ -10,6 +10,7 @@ import { QuizAttemptsService } from '../quiz-attempts/quiz-attempts.service';
 import { FlashcardsService } from '../flashcards/flashcards.service';
 import { summaryRowFromRequest } from '../../common/auth/subscription-scope';
 import { applyProgress, rideAlongPending } from '../../common/utils/progress-write';
+import { markOpenDay } from '../../common/utils/analytics-daily';
 import { localDateKey } from '../xp/streak';
 
 /** Token the auth controller resolves this by (no module import cycle). */
@@ -40,6 +41,9 @@ export class StartPayloadService {
     // streak — the same one statement the ride-along step would run after.
     if (student && userId && rideAlongPending()) await applyProgress(this.db, userId, localDateKey(new Date()));
     const dashboard = student ? await this.dashboardService.getStudentHubTop(`Bearer ${accessToken}`, true) : null;
+    // 10.67: first open of the day (admin Analytics "came back"), from the row
+    // the Study Hub read just returned; writes 1 row only once a day.
+    if (student && userId) await markOpenDay(this.db, userId, summaryRowFromRequest(userId));
     return {
       contentVersion: await getContentVersion(this.db),
       // The phone AND the website (10.49) build course progress from the

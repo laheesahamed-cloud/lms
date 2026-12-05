@@ -13,7 +13,7 @@
      ──────────────────────────────────────────────────────────── */
 
   /* Background — flat single tone to match the admin shell (no gradient). */
-  --sa-bg: #dce6f4;
+  --sa-bg: #e0e7f0;
   --sa-surface:        #fbfcff;
   --sa-surface-2:      #f3f6fc;
   --sa-surface-raised: #fdfeff;
@@ -42,21 +42,21 @@
   --sa-purple-soft: #dff3ff;
   --sa-purple-rgb:  14, 165, 233;
 
-  /* Streak / warm */
+  /* Streak / warm — same as the app (mobile/lib/theme/tokens.dart: warning) */
   --sa-warn:      #a16207;
   --sa-warn-soft: #fff4d8;
   --sa-warn-deep: #7c4a03;
   --sa-warn-rgb:  161, 98, 7;
 
-  /* Semantic */
-  --sa-danger:      #b3261e;
-  --sa-danger-soft: rgba(179, 38, 30, 0.1);
-  --sa-danger-deep: #8b1d18;
-  --sa-danger-rgb:  179, 38, 30;
-  --sa-ok:          #2e7d32;
-  --sa-ok-soft:     rgba(46, 125, 50, 0.11);
-  --sa-ok-deep:     #1b5e20;
-  --sa-ok-rgb:      46, 125, 50;
+  /* Semantic — 10.71: Apple system colours, same as the Plans page */
+  --sa-danger:      #ff3b30;
+  --sa-danger-soft: rgba(255, 59, 48, 0.12);
+  --sa-danger-deep: #d70015;
+  --sa-danger-rgb:  255, 59, 48;
+  --sa-ok:          #34c759;
+  --sa-ok-soft:     rgba(52, 199, 89, 0.14);
+  --sa-ok-deep:     #248a3d;
+  --sa-ok-rgb:      52, 199, 89;
 
   /* Gradients — blue → cyan with subtle indigo trailing */
   --sa-grad:      linear-gradient(135deg, #2563eb 0%, #38bdf8 60%, #6366f1 100%);
@@ -592,7 +592,6 @@
   -webkit-text-fill-color: var(--sa-primary, #60a5fa) !important;
 }
 
-
 /* ============================================================
    DARK MODE — first-class, not invert.
    ============================================================ */
@@ -625,18 +624,19 @@
   --sa-purple-soft: rgba(56, 189, 248, 0.055);
   --sa-purple-rgb:  56, 189, 248;
 
-  --sa-warn:      #fcd34d;
-  --sa-warn-soft: rgba(252, 211, 77, 0.14);
-  --sa-warn-deep: #fef08a;
-  --sa-warn-rgb:  252, 211, 77;
-  --sa-danger:      #fca5a5;
-  --sa-danger-soft: rgba(252, 165, 165, 0.12);
-  --sa-danger-deep: #fecaca;
-  --sa-danger-rgb:  252, 165, 165;
-  --sa-ok:      #6ee7b7;
-  --sa-ok-soft: rgba(110, 231, 183, 0.12);
-  --sa-ok-deep: #d1fae5;
-  --sa-ok-rgb:  110, 231, 183;
+  /* Same as the app's dark tokens (tokens.dart: warning / error / success) */
+  --sa-warn:      #fbbf24;
+  --sa-warn-soft: rgba(251, 191, 36, 0.14);
+  --sa-warn-deep: #fbbf24;
+  --sa-warn-rgb:  251, 191, 36;
+  --sa-danger:      #f87171;
+  --sa-danger-soft: rgba(248, 113, 113, 0.14);
+  --sa-danger-deep: #f87171;
+  --sa-danger-rgb:  248, 113, 113;
+  --sa-ok:      #34d399;
+  --sa-ok-soft: rgba(52, 211, 153, 0.14);
+  --sa-ok-deep: #34d399;
+  --sa-ok-rgb:  52, 211, 153;
 
   --sa-grad:      linear-gradient(135deg, #3b82f6 0%, #38bdf8 60%, #818cf8 100%);
   --sa-grad-soft: linear-gradient(135deg, rgba(96, 165, 250, 0.12) 0%, rgba(56, 189, 248, 0.09) 100%);
@@ -645,8 +645,8 @@
   --page-background: var(--sa-bg);
 
   /* Flat xyndrome cards (XYNDROME_DARK_PLAN.md Phase 1): no inset edges. */
-  --sa-shadow-card:       0 20px 46px -30px rgba(0, 0, 0, 0.66);
-  --sa-shadow-card-hover: 0 20px 46px -30px rgba(0, 0, 0, 0.66);
+  --sa-shadow-card:       none;
+  --sa-shadow-card-hover: none;
   --sa-shadow-warn:       0 6px 14px -4px rgba(245, 168, 78, 0.4);
   /* Flat master card surface (student scope only) — see CARD_DARK_MODE_PLAN.md */
   --sa-card-bg: var(--surface-card);
@@ -1125,7 +1125,6 @@
   position: relative;
   z-index: 10062;
 }
-
 
 .student-app-shell .lms-profile-menu,
 .app-shell .lms-profile-menu,
@@ -1990,15 +1989,13 @@ html:not([data-lms-runtime="native"]) .lms-quiz-start-sheet__handle {
   padding: 0 !important;
 }
 
-.student-app-shell .lms-review-question-card,
-.student-app-shell .lms-review-explanation-side > section {
+.student-app-shell .lms-review-question-card {
   border: 1px solid var(--sa-border) !important;
   background: var(--sa-card-bg) !important;
   box-shadow: var(--ds-card-shadow) !important;
 }
 
-.student-app-shell :where(.practice-review-page:not(.lms-quiz-take), .lms-review-page:not(.lms-quiz-take)) .lms-review-question-card .lms-reading-explanation,
-.student-app-shell .lms-review-explanation-side .lms-reading-explanation {
+.student-app-shell :where(.practice-review-page:not(.lms-quiz-take), .lms-review-page:not(.lms-quiz-take)) .lms-review-question-card .lms-reading-explanation {
   border: 0 !important;
   background: transparent !important;
   box-shadow: none !important;
@@ -2608,29 +2605,8 @@ body.student-quiz-focus-screen .lms-app-scroll-root {
   .lms-review-page,
   .student-result-detail-page
 ) {
-  background: var(--sa-bg) !important;
+  background: transparent !important; /* 10.113: page colour from the flat root */
   padding-inline: 0 !important;
-}
-
-body.student-assessment-screen,
-body.student-assessment-screen :where(
-  .student-app-shell,
-  .main-content,
-  .portal-content,
-  .portal-content__frame,
-  .lms-app-scroll-root,
-  .lms-route-reveal
-) {
-  background: var(--sa-bg) !important;
-}
-
-:root[data-theme="dark"] body.student-assessment-screen {
-  background: var(--app-bg) !important;
-  background-color: var(--app-bg-solid) !important;
-}
-
-:root:not([data-theme="dark"]) body.student-assessment-screen {
-  background: linear-gradient(180deg, #eef4fc 0%, #e4ecf7 45%, #dce6f4 100%) !important;
 }
 
 body.student-assessment-screen :where(
@@ -2677,7 +2653,7 @@ body.student-assessment-screen :where(
   .lms-app-scroll-root,
   .lms-route-reveal
 ) {
-  background: linear-gradient(180deg, #eef4fc 0%, #e4ecf7 45%, #dce6f4 100%) !important;
+  background: linear-gradient(180deg, #eff3f9 0%, #e7ecf3 45%, #e0e7f0 100%) !important;
 }
 
 :root:not([data-theme="dark"]) body.student-assessment-screen .lms-sidebar--student-model .lms-sidebar-link.nav-active-glow,
@@ -2712,11 +2688,12 @@ body.student-assessment-screen :where(
   max-width: 1680px !important;
 }
 
-@media (min-width: 1200px) and (hover: hover) and (pointer: fine) {
+@media (min-width: 1024px) { /* 10.122: was 1200 + mouse only */
   .student-app-shell .lms-review-workspace:not(.lms-review-workspace--focus) {
     width: 100% !important;
     max-width: 1680px !important;
-    grid-template-columns: minmax(220px, 280px) minmax(0, 1040px) minmax(220px, 280px) !important;
+    /* 10.112: two columns, numbers + question (the empty right column is gone). */
+    grid-template-columns: minmax(220px, 260px) minmax(0, 880px) !important;
     justify-content: center !important;
     gap: clamp(16px, 2vw, 24px) !important;
   }
@@ -2733,27 +2710,19 @@ body.student-assessment-screen :where(
 
 .student-app-shell .lms-exam-page :where(.lms-exam-header, .lms-exam-sidebar > section),
 .student-app-shell .lms-review-question-card,
-.student-app-shell .lms-review-explanation-side > section,
-.student-app-shell .lms-review-sidebar > :where(.lms-review-summary-grid, .lms-review-side-nav) {
+.student-app-shell .lms-review-sidebar > :where(.lms-review-side-nav) {
   border: 1px solid var(--sa-border) !important;
   border-radius: var(--sa-radius-lg) !important;
   background: var(--sa-card-bg) !important;
   box-shadow: var(--ds-card-shadow) !important;
 }
 
-.student-app-shell .lms-review-sidebar > :where(.lms-review-summary-grid, .lms-review-side-nav) {
+.student-app-shell .lms-review-sidebar > :where(.lms-review-side-nav) {
   padding: clamp(12px, 1.6vw, 16px) !important;
-}
-
-.student-app-shell .lms-review-summary-tile {
-  border: 0 !important;
-  background: transparent !important;
-  box-shadow: none !important;
 }
 
 .student-app-shell :where(.practice-review-page:not(.lms-quiz-take), .lms-review-page:not(.lms-quiz-take)) :where(
   .lms-review-question-card .lms-reading-explanation,
-  .lms-review-explanation-side .lms-reading-explanation,
   .lms-review-question-card .lms-reading-incorrect
 ),
 .student-app-shell .lms-exam-page:not(.lms-quiz-take) :where(
@@ -2766,7 +2735,7 @@ body.student-assessment-screen :where(
   padding-inline: 0 !important;
 }
 
-@media (max-width: 1199px), (hover: none), (pointer: coarse) {
+@media (max-width: 1023px) { /* 10.122: was 1199 or any touch screen */
   .student-app-shell .lms-review-workspace:not(.lms-review-workspace--focus),
   .student-app-shell .lms-exam-page .lms-exam-grid {
     grid-template-columns: minmax(0, 1fr) !important;
@@ -2780,9 +2749,6 @@ body.student-assessment-screen :where(
 
   /* Practice quiz-taking AND post-exam review: stack the question card at the
      very bottom, below the summary tiles, progress, and question list. */
-  .student-app-shell .lms-review-workspace:not(.lms-review-workspace--focus) > .lms-review-explanation-side {
-    order: 1 !important;
-  }
 
   .student-app-shell .lms-review-workspace:not(.lms-review-workspace--focus) > .lms-review-sidebar {
     order: 2 !important;

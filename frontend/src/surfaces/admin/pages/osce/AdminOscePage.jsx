@@ -15,6 +15,7 @@ import { SummaryEditor } from './SummaryEditor.jsx';
 import { ImportPanel } from './ImportPanel.jsx';
 import { CategoryManager, GlobalArt } from './CategoryManager.jsx';
 import { LongCaseEditor } from './LongCaseEditor.jsx';
+import { PictureEditor } from './PictureEditor.jsx';
 import './AdminOscePage.css';
 
 const MEDIA_BASE = `${String(API_BASE_URL).replace(/\/+$/, '')}/osce/media`;
@@ -47,6 +48,20 @@ const LONG_TABS = [
   ['practice', 'Checklist', 'Learn'],
   ['viva', 'Viva questions', 'Viva'],
 ];
+
+// A picture station (OSPE): an ECG / film / CTG / report / instrument / photo
+// and questions about it. No scenes, findings or mechanism.
+const PICTURE_TABS = [
+  ['preview', 'Preview', 'Set up'],
+  ['images', 'Images', 'Set up'],
+  ['picture', 'Picture & questions', 'Station'],
+  ['summary', 'Key notes', 'Learn'],
+  ['links', 'Related cases', 'Learn'],
+  ['practice', 'Checklist', 'Checklist'],
+];
+
+const tabsFor = (type) => (type === 'long' ? LONG_TABS : type === 'picture' ? PICTURE_TABS : SHORT_TABS);
+const TYPE_LABEL = { short: 'short case', long: 'long case', picture: 'picture station' };
 
 /* ───────────────────────── new case ───────────────────────── */
 
@@ -99,7 +114,7 @@ function NewCasePanel({ systems, courses, onCreated }) {
           placeholder="Condition, e.g. Mitral Stenosis"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
-          onKeyDown={(e) => { if (e.key === 'Enter') run('generate'); }}
+          onKeyDown={(e) => { if (e.key === 'Enter') run(stationType === 'picture' ? 'blank' : 'generate'); }}
         />
         <select className="osce-input" value={activeCourse ?? ''}
                 onChange={(e) => { setCourseId(Number(e.target.value)); setTopicId(null); }}>
@@ -112,13 +127,15 @@ function NewCasePanel({ systems, courses, onCreated }) {
             : <option value="">No categories yet</option>}
         </select>
         <div className="osce-typetoggle">
-          {[['short', 'Short case'], ['long', 'Long case']].map(([key, label]) => (
+          {[['short', 'Short case'], ['long', 'Long case'], ['picture', 'Picture station']].map(([key, label]) => (
             <button key={key} type="button"
                     className={stationType === key ? 'is-on' : ''}
                     onClick={() => setStationType(key)}>{label}</button>
           ))}
         </div>
-        <button type="button" className="osce-btn-primary" disabled={!!busy} onClick={() => run('generate')}>
+        <button type="button" className="osce-btn-primary" disabled={!!busy || stationType === 'picture'}
+                title={stationType === 'picture' ? 'Picture stations are written from the past papers, not generated' : undefined}
+                onClick={() => run('generate')}>
           {busy === 'generate' ? 'Writing the case…' : 'Generate with AI'}
         </button>
         <button type="button" disabled={!!busy} onClick={() => run('blank')}>
@@ -134,6 +151,8 @@ function NewCasePanel({ systems, courses, onCreated }) {
       <p className="osce-hint osce-hint--muted">
         {stationType === 'long'
           ? 'A long case is history-led: the student works the exam sequence and the patient answers. It uses the shared doctor and patient pictures, so no per-case images are needed.'
+          : stationType === 'picture'
+          ? 'A picture station is the OSPE format: an ECG, X-ray, CTG, report, instrument or photo, then questions answered one at a time. Start empty and fill it in, or import a JSON file. Not AI-generated.'
           : 'A short case is examination-led: findings placed on the patient, then investigations and the checklist.'}
       </p>
       {busy === 'generate' ? (
@@ -267,7 +286,7 @@ function CaseEditor({ caseId, onBack, onChanged }) {
 
   useEffect(() => {
     if (!data) return;
-    const allowed = (data.stationType === 'long' ? LONG_TABS : SHORT_TABS).map(([k]) => k);
+    const allowed = tabsFor(data.stationType).map(([k]) => k);
     if (!allowed.includes(tab)) setTab(allowed[0]);
   }, [data, tab]);
 
@@ -312,7 +331,8 @@ function CaseEditor({ caseId, onBack, onChanged }) {
   };
 
   const isLong = data?.stationType === 'long';
-  const tabs = isLong ? LONG_TABS : SHORT_TABS;
+  const isPicture = data?.stationType === 'picture';
+  const tabs = tabsFor(data?.stationType);
 
   const activeScene = useMemo(
     () => doc?.scenes?.find((s) => s.id === sceneId) || doc?.scenes?.[0] || null,
@@ -329,8 +349,13 @@ function CaseEditor({ caseId, onBack, onChanged }) {
     return <div className="osce-wrap"><p className="osce-hint">{error || 'Loading…'}</p></div>;
   }
 
-  // Region (scene) pictures are required; every other image can be skipped.
-  const missing = shotList.filter((s) => !s.filled && String(s.slot).startsWith('scene:')).length;
+  // Required before publishing: a short case's region (scene) pictures, or a
+  // picture station's main images — the station is meaningless without them.
+  // Every other image can be skipped.
+  const mainPics = new Set((doc?.picture?.images || []).map((i) => i.media));
+  const missing = shotList.filter((s) => !s.filled && (isPicture
+    ? mainPics.has(s.slot)
+    : String(s.slot).startsWith('scene:'))).length;
 
   return (
     <div className="osce-wrap">
@@ -344,8 +369,8 @@ function CaseEditor({ caseId, onBack, onChanged }) {
         <span className={`osce-badge ${data.status === 'published' ? 'is-live' : ''}`}>
           {data.status}
         </span>
-        <span className={`osce-badge ${isLong ? 'is-long' : ''}`}>
-          {isLong ? 'long case' : 'short case'}
+        <span className={`osce-badge ${isLong ? 'is-long' : isPicture ? 'is-picture' : ''}`}>
+          {TYPE_LABEL[data.stationType] || 'short case'}
         </span>
         <button
           type="button"
@@ -369,8 +394,9 @@ function CaseEditor({ caseId, onBack, onChanged }) {
 
       {missing > 0 ? (
         <p className="osce-gate">
-          {missing} region image{missing === 1 ? '' : 's'} still missing — publishing stays locked until
-          every "Examine a region" picture is added. All other images are optional.
+          {isPicture
+            ? `${missing} main picture${missing === 1 ? '' : 's'} still missing — publishing stays locked until every image in "Picture & questions" is uploaded.`
+            : `${missing} region image${missing === 1 ? '' : 's'} still missing — publishing stays locked until every "Examine a region" picture is added. All other images are optional.`}
         </p>
       ) : null}
       {error ? <p className="osce-error">{error}</p> : null}
@@ -392,6 +418,10 @@ function CaseEditor({ caseId, onBack, onChanged }) {
 
       {tab === 'history' ? (
         <LongCaseEditor doc={doc} patchDoc={patchDoc} />
+      ) : null}
+
+      {tab === 'picture' ? (
+        <PictureEditor doc={doc} patchDoc={patchDoc} />
       ) : null}
 
       {tab === 'images' ? (
@@ -518,8 +548,22 @@ function CaseEditor({ caseId, onBack, onChanged }) {
                 <button type="button" className="osce-btn-danger"
                         onClick={() => patchDoc({ investigations: doc.investigations.filter((_, j) => j !== i) })}>Remove</button>
               </div>
+              {/* What the app's test list shows: name, group, one-line result. */}
+              <div className="osce-newcase-row">
+                <input className="osce-input osce-input--grow" placeholder="Test name, e.g. LFT"
+                       value={ix.name || ''}
+                       onChange={(e) => patchDoc({ investigations: doc.investigations.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)) })} />
+                <select className="osce-input" value={ix.group || ''}
+                        onChange={(e) => patchDoc({ investigations: doc.investigations.map((x, j) => (j === i ? { ...x, group: e.target.value } : x)) })}>
+                  <option value="">Group…</option>
+                  {[['blood', 'Blood'], ['imaging', 'Imaging'], ['fluid', 'Fluid'], ['ecg', 'ECG'], ['other', 'Other']].map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+                </select>
+              </div>
+              <input className="osce-input osce-input--full" placeholder="Key result in a few words, e.g. Bilirubin ↑ · albumin ↓"
+                     value={ix.result || ''}
+                     onChange={(e) => patchDoc({ investigations: doc.investigations.map((x, j) => (j === i ? { ...x, result: e.target.value } : x)) })} />
               {(ix.findings || []).map((f, k) => (
-                <TextRow key={k} value={f} placeholder="Finding"
+                <TextRow key={k} value={f} placeholder="Short point (keep it brief)"
                          onChange={(v) => patchDoc({ investigations: doc.investigations.map((x, j) => (j === i ? { ...x, findings: x.findings.map((y, z) => (z === k ? v : y)) } : x)) })}
                          onRemove={() => patchDoc({ investigations: doc.investigations.map((x, j) => (j === i ? { ...x, findings: x.findings.filter((_, z) => z !== k) } : x)) })} />
               ))}
@@ -673,8 +717,8 @@ function CaseEditor({ caseId, onBack, onChanged }) {
 
       {tab === 'summary' ? (
         <>
-          <SummaryEditor doc={doc} patchDoc={patchDoc} />
-          {isLong ? null : <div className="osce-list"><VivaEditor doc={doc} patchDoc={patchDoc} /></div>}
+          <SummaryEditor doc={doc} patchDoc={patchDoc} hideConnect={isPicture} />
+          {isLong || isPicture ? null : <div className="osce-list"><VivaEditor doc={doc} patchDoc={patchDoc} /></div>}
         </>
       ) : null}
 

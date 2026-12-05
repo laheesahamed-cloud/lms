@@ -61,7 +61,7 @@ export declare class AiService {
             lesson: string;
             category: "ai" | "past_paper" | "mock";
             questionType: "sba" | "true_false";
-            difficulty: "medium" | "easy" | "hard";
+            difficulty: "easy" | "medium" | "hard";
             numberOfQuestions: number;
             instruction: string;
         };
@@ -74,7 +74,7 @@ export declare class AiService {
             topic: string;
             lesson: string;
             category: "ai" | "past_paper" | "mock";
-            difficulty: "medium" | "easy" | "hard";
+            difficulty: "easy" | "medium" | "hard";
             explanation: string;
             question_text: string;
         } | {
@@ -88,7 +88,7 @@ export declare class AiService {
             topic: string;
             lesson: string;
             category: "ai" | "past_paper" | "mock";
-            difficulty: "medium" | "easy" | "hard";
+            difficulty: "easy" | "medium" | "hard";
             explanation: string;
             question_text: string;
         })[];
@@ -167,6 +167,28 @@ export declare class AiService {
     private sendOpenAiPrompt;
     private sendClaudePrompt;
     private sendGeminiPrompt;
+    private advisorProvider;
+    private advisorRuntimeProvider;
+    describeAdvisorProvider(): Promise<{
+        ready: boolean;
+        label: string;
+        model: string;
+        source: "settings" | "env";
+        error?: undefined;
+    } | {
+        ready: boolean;
+        label: string;
+        model: string;
+        source: string;
+        error: string;
+    }>;
+    runAdvisorJson(prompt: string): Promise<{
+        data: Record<string, unknown>;
+        provider: {
+            label: string;
+            model: string;
+        };
+    }>;
     private resolveRuntimeProvider;
     private resolveRuntimeProviderForQuizEngine;
     private getActiveAiProviderFromSettings;

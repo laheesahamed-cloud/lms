@@ -1,3 +1,4 @@
+import { lazy, Suspense, useState } from 'react';
 import { Link } from 'react-router-dom';
 /*
  * FinalCTA — section 10. Pastel gradient-mesh background (never flat),
@@ -7,6 +8,8 @@ import { Link } from 'react-router-dom';
  * shared/config/appLinks.js (still just non-clickable images until then).
  */
 import { APP_STORE_URL, PLAY_STORE_URL } from '../../../../shared/config/appLinks.js';
+
+const GetStartedSheet = lazy(() => import('../GetStartedSheet.jsx'));
 
 const ASSET = (typeof import.meta !== 'undefined' && import.meta.env?.BASE_URL) || '/';
 
@@ -18,7 +21,7 @@ const MESH = `
 `;
 
 function StoreBadge({ href, className, children }) {
-  const wrapperClass = `inline-flex items-center overflow-hidden rounded-xl ${className || ''}`;
+  const wrapperClass = `inline-flex items-center overflow-hidden rounded-[8px] ${className || ''}`;
   if (!href) return <div className={wrapperClass}>{children}</div>;
   return (
     <a href={href} target="_blank" rel="noopener noreferrer" className={wrapperClass}>
@@ -28,8 +31,9 @@ function StoreBadge({ href, className, children }) {
 }
 
 export function FinalCTA() {
+  const [joinOpen, setJoinOpen] = useState(false);
   return (
-    <section className="relative">
+    <section id="final-cta" className="relative">
       <div className="lpv2-brand-rule" aria-hidden="true" />
       <div className="relative overflow-hidden px-6 py-24 text-center md:py-32" style={{ background: MESH }}>
         <div className="relative z-[1] mx-auto max-w-2xl">
@@ -39,9 +43,22 @@ export function FinalCTA() {
             Write-on notes, a teaching Q-Bank, your own flashcards, mock exams and a study planner — all in one app.
           </p>
 
+          {/* Sign-up: the same sheet as the top bar (email, Google, Apple). */}
+          <div className="mt-8">
+            <button
+              type="button"
+              onClick={() => setJoinOpen(true)}
+              className="inline-flex cursor-pointer items-center gap-2 rounded-2xl border-0 px-7 py-3.5 text-[16px] font-bold text-white shadow-[0_14px_34px_-14px_rgba(82,116,243,0.7)] transition-transform hover:-translate-y-0.5"
+              style={{ background: 'linear-gradient(135deg,#4aa3f4 0%,#5274f3 52%,#6d35df 100%)' }}
+            >
+              Create your free account
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M2 7h10M8 3l4 4-4 4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
+            </button>
+          </div>
+
           {/* The free demo (/try) — the real lesson, practice and exam screens */}
-          <Link to="/try" className="mt-8 inline-flex items-center gap-1.5 px-3 py-2 text-[15px] font-extrabold no-underline">
-            <span style={{ background: 'linear-gradient(135deg,#4aa3f4 0%,#5274f3 52%,#6d35df 100%)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>Give it a free try — you might like it</span>
+          <Link to="/try" className="mt-4 inline-flex items-center gap-1.5 px-3 py-2 text-[15px] font-extrabold no-underline">
+            <span style={{ background: 'linear-gradient(135deg,#4aa3f4 0%,#5274f3 52%,#6d35df 100%)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>Give it a try — you might like it</span>
             <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true" style={{ color: '#5274f3' }}><path d="M2 7h10M8 3l4 4-4 4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
           </Link>
 
@@ -63,9 +80,14 @@ export function FinalCTA() {
               />
             </StoreBadge>
           </div>
-          {!APP_STORE_URL || !PLAY_STORE_URL ? (
+          {!APP_STORE_URL && !PLAY_STORE_URL ? (
             <p className="mt-4 text-[13.5px] font-medium text-[#6b7280]">
               Coming soon to the App Store and Google Play.
+            </p>
+          ) : null}
+          {APP_STORE_URL && !PLAY_STORE_URL ? (
+            <p className="mt-4 text-[13.5px] font-medium text-[#6b7280]">
+              Available now on the App Store. Android coming soon.
             </p>
           ) : null}
 
@@ -90,10 +112,15 @@ export function FinalCTA() {
           </a>
 
           <p className="mt-5 text-[12.5px] font-medium text-[#6b7280]">
-            Secure access&nbsp;&nbsp;·&nbsp;&nbsp;Made for Sri Lanka&nbsp;&nbsp;·&nbsp;&nbsp;iOS &amp; Android
+            Secure access&nbsp;&nbsp;·&nbsp;&nbsp;Made for Sri Lanka&nbsp;&nbsp;·&nbsp;&nbsp;Web &amp; iOS · Android soon
           </p>
         </div>
       </div>
+      {joinOpen ? (
+        <Suspense fallback={null}>
+          <GetStartedSheet onClose={() => setJoinOpen(false)} />
+        </Suspense>
+      ) : null}
     </section>
   );
 }

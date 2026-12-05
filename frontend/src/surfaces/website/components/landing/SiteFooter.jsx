@@ -2,8 +2,12 @@
  * SiteFooter — section 11. Near-black footer, 3-column on desktop, stacked on
  * mobile, with a bottom bar. Logo uses the dark-bg (light) brand mark.
  */
+import { lazy, Suspense, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { APP_STORE_URL, PLAY_STORE_URL } from '../../../../shared/config/appLinks.js';
+
+// Loaded on the first Get Started click, so the landing page carries none of it.
+const GetStartedSheet = lazy(() => import('../GetStartedSheet.jsx'));
 
 const ASSET = (typeof import.meta !== 'undefined' && import.meta.env?.BASE_URL) || '/';
 const LOGO = `${ASSET}brand/xyndrome-logo-mark-dark.webp`;
@@ -11,9 +15,11 @@ const LOGO = `${ASSET}brand/xyndrome-logo-mark-dark.webp`;
 const NAV = [
   { label: 'Subjects', href: '#subjects' },
   { label: 'Pricing', to: '/subscriptions' },
+  { label: 'ERPM preparation', to: '/erpm' },
+  { label: 'Final MBBS preparation', to: '/final-mbbs' },
   { label: 'About', href: '#about' },
   { label: 'Sign In', to: '/login' },
-  { label: 'Get Started', to: '/register' },
+  { label: 'Get Started', join: true },
 ];
 
 const POLICY_NAV = [
@@ -40,8 +46,9 @@ function FooterStoreLink({ href, label }) {
 }
 
 export function SiteFooter() {
+  const [joinOpen, setJoinOpen] = useState(false);
   return (
-    <footer className="bg-[#111118] text-white">
+    <footer id="site-footer" className="bg-[#111118] text-white">
       <div className="mx-auto grid w-[min(1180px,calc(100%-40px))] gap-10 py-16 md:grid-cols-3">
         {/* Left */}
         <div>
@@ -57,7 +64,11 @@ export function SiteFooter() {
         <nav className="flex flex-col gap-2.5 md:items-center">
           <span className="mb-1 text-[11px] font-bold uppercase tracking-[0.14em] text-white/35">Platform</span>
           {NAV.map((l) => (
-            l.to ? (
+            l.join ? (
+              <button key={l.label} type="button" onClick={() => setJoinOpen(true)} className="group w-fit cursor-pointer border-0 bg-transparent p-0 text-left text-[14px] text-white/60 transition-colors hover:text-white">
+                <span className="bg-[linear-gradient(currentColor,currentColor)] bg-[length:0%_1px] bg-left-bottom bg-no-repeat pb-0.5 transition-[background-size] duration-300 group-hover:bg-[length:100%_1px]">{l.label}</span>
+              </button>
+            ) : l.to ? (
               <Link key={l.label} to={l.to} className="group w-fit text-[14px] text-white/60 no-underline transition-colors hover:text-white">
                 <span className="bg-[linear-gradient(currentColor,currentColor)] bg-[length:0%_1px] bg-left-bottom bg-no-repeat pb-0.5 transition-[background-size] duration-300 group-hover:bg-[length:100%_1px]">{l.label}</span>
               </Link>
@@ -79,7 +90,7 @@ export function SiteFooter() {
           </div>
           <div className="mt-5 flex flex-col gap-2">
             <FooterStoreLink href={APP_STORE_URL} label="App Store" />
-            <FooterStoreLink href={PLAY_STORE_URL} label="Google Play" />
+            <FooterStoreLink href={PLAY_STORE_URL} label={PLAY_STORE_URL ? 'Google Play' : 'Android · Coming soon'} />
           </div>
         </div>
       </div>
@@ -99,6 +110,11 @@ export function SiteFooter() {
           </nav>
         </div>
       </div>
+      {joinOpen ? (
+        <Suspense fallback={null}>
+          <GetStartedSheet onClose={() => setJoinOpen(false)} />
+        </Suspense>
+      ) : null}
     </footer>
   );
 }

@@ -1,28 +1,46 @@
 import { APP_STORE_URL, PLAY_STORE_URL } from '../config/appLinks.js';
 import './app-only-gate.css';
 
+const GATE_IMG_BASE = `${(import.meta.env.BASE_URL === './' ? '/' : import.meta.env.BASE_URL).replace(/\/?$/, '/')}app-gate/`;
+
 // Shown instead of premium lesson / quiz / flashcard content on the website.
 // Premium study happens in the Xyndrome app; the website keeps free samples,
 // payments and the account (OPTIMIZE 10.21). Decided in the browser from the
 // free list it already holds — no request is made for premium content.
-export function AppOnlyGate({ title = 'Continue in the app', message, contentLabel = 'content' }) {
+// `action` (optional): a button shown under the store badges, e.g. "View plans".
+// `hint` (optional): one small line above the badges.
+export function AppOnlyGate({ title = 'Continue in the app', message, contentLabel = 'content', action = null, hint = '' }) {
   const body = message || `This ${contentLabel} works in the Xyndrome app. Open it there to keep going, with everything in one place.`;
 
   return (
+    <div className="app-gate-wrap">
     <div className="app-gate">
-      <div className="app-gate-phone" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none">
-          <rect x="7" y="2.5" width="10" height="19" rx="2.4" stroke="currentColor" strokeWidth="1.6" />
-          <path d="M10.5 18.5h3" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-        </svg>
+      {/* 10.88: the app's Study Hub promo picture (owner's own artwork),
+          daylight version in light mode, night version in dark mode;
+          CSS shows one from data-theme. */}
+      <div className="app-gate-shot" aria-hidden="true">
+        <img className="app-gate-shot-img is-light" src={`${GATE_IMG_BASE}app-light.webp`} alt="" width="819" height="1060" loading="lazy" decoding="async" />
+        <img className="app-gate-shot-img is-dark" src={`${GATE_IMG_BASE}app-dark.webp`} alt="" width="819" height="1060" loading="lazy" decoding="async" />
       </div>
-      <h2 className="app-gate-title">{title}</h2>
-      <p className="app-gate-body">{body}</p>
-      <div className="app-gate-badges">
-        <StoreBadge href={APP_STORE_URL} kind="apple" small="Download on the" big="App Store" />
-        <StoreBadge href={PLAY_STORE_URL} kind="android" small="Get it on" big="Google Play" />
+      <div className="app-gate-copy">
+        <h2 className="app-gate-title">{title}</h2>
+        <p className="app-gate-body">{body}</p>
+        {/* 10.109: grouped — message, then the app (badges + its one-line
+            caption), then plans. The "Available now on iPhone…" line is gone:
+            the badges already say "Download on the App Store" / "Coming soon
+            on Google Play". */}
+        <div className="app-gate-get">
+          <div className="app-gate-badges">
+            <StoreBadge href={APP_STORE_URL} kind="apple" small="Download on the" big="App Store" />
+            <StoreBadge href={PLAY_STORE_URL} kind="android" small="Get it on" big="Google Play" />
+          </div>
+          {hint ? <p className="app-gate-hint">{hint}</p> : null}
+          {!APP_STORE_URL && !PLAY_STORE_URL ? <p className="app-gate-soon">Coming soon to iPhone and Android</p> : null}
+        </div>
+        {/* 10.92: the secondary action (View plans) sits under the store badges. */}
+        {action ? <div className="app-gate-action">{action}</div> : null}
       </div>
-      {!APP_STORE_URL && !PLAY_STORE_URL ? <p className="app-gate-soon">Coming soon to iPhone and Android</p> : null}
+    </div>
     </div>
   );
 }

@@ -167,6 +167,16 @@ const INJECTED_STYLES = `
   .cinhero .cin-point { opacity: 0; }
   .cinhero .cin-point.is-in { animation: cinPointIn 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: calc(0.9s + var(--i) * 0.25s); }
   @media (prefers-reduced-motion: reduce) { .cinhero .cin-point, .cinhero .cin-point.is-in { animation: none; opacity: 1; } }
+  .cinhero .cin-scroll-cue { position: absolute; left: 50%; bottom: max(24px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 15; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px 14px; background: none; border: 0; color: #c9bfff; cursor: pointer; opacity: 0; visibility: hidden; }
+  .cinhero .cin-scroll-cue .cue-label { font-size: 13px; font-weight: 600; letter-spacing: 0.02em; color: rgba(255,255,255,0.85); white-space: nowrap; }
+  .cinhero .cin-scroll-cue .cue-arrows { display: flex; flex-direction: column; align-items: center; }
+  .cinhero .cin-scroll-cue svg { display: block; width: 32px; height: 32px; margin-top: -16px; animation: cinCueFlash 1.4s ease-in-out infinite; }
+  .cinhero .cin-scroll-cue svg:first-child { margin-top: 0; }
+  .cinhero .cin-scroll-cue svg:first-child { animation-delay: 0.25s; }
+  .cinhero .cin-scroll-cue:hover .cue-label { color: #fff; }
+  .cinhero .cin-scroll-cue:focus-visible { outline: 2px solid #a99cff; outline-offset: 2px; border-radius: 12px; }
+  @keyframes cinCueFlash { 0% { opacity: 0.15; transform: translateY(8px); } 40% { opacity: 1; transform: translateY(0); } 100% { opacity: 0.15; transform: translateY(-8px); } }
+  @media (prefers-reduced-motion: reduce) { .cinhero .cin-scroll-cue svg { animation: none; opacity: 0.85; } }
   @keyframes cinAuroraA { 0%,100% { transform: translate3d(0,0,0) scale(1); } 50% { transform: translate3d(6%, -5%, 0) scale(1.12); } }
   @keyframes cinAuroraB { 0%,100% { transform: translate3d(0,0,0) scale(1.05); } 50% { transform: translate3d(-7%, 4%, 0) scale(0.92); } }
   @keyframes cinFloatA { 0%,100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-22px) rotate(3deg); } }
@@ -317,6 +327,7 @@ export function CinematicHero({
       if (prefersReducedMotion) {
         gsap.set('.gsap-reveal', { visibility: 'visible', autoAlpha: 1 });
         gsap.set('.main-card', { y: 0, autoAlpha: 1 });
+        gsap.set('.cin-scroll-cue', { autoAlpha: 1 });
         gsap.set(['.card-left-text', '.card-right-text', '.mockup-scroll-wrapper', '.floating-badge', '.phone-widget'], { autoAlpha: 1 });
         gsap.set('.progress-ring', { strokeDashoffset: 110 });
         const counter = root?.querySelector('.counter-val');
@@ -340,7 +351,8 @@ export function CinematicHero({
       gsap.timeline({ delay: 0.3 })
         .to('.text-track', { duration: 1.8, opacity: 1, y: 0, scale: 1, filter: 'blur(0px)', rotationX: 0, ease: 'expo.out', force3D: true })
         .to('.text-days', { duration: 1.7, clipPath: 'inset(0 0% 0 0)', ease: 'power4.inOut' }, '-=1.0')
-        .to('.hero-accents', { duration: 1.4, opacity: 1, y: 0, ease: 'power3.out', force3D: true }, '-=0.9');
+        .to('.hero-accents', { duration: 1.4, opacity: 1, y: 0, ease: 'power3.out', force3D: true }, '-=0.9')
+        .to('.cin-scroll-cue', { duration: 0.6, autoAlpha: 1, ease: 'power2.out' }, '-=0.2');
 
       // Scroll timeline — use opacity (not autoAlpha) so visibility never toggles
       // during scrub, which is the primary cause of mid-animation flicker.
@@ -348,6 +360,7 @@ export function CinematicHero({
         scrollTrigger: { trigger: root.parentElement, start: 'top top', end: 'bottom bottom', scrub: 0.5, invalidateOnRefresh: true },
       })
         .to(['.hero-text-wrapper', '.bg-grid-theme', '.med-float'], { opacity: 0, y: -20, ease: 'power1.in', duration: 0.45, force3D: true }, 0)
+        .fromTo('.cin-scroll-cue', { autoAlpha: 1 }, { autoAlpha: 0, ease: 'none', duration: 0.1, immediateRender: false }, 0)
         .to('.main-card', { y: 0, ease: 'power2.out', duration: 0.6, force3D: true }, 0)
         .to(['.mockup-scroll-wrapper', '.card-left-text', '.card-right-text'], { opacity: 1, ease: 'none', duration: 0.3, force3D: true }, 0.4)
         .to('.phone-widget', { opacity: 1, stagger: 0.04, ease: 'none', duration: 0.2, force3D: true }, 0.5)
@@ -415,16 +428,31 @@ export function CinematicHero({
           <div className="flex flex-wrap items-center justify-center gap-3">
             {/* The free demo (/try): one lesson, one practice set and one exam
                 with its review — the real screens, no sign-up. */}
-            <Link to="/try" className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 text-sm font-extrabold no-underline focus:no-underline hover:no-underline focus:outline-none">
-              <span style={{ background: 'linear-gradient(135deg,#4aa3f4 0%,#5274f3 52%,#6d35df 100%)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>Give it a free try</span>
+            <Link to="/try" className="btn-ghost-dark inline-flex items-center justify-center gap-1.5 rounded-xl px-5 py-2.5 text-sm font-extrabold no-underline focus:no-underline hover:no-underline focus:outline-none">
+              <span style={{ background: 'linear-gradient(135deg,#4aa3f4 0%,#5274f3 52%,#6d35df 100%)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>Give it a try</span>
               <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true" style={{ color: '#5274f3' }}><path d="M2 7h10M8 3l4 4-4 4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
             </Link>
-            <Link to={secondaryCta.to} className="btn-ghost-dark inline-flex items-center justify-center rounded-xl px-5 py-2.5 text-sm font-bold no-underline focus:no-underline hover:no-underline focus:outline-none">
-              <span>{secondaryCta.label}</span>
-            </Link>
+            {secondaryCta ? (
+              <Link to={secondaryCta.to} className="btn-ghost-dark inline-flex items-center justify-center rounded-xl px-5 py-2.5 text-sm font-bold no-underline focus:no-underline hover:no-underline focus:outline-none">
+                <span>{secondaryCta.label}</span>
+              </Link>
+            ) : null}
           </div>
         </div>
       </div>
+
+      {/* Scroll cue — fades in after the hero text, flashes down, hides on scroll. */}
+      <button
+        type="button"
+        className="cin-scroll-cue"
+        onClick={() => window.scrollBy({ top: window.innerHeight, behavior: 'smooth' })}
+      >
+        <span className="cue-label">Scroll down to see more</span>
+        <span className="cue-arrows" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M6 9l6 6 6-6" /></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M6 9l6 6 6-6" /></svg>
+        </span>
+      </button>
 
       {/* Card */}
       <div className="absolute inset-0 z-20 flex items-center justify-center pointer-events-none" style={{ perspective: '1500px' }}>

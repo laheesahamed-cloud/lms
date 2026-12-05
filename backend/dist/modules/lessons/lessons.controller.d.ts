@@ -122,19 +122,19 @@ export declare class LessonsController {
         ok: boolean;
         id: number;
         status: "active" | "inactive";
-        workflowState: "draft" | "in_review" | "published" | "archived";
+        workflowState: "published" | "draft" | "in_review" | "archived";
     }>;
     submitForReview(authorization: string | undefined, id: number): Promise<{
         ok: boolean;
         id: number;
         status: "active" | "inactive";
-        workflowState: "draft" | "in_review" | "published" | "archived";
+        workflowState: "published" | "draft" | "in_review" | "archived";
     }>;
     publish(authorization: string | undefined, id: number): Promise<{
         ok: boolean;
         id: number;
         status: "active" | "inactive";
-        workflowState: "draft" | "in_review" | "published" | "archived";
+        workflowState: "published" | "draft" | "in_review" | "archived";
     }>;
     rollback(authorization: string | undefined, id: number, versionNumber: number): Promise<void>;
     canvasRegenerateSection(auth: string, id: number, heading: string): Promise<import("./lessons.service").NoteCanvas>;
@@ -520,6 +520,12 @@ export declare class LessonsController {
         ok: boolean;
         respread: boolean;
     }>;
+    canvasAdminBulkFree(auth: string, body: Record<string, unknown>): Promise<{
+        ok: boolean;
+        isFree: 0 | 1;
+        changed: number;
+        unchanged: number;
+    }>;
     canvasGetCourses(auth: string): Promise<import("mysql2").RowDataPacket[]>;
     canvasGetTopics(auth: string, courseId?: string): Promise<import("mysql2").RowDataPacket[]>;
     canvasGetSubtopics(auth: string, topicId?: string): Promise<import("mysql2").RowDataPacket[]>;
@@ -545,7 +551,7 @@ export declare class LessonsController {
         topicName: string | null;
         subtopicName: string | null;
         lessonPdfUrl: string;
-        lessonProgressStatus: "not_started" | "in_progress" | "completed";
+        lessonProgressStatus: "completed" | "not_started" | "in_progress";
         lessonProgressPercent: number;
         lessonCompletedAt: string | null;
         lessonCompleted: boolean;
@@ -569,7 +575,7 @@ export declare class LessonsController {
         imageUrl: string;
         imageUrls: string[];
         imageFit: "contain" | "cover";
-        status: "approved" | "rejected" | "draft";
+        status: "rejected" | "draft" | "approved";
         sortOrder: number;
         generatedBy: "ai" | "manual";
         reviewedBy: number | null;
@@ -586,7 +592,7 @@ export declare class LessonsController {
         imageUrl: string;
         imageUrls: string[];
         imageFit: "contain" | "cover";
-        status: "approved" | "rejected" | "draft";
+        status: "rejected" | "draft" | "approved";
         sortOrder: number;
         generatedBy: "ai" | "manual";
         reviewedBy: number | null;
@@ -613,7 +619,7 @@ export declare class LessonsController {
             imageUrl: string;
             imageUrls: string[];
             imageFit: "contain" | "cover";
-            status: "approved" | "rejected" | "draft";
+            status: "rejected" | "draft" | "approved";
             sortOrder: number;
             generatedBy: "ai" | "manual";
             reviewedBy: number | null;
@@ -631,7 +637,7 @@ export declare class LessonsController {
         imageUrl: string;
         imageUrls: string[];
         imageFit: "contain" | "cover";
-        status: "approved" | "rejected" | "draft";
+        status: "rejected" | "draft" | "approved";
         sortOrder: number;
         generatedBy: "ai" | "manual";
         reviewedBy: number | null;
@@ -671,7 +677,7 @@ export declare class LessonsController {
         topicName: string | null;
         subtopicName: string | null;
         lessonPdfUrl: string;
-        lessonProgressStatus: "not_started" | "in_progress" | "completed";
+        lessonProgressStatus: "completed" | "not_started" | "in_progress";
         lessonProgressPercent: number;
         lessonCompletedAt: string | null;
         lessonCompleted: boolean;
@@ -708,7 +714,7 @@ export declare class LessonsController {
         topicName: string | null;
         subtopicName: string | null;
         lessonPdfUrl: string;
-        lessonProgressStatus: "not_started" | "in_progress" | "completed";
+        lessonProgressStatus: "completed" | "not_started" | "in_progress";
         lessonProgressPercent: number;
         lessonCompletedAt: string | null;
         lessonCompleted: boolean;
@@ -735,7 +741,7 @@ export declare class LessonsController {
             imageUrl: string;
             imageUrls: string[];
             imageFit: "contain" | "cover";
-            status: "approved" | "rejected" | "draft";
+            status: "rejected" | "draft" | "approved";
             sortOrder: number;
             generatedBy: "ai" | "manual";
             reviewedBy: number | null;

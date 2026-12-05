@@ -592,6 +592,12 @@ export class SettingsService {
       throw new BadRequestException('Enable SMTP before sending a test email.');
     }
 
+    if (!settings.password && (await this.getSettingMap([SMTP_SETTING_KEYS.password])).get(SMTP_SETTING_KEYS.password)) {
+      // A password is saved but this server can't decrypt it (its
+      // SETTINGS_ENCRYPTION_KEY changed since it was saved).
+      throw new BadRequestException('The saved SMTP password can\'t be read on this server. Type the password again and click Save, then send the test.');
+    }
+
     if (!settings.host || !settings.port || !settings.username || !settings.password || !settings.fromEmail) {
       throw new BadRequestException('Save SMTP host, port, username, password, and sender email before sending a test email.');
     }
@@ -625,9 +631,11 @@ export class SettingsService {
         html: this.renderSmtpTestHtml(settings, sentAt),
       });
     } catch (error) {
-      const errorCode = String((error as any)?.code || (error as any)?.responseCode || (error as any)?.name || 'smtp_test_error');
-      this.logger.warn(`SMTP test email failed: ${errorCode}`);
-      throw new BadGatewayException('SMTP test email failed. Check host, port, security, username, password, and sender email.');
+      const reason = this.describeSmtpError(error, settings);
+      this.logger.warn(`SMTP test email failed: ${reason}`);
+      // 400, not 502: Cloudflare and the host's proxy replace 5xx bodies with
+      // their own page, so the reason would never reach the admin screen.
+      throw new BadRequestException(`SMTP test email failed: ${reason}`);
     }
 
     return {
@@ -635,6 +643,34 @@ export class SettingsService {
       message: `Test email sent to ${String(toEmail || '').trim().toLowerCase()}.`,
       sentAt: sentAt.toISOString(),
     };
+  }
+
+  /** Plain-English reason for an SMTP failure, with the error code and the
+   * mail server's own reply. Never includes the password. */
+  private describeSmtpError(error: unknown, settings: Pick<SmtpSettings, 'host' | 'port' | 'security'>) {
+    const e = (error || {}) as { code?: string; responseCode?: number; response?: string; message?: string };
+    const code = String(e.code || '').toUpperCase();
+    const responseCode = Number(e.responseCode || 0);
+    let reply = String(e.response || e.message || '').replace(/\s+/g, ' ').trim();
+    // Raw OpenSSL lines are long and unreadable; keep only the reason.
+    const ssl = reply.match(/SSL routines:[^:]*:([^:]+)/i);
+    if (ssl) reply = `TLS handshake failed (${ssl[1].trim()})`;
+    reply = reply.slice(0, 160);
+    const where = `${settings.host}:${settings.port}`;
+    const tag = [code, responseCode || ''].filter(Boolean).join(' ');
+    let text: string;
+    if (code === 'EAUTH' || responseCode === 535 || responseCode === 534) {
+      text = 'the mail server rejected the username or password. Check the mailbox password, type it again and click Save.';
+    } else if (/wrong version number|ssl3_get_record|tls/i.test(reply) || code === 'ETLS') {
+      text = `the security setting does not match port ${settings.port}. Use SSL with port 465, or STARTTLS with port 587.`;
+    } else if (['ETIMEDOUT', 'ECONNECTION', 'ECONNREFUSED', 'ESOCKET', 'ENOTFOUND', 'EDNS', 'ECONNRESET'].includes(code)) {
+      text = `could not connect to ${where}. Check the host and port, or ask your host to allow outgoing mail from the app.`;
+    } else if (code === 'EENVELOPE' || [550, 553, 554].includes(responseCode)) {
+      text = 'the mail server refused the sender or recipient. The sender email usually has to be the same mailbox as the username.';
+    } else {
+      text = 'the mail server returned an error.';
+    }
+    return `${text}${tag ? ` (${tag})` : ''}${reply ? ` Server said: ${reply}` : ''}`;
   }
 
   async updatePopupAlertSettings(input: Partial<PopupAlertSettings> & { imageDataUrl?: string }) {

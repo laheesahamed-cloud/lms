@@ -344,9 +344,11 @@ export class SubscriptionsController {
     // website and older app builds keep the full reply.
     if (view === 'app') {
       const student = await this.authService.requireStudent(authorization);
+      await this.subscriptionsService.notePlansOpened(Number(student.id));
       return this.subscriptionsService.getStudentCurrentPlanForApp(Number(student.id));
     }
     const student = await this.authService.requireFreshStudent(authorization);
+    await this.subscriptionsService.notePlansOpened(Number(student.id));
     return this.subscriptionsService.getStudentBilling(student.id);
   }
 

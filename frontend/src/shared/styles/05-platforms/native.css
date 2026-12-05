@@ -494,8 +494,7 @@ html[data-lms-runtime="native"] :where(
   .lms-card, .lms-global-card, .lms-course-card, .student-course-card,
   .lms-quiz-card, .lms-quiz-course-card, .lms-quiz-set-card,
   .lms-page-header-card, .lms-hero-card, .lms-form-card, .lms-floating-panel, .lms-alert,
-  .study-card, .study-continue-card, .study-streak-card,
-  .study-mood-card, .study-action-card, .study-plan-card, .study-analytics-card,
+  .study-card, .study-continue-card, .study-streak-card, .study-action-card, .study-plan-card, .study-analytics-card,
   .study-upcoming-card) {
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;

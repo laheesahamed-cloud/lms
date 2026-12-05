@@ -203,6 +203,10 @@ let LessonsController = class LessonsController {
     canvasAdminStructureMove(auth, body) {
         return this.lessonsService.canvasAdminStructureMove(body || {}, this.bearerToken(auth));
     }
+    canvasAdminBulkFree(auth, body) {
+        const ids = Array.isArray(body?.lessonIds) ? body.lessonIds.map(Number) : [];
+        return this.lessonsService.canvasAdminBulkFree(ids, Number(body?.isFree) === 1 ? 1 : 0, this.bearerToken(auth));
+    }
     canvasGetCourses(auth) {
         return this.lessonsService.getCourses(this.bearerToken(auth));
     }
@@ -546,6 +550,14 @@ __decorate([
     __metadata("design:paramtypes", [String, Object]),
     __metadata("design:returntype", void 0)
 ], LessonsController.prototype, "canvasAdminStructureMove", null);
+__decorate([
+    (0, common_1.Post)('canvas/admin/bulk-free'),
+    __param(0, (0, common_1.Headers)('authorization')),
+    __param(1, (0, common_1.Body)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, Object]),
+    __metadata("design:returntype", void 0)
+], LessonsController.prototype, "canvasAdminBulkFree", null);
 __decorate([
     (0, common_1.Get)('canvas/hierarchy/courses'),
     __param(0, (0, common_1.Headers)('authorization')),

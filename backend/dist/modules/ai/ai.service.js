@@ -26,6 +26,7 @@ let AiService = AiService_1 = class AiService {
         this.configService = configService;
         this.db = db;
         this.logger = new common_1.Logger(AiService_1.name);
+        this.advisorProvider = null;
     }
     normalizeQuizEngineKey(value) {
         return value === 'openai' ? 'openai' : 'gemini';
@@ -776,6 +777,27 @@ let AiService = AiService_1 = class AiService {
             }
         }
         throw new common_1.BadGatewayException('Gemini request failed after retries');
+    }
+    async advisorRuntimeProvider() {
+        if (this.advisorProvider && Date.now() - this.advisorProvider.at < 60_000)
+            return this.advisorProvider.value;
+        const value = await this.resolveRuntimeProvider();
+        this.advisorProvider = { at: Date.now(), value };
+        return value;
+    }
+    async describeAdvisorProvider() {
+        try {
+            const p = await this.advisorRuntimeProvider();
+            return { ready: Boolean(p.apiKey), label: p.providerLabel, model: p.model, source: p.source };
+        }
+        catch (error) {
+            return { ready: false, label: '', model: '', source: '', error: this.extractErrorMessage(error) };
+        }
+    }
+    async runAdvisorJson(prompt) {
+        const provider = await this.advisorRuntimeProvider();
+        const text = await this.runJsonPrompt(prompt, provider);
+        return { data: this.parseJson(text, provider.providerKey), provider: { label: provider.providerLabel, model: provider.model } };
     }
     async resolveRuntimeProvider() {
         const configuredProvider = await this.getActiveAiProviderFromSettings();

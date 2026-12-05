@@ -79,7 +79,7 @@ export function ProfilePage() {
       <section className={cx(ui.managementLayout, 'gap-section')}>
         <AppHeader title="Profile" subtitle="Account Settings" back />
 
-        <section className="flex items-center gap-section rounded-xl !border-transparent bg-[var(--card-bg)] p-card shadow-[var(--card-shadow)] max-[900px]:items-start max-[900px]:flex-col">
+        <section className="profile-hero-card flex items-center gap-section rounded-xl bg-[var(--card-bg)] p-card shadow-[var(--card-shadow)] max-[900px]:items-start max-[900px]:flex-col">
           <div className="inline-flex rounded-[24px] shadow-[var(--shadow-glow)]">
             <ProfileAvatar user={user} avatarKey={profileForm.avatarKey} size="xl" />
           </div>
@@ -97,11 +97,8 @@ export function ProfilePage() {
           <div className="grid gap-2">
             <span className={ui.eyebrow}>Appearance</span>
             <h3 className="m-0 text-xl text-ink-strong">Theme</h3>
-            <p className="m-0 text-[13px] leading-relaxed text-ink-soft">
-              Switch between dark and light mode for your study workspace.
-            </p>
           </div>
-          <div className="flex shrink-0 items-center gap-3 rounded-xl border border-line-soft bg-surface-2 px-3 py-2">
+          <div className="profile-status-chip flex shrink-0 items-center gap-3 rounded-xl border border-line-soft bg-surface-2 px-3 py-2">
             <span className="whitespace-nowrap text-[12px] font-extrabold text-ink-soft">Dark / Light</span>
             <ThemeToggle />
           </div>
@@ -141,7 +138,6 @@ export function ProfilePage() {
             <div className="grid gap-3">
               <div>
                 <span className={ui.eyebrow}>Avatar</span>
-                <p className="m-0 mt-1 text-[13px] leading-normal text-ink-soft">Choose how your profile appears in the header.</p>
               </div>
               <div className="grid grid-cols-6 gap-2 max-[900px]:grid-cols-3">
                 {PROFILE_AVATARS.map((avatar) => (
@@ -213,7 +209,7 @@ export function ProfilePage() {
         </div>
 
         {!isStaff ? (
-          <section className="grid gap-4 rounded-xl border border-[var(--color-error)]/35 bg-[color-mix(in_srgb,var(--card-bg)_92%,var(--color-error))] p-card shadow-[var(--card-shadow)]">
+          <section className="profile-danger-card grid gap-4 rounded-xl border border-[var(--color-error)]/35 bg-[color-mix(in_srgb,var(--card-bg)_92%,var(--color-error))] p-card shadow-[var(--card-shadow)]">
             <div className="grid gap-2">
               <span className={cx(ui.eyebrow, 'text-[var(--color-error)]')}>Danger zone</span>
               <h3 className="m-0 text-xl text-ink-strong">Delete account</h3>

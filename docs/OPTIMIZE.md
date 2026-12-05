@@ -4370,10 +4370,116 @@ Admin release check (all 20 admin pages, 699 px and desktop):
 - Full recount ≤ 4,000 rows ✅ (3,468).
 - Admin pages all have the menu, and the Hub and Subscriptions agree ✅.
 
+### 10.61 App OSCE home redesign (hero · search · course tiles) + picture stations — ✅ BUILT locally 2026-11-23 (not committed, not deployed)
+
+**Decisions**
+- ✅ User 2026-11-23: redesign the app OSCE home after the prototype `osce_v1_8_search_select_osce.html`; picked mockups "A and B together" (`tools/mockups/osce-home.html`, 4th phone); no Random OSCE card; "while making them consider about the optimization also".
+- Same release adds the picture station type (OSCE content plan, `docs/osce/OSCE_CONTENT_PLAN.md`; handover `docs/OSCE_HANDOVER.md` §11).
+- Loading stays folder by folder (course → subject → stations). Search is the only new request and runs only while typing.
+- NOT done (proposed): stored station counts per course / category — see Targets.
+
+**Aims**
+- Opening the OSCE home costs no more than before (1 kept request).
+- Search reads only matching rows and returns at most 20.
+
+**Before** (local DB has 7 stations, so the cost was also measured on a scratch copy with 525 stations — the content plan's size; handler reads = rows examined)
+
+| Request | 7 stations | 525 stations |
+|---|---|---|
+| Home open: `GET /osce/courses` (kept per version) | 9 → 1 | 493 → 5 |
+| Course → subjects: `GET /osce/systems?course=` (kept per course) | 17 → 1 | 756 → 14 |
+| Search | — (none) | `LIKE '%atrial%'` would be 546 → 20 |
+
+**Plan / Changes (built)**
+- Server:
+  - `GET /osce/search?q=` (student auth, ≥ 2 characters): `searchCases` — word-start FULLTEXT on `osce_cases.title` via the shared `wordSearchFilter`, published only, `LIMIT 20`, plus the student's own subscription rows (by user id) for the padlock.
+  - Boot step `2026-11-23.2`: `ft_osce_cases_title (title)` FULLTEXT and `idx_osce_cases_cat_pub (category_id, status, is_public, is_free)`. (`2026-11-23.1` widened `station_type` to include `picture`.)
+- App (`osce_page.dart`): new `OscePage` — hero (totals from the course list already loaded, no request), search box (350 ms pause before asking; results cached per query while the screen is open), course tiles + Body region tile, the tapped course's subjects below (existing kept list). Subject → stations page unchanged.
+
+**After** (525-station scratch copy unless noted)
+
+| Request | Requests | Rows examined → returned |
+|---|---|---|
+| Home open (courses) | 1 (0 when kept) | 493 → 5 (unchanged) |
+| Tile tap (subjects) | 1 per course (0 when kept) | **429** → 14 (was 756) |
+| Search "atrial" | 1 per pause in typing | **20** → 20 (LIKE would be 546) |
+| Search "mitral", live local DB | 1 | 1 → 1 |
+
+**Targets / next**
+- Stored counts (`osce_categories.case_count` + per-course totals, adjusted in publish / unpublish / move / delete like `admin_counters`): home ≈ 5 rows, subjects ≈ 14 rows. Needs the owner's OK ("ok we will apply").
+
 ## 8. Change log
 
 | Date | Change |
 |---|---|
+| 2026-12-05 | 10.67 approved ("go make it all"): admin Analytics page with all 4 layouts (numbers + chat, weekly brief, ask AI per card, action board) on real numbers; AI advisor through the Settings provider, totals only; 10.66 tracking built with it. |
+| 2026-12-05 | 10.68: website Study Hub lighter style tried, then reverted (owner kept the old look); unused Study Hub CSS removed (17 dead classes, 58 rules + 110 selectors, ~470 lines). |
+| 2026-12-05 | 10.69: calm Study Hub: looping animations, slide-in and count-up removed; one text scale (11 / 12 / 16 / 18px, max weight 700, one grey); light background less saturated (#dce6f4 → #e0e7f0). |
+| 2026-12-05 | 10.70: one card look on every student page, copied from the Plans page (big card #fbfcff / 22px / Plans shadow; small card 92% white / 18px; grey #8e8e93). |
+| 2026-12-05 | 10.71: one colour set (Apple, as Plans) for success / warning / error on the web; all status chips use the Plans badge shape. |
+| 2026-12-05 | 10.72: greys #8e8e93 → #5d6475 (mockup), normal font smoothing on student pages, text-fill overrides that greyed out the Question of the day fixed. |
+| 2026-12-05 | 10.73: one type scale on every student page (page 20 > card 17 > item 16 > row 15 > meta 12.5 > label 11.5 caps; numbers 24; max weight 700). |
+| 2026-12-05 | 10.74: every student page uses the Plans / Profile content width (920px, centred). |
+| 2026-12-05 | 10.75: background glows behind cards removed; no small line under the page title; no emoji on the flashcards "caught up" line; border check clean. |
+| 2026-12-05 | 10.76: sidebar "Study" / "Account" headings no longer vanish in short windows (label could shrink to 1.5px; now `shrink-0`, nav scrolls). |
+| 2026-12-05 | 10.77: Continue card less crowded (24px padding, even spacing); mascot glow, float and sparks restored (owner). |
+| 2026-12-05 | 10.78: Study plan / Upcoming / Learning analytics simpler: 16px between cards, 24px inside every big Study Hub card, no LESSON/EXAM tags, no boxes inside cards, grey goal lines. |
+| 2026-12-05 | 10.79: Learning analytics card 7 text lines → 2 (title + status chip; both numbers on one line). |
+| 2026-12-05 | 10.80: one card gap everywhere (16px between cards, 12px between tiles) at every width; responsive check of 9 pages at 375/768/1024/1280; fixed flashcards play button cut off on phones, 8px card gap on phones, squeezed Course progress card on tablet. |
+| 2026-12-05 | 10.81: text-size audit of 9 pages at 375 and 1280; every off-scale size fixed (chips 12, chart labels 11.5, tabs/buttons 14/600, Plans facts 15, Results scores 16). |
+| 2026-12-05 | 10.82: obvious instruction lines removed (Theme, Avatar, Results ×4); useful ones kept. |
+| 2026-12-05 | 10.83: the phone app's desk photographs fill the Study Hub Continue card (one per day, day/night sets); first tried behind the page top, but the card hid it. One ~130 KB image per visit. |
+| 2026-12-05 | 10.84: Continue-card mascot removed (photo decorates the card; one less image request); photo fade cut to the left quarter + slight contrast. |
+| 2026-12-05 | 10.85: stat tiles above Course progress when the cards stack (≤1100px); top cards stack below 1100px (was 900); dark-mode card titles fixed (were dark on dark). |
+| 2026-12-05 | 10.86: Continue card hierarchy — label → topic title 22 → one grey line; chips removed; button pinned to the bottom at its old size. |
+| 2026-12-05 | 10.87: Study Hub picks only FREE quizzes/lessons on the website (Start practice + Study plan lesson row used to open app-only items). |
+| 2026-12-05 | 10.88: "Continue in the app" screens show the app promo picture (light/dark), laid out by the space they get; Q-Bank locked-set popup 380 → 720px wide, closes with X / tap outside / Escape, solid background. |
+| 2026-12-05 | 10.89: Q-Bank quiz + exam screens cleaned: stacked style layers deleted, one colour, blue Next, Previous/Next pinned on phones, Show answer regrouped, no empty right column. |
+| 2026-12-05 | 10.90: Apple blue / green / red are global tokens (`--app-primary*`, `--app-success*`, `--app-error*`); 8 files point at them, light mode unchanged. |
+| 2026-12-05 | 10.91: Study page calmer: small caps label dropped, title 16/700, description 12.5/500; then 4 cards, 2×2 at every width, icon + title only. |
+| 2026-12-05 | 10.92: Q-Bank locked popup: View plans moved under the store badges as a secondary (outlined) button; small "Made for the smoothest, best study experience." line above the badges. |
+| 2026-12-05 | 10.93: Study Hub stats: no card boxes, a coloured icon each (Apple blue / purple / orange), neutral numbers, only the trend coloured, height fits content. |
+| 2026-12-05 | 10.94: Course page simplified: title + progress, Next up, Subjects, Downloads only when there are files; stats grid, breakdown, practice, focus topics, long sentence and "Needs work" tags removed; 7 → 6 API calls. |
+| 2026-12-05 | 10.95: Course page subjects expand: tap a subject to see its topics (x/y lessons), tap a topic to open its next lesson. |
+| 2026-12-05 | 10.96: Course page laid out like the Flutter app: ring + title + Continue learning, 3 tiles, Progress bar, subject cards expanding to numbered lessons (tick / lock). Replaces the 10.95 topic accordion. |
+| 2026-12-05 | 10.97: Study Hub Quick actions: 3×2 tiles at every width (icon on top, name under, centred), nothing cut off; "Notes" → Lessons, "Bookmarks" → Saved. |
+| 2026-12-05 | 10.98: Plan announcement popup (same look as the locked popup) for free students on the website: after 30 s, at most once a day, never on study screens or Plans/Checkout. |
+| 2026-12-05 | 10.99: Lessons page: "CHOOSE A LESSON · 1745 lessons available · 5 courses" heading row removed; page goes title → filters → course cards. |
+| 2026-12-05 | 10.100: Plans page Current plan card: crown icon, "Master Prep · 1 Year" / "344 days left · until Nov 13, 2027" (price, status and bar removed); Expired keeps Renew. |
+| 2026-12-05 | 10.101: Plans page reordered: Current plan (solid 8% blue fill) → Recommended plans → Pending / Waiting for approval → History. Duplicate "Activity → Requests" list removed. |
+| 2026-12-05 | 10.102: Dark mode flattened: global dark card shadow (0 10px 28px black, layered !important) → none; Subscriptions plan cards one step up (#1c1f27), no glow/gradient border, no `transition: all`. |
+| 2026-12-05 | 10.103: One dark card look app-wide: dark card-shadow tokens → none at source; one global rule (solid #16181f, 1px --line-soft, no shadow/blur/gradient, 22px corners) over 17 card classes; see-through Results stats/chart/heatmap made solid. |
+| 2026-12-05 | 10.104: Web dark cards now copy the Flutter app's GlassCard: no border, #1a1b23 + cool-grey 135° wash, soft shadow 0 14 34 -26, 22px corners at every width; blur dropped (invisible on a solid page). |
+| 2026-12-05 | 10.105: Study Hub dark: Continue photo untouched, a card-coloured veil over its left side blends it in; Question of the day options are plain rows with hairlines (no inner boxes). |
+| 2026-12-05 | 10.106: Results + Review dark: no nested cards / grid art / glows / outlined pills; Review panels = app card, answers & explanation = soft fills; portaled quiz top bar gets a background (was transparent); Quick theory recap moved next to the explanation. |
+| 2026-12-05 | 10.107: Locked-set + announcement popups take the app picture's own background: light lavender #f7f3ff → white by 26%, dark pure black; store badges unchanged. |
+| 2026-12-05 | 10.108: Small popups: the app picture is a 5:4 rounded rectangle (headline + top of the phone), cropped from the top, bottom 30% fading into the popup. |
+| 2026-12-05 | 10.109: App gate / popups regrouped: message → app (both badges in one row + caption) → plans under a hairline; "Available now on iPhone…" line dropped (badges say it). |
+| 2026-12-05 | 10.110: Q-Bank practice / exam / review dark: side panel = app card, answers = soft fills without outlines (picked blue / right green / wrong red), secondary buttons + top-bar chips = soft fills. |
+| 2026-12-05 | 10.111: one flat dark page colour #0A0A0F behind the cards (4 stacked glows + #05070d body gone); card audit on 9 pages found no nested or small cards. |
+| 2026-12-05 | 10.112: Review page: side card = question numbers only, empty right column removed (question 539→863px), dead review summary/explanation-side CSS deleted, light page = flat #F2F2F7. |
+| 2026-12-05 | 10.113: practice/exam: SBA "Correct answer" box gone (green row shows it), side card = numbers only, assessment page colour rules deleted, quiz top bar + phone Next bar = page colour, dark phone question card flat. |
+| 2026-12-05 | 10.114: Review explanation sections flat like practice (both themes); exam question column 880px like practice/review. |
+| 2026-12-05 | 10.115: one card look (exam dark side card = app card, radii 12/13) and one phone layout up to 1023px (flat question, numbers behind 1/15); checked 3 pages × 2 themes × 11 widths. |
+| 2026-12-05 | 10.116: question has no card frame at any width (was framed from 1024px); only the number panel stays a card; Next bar = page colour everywhere. |
+| 2026-12-05 | 10.117: number panel flat too; practice/exam/review have no card frames, only tile and answer-row fills. |
+| 2026-12-05 | 10.118: one text style on practice/exam/review in both themes (explanation 15/1.6 ink, why-text 14/1.5 grey, tiles 14 w700, exam light question ink). |
+| 2026-12-05 | 10.119: light mode ≥1024px gets white cards (question card + number panel, r22) on the grey page; phones and dark stay flat. |
+| 2026-12-05 | 10.120: dark ≥1024px gets the same cards in solid #1a1b23 (r22); phones stay flat in both themes. |
+| 2026-12-05 | 10.121: Previous/Next bar transparent from 1024px (it sits inside the card); fixes a page-coloured strip inside the card. |
+| 2026-12-05 | 10.122: number panel beside the question from 1024px (was 1200, mouse only) on practice/exam/review; exam question 880 like the others. |
+| 2026-12-05 | 10.123: review page gets the shared quiz page class (Previous/Next pinned on phones, same spacing as practice); phone number sheet = numbers + legend only. |
+| 2026-12-05 | 10.124: review shows each wrong answer's reason inside its grey answer card (like practice); separate "Why other answers" list removed. |
+| 2026-12-06 | 10.125: review answers drop the "Your Answer / Correct / Wrong" chips (row colour only), T/F gets practice's True/False buttons, Previous/Next use chevron icons. |
+| 2026-12-06 | 10.126: phone bottom tab bar = solid page colour + hairline (was 80–86% see-through in dark), square top, labels w600, active highlight centred on its tab. |
+| 2026-12-06 | 10.127: review Quick theory recap moves to the end of the explanation group (like practice) and only shows when it has content. |
+| 2026-12-06 | 10.128: Results top = one flat card (stat tiles + chart card unboxed, sparkline full width, First/Best/Latest); Learning analytics bars right-aligned, card 345→293px. |
+| 2026-12-06 | 10.129: Learning analytics head calmer (no orange pill, one line of numbers); Results chart = one line 44px, trend in the head, First/Best/Latest row removed (chart 128→81px). |
+| 2026-12-06 | 10.130: Learning analytics numbers line moved small under the bars (12.5px); card 290→281px. |
+| 2026-12-06 | 10.131: Results top = ring + one plain line (stat tiles and chart head removed, hero 244→182px on phones); analytics caption → numbers gap 20→4px. |
+| 2026-12-06 | 10.132: Results history = one simple aligned list at every width (title · score over coloured status · chevron); table, dates, pills and graph removed (history 700→463px). |
+| 2026-12-06 | 10.133: Results ring card = 64px ring + "Average score" + one grey line; no glow, eyebrow or "avg"; hero 205→100px at 1280. |
+| 2026-12-05 | 10.66 proposed: sales check from the server only (no app build): `last_open_day`/`open_days`/`first_plans_day` on the summary row, written by start-up (once a day) and the plans screen (once ever); admin "Sales check" card on demand. "Hit a lock" waits for the next build. |
 | 2026-11-20 | 10.60 built locally: Fix counts quick mode (only rows changed since the last check: 1 · 9 · 61) and full recount 8,620 → 3,468 (no version raise / rebuilds, stamp bump opt-in); admin release fixes (ECG/Auscultation/OSCE top bar, Hub active subs = paid rule, Drugs names, Structure chips, Questions page counts). |
 | 2026-11-20 | 10.59 built locally: release-check fixes (homepage menu colour = link rule moved to @layer theme, bar over light sections, coming-soon copy; idle pause no longer blanks pages; Profile, Flashcards, Results, Subscription text; tab titles; scroll reset instant); Study Hub 79 → 7 rows (planner names from the structure in memory). |
 | 2026-11-20 | 10.58 built locally: admin user / subscription / settings / report saves no longer raise the catalogue version (status change 10 · 1,849 → 3 · 2; create student 14 · 1,849 → 7 · 2; no phone re-download). Drugs, ECG, OSCE, auscultation and all content routes still raise it. |
@@ -4476,3 +4582,1792 @@ Admin release check (all 20 admin pages, 699 px and desktop):
 | 2026-11-13 | Notifications: `ORDER BY a.id DESC` measured, 1,019 → 81 rows and 15.7 → 2.9 ms with identical results; replaces the planned `announcements` index. |
 | 2026-11-13 | Index review added (4.7): 1 index to add (`announcements`), 4 exact duplicates to drop, 19 redundant prefix indexes (4 worth considering), and a method to find unused ones. Notifications measured: 1,099 rows read, 16 ms per open. |
 | 2026-11-13 | File created. Live dashboard measured with `ANALYZE`: about 30,830 rows per `/admin/dashboard` open. Live logs checked: no limit errors since the fixes. Bot scan at 21:19 found nothing and wasn't related to the limit errors. |
+
+### 10.63 Subscriptions page: crash notice + no extra notices request — ✅ BUILT 2026-11-30 (crash notice deployed 37c543d5; notices fix local)
+
+**Decisions**
+- User 2026-11-30: Subscriptions sent students back to Study Hub on live. The cause was hidden: a page crash or route error waited 1.4 s and jumped to Study Hub with no message or log.
+- User 2026-11-30: "check for any broken codes and api unwanted calls … and count for the monitor".
+- Checkout keeps `fetchMySubscription({ force: true })`: it is a payment screen, so the invoice and payment state must be fresh (1 request · 4 · 6 → 5).
+
+**Aims**
+- A crash shows what broke, and "Try again" recovers from an old saved copy (`lms.swr.*`).
+- No second notices request on pages outside `/app/...`.
+
+**Before** (local, student 972, full reload of `/subscriptions`; Requests · Queries · Rows examined → returned; OPTIONS not counted)
+
+| Request | Queries | Examined → returned |
+|---|---|---|
+| `GET /settings/public/availability` | 1* | 63 → 63* |
+| `POST /app/start` | 3 | 4 → 3 |
+| `GET /subscriptions/me` | 4 | 6 → 5 |
+| `GET /student/notifications` (unwanted) | 0 | 0 |
+| `GET /uploads/…/popup-alert.json` | 0 | 0 |
+| `GET /settings/public` (local only†) | 0 | 0 |
+| **Total** | **6 · 8 · 73 → 71** | |
+
+\* The shared settings copy reloads at most every 10 min for everyone (10.48), so most visits cost 0 here.
+† Locally the popup file is a cross-port fetch the browser blocks, so it falls back to settings. Live is same-origin and reads the file.
+
+**Changes**
+- `AppErrorBoundary.jsx` / `AppRouteError.jsx`: log the error and show "This page couldn't open" with the message, plus Try again (clears `lms.swr.*` first) and Go to Study Hub. No silent redirect.
+- `authStore.js`: the start-up reply's `notices.items` are seeded into the bell's cache on every page. Before, only the Study Hub boot did it, and that runs only on `/app/...`.
+- Dead code removed: `PLATFORM` (AppErrorBoundary), `optionCardClass` / `optionTickClass` (StudentBillingPage). The empty `catch` in TakeQuizPage got its comment.
+
+**After** (same reload)
+
+| Request | Queries | Examined → returned |
+|---|---|---|
+| `GET /settings/public/availability` | 0 | 0 |
+| `POST /app/start` | 3 | 4 → 3 |
+| `GET /subscriptions/me` | 4 | 6 → 5 |
+| **Total** | **3 · 7 · 10 → 8** | |
+
+- Opened from inside the app with nothing waiting: 0 requests (1-hour saved copy). With a waiting invoice: 1 · 4 · 6 → 5 (10.50 F3, by design).
+- Checkout: 1 · 4 · 6 → 5.
+- Note: on `/subscriptions/me`, the access-profile lookup examines 2 rows to return 1 (still under 5).
+
+### 10.64 Native ink: smooth writing on busy pages (PencilKit holds only nearby ink) — 🔨 BUILDING 2026-12-02
+
+**Decisions**
+- User 2026-12-02: "sometimes ink is slow, like low fps, not smooth … can we fix it" → measured, then "plan and fix all".
+- Off-screen ink is simply not given to PencilKit (it can't be seen anyway). No picture layer: the window is refreshed while new ink is still off-screen, so nothing ever flashes.
+- Highlights leave the hidden second PencilKit canvas; they were only stored there (the highlight layer draws them).
+- Exports, page pictures, covers, undo and saves keep using the full ink (unchanged).
+
+**Aims**
+- Apple's background handwriting reading works on a few hundred strokes at most, whatever the lesson holds.
+- Fewer per-stroke costs: no full-drawing comparisons after each stroke, no pen rebuild when the tool strip re-sends the same settings.
+
+**Before** (iPad Pro 11" M1, release build, Time Profiler, 40 s of writing + scrolling on a lesson)
+
+| What | CPU in 40 s | Notes |
+|---|---|---|
+| Main thread total | 3.2 s (8 %) | never blocked > 10 ms at a time |
+| Apple handwriting reading (CoreHandwriting, background) | 2.7 s | up to 0.19 s every second, while writing too; grows with ALL strokes on the canvas, visible or not (Apple forum threads 700260, 706226) |
+| Every Pencil move delivered to Flutter | ~0.7 s | engine forwards touches to the platform view; can't be turned off |
+| Our after-stroke code | 0.08 s | ~1 ms per stroke |
+| Stroke start (PencilKit + Scribble text check) | 7–10 ms each | up to one dropped frame at 120 Hz |
+| Device heat | Nominal | no throttling |
+
+**Plan**
+1. `penModel` = all pen strokes; PencilKit's drawing = only strokes whose bounds touch the visible area ± one screen (`winIdx`, `winDrawing`).
+2. Refresh the window when the visible area gets within half a screen of its edge (scroll, zoom, scrollTo, layout, page changes), or when zooming in leaves it much bigger than needed. Never while the pen is down (done on lift).
+3. One helper `penAll` (window + any just-written strokes mapped back into the full set) replaces every read of `penCanvas.drawing` in the edit tools, eraser, lasso, straighten, highlighter hand-off and commit.
+4. Trims after a stroke index the new strokes from the window's count, not the full count.
+5. `hlModel` holds highlights; `hlCanvas.drawing` stays empty.
+6. `setTool`: skip when the arguments match the last ones.
+
+**Changes** (`mobile/ios/Runner/`)
+- `InkCanvas.swift`: `penModel` / `hlModel` hold the full ink; `refreshWindow(force:)` gives PencilKit only strokes whose (cached, `InkStrokeKey`) bounds touch the screen ± one screen; `refreshWindowIfNeeded()` runs on scroll, zoom and layout and refreshes when the screen is within half a screen of the edge, or after zooming in 5×. Under 300 strokes PencilKit just holds everything. Never mid-stroke, and never while PencilKit holds a stroke not yet taken in (done right after the commit). `penAll` maps PencilKit's drawing back to the full ink; `commitChange`, `setDrawings`, straighten, highlighter hand-off and the trims use it. `commitChange` compares stroke counts before walking every stroke. `setTool` skips identical repeats.
+- `InkEditTools.swift`: eraser, lasso, recolour, text/photo edits read `penAll` / `hlAll`.
+- Highlights no longer stored in the hidden PencilKit canvas.
+- Not tested in the Simulator (erased to free disk space); first check on the iPad.
+
+**Targets**
+- Handwriting reading CPU on a busy lesson: down to what one screen of ink costs.
+- No change in look: same strokes, same eraser, lasso, undo, saving, export.
+
+### 10.65 Native ink: find why writing isn't as smooth as GoodNotes — 🔨 BUILDING 2026-12-02
+
+**Decisions**
+- User 2026-12-02: "still not smooth … sometimes disappears after writing … big stroke becomes small … scan the whole system, make a plan, do it fully".
+- The live-pen experiment (our own live line for the Fixed pen) is removed: the stroke changed width at lift and sometimes vanished, and it didn't fix smoothness, which shows the bottleneck is not PencilKit's own live line.
+- Apple's pen prediction goes back to normal: switching it off added lag (felt slower); the faint tail on fast flicks comes back.
+- No more guessing: measure on the iPad with a plain PencilKit screen outside Flutter, then fix only what the numbers point at.
+
+**Aims**
+- Know for certain whether the stutter comes from (a) the Flutter embedding of the native canvas, (b) our layers / ink code, or (c) PencilKit itself.
+- Catch any stroke that disappears after writing, with the reason, in a log.
+
+**Before** (measured 2026-12-02)
+
+| Check | Result |
+|---|---|
+| GoodNotes screen recording | 60 updates/s (recorder max), steady 16.7 ms |
+| Our app screen recording | ~30 updates/s, 16–41 ms steps |
+| Our app, pipeline trace without recording | display mostly 120/s while writing; 15–20 s of trace with hitches flagged "expensive render, 33–37 offscreen passes" |
+| Our window's layers that force offscreen passes | 1 (the highlight blend, now off when unused); the rest are outside our layer tree |
+| Main thread while writing | 8 % busy, never blocked > 10 ms; Flutter draws no frames while writing |
+| Pencil → screen time | 17 ms median, 25 ms p90, 37 ms p99 |
+
+**Plan**
+1. Remove the live pen (code and wiring). Remove the prediction switch.
+2. Ink lab: a four-finger tap on any ink canvas opens a full-screen native screen with a bare PKCanvasView (same Fixed pen colour/width, dotted paper), outside Flutter. Same Pencil, same app, nothing else.
+3. Frame log: while the Pencil is down (our canvas and the lab), record every touch event and every screen refresh the app sees; per stroke write touch rate, gaps > 12 ms, refresh gaps, into `Documents/inklab.txt`.
+4. Lost-stroke check: after every stroke is taken in, confirm it is in the full ink and in PencilKit's drawing; log anything missing (with window, trim and straighten details).
+5. User writes in both; I read the log over the cable.
+6. Fix by result: lab smooth + ours not → move the ink canvas out of the Flutter platform view (native screen over Flutter) or strip what the log shows; both stutter → PencilKit/device setting (frame rate, Info.plist, power) and compare with Apple Notes.
+
+**Changes**
+- Round 1 (2026-12-02): log shows APP and LAB get identical Pencil input — ~240 updates/s (or 120/s with 2 samples), no gaps >12 ms, Pencil→app ~4 ms; no MISSING/TRIM lines. So touch delivery is not the cause.
+  - User now sees wobbly ("dizzy") tips and ink that seems to grow backwards since Apple's prediction came back → prediction overshoot/pull-back suspected. GoodNotes users report GoodNotes does not use stroke prediction.
+  - Added: prediction mode Apple / Short (first guessed point only) / Off, kept across launches and applied to the app too; log adds guess-ahead distance and wrong-way/missed guess counts plus pen type/size/width per stroke.
+  - Ink lab now has pen types (Fixed, Pen, Fountain, Marker, Pencil, Monoline), sizes 0.1–2.0 mm, papers (Blank, Lined, Grid, Trace guides), 3 scrolling pages, and a Trace-page PDF to import into GoodNotes for a same-page comparison.
+  - Decision (user, after lab test): prediction Off is the default everywhere (Apple's guessed tip caused the wobble and pull-back); pen defaults unchanged (Fixed pen, 0.5 / 1.1 / 1.9 mm, same width maths as the lab). Lab + logging still TEMPORARY.
+  - "Sometimes it won't write": redrawInk (run on every layout and on reveal) was held only while PencilKit reported a stroke, not in the moment between Pencil-down and PencilKit's "began". A layout in that moment re-set the drawing and PencilKit dropped the stroke. Now held while inkBusy (pencil down too), and run after lift if PencilKit never began. Added a NO INK log line (Pencil moved, no stroke came in) listing what touched the drawing during that touch (redraw / window set / setDrawings).
+  - Lab "Draw" modes: PencilKit normal · PencilKit + screen held at 120 Hz (CADisplayLink preferred 120) · own ink painting every 240 Hz sample at 120 Hz. In the 120 Hz modes the log adds SCREEN fps per stroke.
+  - Start cover added (own ink for the first ~60 ms after PencilKit begins, then removed; on by default, lab switch).
+  - Lab zoom added (pinch 50–600 %).
+  - RESULT (user + log, 2026-12-02): the screen already runs at 120 fps in both "PencilKit + 120 Hz" and "Own ink" (frame median 8.3 ms). PencilKit's own live ink still steps (~30 updates/s measured earlier), so forcing 120 Hz doesn't help. "Own ink 120 Hz" felt smooth with no lag. Cause = PencilKit's live ink renderer, not the screen, input, or Flutter.
+  - PROPOSED (waiting for go-ahead): Fixed pen writes with our own ink. PencilKit's drawing gesture is off for it; we paint every Pencil sample at 120 Hz. At lift we build the PKStroke ourselves (monoline, same width, same points) and add it to the drawing, so save, undo, eraser, lasso and the window work as now. Our live line stays until PencilKit has drawn the stroke (~100 ms), then goes, so nothing flickers or changes size. Pressure pens (Pen, Fountain …) stay on PencilKit.
+  - Lab round 2: "PencilKit + own tip" (our ink draws the newest part, by time 0.05–0.25 s or by PencilKit share 80–99 %) and "PencilKit 60 Hz" (screen held at 60, log confirmed 60 fps) were added and tried. No NO INK lines after the redraw fix.
+  - FINAL DECISION (user, 2026-12-02): plain PencilKit with prediction off. Screen rate left to iOS (no forcing; 60 Hz screens just run at 60). Own-ink proposal dropped. Start cover removed. Ink lab, inklab.txt logging, NO INK / MISSING checks and the three-finger hold removed.
+  - Kept in code: InkPrediction (Pencil gets no guessed points; fingers unchanged) and the redraw fix (redrawInk waits while inkBusy and runs after lift if PencilKit never began).
+
+### 10.66 Sales check: "came back" + "opened plans" from the server (no new app build) — ✅ APPROVED 2026-12-05 (built inside 10.67)
+
+**Decisions**
+- User 2026-12-05: about 100 students, 1 paid (a friend). We need two numbers first: how many reached the plans screen, and how many came back after day 1.
+- User 2026-12-05: no new app build and no extra server load. Only what the server already sees: the start-up request (every app open) and the plans screen request (`GET /subscriptions/me`).
+- User 2026-12-05: "hit a lock" waits for the next app build. The phone shows locks itself, so the server never sees them today.
+
+**Aims**
+- Admin sees one card: Signed up → Used on 2+ days → Opened plans → Paid, plus Came back after day 1 / still using after a week / average days used.
+- Students get no new request and no new table. Any write is a column on their one summary row (10.28 rule).
+- Counting starts on the deploy day. The current 100 students have no history for these two numbers.
+
+**Before** (local, student 972, from 10.63 and 10.56; Requests · Queries · Rows examined → returned)
+
+| Request | Requests | Queries | Examined → returned |
+|---|---|---|---|
+| `POST /app/start` (every app open) | 1 | 3 | 4 → 3 |
+| `GET /subscriptions/me?view=app` (phone plans screen) | 1 | 1 | ≈ 1 → 1 |
+| `GET /subscriptions/me` (website plans page) | 1 | 4 | 6 → 5 |
+| Admin sales card | — | — | does not exist |
+
+Re-measure all of these with the slow log before coding.
+
+**Plan**
+1. Three new columns on `student_study_summary`: `last_open_day DATE NULL`, `open_days SMALLINT UNSIGNED NOT NULL DEFAULT 0`, `first_plans_day DATE NULL`. Add a boot schema step and raise `CRITICAL_SCHEMA_VERSION`.
+2. **Came back:** start-up already reads the student's summary row (`summaryRowFromRequest`). If `last_open_day` is not today, run one UPDATE: `last_open_day = today, open_days = open_days + 1`. Use `WHERE user_id = ? AND (last_open_day IS NULL OR last_open_day < ?)` so a double open on the same day changes nothing. When ride-along progress (`applyProgress`) already updates the row in the same request, fold these two assignments into that UPDATE instead (0 extra queries).
+3. **Opened plans:** in both `/subscriptions/me` branches (app view and website), run `UPDATE student_study_summary SET first_plans_day = ? WHERE user_id = ? AND first_plans_day IS NULL`. It changes the row once ever. Later visits examine 1 row and change 0. The phone keeps a 1-hour saved copy, so repeat visits are rare.
+4. **Admin card** (Subscriptions or Dashboard page, loads only on "Load numbers"): one request, `GET /subscriptions/admin/sales-check?days=30`, with 2 queries:
+   - Students who signed up in the window LEFT JOIN summary, aggregated to one row: signed up, open_days ≥ 2, first_plans_day not null, came back after day 1 (`last_open_day > signup day`), still using after a week (`last_open_day ≥ signup + 7`), average open_days. Exact "next day" isn't possible from one last-open date. That is fine for now.
+   - Paid: distinct students with a paid subscription in the window (existing index).
+5. Admin-only and button-only, so the card is an exception to the "under 5 rows" rule. Add it to section 0, like Fix counts Full.
+6. One-time estimate for the current 100 students (no code): sign-up date, `last_active_day`, results count, and plans/payments from existing tables. Run once by hand.
+
+**Changes (files)**
+- `backend/src/modules/schema/schema-sync.service.ts` (+ dist): 3 columns, boot step, version raise.
+- `backend/src/modules/app-start/start-payload.service.ts` and `backend/src/common/utils/progress-write.ts` (+ dist): open-day write.
+- `backend/src/modules/subscriptions/subscriptions.controller.ts` / `subscriptions.service.ts` (+ dist): first plans day + admin `sales-check`.
+- `frontend` admin page: "Sales check" card.
+- No `mobile/` change, so no new build.
+
+**Targets** (Requests · Queries · Rows examined → returned; writes = rows changed)
+
+| Step | Before | Target |
+|---|---|---|
+| App start, first open of the day | 1 · 3 · 4 → 3 | 1 · 4 · 5 (1 row changed); 1 · 3 · 4 when it folds into ride-along |
+| App start, later opens that day | 1 · 3 · 4 → 3 | 1 · 3 · 4 → 3 (unchanged) |
+| Phone plans screen, first visit ever | 1 · 1 · 1 → 1 | 1 · 2 · 2 (1 row changed) |
+| Phone plans screen, later visits | 1 · 1 · 1 → 1 | 1 · 2 · 2 (0 changed) |
+| Website plans page | 1 · 4 · 6 → 5 | 1 · 5 · 7 |
+| Admin "Load numbers" (new, exception) | — | 1 · 2 · ≈ students in window + paid rows → 2 rows |
+
+**Open questions for the user**
+- Is a 30-day window right for the card, with a choice of 7 / 30 / all?
+- Should website visits to the plans page count as "opened plans"? (Proposed: yes.)
+- OK to list the admin card as an exception to the "under 5 rows" rule?
+
+### 10.67 Admin Analytics page + AI advisor (all 4 layouts) — ✅ BUILT locally 2026-12-05 (not committed, not deployed)
+
+**Decisions**
+- User 2026-12-05: a separate Analytics page in admin, plus an AI advisor that reads the numbers and says what to do next. The AI uses the API in admin Settings.
+- User 2026-12-05, after the working mockup (`tools/mockups/admin-analytics.html`): "go make it all". All 4 layouts are built (1 numbers + chat, 2 weekly brief, 3 ask AI per card, 4 action board), switched with buttons and remembered on the device.
+- User 2026-12-05: "make the plan optimized … don't load the server with too many rows … returned = examined." So no request may count across all students. Numbers are **daily totals kept as they happen** (like `admin_counters`, 10.57), and the page reads one row per day.
+- 10.66 (came back + opened plans) is built inside this, in the same lean way.
+- Access: same as Finance (`subscriptions.manage` + `reports.view`).
+- Dropped from the mockup: "Most used courses". It needs every student's finished-lesson bits (a scan), or a second write on every lesson finish. The Reports page already has it. Replaced by "Paid by plan".
+
+**Aims**
+- Every new request reads only the rows it returns (examined = returned), or 1 row by primary key for writes.
+- Students: no new request, no new per-student table. At most one 1-row write per student per day.
+- The AI gets totals only (counts, %, plan names, task titles), never names, emails or ids. Each AI answer = 1 request, 0 queries (the page sends the numbers and tasks it already has), 1 AI call.
+
+**Before** (local, fresh backend on :3300 with the slow log at 0 s, student 972; Requests · Queries · Rows examined → returned)
+
+| Request | Queries | Examined → returned |
+|---|---|---|
+| `POST /app/start` cold | 6 | 5 → 4 |
+| `POST /app/start` warm | 4 | 5 → 4 |
+| `GET /subscriptions/me?view=app` | 4 | 106 → 104 (plans 5, features 35, plan features 63; pre-existing) |
+| `GET /subscriptions/me` (website) | 5 | 71 → 70 |
+| Admin Analytics | — | does not exist |
+
+**Plan**
+1. Schema step (`CRITICAL_SCHEMA_VERSION` raised):
+   - `student_study_summary`: `last_open_day DATE NULL`, `open_days SMALLINT UNSIGNED NOT NULL DEFAULT 0`, `first_plans_day DATE NULL`.
+   - `analytics_daily (day DATE PRIMARY KEY, signups, came_back, opened_plans INT UNSIGNED)`: one row per day.
+   - `admin_analytics_tasks (id, title, why, col todo/doing/done, source ai/manual, created_at, updated_at, done_at)`.
+   - One-time fill: signups per day from `users.created_at`. Came back = students whose `last_login_at` day is after their sign-up day, counted on that day (an estimate for the time before tracking). Their summary rows get `open_days = 2`, so they aren't counted twice.
+2. **Sign-up:** `bumpUserCounter(…, 'student', …, +1)` (every sign-up path already calls it) also adds 1 to today's `signups`: 1 statement, 1 row.
+3. **Came back:** the start-up read of the summary row (already 1 row) also returns `last_open_day, open_days`. If `last_open_day` is not today, run `UPDATE … SET last_open_day = today, open_days = open_days + 1 WHERE user_id = ? AND (last_open_day IS NULL OR last_open_day < today)` (1 row). When the row had `open_days = 1` (this is the second day), also add 1 to today's `came_back` (1 row, once per student ever).
+4. **Opened plans:** `GET /subscriptions/me` (app and website) runs `UPDATE … SET first_plans_day = today WHERE user_id = ? AND first_plans_day IS NULL` (1 row). If it changed the row, add 1 to today's `opened_plans` (once per student ever).
+5. **Admin numbers** `GET /analytics/admin/numbers?days=7|30|90|all`:
+   - `SELECT … FROM analytics_daily WHERE day >= ?`: N days → N rows.
+   - `SELECT user_id, plan_id, created_at FROM user_subscriptions WHERE is_collected = 1 AND created_at >= ?` (index `idx_user_subscriptions_collected`): paid rows → the same rows.
+   - `SELECT id, name FROM plans WHERE id IN (…)`: only the paid plans.
+   - Active AI provider name (1 row, no key).
+6. **AI** `POST /analytics/admin/advice` `{ mode: brief|ask|card|tasks, numbers, tasks?, question?, card?, history? }`: 0 queries, 1 AI call, JSON reply `{ summary, steps[{title, why}] }` shown as plain text.
+7. **Tasks** `GET/POST/PATCH/DELETE /analytics/admin/tasks`: a list read returns every row it reads (newest 100). Edits change 1 row by id.
+8. Admin page `/analytics` (People & billing, after Finance), with the 4 layouts on real data.
+
+**Changes (files)**
+- `backend/src/modules/schema/schema-sync.service.ts`: step "analytics 10.67" (3 summary columns, `analytics_daily`, `admin_analytics_tasks`, the `analytics_tracking_since` setting, and a one-time fill). `CRITICAL_SCHEMA_VERSION` → `2026-12-05.2`.
+- `backend/src/common/utils/analytics-daily.ts` (new): `bumpDaily`, `markOpenDay`, `markPlansOpened`. Each writes 1 row by primary key and never throws.
+- `backend/src/common/utils/admin-counters.ts`: `bumpUserCounter(+1, student)` also adds to today's sign-ups.
+- `backend/src/modules/study-stats/study-stats.service.ts`: the summary read also returns `last_open_day, open_days`. A new summary row starts at `open_days = 2` if the student already came back (no double count).
+- `backend/src/modules/app-start/start-payload.service.ts`: `markOpenDay` after the Study Hub read.
+- `backend/src/modules/subscriptions/subscriptions.{controller,service}.ts`: `notePlansOpened` in both `/subscriptions/me` branches.
+- `backend/src/modules/ai/ai.service.ts`: `describeAdvisorProvider`, `runAdvisorJson` (provider kept 60 s).
+- `backend/src/modules/analytics/*` (new) + `app.module.ts`: numbers, advice and tasks endpoints.
+- `frontend/src/shared/api/analytics.api.js`, `frontend/src/surfaces/admin/pages/analytics/AdminAnalyticsPage.jsx` (new); `router.jsx`, `AppSidebar.jsx`, `AppHeader.jsx`: route, menu item and title.
+- Mockup kept: `tools/mockups/admin-analytics.html`.
+- Found and fixed during measuring: `ORDER BY day` sorted by the formatted alias, which forced a filesort (17 days examined 34 → 17). It's removed, because the primary-key range is already in day order.
+
+**After** (same method: fresh backend on :3300, slow log at 0 s; Requests · Queries · Rows examined → returned)
+
+| Request | Before | After |
+|---|---|---|
+| App start, first open of the day (student's 2nd day) | 1 · 4 · 5 → 4 (warm) | 1 · 6 · 7 → 4 (+UPDATE 1 row, +`came_back` 1 row; cold start +INSERT IGNORE) |
+| App start, later opens | 1 · 4 · 5 → 4 | 1 · 4 · 5 → 4 (unchanged) |
+| Plans screen (app), first visit ever | 1 · 4 · 106 → 104 | 1 · 6 · 107 → 104 (+UPDATE 1 row, +`opened_plans` 1 row) |
+| Plans screen (app), later visits | — | 1 · 2 · 4 → 1 (the UPDATE examines 1 row, changes 0) |
+| Plans page (website) | 1 · 5 · 71 → 70 | 1 · 6 · 73 → 71 (+1-row UPDATE; the settings read has 1 more row: `analytics_tracking_since`) |
+| Admin Analytics, 30 days, first open | — | 1 · 6 · 28 → 27 (auth 1→1, days 17→17, paid 5→5, plans 2→2, tracking day 1→1, AI provider 2→1) |
+| Admin Analytics, 30 days, again | — | 1 · 3 · 24 → 24 |
+| Admin Analytics, 7 days | — | 1 · 2 · 4 → 4 |
+| Admin Analytics, all time | — | 1 · 3 · 52 → 52 |
+| Tasks list / add / move / delete | — | 1 → 1 · 0 · 1 (by id) · 1 (by id) |
+| AI answer | — | 1 request · 0 queries · 1 AI call |
+
+- Only exception: the AI provider lookup reads 2 rows for 1 (`ai_provider_configs` has no index on `is_active`; 2 rows locally). It runs at most once a minute.
+- Local check: the active provider in Settings (Gemini) has a key this machine can't decrypt, so the AI shows "has no API key saved". The error path works. A real answer needs a working key in Settings.
+- Not verified yet: a real AI answer (needs a key), and the phone app (no app change; the server writes ride on requests the app already makes).
+
+**Targets** (Requests · Queries · Rows examined → returned; writes = rows changed)
+
+| Step | Before | Target |
+|---|---|---|
+| App start, first open of the day | 1 · 4 · 5 → 4 | 1 · 5 · 6 (1 changed); +1 statement on the student's 2nd day only |
+| App start, later opens that day | 1 · 4 · 5 → 4 | 1 · 4 · 5 → 4 (unchanged) |
+| Plans screen (app) | 1 · 4 · 106 → 104 | +1 query, 1 row examined (1 changed the first time only, then +1 counter row) |
+| Sign-up | — | +1 statement, 1 row |
+| Admin Analytics, 30 days | — | 1 request · ≤ 4 queries · ≈ 30 + paid rows + paid plans → the same |
+| AI answer | — | 1 request · 0 queries · 1 AI call |
+
+### 10.68 Website Study Hub: lighter style trial + remove unused CSS — ↩️ STYLE REVERTED 2026-12-05 (owner: "keep the old one"); unused-CSS removal kept (not committed)
+
+**Decisions**
+- Owner: "will try the study hub if i dont like we will revert it". Chosen target: the **website** Study Hub only, not the phone app.
+- The style comes from the before/after mockup (`tools/mockups/style-before-after.html`, "after" side).
+- Easy to undo: every style change is in one new file, `shared/styles/04-pages/study-hub-light.css`, imported by `StudentDashboardPage.jsx`. To revert, delete that file and its import line.
+- Unused CSS: delete rules for class names that no `.js`/`.jsx` file uses. Class names built at runtime stay (`study-metric--*`, `is-value-*`, `study-button--*`, `is-overdue`).
+
+**Aims**
+- The page reads calmer: fewer heavy weights, no gradients or coloured shadows, plain white cards on a neutral grey page.
+- No server or SQL change: CSS only. Requests · Queries · Rows stay the same.
+
+**Before**
+- Weights: page text 450; titles, labels and numbers 800–900 (23 × 800 and 18 × 900 in `dashboard-page.css`).
+- Page background: blue gradient (#eef4fc → #dce6f4) with radial glows. Cards: 92% white with a blue shadow. Stat tiles: pastel colours. Primary button: blue-to-violet gradient with a coloured shadow. Name in the greeting: gradient text.
+- Text smoothing: antialiased (thinner, greyer type on Mac).
+- `dashboard-page.css`: 3,650 lines.
+
+**Plan**
+1. New file `study-hub-light.css`:
+   - Weights: text 400, labels and buttons 600, titles and numbers 700.
+   - Light mode only: page #f5f6fa; cards white with a 1px #e6e8ef border, radius 18, no shadow; stat tiles white with a border; solid #5274f3 buttons; plain neutral chips; solid-colour name; text smoothing auto; decorative glows hidden.
+2. Remove dead selectors (16 classes, e.g. `study-mood-*`, `study-server-clock`, `study-course-list/row`, `study-hero-name*`, `study-streak-link`, `study-question-toggle`, `study-medical-audit-grid`, `has-desktop-answers`) from every stylesheet, using a CSS parser so mixed selector lists keep their live parts.
+3. Compare before/after screenshots at 1280 × 900, in light and dark mode.
+
+**Targets**
+- Looks like the mockup's "after" side. Nothing breaks in dark mode or on a phone-width window.
+- CSS size goes down. Server load: unchanged (CSS only).
+
+**Result (2026-12-05)**
+- Lighter style built in `study-hub-light.css` and checked in light, dark and phone width. Owner: "keep the old one". File and import deleted, so the page looks as before.
+- Kept: unused CSS removal across 6 stylesheets. Removed 17 class names no code uses: 58 whole rules and about 110 selectors from mixed lists. Total about 470 lines, ~12 KB. Page checked after removal: it looks the same.
+- Lesson for a redo: `dashboard-page.css` has 234 `!important` and `:root:not(#_)` id-trick rules, so any override needs `!important` plus an id-level selector.
+
+### 10.69 Calm Study Hub: no motion, one text scale, softer background — ✅ BUILT locally 2026-12-05 (not committed)
+
+**Decisions**
+- Owner, after 10.68: keep the old look (colours, cards). The problems were "I feel dizzy" and fonts with different alignment, opacity and size.
+- Background: "reduce the saturation". The first try was too grey ("u reduced too much"); the halfway value was kept ("keep as it is").
+
+**Before**
+- Motion: 9 sections slid in one after another. 9 animations looped forever (mascot float, glow and falling sparks; streak fire glow, flicker and embers; mascot pulse) plus floating dust. Stat numbers counted up.
+- Text: 8 small sizes (9.5–13px), 7 greys, faded tinted labels (80% and 62% opacity), weights up to 900. Stat tiles centred while every other card was left-aligned.
+- Light page background: #eef4fc → #e4ecf7 → #dce6f4, glows at 12% and 9%.
+
+**Changes**
+- `dashboard-page.css`: the "10.69" block at the end.
+  - All looping animations and the slide-in are off. The dust and sparks are hidden. The page still fades in once.
+  - One text scale: labels 11px caps / 700 / #64748b; small text 12px / 500 / #64748b; card titles 16px / 700; section title 18px / 700; weights no heavier than 700; stat tiles left-aligned. Colours that carry meaning (hint up/down, today, streak) are kept.
+- `StudentDashboardPage.jsx`: the stat tiles show the number straight away (no count-up, no pop-in). Removed the now-unused `useCountUp`, `useInViewOnce`, `prefersReducedMotionNow`, `isNativePhoneRuntime` and the `--metric-index` stagger, plus their dead CSS (`study-metric--animate`, 5 rules).
+- Light student background, in all 12 places it is set: #eef4fc → #eff3f9, #e4ecf7 → #e7ecf3, #dce6f4 → #e0e7f0; glows 12% → 8% and 9% → 6%. This also changes the light status-bar / theme colour, which uses the same value.
+
+**After**
+- Running animations on the page after load: only the single route fade-in.
+- Server: unchanged (CSS and front-end only).
+
+### 10.70 One card look on every student page (model: Plans page) — ✅ BUILT locally 2026-12-05 (not committed)
+
+**Decisions**
+- Owner: "colors are different across the whole pages, see subs page". When asked which page to copy: "no based on the subscription page".
+- Light mode only. Dark mode already shares one dark card ladder.
+
+**Before** (measured on 9 student pages)
+- Card background: 4 kinds (white; 92% white; #fbfcff; 62% white).
+- Corners: 14 / 18 / 22 / 28px.
+- Shadows: 3 kinds (small blue, big blue glow, Plans grey).
+- Borders: on some cards, missing on others.
+- Stat tiles: 3 styles (pastel on Study Hub and Results, big white boxes on Planner).
+- Results: an extra decorative circle and a glow band.
+
+**Changes**
+- New `shared/styles/04-pages/student-cards.css`, imported last in `surfaces/app/student-surface.css`:
+  - **Big card**: #fbfcff, 22px corners, 1px rgba(15,23,42,.10) border, shadow `0 1px 2px rgba(11,18,32,.035), 0 8px 18px rgba(15,23,42,.043)` (the Plans card).
+  - **Small card / tile**: white 92%, 18px corners (14px for quick actions and answers), 1px ink 8% border, no shadow.
+  - Grey text #8e8e93; labels 12px / 600 caps (the Plans values).
+  - Tab switchers (Q-Bank, Planner): same surface, no glow. Results decorations hidden. The Profile danger box keeps its red but gets the same shape and shadow.
+- Hook classes added where cards had none: `planner-reminders-card` (and its Tailwind `!border-transparent` removed, which beat any CSS), `profile-hero-card` (same), `profile-status-chip`, `profile-danger-card`, `qbank-mode-switch`.
+
+**After**
+- Every page measured again. Each one shows only the big-card style and the small-card style. Exceptions on purpose: Plans' own highlighted plan cards, the Planner yellow warning, the Profile danger box.
+- Server: unchanged (CSS and class names only).
+
+### 10.71 Same green / orange / red and chip shape as the Plans page — ✅ BUILT locally 2026-12-05 (not committed)
+
+**Decisions**
+- Owner: the green "Passed" and the Plans "Current plan" looked different; "something overriding".
+
+**Before**
+- Two colour sets. The Plans page used Apple colours (#34c759 / #ff9500 / #ff3b30, chip text #248a3d). Every other page used the phone app's Material set (#2e7d32 / #b3261e / #a16207), defined in 3 places: `theme.css`, `dashboard-page.css` and `quiz-exam.css`, plus `--sa-ok` / `--sa-danger` in `student-app.css`.
+- Chip shape: Plans badges were 11px / 600, soft tint, no border, normal case. Results and Planner chips were 11px / 900, capitals, with a border. Study Hub chips had 1.5px borders.
+
+**Changes**
+- `theme.css` is now the only definition of `--app-success/-text/-soft`, `--app-error/-soft` and `--app-warning/-soft`, using the Apple set (dark: #30d158 / #ff453a / #ff9f0a). The duplicate definitions in `dashboard-page.css` and `quiz-exam.css` were removed. `--sa-ok*` and `--sa-danger*` in `student-app.css` now use the Apple values too.
+- `student-cards.css` 10.71 block: Results status, Planner status, the chart trend and the Study Hub chips all use the Plans badge shape. Colours: green (passed, done, up), red (failed, overdue, down), orange (due, in progress), grey (reviewed, locked) and blue (course chips). Planner row buttons get 12px corners and weight 600, like the Plans buttons.
+
+**After**
+- Checked on Plans, Results, Planner and Study Hub: every chip is 11px / 600 with no border, and the colours are identical to the Plans badges.
+- Note: the website's quiz answer colours are now the Apple green/red too. The phone app keeps its own colours (no app change).
+
+### 10.72 Greys that don't look faded — ✅ BUILT locally 2026-12-05 (not committed)
+
+**Decisions**
+- Owner: "seems like faded why", "Question of the day shows the grey", and pointed at the analytics mockup greys as the good example.
+
+**Before**
+- Secondary text used Apple #8e8e93 (light, about 3.3:1 on white) on nearly every page.
+- The student shell forced `-webkit-font-smoothing: antialiased`, which draws thinner letters on a Mac.
+- Old rules painted some dark text grey through `-webkit-text-fill-color`, which beats `color`: the Question of the day text and answers, and the Results table headers and hero text.
+
+**Changes** (`student-cards.css`, light mode only)
+- Secondary text and labels use #5d6475, the mockup's `--ink2`. Struck-out prices use #8a90a0 (`--ink3`).
+- Font smoothing set to auto on the student shell, like the mockup.
+- Real colours restored where text-fill overrode them (question text, answers, Results headers and hero text).
+- Lesson learned: never set `-webkit-text-fill-color` on a container. It passes down to its children and turned the green and orange words on Plans grey. Containers get `color` only.
+
+**After**
+- No element on Study Hub, Plans, Results or Planner has a fill colour that differs from its text colour.
+- Plans: green "Active" and orange "Waiting" are back to their colours.
+
+### 10.73 One type scale on every student page — ✅ BUILT locally 2026-12-05 (not committed)
+
+**Decisions**
+- Owner: "see the text groupings and hierarchies, font sizes, check for that". Applies in both themes, because sizes are not colours.
+
+**Before** (measured on 9 pages)
+- Page title (18/800) was the same size as the card titles on Plans, Results and Planner and the course names on Courses, Q-Bank and Lessons: no step between levels.
+- Card titles: 16 / 17 / 18px at weights 700 / 800 / 900 / 950, and one in capitals (Lessons).
+- Big numbers: 22 / 23 / 25 / 32px at 700–950.
+- Row titles: 13.5 / 14 / 15 / 16px at 700 / 800 / 920.
+- Labels: 10.5 / 11 / 12px at 600–900.
+- Buttons: up to 900.
+
+**Changes** (`student-cards.css` 10.73 block)
+- Hero 28/700 · hero card title 22/700 · page title 20/700 · card title 17/700 (no capitals) · card item 16/700 · row title 15/600 · big number 24/700 (prices 22, streak 28) · button 14/600 · meta 12.5/500 · label 11.5/600 capitals (one grey in light mode) · pill 12/600 · course-card meta 12/500.
+- Headings, bold text and Tailwind `font-extrabold` / `font-black` are capped at 700.
+
+**After**
+- No text heavier than 700 on any of the 9 pages.
+- Each page now steps page title > card title > item > meta. Checked by eye on Study Hub, Plans, Courses, Results and Planner.
+
+### 10.74 One content width on every student page — ✅ BUILT locally 2026-12-05 (not committed)
+
+**Decisions**
+- Owner: "keep the subs/profile pages width maybe for whole page". Plans and Profile use 920px centred under the full-width header, so every page now does the same.
+
+**Before**
+- Content widths differed from page to page: Study Hub, Courses, Q-Bank, Results, Lessons, Flashcards and Planner filled the header width (about 975px at 1280), while Plans and Profile used 920px.
+
+**Changes** (`student-cards.css` 10.74 block)
+- The direct children of `.study-hub-shell` (except the top bar) and of `.xfc-body` get `max-width: 920px`, centred.
+
+**After**
+- All 9 pages: content runs from 307 to 1227px at a 1280 window.
+- One small difference is left: the Profile header spans 307–1226, while the other headers span 279–1254.
+
+### 10.75 No overlapping colours, no subtitle line, no emoji — ✅ BUILT locally 2026-12-05 (not committed)
+
+**Decisions**
+- Owner: "still some colors cards overlapping check and remove them", "remove the study library / practice questions / spaced review things as second thing", "in the flashcard remove the emoji", "remove if any card borders are making bugs".
+
+**Before**
+- The blurred colour glow behind the dashboard (`.dashboard-page::before`) and the halo behind the Study Hub mascot (`.study-hero-mascot-random::before` plus a drop-shadow filter) showed through the card edges.
+- Every page had a small grey line under the header title ("Study Library", "Practice questions", "Spaced Review", …). Plans had none.
+- The flashcards empty line began with 🎉.
+
+**Changes**
+- `student-cards.css` 10.75 block: both glows are hidden, and the mascot filter is removed.
+- `AppHeader.jsx`: the subtitle line under the student web page title is removed. The breadcrumb stays where a page has one.
+- `StudentFlashcardsPage.jsx`: the line now reads "You’re all caught up — nothing due right now."
+
+**After**
+- A border check on all 9 pages found no doubled borders (a card inside a card with both outlines), no card content spilling over an edge and no lines running into a card edge. No border changes were needed.
+- Checked by eye on Study Hub and Flashcards: no glow, no subtitle, no emoji.
+
+### 10.76 Sidebar "Study" heading sometimes hidden — ✅ FIXED locally 2026-12-05 (not committed)
+
+**Decisions**
+- Owner: "sometimes the study will be hidden, find the bug and delete them".
+
+**Before**
+- In a window shorter than the sidebar menu (for example 1033×724), the "STUDY" and "ACCOUNT" headings disappeared and left empty gaps.
+- Cause: the heading `<p>` has `overflow: hidden`, so its flex minimum height is 0. In the sidebar's flex column it shrank to 1.5px, while the links kept their 44px minimum.
+
+**Changes**
+- `AppSidebar.jsx`: the section heading gets `shrink-0`, so the nav scrolls instead of squashing the headings. Admin uses the same component, so its headings are fixed too.
+
+**After**
+- At 1280×620, both headings are 17.4px tall, and the nav scrolls (379px visible of 515px).
+
+### 10.77 Continue card: more room, mascot glow and motion back — ✅ BUILT locally 2026-12-05 (not committed)
+
+**Decisions**
+- Owner: "this area is kinda crowded". Asked about the mascot; the answer was "Bring glow + motion back".
+- This reverses part of 10.69 (mascot motion off) and 10.75 (mascot glow off). The rest of the Study Hub stays still, and the page-corner glow stays removed.
+
+**Before**
+- Continue card and Course progress card: 16px padding.
+- 8px between the label and the title, and 10px above the button.
+- 16px from the greeting to the cards.
+- Title 15px.
+
+**Changes**
+- `student-cards.css` 10.77 block: both hero cards get 24px padding. Spacing is label → 12 → title (17px) → 12 → chips → 20 → button, and 22px from the greeting to the cards.
+- `dashboard-page.css` 10.69 block: the mascot, its image, its `::before` glow and its sparks are taken off the motion-off and hidden lists.
+- `student-cards.css` 10.75 block: the mascot glow and filter rules are removed.
+
+**After**
+- Card height 222 → 238px, no overflow.
+- Mascot float animation running, and the glow is shown.
+- Reduced-motion users still get no animation (the existing media query is unchanged).
+
+### 10.78 Study plan and Learning analytics simpler — ✅ BUILT locally 2026-12-05 (not committed)
+
+**Decisions**
+- Owner: "study plan fully crowded, and learning analytics also kinda crowded, not simple".
+- The content stays the same. Only spacing changes, and repeated or boxed bits are removed.
+
+**Before**
+- Study plan, Upcoming tasks and Learning analytics were 10px apart, with 16px inside each.
+- Each plan row had three lines: a small capital tag (LESSON / EXAM…), the title, and a grey line.
+- Upcoming tasks showed its empty message in a box inside the card.
+- Analytics showed its two numbers in two boxes inside the card, and the chart had green and yellow dashed goal lines.
+
+**Changes** (`student-cards.css` 10.78 block)
+- 16px between the three cards. All 8 big Study Hub cards now have 24px inside.
+- Plan rows: the tag is hidden (the title already says it), each row has 14px above and below, and the number sits centred next to the text.
+- The Upcoming empty message is plain grey text.
+- Analytics: the two numbers sit side by side with no boxes. The goal lines are thin, solid and grey, with grey numbers. The caption is 12.5px grey.
+- The two box-removal rules carry `[data-theme]` plus the card class so they beat the 10.70 small-card rule.
+
+**After**
+- All 8 big cards have 24px padding, and none overflows.
+- Neither the empty message nor the analytics numbers have a border or background left.
+
+### 10.79 Learning analytics in two lines — ✅ BUILT locally 2026-12-05 (not committed)
+
+**Decisions**
+- Owner pasted the card text and said "see, so many rows you can see".
+
+**Before**
+- 7 text lines above the chart: LEARNING ANALYTICS / Focus review recommended, then Last 7 days / 0 / attempts, then Average / 0% / No quiz activity yet.
+
+**Changes**
+- `StudentDashboardPage.jsx` `AnalyticsSnapshotCard`:
+  - Row 1: the title "Learning analytics", with the readiness label as an orange chip beside it, and Results on the right.
+  - Row 2: "**0** attempts · last 7 days" and "**0%** average", each number with its label beside it.
+  - The trend line ("No quiz activity yet") is dropped; the chart below already shows it.
+- `student-cards.css` 10.79 block: chip in the Plans orange; number 22px/700, label 13px grey, side by side.
+
+**After**
+- 2 lines above the chart instead of 7, checked by eye at 1280. ESLint is clean.
+
+### 10.80 One card gap and a responsive check — ✅ BUILT locally 2026-12-05 (not committed)
+
+**Decisions**
+- Owner: "check the card spacing", then "check responsiveness for all pages or sizes".
+- Gaps follow the Plans page: 16px between cards (stacked, or big cards side by side), 12px between small tiles in a row, and 12px from a section heading to its row.
+
+**Before**
+- Study Hub gaps were 8 / 14 / 16 / 18px. Metric tiles were 10px apart and the hero cards 14px.
+- Planner: 8 / 10 / 12 / 14px. Flashcards: 10 / 14px. Results and Profile: 24px. Q-Bank: 20px below the switch.
+- My first try used grid `gap`. Below desktop width the Study Hub page stacks its cards without a grid, so gap did nothing there, and the cards touched (2–4px) because their margins had been zeroed. The owner spotted it ("see now bro").
+
+**Changes**
+- `student-cards.css` 10.80 block:
+  - The shell sets `gap: 0`, and each card after the first gets `margin-top: 16px` (12px after a section heading). This holds whether the shell is a grid or not. Results is left out, because it already keeps 16px.
+  - Hero grid, readiness stack and planner agenda: 16px. Metric tiles, flashcard counts and planner stats: 12px. Profile two-column grid: 16px.
+  - Tablet (≤900px): the two top cards stack, because Course progress was about 250px wide and "Courses" broke into "Course / s".
+  - Card header links never wrap.
+- `flashcards.css`: the deck play column is 34 → 44px. On phones the button's 44px touch size spilled 10px past the card.
+- Courses, Lessons and Q-Bank lists: `max-[520px]:gap-2` removed, so the cards stay 12px apart on phones (was 8px).
+
+**After**
+- Responsive check of 9 pages at 375, 768, 1024 and 1280. The check covers sideways scroll, anything off-screen, overlapping cards, content wider than its card, and the gaps between cards.
+- Every width: no sideways scroll, nothing off-screen, no overlaps, nothing wider than its card.
+- Gaps measured: only 16 (cards) and 12 (tiles) on every page at every width. The other numbers the check reports are inner rows (answer options, quick actions, the flashcards column header), not gaps between cards.
+
+### 10.81 Text sizes: page-to-page odd ones out — ✅ BUILT locally 2026-12-05 (not committed)
+
+**Decisions**
+- Owner: "somewhere some text too big or too small on different pages, in different screen sizes?"
+- The 10.73 scale is unchanged. Allowed sizes: 11.5 / 12 / 12.5 / 13 / 14 / 15 / 16 / 17 / 20 / 22 / 24 / 28.
+
+**Before** (every visible text node on 9 pages, at 375 and 1280)
+- Sizes were identical at both widths, so nothing jumps between screen sizes.
+- Off-scale on some pages:
+  - 9.5px chart goal labels
+  - 11px chips, plan badges and filter chips, and the Results date
+  - 13.5px Plans current-plan facts
+  - 18px Results attempt scores
+- Buttons and tabs were inconsistent: Flashcards tabs 13/700, Q-Bank Practice/Exams 16/700, Profile buttons 16/700. Every other button is 14/600.
+- Results subtitles were at weight 650.
+
+**Changes** (`student-cards.css` 10.81 block, plus the 10.71 chip size 11 → 12)
+- Chips, badges and filter chips: 12/600.
+- Chart labels: 11.5.
+- Tabs and toolbar buttons, and the Profile buttons: 14/600.
+- Plans facts: 15/600.
+- Results scores: 16/700. Results date: 12.5/500. Results subtitles: 13/500.
+
+**After**
+- The audit finds no off-scale text on any of the 9 pages, at 375, 697 and 1280.
+
+### 10.82 Obvious instructions removed — ✅ BUILT locally 2026-12-05 (not committed)
+
+**Decisions**
+- Owner: "'Switch between dark and light mode for your study workspace.' — everyone knows this. Remove these kinds of unwanted instructions, maybe."
+- Rule: remove a line when it only says what the card already shows. Keep it when it tells the student something they could not see.
+
+**Changes**
+- `ProfilePage.jsx`: removed "Switch between dark and light mode…" (Theme) and "Choose how your profile appears in the header." (Avatar).
+- `ResultsListPage.jsx`: removed:
+  - "Recent performance shape from your exam attempts." and the loading line. The empty-state hint "Complete an exam to start building your score trend." stays.
+  - "Your exam scores over time, oldest to newest." and "Your last N exam scores, oldest to newest."
+  - "Exam attempts, scores, submitted time, and review status."
+- Kept on purpose:
+  - "Email is used for sign in and cannot be changed here." (a real limit)
+  - Planner "On-device reminders. Delivered by this browser while open." (reminders stop when the tab closes)
+  - Plans "Pick by how long you need to study. Complete Prep suits most students." (the plan advice that helps sales)
+  - The chart legend "Bar = day's average marks · dots = goals done".
+
+**After**
+- Profile and Results render without the removed lines. ESLint is clean.
+
+### 10.83 The app's desk photograph in the Continue card — ✅ BUILT locally 2026-12-05 (not committed)
+
+**Decisions**
+- Owner: "can we fill the images used for the app for the continue cards, or on the top like the app?"
+- First try, like the app: the photo behind the top of the page. The owner said "but nothing shows, all hidden", because the Continue card covered the desk and only a strip of window showed.
+- Asked; the owner picked "Photo inside the card".
+- Pictures and choice are the same as the app (`_kHubHeroes` / `_kHubHeroesLight` in `dashboard_page.dart`): a new one each day (day of month % set size), daylight desks in light mode, night desks in dark mode. The mascot stays.
+
+**Changes**
+- `frontend/public/hub/`: the 13 photographs, copied from `mobile/assets/hub/` (7 night + 6 day, about 105–143 KB each).
+- `StudentDashboardPage.jsx`: `hubHeroStyle()` puts both URLs on `<main>` as CSS variables. CSS shows the right one from `data-theme`, so switching theme needs no re-render.
+- Second owner note: "it is stretched — always show the photo, if it can't stretch blend with white". So `background-size: cover` was dropped, because it cropped and enlarged the picture on wide cards.
+- `StudentDashboardPage.jsx`: a `.study-continue-photo` element inside the card.
+- `student-cards.css` 10.83 block:
+  - the photo is full card height, its width taken from the image's own ratio (1448/1086), pinned right
+  - a mask fades its left edge into the card colour, so the rest of the card stays plain white
+  - the words and the mascot sit above the photo
+  - phones (≤520px): the photo spans most of the card behind the words, so a lighter veil is used
+- The page-top version is removed; no CSS or JSX from it is left.
+
+**After**
+- At 1280 the card is 624×238 and the photo 315×236, ratio 1.333: the same as the image, so nothing is stretched. The left side fades into white. On phones (375) the photo is 316px wide in a 357px card, and the words are readable. Checked by eye.
+- Only the picture for the current theme is downloaded: one ~130 KB image per visit. No new requests to the server API.
+
+### 10.84 Continue card: mascot removed, photo clearer — ✅ BUILT locally 2026-12-05 (not committed)
+
+**Decisions**
+- Owner: "remove the mascot then". With the photo in the card, the mascot sat on top of it and the card looked busy.
+- Owner: "why now low opacity?" Nothing lowered its opacity. The white fade covered 0–48% of the photo's width, and the daylight photos are very bright.
+
+**Changes**
+- `StudentDashboardPage.jsx`: removed the mascot list, `pickDashboardHeroMascot`, `DashboardHeroMascot`, the `heroMascot` state and the render line.
+- `student-cards.css` 10.83 block:
+  - the mascot rule is removed
+  - the photo fade now runs only from 0% to 26% (was 48%)
+  - `saturate(1.12) contrast(1.06)` on the photo
+- The old mascot CSS in `dashboard-page.css` (`.study-hero-mascot-random…`) is now unused. It is left for the next dead-CSS pass, and touches nothing.
+
+**After**
+- No mascot element and no mascot image request on Study Hub (checked in the resource list).
+- The photo shows clearly over three quarters of its width. ESLint is clean.
+
+### 10.85 Stat tiles above Course progress on phones; dark-mode titles — ✅ BUILT locally 2026-12-05 (not committed)
+
+**Decisions**
+- Owner selected the stat-tile row (5 courses / 19% / 0 streak) and said "move this above the course … in the phones".
+- Done wherever the cards stack. On wide screens Continue and Course progress stay side by side, with the tiles below.
+
+**Changes** (`student-cards.css`)
+- ≤1100px: the shell becomes a flex column and the hero grid steps aside (`display: contents`). The order is greeting → Continue → tiles → Course progress → the rest, with 16px between each.
+- The two top cards now stack below 1100px (was 900px). At 953px the Course progress card was squeezed again ("Cours / es"). The "Courses" link never wraps.
+- Dark mode: the 10.69 block in `dashboard-page.css` painted card titles `#0f172a` and the streak number `#b45309` in both themes, so "Course progress" was dark text on a dark card. Dark mode now uses `#f5f7fb` for titles and `#ff9f0a` for the streak number.
+
+**After**
+- At phone width (375) the order is Continue → tiles → Course progress → streak, with 16px between each and no sideways scroll.
+- Dark-mode scan of all 9 pages: no text darker than the background, except "jauffar", which is gradient text by design.
+
+### 10.86 Continue card hierarchy — ✅ BUILT locally 2026-12-05 (not committed)
+
+**Decisions**
+- Owner: "fix the visual hierarchy grouping for continue where left, so much bottom space", then "no, undo the small button".
+
+**Before**
+- Lines inside the card:
+  - a small capital label
+  - "Next study move - PRACTICE", grey with black mixed on one line
+  - two chips (course, then topic · % ready), which wrapped onto two rows on phones
+  - the button
+- In the side-by-side layout the card stretched to the Course progress height, which left an empty band under the button.
+
+**Changes**
+- `StudentDashboardPage.jsx`: one group:
+  - the label
+  - the topic as the title (e.g. "Cardiology")
+  - one grey line: "Practice · Medicine · 22% ready"
+- The chips are removed.
+- `student-cards.css` 10.86:
+  - title 22/700 (20 on phones), grey line 13/500 (a lighter grey in dark mode)
+  - the group's lines are 6px apart, and the group uses up to 62% of the card width so it stays off the photo
+  - the button row is pinned to the bottom (`margin-top: auto`), so any extra height falls between the group and the button
+  - the button keeps its old size: up to 360px wide next to the square icon on desktop, full width when stacked. My first flex-column change had shrunk it, and the owner asked to undo that.
+  - the title needed a stronger selector to beat the 10.73 `.study-eyebrow + strong` (17px)
+
+**After**
+- 1280: title 22px, button 306px, card 238px. 953 (stacked): button 454px. 375: compact card with 25px under the button. ESLint is clean.
+
+### 10.87 Study Hub opens only free items on the website — ✅ BUILT locally 2026-12-05 (not committed)
+
+**Decisions**
+- Owner: "Start practice only opens the free quizzes … whatever lesson, flashcard or anything, it will only open the free lessons". This is the website rule: only free quizzes, lessons and decks open; the rest show "Continue in the app".
+- So the Study Hub must only point at free items.
+
+**Before**
+- The Continue card and the Study plan rows picked from ALL quizzes and lessons (650 quizzes and 1,745 lessons for the test student).
+- Start practice opened quiz 1022, which only showed the "Continue in the app" screen.
+
+**Changes** (`StudentDashboardPage.jsx`)
+- `freeQuizzes` = quizzes with `isFree`. `freeNotes` = lessons with `isFree` and not `appOnly`. The lists the page already loads carry both flags, so there are no new requests.
+- The quiz pick: a free quiz in the weakest topic, else the first free quiz not done, else the first free quiz.
+- The lesson pick: a free, not-finished lesson in the weakest topic, else the first free lesson not finished, else the first free lesson.
+- Practice and Lesson rows in Today's route use the same picks. The Exam and Flashcards rows go to their list pages, which already split free from app-only.
+
+**After**
+- The test student has 18 free quizzes and 297 free lessons.
+- Start practice opens quiz 156, and its questions show (no app screen).
+- The lesson row opens lesson 1521, "Restrictive cardiomyopathy" (no app screen).
+- Requests are unchanged (same lists, filtered in the browser). ESLint is clean.
+
+### 10.88 App promo picture on the "Continue in the app" screens — ✅ BUILT locally 2026-12-05 (not committed)
+
+**Decisions**
+- Owner gave two promo pictures ("Your study hub, in your pocket", daylight and night) and said "use these images for the App Store / Play Store thing for the locked".
+- Owner: "see the qbank, so bad". The Q-Bank locked-set popup was 380px wide, so the picture came out small and the popup was very tall.
+
+**Changes**
+- `frontend/public/app-gate/app-light.webp` and `app-dark.webp`: cropped to the headline and phone (819×1060, about 35 KB each).
+- `AppOnlyGate.jsx`: the picture replaces the old phone icon. Light picture in light mode, night picture in dark mode (CSS, from `data-theme`), lazy-loaded.
+- `app-only-gate.css`: the layout follows the space the gate gets (container query), not the window:
+  - narrow: picture on top, up to 220px wide, centred
+  - ≥640px: picture (260px) beside the words, card capped at 760px and centred
+  - inside a dialog the gate has no card of its own; on a full page it has 40px above and below
+- `StudentQuizzesPage.jsx`: the locked-set popup is now `min(720px, 100vw − 32px)` wide (was 380).
+- Owner: "for close keep X or tap out". The Close button is gone; an X in the top-right corner, a tap outside, or Escape closes the popup.
+- The popup background is now solid (white / `#1c1f27`); it was 86% opaque, and the list showed through in dark mode.
+- Used by every locked screen (quiz, lesson, flashcards, review, the Q-Bank popup), so all of them change.
+
+**After**
+- Full-page quiz gate at 1280: 760×395, centred.
+- Q-Bank popup: 720×435, picture beside the words (was 380×696, stacked).
+- Phones still stack. ESLint is clean.
+
+### 10.89 Q-Bank quiz screen: delete stacked styles, regroup Show answer — ✅ BUILT locally 2026-12-05 (not committed)
+
+**Decisions** (owner, on the practice quiz screen)
+- "Looks double colour … some other things taking over the styles, delete them."
+- "Feels big empty bottom."
+- "Show answer also needs a fix: grouping, visual hierarchy."
+- "So much empty space in the right column."
+
+**Before** (measured at 579px)
+- Question card: 16 rules competing. Three near-identical ≤700px blocks plus two ≤380px blocks set its padding to 12 → 10 → 12 → 11 → 10px.
+- Buttons were 12px/800. "Next question" was off-white like the other buttons: `student-surface.css` paints every rounded, bordered element as a card, and two more rules tinted the primary (`quiz-exam.css` and `theme.css`).
+- Answer rows used a slightly different off-white (`color-mix`) from the card, on a three-stop gradient page. Under the short card there was an empty grey band.
+- Show answer: three boxes with gradient tints, uppercase 11–12px headings ("ANSWER KEY"), and boxes inside boxes. A dead "Shown" button stayed after revealing.
+- Desktop: the grid was 280 | 562 | 280. The practice page has no third column, so 280px stood empty on the right.
+
+**Changes**
+- `quiz-exam.css`:
+  - deleted the duplicate ≤700px block, the ≤700px "crush" block and both ≤380px blocks (1404 → about 1257 lines), plus the tinted primary rule and a duplicate three-column rule
+  - the one phone block that's left has a flat page in the top-bar colour, no card frame, 16px sides, answer rows in the same colour with a hairline border, and buttons at 14/600
+  - Previous/Next are sticky at the bottom of the screen on phones
+  - tablet/desktop card: 24px padding, 22px radius, no shadow
+  - one primary button (`#007aff` / dark `#0a84ff`, white text) with enough extra classes to beat the card catch-all; secondary buttons use the card colour with a hairline border
+  - desktop grid is now `280px minmax(0, 880px)`
+- `theme.css`: deleted the two tinted top-bar primary rules.
+- `TakeQuizPage.jsx`:
+  - typed `<` / `>` became chevron icons
+  - Show answer is new markup with its own `qx-reveal-*` classes, in this order:
+    - "Correct answer" in a soft green band (green letter)
+    - "Explanation" (15/700 heading, 15px body)
+    - "Why the other answers are wrong": letter + option 14/600, reason 14 grey, hairline between rows, no boxes
+  - the Show answer button hides once the answer is shown
+  - 11 unused class constants removed (the gradient-box styles)
+  - Results review keeps its own markup and styles
+
+**After**
+- Phone 375 and 579: one colour, buttons pinned at the bottom, no sideways scroll. Light and dark checked.
+- Tablet 768: card 731 wide, 24px padding.
+- Desktop 1280: sidebar 280 + question 859, no empty column.
+- ESLint: 0 errors.
+- Owner: "'why the other answers are wrong' inside its answer card, I meant" and "for the correct answer, select the full card". So for single-best-answer questions:
+  - each wrong option's reason shows inside that option's own row (14px grey, lined up under the option text); the separate list stays only for True/False
+  - after Show answer, the whole correct row turns green and your wrong pick turns red, with the letter circle filled to match
+  - a picked row before reveal is blue
+  - the small "Correct" / "Your Answer" chips are gone (kept as screen-reader text)
+  - the orange-card trial was removed
+- Owner: "after Show answer, you can't select cards, right?" Before this you could, and the green/red moved with the new pick. Now, once the answer is shown:
+  - single-best-answer rows are disabled (`is-locked`, no pointer, no press shrink)
+  - True/False buttons are disabled but keep full colour
+  - exam mode is unchanged (it has no Show answer)
+  - checked in the browser: tapping after reveal changes nothing
+- True/False (owner: "true/false needs a fix", "'Your Answer: Not answered' uses a different colour", "T/F select only colours the round A, remove it", "put the why inside the card for true/false too"):
+  - before reveal only the picked button is blue (it was green, which read as "correct"); the letter circle and card no longer tint on their own
+  - after Show answer: the correct button is soft green and a wrong pick soft red (tint, coloured border and text; solid was "too much"), the card turns green (right) or red (wrong), the letter circle fills to match, and an unanswered statement stays plain (no orange "unanswered" tint)
+  - the "Your Answer: … / Correct: …" chip row is gone (kept as screen-reader text)
+  - each statement's reason sits inside its own card, so the separate "why" list is gone for every question type
+  - removed as unused: the chip helper and its tones, and the unanswered card class
+- Where True/False is used (owner asked): the practice changes stay in the practice part of `TakeQuizPage.jsx`. Results review (`ReviewWorkspace.jsx`, its own code), admin question pages and the AI quiz generator are untouched. Exam mode shares the quiz page: in it, a single-best-answer pick turned blue, but a True/False pick was still green. Owner: "Yes, make blue". `examTfTrueActiveClass` now uses the same `qx-tf-picked` style, so every pick in practice and exam is blue. Not opened in a live exam (that would start an attempt); same class and same page scope as the practice check.
+- Exam mode (owner: "fix the exam mode too"). Opened a free exam (set 156) locally. Problems found:
+  - "Next question" was pale blue (a `theme.css` exam-footer rule)
+  - the card had its own frame (two exam-only rules in `launch-responsive.css`)
+  - the page was see-through (the exam scope makes `--surface-card` 92% white, and a `theme.css` "transparent" list included `.lms-exam-page`)
+  - the card was solid white with a shadow (`theme.css` "unify surfaces" list; the exam card also carries `lms-review-question-card`)
+  - a stretched empty card (it picked up the practice full-height rule but its footer wasn't pinned)
+  - green picks and letters
+- Exam changes:
+  - deleted those rules, or took the exam out of those lists (the Study Hub keeps them)
+  - one solid quiz surface `--qx-surface` (`#fbfcff` / dark `#16181f`) for practice and exam
+  - exam footer pinned at the bottom on phones, like practice
+  - letter tone `selected` is blue (`#007aff`, white letter) and the picked-row class no longer tints green
+  - exam True/False rows have no row tint or coloured letter; only the picked button is blue
+- Checked: 375 (one surface, footer pinned, no sideways scroll), 697 and 1280 (sidebar 280 + card 862, 24px padding, 22px radius). SBA pick: blue row; True/False pick: blue button. Dark mode wasn't re-checked live: switching the theme by hand doesn't fully apply on quiz pages.
+- True/False in one row on bigger screens (owner: "make them in one row", "for the big devices"):
+  - from 701px up, practice and exam show each statement on the left and compact True / False on the right (44px tall, at least 56px wide); the reason runs full width below
+  - phones (≤700) keep the big stacked buttons
+  - new classes `qx-tf-card` / `qx-tf-actions`
+  - checked at 1280 (rows 70px tall instead of about 100) and 768 (one row, no sideways scroll); at 375 the buttons are still stacked
+- True/False button look (owner: "why does the button design change, some other code is involved, delete it"). The old Tailwind string (`rounded-xl border …`) pulled in `student-surface.css`'s "rounded + border = card" rule (card shadow, card fill, card radius), plus 13px bold and a press-shrink and fade. True and False were also different widths (56 vs 61px).
+  - both class strings (practice + exam) are now one class, `qx-tf-btn`, styled only in `quiz-exam.css`: 44px tall, 12px radius, 14/600, soft border, no shadow, no shrink
+  - fixed 64px width on bigger screens; equal halves on phones
+  - checked: one look across all 10 buttons
+- Question-list popup (owner: "this popup is too big", "make it a centred popup"). Before: a 560px bottom sheet with 82px square tiles, a near-black border and an upward shadow. Now:
+  - a centred popup, at most 420px wide, rounded on all corners
+  - 44px tiles, as many per row as fit
+  - soft border and an even shadow
+  - checked at 718 (420×285, exactly centred) and 375 (343×285, three rows)
+  - the desktop sidebar list is a separate element and is unchanged
+
+### 10.90 One set of global Apple colours — ✅ BUILT locally 2026-12-05 (not committed)
+
+**Decisions (owner):**
+- Today's colours become the global ones: Apple blue #007aff for primary buttons, Apple green and red for right and wrong answers. Every page links to them, with no new look.
+- The Study Hub "Start practice" button keeps its gradient.
+- A first try with a new #2563eb blue was undone, along with chip and number-tile changes ("undo all"). The timer and 15/15 chips and the number tiles are back to how they were.
+
+**Before:** the same Apple colours were typed by hand about 120 times across 8 files (quiz, Plans, Checkout, Study Hub chips, app gate, Course page palette, lessons, dashboard). Each dark-mode value was a separate hand-written rule.
+
+**Changes:**
+- theme.css (next to the existing `--app-success` / `--app-error` set) gains:
+  - `--app-primary` #007aff (dark #0a84ff)
+  - `--app-primary-hover` #0066d6
+  - `--app-primary-text` #007aff (dark #4da3ff)
+  - `--app-primary-soft`
+  - `--app-error-text` #d70015 (dark #ff6961)
+- Every hard-coded value in those 8 files now uses a token; soft tints are `color-mix(in srgb, var(--app-…) N%, transparent)` at the same strength as before.
+- Each rule maps its own mode's value only: light rules use light values, dark rules dark values.
+- TakeQuizPage: the picked-letter fill is `bg-[var(--app-primary)]`.
+- student-app.css `--sa-ok` / `--sa-danger` are left alone: their dark red is #f87171 on purpose.
+- Practice and exam (owner: "practice exam also?"): a live scan of every element in both modes found only the question-list popup off the global colours.
+  - The current number tile used the old app blue #2563eb, set in three places: the desktop and phone rules in quiz-exam.css, and the popup's own classes in TakeQuizPage, since the popup is drawn outside the page.
+  - All three, plus the "Current" legend dot, now use `--app-primary`.
+  - The popup's sky-to-purple progress bar gradient is left as is.
+- Q-Bank Practice / Exams switch (owner: "practice exam button?"): the selected segment and its sliding highlight were `bg-brand-primary` (#2563eb). StudentQuizzesPage now uses `bg-[var(--app-primary)]` (#007aff, checked live).
+
+**After:** 0 hard-coded Apple blue, green or red left in those 8 files. In light mode, checked live, nothing changed:
+- quiz Next rgb(0,122,255)
+- correct answer #34c759 at 12%
+- wrong answer #ff3b30 at 10%
+- Plans badge blue at 10%
+- "% off" green
+
+In dark mode, a light-only rule now uses the Apple dark value instead of the light one. That's the intended "follow the global".
+
+### 10.91 Study page: less crowded rows — ✅ BUILT locally 2026-12-05 (not committed)
+
+**Decision (owner):** "fix the Study page, it looks crowded".
+
+**Before:** each of the 4 rows stacked three lines:
+- a caps label (LEARN / RECALL / SCHEDULE / BOOKMARKS) at 11/900
+- the title at 17/900
+- a grey description at 12.5/650
+
+The label only repeats the title, and every weight was above the 10.73 maximum of 700. Each row was about 89px tall at 697 wide.
+
+**Changes:**
+- StudentStudyPage.jsx: the caps label and the unused `eyebrow` fields are gone.
+- StudentStudyPage.css:
+  - title 16/700 (type scale item; the global 10.73 rule holds strong at 700)
+  - description 12.5/500, line height 1.4
+  - 4px between title and description
+  - row padding 18px 20px (phone 16px)
+
+**After:**
+- two lines per row, 75px tall at 697 wide (was about 89px)
+- on a 375 phone the description wraps to two lines and still reads cleanly
+- checked on desktop and on the phone size
+
+**Then 4 cards (owner: "make as 4 cards"):**
+- The one card with divider rows became 4 separate cards, built like the Q-Bank course cards:
+  - 40px icon beside the title, description underneath, no arrow
+  - padding 16 (phone 14), min height 112 (phone 100)
+  - the shared card radius, border and shadow
+- Grid: 2×2 at every width above 520px, 1 per row at 520 and below, 12px gap as on Q-Bank.
+- Fixed at 2 columns rather than Q-Bank's auto-fill: auto-fill made 3 columns at 1280 and left the 4th card alone on a new row.
+- Checked:
+  - 697 wide: 2×2
+  - 375 phone: 4 stacked
+  - 1280 wide: 2×2, each card 454×112
+- Descriptions removed (owner: "remove the texts"): each card is now just icon + title in one row, padding 16, about 82px tall. The `description` fields are gone from StudentStudyPage.jsx and the `small` rule from its CSS.
+- 2×2 on phones too (owner: "make it 2x2"): the 1-per-row rule at 520px and below is gone. On phones (≤520px) each card puts the icon above the title, so "Flashcards" fits in a half-width card. Checked at 375 (2×2, titles fit) and on desktop (2×2, icon beside title).
+- Icon colours (owner: "2 green thing"): Saved was green #10b981, too close to Lessons teal #14b8a6. Saved is now purple #8b5cf6, so the four are teal, orange, blue and purple.
+
+### 10.92 Q-Bank locked popup: View plans as a secondary button — ✅ BUILT locally 2026-12-05 (not committed)
+
+**Decision (owner):** "keep View plans below, keep a secondary button for View plans" (in the popup).
+
+**Before:** a solid blue View plans button sat between the message and the App Store / Google Play badges, competing with them.
+
+**Changes:**
+- AppOnlyGate.jsx: the `action` slot now renders under the badges and the "Available now…" line. Only the Q-Bank locked popup passes an action, so no other gate changes.
+- app-only-gate.css `.app-gate-plans`: secondary look:
+  - transparent background, 1px `--line-soft` border
+  - global blue text (`--app-primary-text`)
+  - soft blue tint on hover (`--app-primary-soft`)
+  - 44px tall, radius 12, 15/600
+  - the separate dark-mode background rule is gone
+
+**After:** order is picture → title → message → store badges → note → View plans (outlined). Checked live: the button sits 50px under the badges, transparent, text rgb(0,122,255), 1px soft border.
+
+**Small line (owner: "say we made it for a nice, best-use experience, a small thing"):**
+- AppOnlyGate takes an optional `hint`: one 12.5/500 grey line between the message and the badges.
+- The Q-Bank popup passes "Made for the smoothest, best study experience."
+- Other gates pass no hint and are unchanged.
+
+### 10.93 Study Hub stats: coloured icons, no boxes — ✅ BUILT locally 2026-12-05 (not committed)
+
+**Decisions (owner):** "looks kinda not good", then "add some colors", "remove the cards, only svg", "keep the same space".
+
+**Before:**
+- 3 cards, each fixed at 74px (an older rule), with 9px padding
+- number, then a caps label, then the hint, squeezed in, so the hint was half clipped
+- three unrelated number colours (purple #51358f-ish, maroon #92424d, orange)
+
+**Changes:**
+- dashboard-page.css: one final block at the end, with ID-level specificity to beat the older stacked rules:
+  - height auto, same 14px 16px padding and same 3-across grid
+  - no border, background or shadow
+  - label 12.5/500 sentence case, number 24/700 neutral
+  - hint 12.5/500 grey; trend up `--app-success-text`, down `--app-error`
+  - the mini progress rail is hidden
+- StudentDashboardPage.jsx: MetricCard takes an `icon` and shows the page's own SVG before the text:
+  - Courses: book, `--app-primary` blue
+  - Avg. marks: chart, Apple purple #af52de (dark #bf5af2)
+  - Streak: flame, `--app-warning` orange
+  - Icons 24px with `!important` colour, because an older rule painted every span with `--metric-ink` at 80%.
+
+**After:** checked live at 528 wide:
+- three stats side by side, each 160px wide and 95px tall, nothing clipped
+- icons rgb(0,122,255), rgb(175,82,222) and rgb(255,149,0) at full strength
+- "-3%" red
+- Then (owner: "svg then new row"): the icon sits on its own row with number, label and hint below, like the Flutter tiles. One column, 8px row gap, same padding and same 3-across grid, centred (owner: "center them"). Checked live on the desktop layout.
+
+### 10.94 Course page: simple — ✅ BUILT locally 2026-12-05 (not committed)
+
+**Decision (owner):** "make this page simple, remove the unwanted texts, data like that" (/app/courses/14).
+
+**Before:** 7 cards. The same numbers appeared four times:
+- the long sentence "You're 4% through — 6 of 168 lessons done, 162 to go — about 40.5 hrs…"
+- a 6-tile stats grid
+- Progress breakdown
+- "Where to focus", where every topic said "0% Needs work"
+
+Also:
+- a caps "GYNAECOLOGY +1 MORE" label
+- "This is the next available unfinished lesson."
+- an empty Practice & exams card ("No attempts yet", —, —)
+- "Needs work" on every subject
+- an empty Downloads card
+
+7 API calls on a fresh load.
+
+**Changes (CourseDetailPage.jsx):**
+- Head: title, progress bar with "4% · 6/168 lessons", Next up lesson name, and the Start button. No caps label, sentence, footnote or reason line.
+- Kept: the Subjects card (name, topics · lessons, bar, %, Open), without the status word.
+- Downloads only renders when there are files.
+- Removed: CourseStatStrip, ProgressBreakdown, PracticeSection, FocusTopics, StatLine, plus their dead helpers (formatAttemptDate, buildCourseSummary, buildCourseFootnote, describeStudyTime).
+- The quiz list / results loading for the practice card is removed, along with its imports.
+
+**After:**
+- 2 cards: the head card and Subjects
+- 6 API calls on a fresh load; `/api/student/catalogue/index` no longer loads, which most likely only fed the practice card
+- server rows not measured
+- checked at 528 wide; lint has one pre-existing empty `catch {}` (in HEAD too), otherwise clean
+
+### 10.95 Course page: subjects expand to topics — ✅ BUILT locally 2026-12-05 (not committed)
+
+**Decision (owner):** "design for Gyn and Obs, make it like expands".
+
+**Before:** each subject was a flat row: name, topics · lessons, bar, % and an Open button that jumped straight to a lesson. You couldn't see the topics. Paediatrics has 16 subjects, so the list was long and gave no detail.
+
+**Changes:**
+- CourseDetailPage.jsx `SubjectList` is now an accordion, with no new data and no new requests. It uses the `topicAnalytics` the page already builds.
+  - **Subject header (a button):** name, "6/78 lessons · 8%", its colour bar and a chevron that turns when open. `aria-expanded` and `aria-controls` are set.
+  - **One open at a time.** A course with a single subject opens it straight away.
+  - **Inside:** one row per topic, with topic name, done/total lessons and an arrow. Tapping it opens that topic's next lesson through the same `handleOpenLesson`. A topic with no lesson is disabled.
+  - The section count note ("2 subjects") and the Open button are gone.
+- courses.css: `csum-acc*` / `csum-topic*`:
+  - each subject a soft bordered box tinted 4% with its own colour
+  - topic rows 44px tall, 14/500, counts 12.5 grey, divider lines
+  - hover tint on pointer devices only; no chevron motion when reduced motion is on
+
+**After:** checked live on /app/courses/12 (Paediatrics):
+- 16 subjects
+- tapping the first opens 5 topics
+- tapping a topic opened /lessons/307
+
+### 10.96 Course page like the Flutter app — ✅ BUILT locally 2026-12-05 (not committed)
+
+**Decision (owner):** "keep the courses like how the Flutter app holds it". The source is `mobile/lib/features/courses/course_detail_page.dart`.
+
+**Before (web):**
+- a head card: title, a bar with "4% · 6/168", Next up, and a Start button
+- a Subjects card where each subject expanded to topics (10.95)
+
+**Changes (CourseDetailPage.jsx + courses.css `cfl-*`), mirroring Flutter top to bottom:**
+1. **Hero (no card):**
+   - 132px progress ring ("4%" / "Complete", `--app-primary`)
+   - title 24/700 centred
+   - full-width button with a play icon: "Continue learning" (or "Start course" when nothing is done), opening the same recommended lesson; "Course complete" in green when finished
+2. **Three tiles:** Lessons / Completed / Subjects, each an icon (blue), value 18/700 and label 12/600.
+3. **Progress:** heading, 9px bar, "6 of 168 lessons done".
+4. **Subjects:** one card per subject.
+   - Header: 38px folder icon tile (blue tint), name 16/700, "78 lessons · 8%", chevron.
+   - A 5px bar shows only when progress is above 0.
+   - Tapping expands the subject's **numbered lessons**, not topics, as Flutter does. Each subject opens on its own, and several can be open at once.
+   - Lesson row: 28px number circle (green number when finished), title 15.5/600 (grey when locked), then a green tick disc (finished), a lock (locked) or a blue arrow.
+   - Tapping a lesson opens it through `handleOpenLesson`, so locked lessons still go to the access screen.
+5. Downloads stay as before, shown only when there are files.
+
+Removed as dead code: the 10.95 topic accordion and its CSS, `COURSE_SUBJECT_PALETTES`, `hashSubjectPalette`, `getBaseSubjectPalette` and `subjectAccentStyle`. Flutter uses one blue for every subject.
+
+**After:** checked live on /app/courses/14:
+- ring 4%, button "Continue learning"
+- tiles 168 / 6 / 2
+- Gynaecology opens 78 lesson rows with 6 green ticks
+- no new requests; lint clean apart from the pre-existing empty `catch {}`
+
+### 10.97 Study Hub Quick actions: 3×2 tiles — ✅ BUILT locally 2026-12-05 (not committed)
+
+**Decision (owner):** "quick actions, how can we fix them".
+
+**Before:**
+- desktop: 6 small pills in one row; "Weak areas" wrapped to two lines and was cut off at the right edge
+- phone: 48px pills with 7px 8px padding
+- "Notes" and "Bookmarks" didn't match the app's own names (Lessons, Saved)
+- 10+ older stacked rules in dashboard.css and dashboard-page.css
+
+**Changes:**
+- dashboard-page.css: one final block at the end, with ID-level specificity:
+  - grid 3 × 2 at every width, 12px gap
+  - each tile: icon square (40px, icon 20px) on top, the name 14/600 under it, centred
+  - min height 88, the shared card radius, border and shadow
+  - icon colours unchanged
+- StudentDashboardPage.jsx: labels "Notes" → "Lessons", "Bookmarks" → "Saved". The routes are unchanged.
+
+**After:**
+- 1280-wide desktop layout: tiles 222×95
+- 375 phone: tiles 110×95
+- no label clipped at either size ("Weak areas" fits)
+
+### 10.98 Plan announcement popup — ✅ BUILT locally 2026-12-05 (not committed)
+
+**Decision (owner):** "no, just a popup like an announcement wherever in the app, except the studying parts", with the same look as the Q-Bank locked popup.
+
+**My defaults (owner didn't specify):**
+- **Who:** free-plan or no-plan students only. This is the same test as the Study Hub Plans card, using the signed-in user already in memory, with no request.
+- **When:** after 30 seconds on an allowed page, at most once a day. The date is kept in localStorage `lms_plan_announce_day`.
+- **Not shown on:**
+  - quiz and exam screens, and practice review
+  - lesson reader and AI notes
+  - study/lesson, flashcards, ECG and auscultation quizzes
+  - Plans, Checkout and Billing
+- Moving into one of those pages closes it.
+
+**Changes:**
+- New `shared/ui/PlanAnnouncement.jsx`:
+  - the same dialog as the locked popup (720px, solid white / #1c1f27, X, tap outside, Escape)
+  - wrapping `AppOnlyGate` with title "Unlock every lesson and question"
+  - message "Get a plan here, or study anywhere in the Xyndrome app."
+  - the small "Made for the smoothest, best study experience." line
+  - store badges, and View plans as the secondary button that goes to /subscriptions
+- `AppShell.jsx` mounts it for students on the website only (not inside the native shell), and not while signing out.
+
+**After:** checked live:
+- the paid test account: nothing after 33 s (correct)
+- the same session switched to free in memory: nothing on /subscriptions; on Study Hub it appeared at about 30 s and set today's mark
+- Escape closes it
+- lint clean
+- no requests added
+
+### 10.99 Lessons page: extra heading removed — ✅ BUILT locally 2026-12-05 (not committed)
+
+**Decision (owner):** pasted "Choose a Lesson / 1745 lessons available", in the same spirit as "remove unwanted texts".
+
+**Before:** under the "Lessons" page title sat a second heading:
+- an all-caps "CHOOSE A LESSON" at 19/900
+- "1745 lessons available"
+- a "5 courses" pill
+
+Every course card already shows its own lesson count.
+
+**Changes:** AiNotesListPage.jsx: that `student-lessons-section-head` block is removed. The filters (All / CLINICALS) and the course cards are unchanged.
+
+**After:** checked live on /app/lessons. The page goes title → filters → 5 course cards. Lint clean.
+
+### 10.100 Plans page: current plan = name + days left — ✅ BUILT locally 2026-12-05 (not committed)
+
+**Decision (owner):** "only show the plan, days left is enough" on the subscriptions page.
+
+**Before:** the Current plan card showed:
+- Master Prep · 1 Year
+- price LKR 17,490.00 with LKR 19,790.00 struck through
+- Status: Active
+- Days left: 344
+- Ends: Nov 13, 2027
+- a progress bar
+
+**Changes:**
+- StudentBillingPage.jsx: the head keeps the plan name and length on the left; on the right a big days number (24/700) with "days left" under it. The price stack, the Status / Days left / Ends row and the bar are removed.
+  - **Ending soon:** the number is orange (`--app-warning`).
+  - **Expired:** "Expired" in red (`--app-error`), with the Renew button kept below.
+  - **Free plan:** unchanged ("Free" plus the no-expiry note).
+- The unused `currentDurationDays` / `currentProgressPercent` are removed.
+- StudentBillingPage.css: `.current-plan__days`.
+
+**After:** checked live on /app/subscriptions; the card reads "Master Prep / 1 Year … 344 days left". Lint clean.
+
+**Then (owner: "Master Prep 1 Year in one row, in the second xx days left until xx", "add a nice svg"):**
+- Line 1: "Master Prep · 1 Year" (16px name style).
+- Line 2: "**344 days left** · until Nov 13, 2027": days in bold, date in grey. Ending soon makes the days orange; Expired reads "Expired · ended …" in red.
+- A 46px soft blue square with a 22px crown icon sits to the left of both lines.
+- Checked live: the text reads exactly as above, icon 46/22px.
+
+### 10.101 Plans page organised — ✅ BUILT locally 2026-12-05 (not committed)
+
+**Decisions:** owner: "organize it", then "add a color shade maybe". Plans go straight after the current plan, then pending items, and history goes last. Each item is listed only once.
+
+**Before:** Current plan → Recommended plans → Waiting for approval (3) → Activity (4), where Activity held "Requests" (the same 3 pending items plus 1) and History.
+
+**Changes (StudentBillingPage.jsx / .css):**
+- Recommended plans sits right under Current plan (owner: "show the plans after the current plan"). No CSS `order` rule was involved; the sections render in JSX order.
+- Pending invoices and Waiting for approval come next, and appear only when they have items.
+- The Activity fold became a **History** fold (billableHistory only). The duplicate Requests list and the unused `requestTone()` helper are gone.
+- Current plan card gets a solid, low-opacity blue fill: `--app-primary` 8% mixed into the card colour, no glow or gradient (owner: "no glow a solid low opaque"), plus a blue-tinted border (`.billing-current`), working in light and dark mode.
+
+**After:** checked at 800px and at 375px in dark mode. Order: Current plan · Recommended plans · Waiting for approval · History. Requests unchanged (front end only, same data).
+
+### 10.102 Dark mode: drop the heavy shadows and glows — ✅ BUILT locally 2026-12-05 (not committed)
+
+**Decisions:** owner: "fix the dark mode unwanted css, they look kinda slow, and fix the visuals". On dark, cards stand out through the surface ladder (#0a0a0f < #111117 < #16181f < #1c1f27), not through shadows.
+
+**Before (Subscriptions, dark, 375px):**
+- Every `.glass-card` had `0 1px 0 inset + 0 10px 28px rgba(0,0,0,.36)` from `90-compat/06-perf-profiles.css`. That file is in `@layer utilities`, and an `!important` rule inside a layer beats any unlayered `!important`, so no page rule could override it.
+- The Most Popular plan card had a gradient border, a gradient fill and a blue glow shadow.
+- `.plan-card` used `transition: all`.
+- Plan cards were the same #16181f as the card around them, separated only by a grey border (card inside card).
+
+**Changes:**
+- `06-perf-profiles.css`: the dark balanced `.glass-card` / `.lms-course-card` shadow is now `none`. This is global, so all dark cards are flat; light mode is unchanged.
+- `StudentBillingPage.css`, dark only:
+  - outer card borders are white at 6%;
+  - plan cards are #1c1f27 with no border and no shadow, and transition only border/background;
+  - Most Popular is a solid 10% blue fill with a 55% blue 1px border (no gradient, no glow);
+  - the current plan card is a green 45% border;
+  - plan buttons are a soft white 5% fill;
+  - the price divider and invoice rows are white at 6–7%;
+  - the Current plan card is 10% blue on #16181f.
+
+**After:** box-shadow is `none` on all 4 Subscriptions cards and on the dark Study Hub cards. No `transition: all` is left on the plan cards. Checked at 375px in dark mode. Requests unchanged (CSS only).
+
+### 10.103 Dark mode: one card look everywhere — ✅ BUILT locally 2026-12-05 (not committed)
+
+**Decisions:** owner: "some have borders some don't, some transparent, some glow — fix all globally, remove the disturbing unwanted code". Every dark card is solid `--surface-card` (#16181f) with one 1px `--line-soft` hairline, no shadow, no blur, no gradient, and 22px corners. Inner cards (plan cards) stay one step up (#1c1f27). The current plan keeps its 10% blue fill. Light mode is untouched.
+
+**Before (audit of 12 student pages, dark, 1280px; every visible card with a radius of 10px or more):** 16 different card styles:
+- 20 cards had a border plus a `0 20px 46px -30px rgba(0,0,0,.66)` shadow (course cards, quick actions);
+- 7 Study Hub cards had the same shadow and **no** border;
+- Study level summary had a different shadow (`0 18px 44px -30px rgba(2,6,12,.64)`);
+- Results performance stats were transparent gradients with an inset highlight;
+- the result chart card was `rgba(15,23,42,.24)`;
+- the heatmap was `rgba(8,13,25,.42)`;
+- empty states were dashed gradient boxes;
+- the Subscriptions cards had a 0.06 border override from 10.102;
+- corners were 14 / 16 / 18 / 22 / 28px.
+
+**Changes:**
+- Shadow tokens set to `none` where they are defined (dark only):
+  - `00-tokens/radius-shadow.css`: `--ds-card-shadow` (+ hover, raised);
+  - `04-pages/student-app.css`: `--sa-shadow-card` (+ hover);
+  - `01-base/theme.css`: `--sa-shadow-card` (night quiz), `--student-route-card-shadow`, `--lms-app-card-shadow`, `--lms-app-list-card-shadow`.
+- `04-pages/student-cards.css`:
+  - one global dark rule over `.lms-card, .glass-card, .study-card, .study-continue-card, .study-action-card, .study-level-summary, .student-course-card, .lms-quiz-course-card, .cfl-subject, .cfl-tile, .student-results-hero, .student-results-history, .student-results-performance-stat, .result-chart-card, .profile-hero-card, .profile-danger-card, .lms-empty-state`;
+  - the heatmap is solid #1c1f27;
+  - 22px corners on the odd ones.
+- `StudentBillingPage.css`: the 10.102 one-off 0.06 border overrides were removed (the global rule covers them), and the dark Current plan rule was raised so its blue fill stays.
+
+**After (same audit):** 9 styles, all solid, no shadow. Of 53 cards: 39 are the one standard card, the 5 Results/Saved cards show 18px in that audit (taken before the corner rule) and are now 22px, and the 3 course tiles keep 14px. Only the deliberate ones differ: 2 plan cards at #1c1f27, plus Most Popular (blue), the current plan card (green) and the Current plan card (blue). No shadows, no transparent or gradient cards. Requests unchanged (CSS only).
+
+### 10.104 Dark cards follow the Flutter app — ✅ BUILT locally 2026-12-05 (not committed)
+
+**Decisions:** owner: "follow the app's design here", meaning the Flutter app. The web copies `mobile/lib/widgets/glass_card.dart` (dark), with one change: no backdrop blur. The web page behind a card is a plain #0A0A0F, so a blur shows nothing and only costs paint. The app's 86% card colour over that page is used as one solid colour instead.
+
+**Before:** after 10.103, cards were solid #16181f with a 1px `--line-soft` border and no shadow, and corners shrank to 16px on phone widths. The app has no border, a grey-wash glass card and a soft shadow.
+
+**Changes:**
+- `04-pages/student-cards.css`, the global dark card rule (same 17 classes):
+  - background `linear-gradient(135deg, rgba(200,210,220,.075), rgba(180,195,210,.04) 50%, rgba(160,175,190,.016))` over `#1a1b23` (= app `0xDB1C1E26` over `0xFF0A0A0F`);
+  - border transparent (1px kept, so nothing moves);
+  - shadow `0 14px 34px -26px rgba(0,0,0,.54)` (app `0x8A000000`, blur 34, spread -26, y 14);
+  - 22px corners at every width (`AppRadius.card`); course tiles 14px (`AppRadius.inner`).
+- `StudentBillingPage.css`: the Current plan card is a 10% blue fill over #1a1b23, with no border (the app's tinted cards have none) and the same shadow. Plan cards (web only; the app has no Plans page) keep #1C1F27 = `cardElevated`.
+
+**After:** Study Hub, phone width, dark: cards are #1a1b23 + wash, border transparent, shadow as above. Subscriptions: all 4 cards are 22px with a transparent border (the Current plan card is blue). Light mode is untouched. Requests unchanged (CSS only).
+
+### 10.105 Study Hub dark: smooth Continue photo, flat Question of the day — ✅ BUILT locally 2026-12-05 (not committed)
+
+**Decisions:** owner: "the Cardiology continue card dark blend is kinda solid, need a smooth blend", then, about Question of the day: "other cards dominating, remove them". Dark mode only.
+
+**Before (1280px, dark):**
+- The Continue photo faded in over its left 26% only.
+- The dark photo's background is darker than the new #1a1b23 card (10.104), so it showed as a dark block with an edge.
+- The Question of the day options were each a box (`rgba(12,19,29,.92)`, 1px border, 15px corners) inside the card.
+
+**Changes (`04-pages/student-cards.css`):**
+- Continue photo: the photo itself is untouched (the original mask stays; no blend mode). A `::after` veil over the photo, `#1a1b23` → transparent across its left 56% (100 / 92 / 66 / 34 / 10 / 0%), blends it into the card. A first try (a longer mask plus `mix-blend-mode: lighten`) was undone on request: "undo the continue card … don't touch the image".
+- Question of the day: no gap between options and no box. Each option is a transparent row with a white 6% hairline above it (none on the first) and a white 4% fill on hover. The picked, right and wrong states keep their colour fills with 12px corners.
+
+**After:** the Continue photo's left side melts into the card, and the photo is unchanged. and Question of the day shows 5 flat rows under the question. Requests unchanged (CSS only).
+
+### 10.106 Results + Review pages match the rest — ✅ BUILT locally 2026-12-05 (not committed)
+
+**Decisions:** owner: "review page needs a fix right? and results page behaves different", then "match with the others / light mode design, put the Quick theory recap in the area near explanations". Outer panels use the app card (10.104). Anything inside a card is a soft fill (white 4–6%), never another bordered box, the same structure as light mode.
+
+**Before (dark, 1280px):**
+- Results:
+  - a grid-line `::before` and glow `::after` behind the hero, plus a glow behind the score ring;
+  - the stat boxes and Score trend were turned into full cards by my own 10.103 list (cards inside a card);
+  - the table shell was #16181f inside a #1a1b23 card;
+  - the status pills had outlines.
+- Review (`/review/:id`):
+  - the left panel was rgba(10,10,15,.92) with a border and the question card #16181f with a border; the summary tiles were two different colours;
+  - each answer was a bordered dark box, with outlined labels;
+  - the Explanation and "Why other answers" sections were bordered boxes, with a third box inside;
+  - the number tiles had outlines, and Quick theory recap was an outlined box in a separate right-hand column.
+  - The fixed top bar was **transparent**: `background: var(--qx-surface)`, but the bar is portaled to `<body>` outside `.lms-quiz-taking-page`, where the variable is set, so content slid under the title.
+
+**Changes:**
+- `04-pages/student-cards.css` (dark):
+  - `.student-results-performance-stat` and `.result-chart-card` were taken out of the global card list.
+  - Results: hero/score pseudo art hidden; stats and trend are white 4% fills; table shell transparent; sticky header #1c1d25; pill outlines transparent.
+  - Review: overview and question card = app card (wash + #1a1b23, no border, soft shadow, 22px); summary tiles transparent; answers are white 4% fills with no border (right = `--app-success` 16%, wrong = `--app-error` 16%); label outlines removed; Explanation / Why-other = white 4% fill with 6% hairline dividers and the inner list box removed; number tiles have no outlines (idle = white 5%); the secondary nav button is a white 6% fill; the Quick theory recap outline is removed.
+- `04-pages/quiz-exam.css`: `.lms-quiz-topbar` now uses `var(--qx-surface, #fbfcff)`, and in dark `var(--qx-surface, #16181f)`, so the portaled bar is never transparent (all quiz / review screens).
+- `ReviewWorkspace.jsx`: Quick theory recap now renders inside the question card, just above the Explanation, at every width. The right-hand column is now an empty spacer, so the card stays centred.
+
+**After:** Results and Review checked at 1280px in dark; Review also in light, with the recap above the Explanation. The top bar is #16181f in dark. Results' first screenshot came out blank, but that was a stale screenshot: the page had rendered. Requests unchanged (CSS + one JSX move).
+
+### 10.107 Popups blend with the app picture — ✅ BUILT locally 2026-12-05 (not committed)
+
+**Decisions:** owner: "make the popup colour blend with the image bg colour". Both popups (the Q-Bank locked set and the 10.98 announcement) use the picture's own background, so the picture has no visible edge.
+
+**Before:** the dialog was `bg-white` / dark `#1c1f27`. The picture (`public/app-gate/app-light.webp`, `app-dark.webp`) has its own background: the light one is lavender `#f7f3ff` only in its top quarter (sampled down the edge: #f7f3ff → #fdfcff by 20%, #fff from 25%); the dark one is `#000` all round. So the picture showed as a box.
+
+**Changes:**
+- `StudentQuizzesPage.jsx` and `PlanAnnouncement.jsx`: `bg-white dark:bg-[#1c1f27]` → `app-gate-dialog`.
+- `app-only-gate.css`: `.app-gate-dialog` is `linear-gradient(180deg, #f7f3ff 0%, #f7f3ff 4%, #fff 26%)`, dark `#000`; the picture's frame background is transparent inside it.
+
+**After:** the real locked popup (Gynae Oncology-1), wide layout: the picture melts into the popup in light and dark. The narrow layout was checked with a temporary copy that had no store badges. The App Store / Google Play ("Coming soon on") badges are unchanged: black in light, white in dark. Requests unchanged (CSS + class swap).
+
+### 10.108 Small popups: rectangle picture — ✅ BUILT locally 2026-12-05 (not committed)
+
+**Decisions:** owner: "in small devices also make this image like the rectangle design". When the popup is narrower than 640px (container query), the tall portrait picture becomes a wide rectangle that shows the headline and the top of the phone. Its lower edge fades into the popup, which already matches the picture's background (10.107).
+
+**Before (375px):** a 220px-wide portrait picture (819×1060) sat on top, so the popup was very tall and the picture was framed.
+
+**Changes (`app-only-gate.css`, inside `.app-gate-dialog` only):** `@container (max-width: 639px)`: the picture frame is 100% wide, 5 / 4, with 16px corners; the image uses `object-fit: cover` and `object-position: 50% 0`, with a mask from black to transparent over its last 30%. A first try (full-bleed 16 / 10, pulled to the popup edges) clipped the top line and hid the phone, so it was replaced.
+
+**After:** the real locked popup (Benign Gyn-1) at 375px: the headline and the top of the phone show, the edge fades into the popup in dark (black) and light (lavender → white), and the App Store / Google Play badges and View plans follow. Requests unchanged (CSS only).
+
+### 10.109 App gate: less text, clear groups — ✅ BUILT locally 2026-12-05 (not committed)
+
+**Decisions:** owner: "too much text, no visual hierarchy, no grouping". There are three groups, each with one job:
+1. Message: the title plus one soft line.
+2. Get the app: the two store badges in one row, with the small "Made for the smoothest, best study experience." caption under them.
+3. Plans: View plans, set apart by a hairline.
+
+The "Available now on iPhone and iPad. Android coming soon." line is removed, because the badges already say "Download on the App Store" and "Coming soon on Google Play". The "Coming soon to iPhone and Android" line stays only when neither store link exists.
+
+**Before (375px):** title, 2-line body, hint, App Store badge, Google Play badge stacked, a 2-line "Available now…" note, then View plans. That is 7 stacked blocks at the same spacing.
+
+**Changes:**
+- `AppOnlyGate.jsx`: the badges and the hint are wrapped in `.app-gate-get`, with the hint moved under the badges; the "Available now…" line is removed.
+- `app-only-gate.css`:
+  - title 21px, body 14.5px;
+  - `.app-gate-get` 20px below the copy; badges `nowrap`, equal `flex: 1`, max 180px, padding 8px 10px, logo 22px, labels 9.5 / 15px; caption 12px, 10px under them;
+  - View plans 20px further down, with an 18px gap and a 1px top hairline (white 8% in dark);
+  - on wide popups the badges are left-aligned, but View plans is centred on every layout (owner: "view plans centre it").
+
+This applies everywhere the gate is used: the locked popup, the announcement and the full-page gates.
+
+**After:** the real locked popup at 375px (dark) and 1280px (light) shows message / badges row + caption / View plans, a much shorter popup. Requests unchanged.
+
+### 10.110 Q-Bank practice / exam / review, dark — ✅ BUILT locally 2026-12-05 (not committed)
+
+**Decisions:** owner: "fix the Q-Bank in dark mode, practice exam review". The same rules as 10.106 apply: panels use the app card, anything inside a card is a soft fill, and there are no outlines.
+
+**Before (quiz 154, 1280px, dark):**
+- the left question panel `.lms-practice-quiz-overview` was rgba(10,10,15,.92) with a border, darker than the #1a1b23 question card;
+- every answer `.lms-answer-card` was a #16181f box with a 0.13 border (darker than the card), and the picked answer had a blue fill plus a solid blue outline;
+- Show answer / Previous were #16181f bordered boxes;
+- the "1/15" chip had a solid rgb(203,213,225) outline.
+
+**Changes (`04-pages/student-cards.css`, dark):**
+- The 10.106 panel rule now covers every `.lms-review-side-nav` (practice, exam and review), not only `.lms-review-overview`.
+- `.lms-answer-card`: no border; neutral answers are a white 4% fill (7% on hover); picked = `--app-primary` 18%; right / wrong keep their green / red fills.
+- `.lms-assessment-btn--secondary` inside the question card and its nav is a white 6% fill, no border.
+- Top-bar chips (1/15, Score, timer; the bar is portaled to `<body>`) are a white 6% fill, no outline.
+
+**After:**
+- Practice: neutral, picked and Show answer states (wrong red, right green, "Correct answer" panel) checked.
+- Exam (`?mode=exam`): timer chip and answers checked.
+- Exam review `/review/156`: re-checked.
+- Practice review shows "available after finishing a practice quiz" until one is finished. It uses the same Review screen (`ReviewWorkspace`), so the same rules apply.
+
+Requests unchanged (CSS only).
+
+
+### 10.111 One flat page colour behind the cards (dark) — ✅ BUILT locally 2026-12-05 (not committed)
+
+**Decisions:** owner: "the empty spaces show different colours". First I checked the cards on 9 student pages at 1280×800 dark (Study, Courses, Q-Bank, Results, Review, Subscriptions, Profile, Flashcards, AI Notes). None was nested and none was too small, so the problem was the page behind the cards.
+
+**Before:** html, body, #root and `.lms-app-scroll-root` each painted the same blue corner glow, so 4 full-screen gradients were stacked. Body was #05070d and the rest were #0a0a0f, so empty space changed colour from corner to corner and below the shell.
+
+**Changes:** `04-pages/student-cards.css`: one rule, student app only (`:has(.student-app-shell)`). It sets html, body, #root, the scroll root and `.app-shell` to #0A0A0F (Flutter `AppColors.page`) with no background image.
+
+**After:** `/app/results` and `/review/156` dark: all five are rgb(10,10,15), with no image. Requests unchanged (CSS only).
+
+### 10.112 Review page: no extra stats, two columns, one skeleton for light and dark — ✅ BUILT locally 2026-12-05 (not committed)
+
+**Decisions:** owner: "fix the spacing, so much empty space. Total / Answered / Current / Progress / Question 1 of 15 / Question List: no need for these. Keep one skeleton for dark and light and delete the unwanted bugged CSS".
+- The side card keeps only the question numbers and the legend. The top bar already shows "1/15" and the score.
+- The empty right-hand column (left over from 10.106, when the theory recap moved into the question card) is removed. The question gets the width.
+- Light mode also gets one flat page colour, #F2F2F7 (Flutter light `AppColors.page`), the same skeleton as dark.
+
+**Before (1280×800, `/review/156`):**
+- Grid `280px 539px 280px`: question card 539px wide, with an empty 280px column on the right.
+- Side card: 4 stat tiles, a Progress bar with "x% viewed", a "Question 1 of 15 / SBA" line, a "Question List" heading, then the numbers.
+- Light page: the same 4 stacked gradients as dark had, with html at #e0e7f0 and the others at #eff3f9.
+
+**Changes:**
+- `ReviewWorkspace.jsx`:
+  - Removed the summary tiles, the progress section, the Question List heading and the empty `<aside>`.
+  - Removed the unused `summaryGrid`, `summaryTile`, `overviewSection`, `explanationSide`, `summaryTileToneClass` and `reviewAnsweredCount`.
+  - Grid is now `minmax(220px,260px) minmax(0,880px)`.
+  - The phone bottom sheet is unchanged.
+- Deleted every CSS rule for `.lms-review-summary-grid`, `.lms-review-summary-tile` and `.lms-review-explanation-side`, and dropped those names from shared selector lists. Lines before → after:
+
+  | File | Before | After |
+  |---|---|---|
+  | quiz-exam.css | 67,721 | 64,329 |
+  | student-app.css | 95,343 | 94,761 |
+  | student-cards.css | 47,936 | 47,763 |
+  | launch-responsive.css | 64,893 | 64,769 |
+
+  0 references are left.
+- `student-app.css`: the one wide-screen review grid rule is now 2 columns (was 3).
+- `student-cards.css`: the 10.111 rule gained a light twin, #f2f2f7.
+
+**After:**
+- Grid `260px 863px`: the question card is 863px wide (was 539), and the side card is only the numbers (310px tall).
+- Phone (375): the side card is hidden as before, and the numbers open from the 1/15 button.
+- Page background in light and dark: html, body, #root, the scroll root and `.app-shell` are all one colour with no image.
+- Requests unchanged.
+
+### 10.113 Practice / exam: no repeated answer card; one colour per theme — ✅ BUILT locally 2026-12-05 (not committed)
+
+**Decisions:** owner: "some other cards are dominating, in practice", then "now it shows in 2 colours".
+- For single-best-answer questions the green "Correct answer" box is removed, because the green option row already shows the answer. True/False keeps its per-statement answer key.
+- The practice and exam side cards match Review (10.112): numbers and legend only.
+- Each theme shows one page colour. The quiz top bar and, on phone widths, the Previous/Next bar use the page colour, and the question has no card frame there in either theme.
+
+**Before (`/quizzes/154?mode=practice`):**
+- After "Show answer", a full-width green "Correct answer" card repeated the green option row directly above it.
+- Side card: a "Question 1 of 15 · SBA" heading, a % figure, a progress bar and a top hairline above the numbers.
+- Light assessment screens: 4 more layers (`.main-content`, `.portal-content__frame`, `.lms-route-reveal`, `.lms-route-page`) painted their own gradient (#eff3f9→#e0e7f0). Both themes also had separate assessment-only page colours in theme.css and student-app.css.
+- At 697px: the page was grey but the top bar and the sticky Previous/Next bar were white (#fbfcff). In dark, the question painted #1a1b23 between two #0a0a0f bars.
+
+**Changes:**
+- `TakeQuizPage.jsx`:
+  - The answer key box is skipped for SBA.
+  - The heading and progress bar are removed from the practice and exam navigator.
+  - The navigator section loses its top line (`border-t pt-3`).
+  - The unused `practiceQuizNavHeadClass` and `questionTypeLabel` are removed.
+- Deleted the light and dark `body.student-assessment-screen` page colour rules in `01-base/theme.css`. Deleted the 3 matching rules in `04-pages/student-app.css`, and the assessment page wrapper is now transparent.
+- `04-pages/student-cards.css`:
+  - The layers inside the shell paint nothing.
+  - The quiz top bar is #F2F2F7 / #0A0A0F.
+  - At ≤700px: the Previous/Next bar is the page colour, and the dark question card is transparent (light already was).
+
+**After:**
+- Desktop 1280: the answer reveal goes straight from the options to the Explanation, the side card shows only numbers, and the page and top bar are one colour.
+- At 697px, light: top bar, page and Next bar are all rgb(242,242,247), with white answer rows.
+- At 697px, dark: top bar, page and Next bar are all rgb(10,10,15), and the card is transparent.
+- Requests unchanged.
+
+### 10.114 Review explanation = practice layout; exam question width = practice — ✅ BUILT locally 2026-12-05 (not committed)
+
+**Decisions:** owner: "in dark some cards make it look different". The Review explanation uses the same plain sections as Practice (`.qx-reveal-section`) in both themes. Exam's question column is the same width as Practice and Review.
+
+**Before:**
+- Review: Explanation, "Why other answers are incorrect" and "How to approach" were filled boxes inside the question card (dark white 4%, light surface-2, with a border). The wrong-answer list was a third bordered box inside those, and the headings were uppercase with an underline.
+- Exam at 1440: question 1018px wide (grid `minmax(0,1120px)`), against 880px for Practice and Review.
+
+**Changes:**
+- `student-cards.css` 10.114 (both themes):
+  - Each reveal section has no fill, no border and no radius, with a hairline above and 20px of space.
+  - The heading has no underline and uses sentence case, 15px bold.
+  - The wrong-answer list is flat.
+  - The 3 dark soft-fill rules from 10.106 are deleted.
+- `TakeQuizPage.jsx` `examGridClass` and `launch-responsive.css` exam grid: `minmax(0,880px)`.
+
+**After:** Review dark and light at 1280 show the explanation as plain text sections, like Practice. Exam at 1440 is `280px 880px`.
+
+### 10.115 One card look and one phone layout for practice, exam and review — ✅ BUILT locally 2026-12-05 (not committed)
+
+**Decisions:** owner: "check all screen sizes, 2 modes light dark, 3 things practice exam review", then "card colours also different", then "on phone it comes differently in different sizes".
+- Phone layout = the question flat on the page, no card frame, numbers behind the 1/15 button. It now runs up to **1023px**, which covers every phone portrait and landscape and small tablets.
+- From **1024px** the framed card and side panel show.
+
+**Before (measured):**
+- Exam's dark side card was #16181f with a 13% outline and no shadow. Practice and Review were #1a1b23 plus the card wash and shadow.
+- Review answer rows were 14px round and number tiles 14px; Practice and Exam use 12 and 13.
+- Width breakpoints:
+  - ≤700px: flat.
+  - 701–900px: framed card, numbers hidden.
+  - 901–1023px: framed card with the number strip on top.
+  - Review at 375 was a framed card while Practice and Exam were flat.
+- Review's Explanation boxes (10.114).
+
+**Changes:**
+- `student-cards.css` 10.115:
+  - Dark `.lms-exam-sidebar > section` = app card.
+  - Review answer rows 12px, number tiles 13px.
+  - The 10.113/10.114 phone media queries move from 700 to 1023.
+  - The phone question card is flat in both themes.
+  - The Review phone card rule gains `[data-theme]` so it beats the dark card rule.
+- `quiz-exam.css`: the number panel hides at ≤1023px (was 900). The 1/15 button opens the same sheet, checked at 1000px.
+
+**After (measured, all `ovf false`):**
+
+| Page × theme | Widths checked | Result |
+|---|---|---|
+| Practice, Exam, Review × light, dark | 320 / 375 / 430 / 600 / 768 / 844×390 / 1000 / 1023 | Card transparent, r0. Page, top bar and Practice/Exam Next bar all #F2F2F7 (light) or #0A0A0F (dark). Answer rows r12. Side panel hidden. |
+| Same 6 | 1024 / 1280 / 1440 | Framed card r22 (light #fbfcff; dark #1a1b23 plus wash). Side panel shown. |
+| Dark, all 3 pages | 1280 | Side card and question card identical. Answer rows white 4% r12. Number tiles white 5% r13. Top-bar chips white 6%. |
+| Practice, Exam, Review | 1440 | Question column 880px on all three. |
+
+- Not changed: Review's Previous/Next row stays at the end of the content on phones, while Practice and Exam pin it to the bottom of the screen.
+- Test side effect: an exam on quiz 154 was opened locally (timer running), not submitted.
+
+### 10.116 No question card frame at any width — ✅ BUILT locally 2026-12-05 (not committed)
+
+**Decisions:** owner: "dark mode shows a different colour when the size is bigger, it uses a different card". The question sits on the page at every width, in both themes and on all three pages. Only the number panel (≥1024px) stays a card.
+
+**Before:**
+- 10.115 left the question flat up to 1023px. From 1024px it became a framed card (dark #1a1b23 + wash, r22; light #fbfcff), so the colour behind the question changed with the window size.
+- The Previous/Next bar used the page colour only up to 1023px.
+
+**Changes:** `04-pages/student-cards.css`:
+- One rule, `:root[data-theme]… :is(.lms-review-question-card, .lms-exam-main-card)`, with transparent background, no border, radius or shadow, and no side padding, at all widths.
+- Deleted the two phone-only card rules from 10.113 and 10.114.
+- The Previous/Next bar page colour now applies at every width.
+
+**After (measured):**
+- Dark at 375 / 1024 / 1440: card `0,0,0,0 r0`; page, top bar and Next bar are 10,10,15. The side card (≥1024) is the app card, 26,27,35.
+- Light at 1440, Practice and Review: card transparent; page and top bar 242,242,247. Practice's Next bar is the same colour; Review's Next row is transparent, so it shows the page colour. The side card is #fbfcff.
+- Requests unchanged.
+
+### 10.117 Number panel flat too — ✅ BUILT locally 2026-12-05 (not committed)
+
+**Decisions:** owner: "yes, flatten it". After 10.116 the number panel (≥1024px) was the last framed surface on Practice, Exam and Review. Now nothing on these pages has a card frame. Only the number tiles and answer rows keep their soft fills.
+
+**Before (1280):** side card in dark was 26,27,35 + wash, r22, with a shadow; in light #fbfcff with a border.
+
+**Changes:** `04-pages/student-cards.css`:
+- One rule, `:root[data-theme]… :is(.lms-review-sidebar > section, .lms-exam-sidebar > section, .lms-review-side-nav)`, with transparent background and no border, radius, shadow or padding.
+- Deleted the 10.115 dark exam side-card rule.
+
+**After (1280, all three pages, both themes):**
+
+| Element | Measured |
+|---|---|
+| Side panel | `0,0,0,0 b0 r0 sh0` |
+| Question | `0,0,0,0 b0 r0 sh0` |
+| Number tiles | Dark: white 5%, r13. Light: unchanged. |
+
+Requests unchanged.
+
+### 10.118 One text style for practice, exam and review — ✅ BUILT locally 2026-12-05 (not committed)
+
+**Decisions.** Practice is the standard; review and exam take its text values. CSS only, in `student-cards.css`.
+
+**Before** (1280, measured):
+- Explanation text: practice 15px/24 ink-strong; review 15.5px/24.5 #cbd5e1 (dark).
+- "Why other answers" text: review 14.5px at 78% opacity; practice 14px/1.5 #5d6475 (light) / #a1a7b5 (dark).
+- Wrong-answer names: practice w700, review w600.
+- Number tiles: review 16px w450; practice/exam 14px w850.
+- Exam in light: question and answers #475569 (slate-600); practice/review #0f172a.
+
+**Changes.** Review explanation `p` 15px/1.6/400 ink; review why-text 14px/1.5 grey, opacity 1; why-names 15px w700; all number tiles 14px w700; exam `.lms-reading-question` / `.lms-reading-answer` ink-strong.
+
+**After** (1280, dark AND light, all three pages): question 17px w600 · answer 15.5px w400 · explanation title 15px w700 · explanation 15px/24 w400 · why-name 15px w700 · why-text 14px/21 w400 (#5d6475 light / #a1a7b5 dark) · tiles 14px w700. Text ink #0f172a light / #f8fafc dark on every page.
+
+### 10.119 Light mode: white cards on wide screens — ✅ BUILT locally 2026-12-05 (not committed)
+
+**Decisions.** Owner: light looks bad without a card background on a big screen. Light ≥1024px only: question card and number panel become white cards (r22, no border or shadow) on the #f2f2f7 page (the iOS grouped look). Phones in light, and dark at every width, stay flat (10.116/10.117).
+
+**Before.** Light 1280: question card and number panel transparent on #f2f2f7.
+
+**Changes.** `@media (min-width:1024px)` block in `student-cards.css`: `.lms-review-question-card, .lms-exam-main-card` #fff r22, padding 24/28; `.lms-review-sidebar > section, .lms-exam-sidebar > section` #fff r22, padding 16.
+
+**After.** Light 1280: review, practice and exam question card #ffffff r22, number panel #ffffff r22. Dark 1280: both still transparent. Light phone: transparent.
+
+### 10.120 Dark mode: cards on wide screens too — ✅ BUILT locally 2026-12-05 (not committed)
+
+**Decisions.** Owner: "Yes, dark cards". Same skeleton as 10.119: question card and number panel are cards from 1024px wide. Dark card is one solid #1a1b23 (no 135° wash) so both cards are the same shade. Phones stay flat in both themes.
+
+**Before.** Dark 1280: question card and number panel transparent on #0a0a0f.
+
+**Changes.** Inside the 10.119 `@media (min-width:1024px)` block in `student-cards.css`: dark `.lms-review-question-card, .lms-exam-main-card, .lms-review-sidebar > section, .lms-exam-sidebar > section` #1a1b23, no background-image, r22; question card padding 24/28, panel padding 16.
+
+**After** (measured, dark): review, practice and exam at 1280 and 1024: question card and number panel both #1a1b23 r22, no wash; answer rows white 4%, tiles white 5% on top; no sideways scroll at 1024. Dark 390: both transparent (flat).
+
+### 10.121 Previous/Next bar has no fill inside the card — ✅ BUILT locally 2026-12-05 (not committed)
+
+**Decisions.** Owner screenshot (practice, dark, 1106px): a black strip behind Previous/Next inside the card. 10.116 painted the bar page colour at every width; once 10.119/10.120 put cards back from 1024px, that bar sits inside the card. From 1024px it is transparent; phones keep the page-coloured pinned bar.
+
+**Before.** Dark 1106: card #1a1b23, nav bar #0a0a0f (visible strip).
+
+**Changes.** `@media (min-width:1024px)` rule in `student-cards.css`: `.lms-quiz-taking-page :is(.lms-review-question-nav, .lms-exam-main-footer)` background transparent, both themes.
+
+**After.** Dark 1106: nav bar transparent, card #1a1b23 behind the buttons (screenshot checked).
+
+### 10.122 Number panel side by side from 1024px — ✅ BUILT locally 2026-12-05 (not committed)
+
+**Decisions.** Owner: "make the number panel side by side from 1024". One breakpoint for everything: below 1024 = phone layout (flat, numbers behind the 1/15 sheet); from 1024 = numbers panel left, question right, both cards. Touch screens (iPad landscape) follow width only — no more "touch = stacked" rule.
+
+**Before.**
+- 1024–1199 (and any touch screen): panel stacked above the question, full width, 12 tiles across; two columns only from 1200 with a mouse.
+- Exam at 1440: question 1018px wide (a 1040 cap in launch-responsive.css) vs 880 on practice/review.
+
+**Changes.**
+- `quiz-exam.css`: two-column rule `(min-width:1200px) and (hover:hover) and (pointer:fine)` → `(min-width:1024px)`; stacked rule `701–1199 or hover:none or pointer:coarse` → `701–1023`; deleted the 1024–1199 12-across tile row; touch-landscape block no longer forces one column.
+- `student-app.css`: same two breakpoints (two columns ≥1024, stacked ≤1023, no touch clause).
+- `TakeQuizPage.jsx` / `ReviewWorkspace.jsx`: `max-[1199px]` / `max-[1180px]:grid-cols-1` → `max-[1023px]`.
+- `launch-responsive.css`: exam grid `minmax(0,1040px)` → `minmax(0,880px)`.
+
+**After** (measured, dark; light spot-checked at 1024):
+
+| Width | Review | Practice | Exam |
+|---|---|---|---|
+| 1023 | stacked, flat | stacked, flat | stacked, flat |
+| 1024 | 260 + 688 | 280 + 626 | 280 + 633 |
+| 1199 | 260 + 790 | 280 + 785 | 280 + 790 |
+| 1440 | 260 + 863 (1280) | 280 + 880 | 280 + 880 (was 1018) |
+
+Panel sticky, 15 tiles in 5×3 at 42px; no sideways scroll at any width.
+
+### 10.123 Review page uses the same page rules as practice and exam — ✅ BUILT locally 2026-12-05 (not committed)
+
+**Decisions.** Owner: "fix the review page if needed". Root cause of every remaining review difference: `ReviewPage.jsx` lacked `lms-quiz-taking-page`, the class ~100 practice/exam rules hang on (practice's own review page, `PracticeReviewPage.jsx`, already had it). Add the class instead of copying rules. The phone number sheet loses its "Question 1 of 15 · SBA / 7%" header and progress bar, as practice/exam did in 10.113.
+
+**Before** (375 dark): review Previous/Next scrolled with the page, not pinned; question card had no full-screen min-height; sheet = header + progress bar + numbers + legend.
+
+**Changes.**
+- `ReviewPage.jsx`: screen class adds `lms-quiz-taking-page`.
+- `ReviewWorkspace.jsx`: sheet header + progress bar removed; dead `reviewProgressPercent` and `navHead` removed.
+
+**After** (measured, review vs practice):
+
+| | Review | Practice |
+|---|---|---|
+| 375 card | pad 4/0/16, gap 12, min-h 723 | same |
+| 375 Previous/Next | sticky bottom, page colour (#0a0a0f / #f2f2f7) | same |
+| 768 | card pad 24/0, nav static, page colour | same |
+| 1024 | panel 280 + card 626, white/#1a1b23 cards | same |
+| 1280 | card pad 24/28, gap 16, x363 w859 | same |
+| Answer rows | pad 12/14, r12 | same |
+
+Sheet: 15 numbers + legend only. No sideways scroll; no console errors.
+
+### 10.124 Review: reasons inside the grey answer cards — ✅ BUILT locally 2026-12-05 (not committed)
+
+**Decisions.** Owner (looking at practice after Show answer): "review keep like that, not the flat… show the grey shade thing". Review now shows each answer's reason inside its own grey answer card, exactly like practice, instead of a separate flat "Why other answers are incorrect" list under the explanation. SBA: reason on every option except the right answer; T/F: reason on every statement (same rules as practice).
+
+**Before.** Review answer cards = text only; reasons in a flat list section below the explanation (hairline, 14px grey).
+
+**Changes.**
+- `ReviewWorkspace.jsx`: `ReviewSbaOption` / `ReviewTrueFalseOption` render `<p class="qx-option-reason">` inside the card; `ReviewExplanation` keeps only the Explanation section; unused `incorrect*` class strings removed.
+- `quiz-exam.css`: `.qx-option-reason` rule covers `.lms-review-options-grid > article` as well as `.lms-answer-card`.
+- `student-cards.css`: the three 10.118 `.lms-reading-incorrect` rules deleted (no such element now).
+
+**After** (measured): 598 dark — 4 of 5 cards carry a reason (the right answer has none), reason 14px #a1a7b5, 32px indent, 6px gap, grey cards white 4%; 1280 light — reason 14px #5d6475, grey cards #fbfcff; no "why" list; no sideways scroll.
+
+### 10.125 Review answers and buttons = practice — ✅ BUILT locally 2026-12-06 (not committed)
+
+**Decisions.** Owner: "yes match both". Review answers look exactly like practice after Show answer: the row colour says it (green = right answer, red = your wrong pick), no chips; True/False statements show practice's True / False buttons (green = right, red = your wrong pick) instead of "Your Answer: … / Correct: …" chips. Previous/Next use the same chevron icons as practice and exam. Words stay for screen readers (sr-only).
+
+**Before.** SBA rows carried "Your Answer", "Correct", "Wrong", "Unanswered" chips; T/F rows carried two chips; buttons showed typed `<` and `Next question >`; an unanswered T/F row used the "unanswered" tone.
+
+**Changes.**
+- `ReviewWorkspace.jsx`: `ReviewSbaOption` without chips (sr-only text); `ReviewTrueFalseOption` renders disabled `button.qx-tf-btn` True/False with `qx-tf-correct` / `qx-tf-wrong`, card gets `qx-tf-card`, not answered = neutral tone; `ReviewOptionLabels` and `optionLabels` removed; `QuizChevron` moved here and exported.
+- `TakeQuizPage.jsx`: imports `QuizChevron` from `ReviewWorkspace.jsx` (one copy).
+- `quiz-exam.css`: the ≥701px T/F one-row grid also covers `.lms-review-options-grid > article.qx-tf-card`.
+
+**After** (measured, dark): 598 — SBA: 0 chips, green/red rows, reasons inside cards; T/F (question 14): True/False buttons full width under each statement, right = green, wrong pick = red, reason below; nav = 2 chevron icons + "Next question". 1280 — T/F statement and 64×44 buttons on one row (grid 627 + 134), as practice. No sideways scroll.
+
+### 10.126 Phone bottom tab bar (Courses · Q-Bank · Study Hub · Study · Results) — ✅ BUILT locally 2026-12-06 (not committed)
+
+**Decisions.** Owner: "our bottom nav need a fix?" (the tab bar on Study Hub, Study and the other tab pages, ≤900px). Same rule as the quiz bars: solid page colour, flat, 1px hairline on top.
+
+**Before** (390, measured):
+- Dark: a `theme.css` rule painted the bar `linear-gradient(rgba(8,8,13,.86), rgba(10,10,15,.8))` with no blur, so page text showed through the tabs while scrolling (screenshot: "Restrictive cardiomyopathy" under the icons). The intended `rgb(11,18,27)` never applied.
+- Light: `#e0e7f0` (the old page colour) on a `#f2f2f7` page — a different-coloured strip.
+- 22px top corners with a faint curved shadow line at the screen edges; labels weight 750.
+- Active highlight (pill) started at x0 and was 1/5 of the bar, the tab started at x8 — 4–6px off-centre.
+
+**Changes.**
+- `02-layout/bottom-nav.css`: bar `#f2f2f7` light / `#0a0a0f` dark, `border-top: 1px` (rgba(15,23,42,.08) / rgba(255,255,255,.06)), radius 0 at every width, no shadow; labels 600; pill `left: var(--lms-tabbar-pad-x, 8px)`, width one tab, steps by tab + 4px gap (pad 4px at ≤380).
+- `01-base/theme.css`: bottom bar removed from the dark gradient group and the quiz-night card group; the light `#e0e7f0` rule deleted.
+
+**After** (measured): dark 390 /dashboard — bar rgb(10,10,15), no gradient, no see-through when scrolled (screenshot); light 390 /courses, /quizzes, /study and 768 /study — bar rgb(242,242,247) = page; pill exactly over the active tab at 360, 390 and 768 (e.g. 390: pill 235–306, tab 235–306).
+
+### 10.127 Review: Quick theory recap with the explanation — ✅ BUILT locally 2026-12-06 (not committed)
+
+**Decisions.** Owner: "quick theory recap comes in the explanation related groups". Review order = practice: Explanation → How to approach → Quick theory recap. And, as in practice, the recap shows only when it has content.
+
+**Before.** Review put the recap button above the explanation line, right under the answers; a question with an empty recap key showed a greyed-out disabled button (opacity .45) — every question in review 156 had one.
+
+**Changes.** `ReviewWorkspace.jsx`: `ReviewStudySupport` moved after `ReviewApproach`; it renders only when `hasQuickTheoryRecapContent`; dead `hasQuestionRecapPayload` removed.
+
+**After.** Review 156 (390 light): answers → explanation → nav; no empty recap button on any of the 15 questions; practice question 1 the same (no recap without content). A question with recap content shows it after the explanation (code path = practice's order; no recap content in local quiz 154/156 to screenshot).
+
+### 10.128 Results and Learning analytics: fewer cards, smaller charts — ✅ BUILT locally 2026-12-06 (not committed)
+
+**Decisions.** Owner: "results page and learning analytics charts need a fix and they are so big", "so many cards in results". Results = one card for the top part; numbers and chart sit in it with no boxes of their own. Same card look as the quiz pages (white / #1a1b23, r22, no border or shadow). Analytics bars start from the right (newest day at the right edge).
+
+**Before.**
+- Results hero: h352 at 390, h244 at 1280. It held 5 boxes inside it: 3 stat tiles and a chart card (447×190 at 1280).
+- The stats read Latest / Best / First, which is backwards.
+- A "0%" label sat on top of the line, and the chart had point circles.
+- Learning analytics card: h345 at 390.
+  - Bars were placed in 14 slots from the left, so 3 days were squashed in the left corner.
+  - The number row was 72px tall for 24px of text, kept by an old tile min-height.
+  - The day row was 26px for 4px dots.
+
+**Changes.**
+- `student-cards.css` (10.128 block):
+  - `.student-results-hero/-history/-focus` are flat cards (white light, #1a1b23 dark, r22, no border/shadow/gradient/pseudo layers).
+  - The stat tiles and `.result-chart-card` have no frame (transparent, no padding). Stat numbers are 22px/700 and labels 12px/600.
+  - `.result-sparkline` is 64px tall.
+  - Analytics: the number span has min-height 0, the chart margin-top is 14px, and the foot is 14px (24px when it shows "Today").
+- `ResultsListPage.jsx`:
+  - The sparkline has no latest label and no point circles.
+  - `preserveAspectRatio="none"` and a non-scaling stroke let it fill the full width.
+  - Stats read First, Best, Latest.
+- `StudentDashboardPage.jsx` `ReadinessBars`: there are `max(days, 7)` slots and the days are right-aligned (`slotLeft`).
+
+**After.**
+
+| Page | Width | Theme | Before | After |
+|---|---|---|---|---|
+| Results hero | 390 | light | h352, 5 inner boxes | h291, 0 inner boxes, svg full width (344) |
+| Results hero | 1280 | dark | h244, chart card 447×190 | h205, chart h125, svg w448 |
+| Learning analytics | 390 | dark/light | h345, bars at left corner | h293, bars at 186/229/272 of 300 |
+| Learning analytics | 1280 | light | — | h282, bars at 534/655/776 of 848 |
+
+No sideways overflow at any width tested. Requests / queries unchanged (CSS + render only).
+
+### 10.129 Learning analytics calmer, Results chart simpler and shorter — ✅ BUILT locally 2026-12-06 (not committed)
+
+**Decisions.** Owner: "this area kinda saturated" (Learning analytics head) and "make the results chart more nice and simple and short".
+- **Learning analytics:** no coloured pill and no big numbers. The status is plain grey text under the title, and the numbers are one line: "0 attempts · 0% average · last 7 days".
+- **Results chart:** one line with the trend in its heading ("Score trend ··· 0% → 0%  +0 pts"). The First / Best / Latest row goes, because the card showed 6 numbers.
+
+**Before.**
+- Analytics, 390: an orange pill "Focus review recommended", then two 22px numbers each with a label. Card h293.
+- Results, 390: hero h291.
+  - The chart was h128: head, a 64px svg with dashed 100% / 50% lines, a 22% fill and a 3px line, then 3 stats.
+  - The trend was a green or red pill.
+
+**Changes.**
+- `StudentDashboardPage.jsx` `AnalyticsSnapshotCard`: `.study-analytics-grid` was replaced by `<p class="study-analytics-line">` with bold numbers, and "attempt" is singular for 1.
+- `ResultsListPage.jsx` `ScoreSparkline`:
+  - only the base line is kept, the fill is 12% and the stroke 2.5;
+  - the `.result-chart-card__stats` row was removed;
+  - `.result-chart-range` (first → latest) was added to the head.
+- `student-cards.css`:
+  - 10.129 block: the status is plain 13px/500 grey (#5d6475 / #8e8e93); the line is 14px with ink-bold numbers; the chart head is title left, then range and trend as coloured text (no pill).
+  - In the 10.128 rule, the sparkline height went from 64 to 44.
+
+**After.**
+
+| Part | Width | Theme | Before | After |
+|---|---|---|---|---|
+| Learning analytics card | 390 | light | h293, orange pill, 2 big numbers | h290, no pill, 1 line (h20) |
+| Results hero | 390 | light | h291 | h244 |
+| Results chart | 390 / 1280 | light | h128, 3 grid lines, 3 stats | h81, 1 base line, 0 stats, svg 344×44 / 448×44 |
+| Results hero | 1280 | dark | h205 | h205 (#1a1b23); range #8e8e93, trend green text |
+
+No sideways overflow. Requests / queries unchanged (render only).
+
+### 10.130 Learning analytics: numbers line under the bars — ✅ BUILT locally 2026-12-06 (not committed)
+
+**Decisions.** Owner: "attempts · 0% average · last 7 days — put these small below bar".
+
+**Changes.**
+- `StudentDashboardPage.jsx`: `p.study-analytics-line` moved after `<ReadinessBars>`.
+- `student-cards.css` 10.130: the line is 12.5px (same size as the chart caption) with margin-top 4px. The chart margin-top is 16px now that it sits right under the title.
+
+**After.** 390 light, top to bottom: title and status (top 25), bars (101), caption (201, 12.5px), numbers line (239, 12.5px). Card h290 → h281. No overflow.
+
+### 10.131 Results top = ring only; analytics lines closer — ✅ BUILT locally 2026-12-06 (not committed)
+
+**Decisions.**
+- **Results:** owner pasted "6 Attempts · 1 Passed · 16% Average · Score trend +0 pts 0% → 0%" and said "remove these, only show ring, other show simply". The ring stays, because it carries the average. The 3 stat tiles become one plain line, "6 attempts · 1 passed", under the title. The chart head (Score trend, +pts, first → latest) goes, and the chart line stays.
+- **Learning analytics:** "pull the caption and numbers closer".
+
+**Before.**
+- Results hero: h244 at 390 and h205 at 1280. It held 3 stat tiles, and the chart had a head row.
+- Analytics: 20px between the caption and the numbers line. The card is a grid with a 16px row gap, plus the line's 4px margin.
+
+**Changes.**
+- `ResultsListPage.jsx`:
+  - `.student-results-performance-stats` and `ResultStatBox` were removed.
+  - `p.student-results-line` was added under the title, only when there are attempts.
+  - `ScoreSparkline` no longer has a head, and `delta` / `trendUp` were removed.
+- `student-cards.css` 10.131: the line is 13px/500 grey (#5d6475 / #8e8e93). The analytics line has margin-top −12px.
+
+**After.**
+
+| Part | Width | Theme | Before | After |
+|---|---|---|---|---|
+| Results hero | 390 | light | h244, 3 tiles + chart head | h182: ring, title, "6 attempts · 1 passed", 44px line |
+| Results hero | 1280 | dark | h205 | h205 (ring and title left, line right, #1a1b23), 0 tiles |
+| Analytics caption → numbers gap | 390 | light | 20px | 4px (card h281 → h265) |
+
+No overflow.
+
+### 10.132 Results history simple and aligned; graph removed — ✅ BUILT locally 2026-12-06 (not committed)
+
+**Decisions.** Owner, in a row of messages: "fix the results card", "remove the graph also", "make the history simple", "remove the dates and those stuffs", "visually align them".
+- The history is one plain list at every width; the 5-column table at ≥821px is gone.
+- Each row shows the title on the left and the score over its status on the right, with a plain chevron.
+- Course, topic, date and x/y marks are removed from view but stay in the row's aria-label.
+- The status is coloured text instead of a pill: Passed green, Failed red, Needs review orange, Reviewed grey.
+- The score-trend graph is removed.
+
+**Before.** 705 light:
+- History card h700, with a header row "Attempt / Score / (empty)".
+- Rows were 91–110px with 3 lines on the left (title, course • topic, date). On the right were the score, "12/20 correct" wrapped over 2 lines, and a coloured pill.
+- The chevron sat in a 34px tinted circle. The score column was `auto`, so it moved from row to row.
+
+**Changes.**
+- `ResultsListPage.jsx`:
+  - removed the table, the list header, the meta line, the `ScoreSparkline` function and the unused `marks` variable;
+  - the list is always shown (`results.css` `.student-results-mobile-history` display none → block).
+- `student-cards.css` 10.132:
+  - row grid `minmax(0,1fr) 96px 18px`, centred, min-height 64px, padding 10px 0;
+  - title 15/600 on one line; score 16/700; status 12.5/600 coloured;
+  - plain grey chevron at 18px; heading margin 6px.
+
+**After.**
+
+| Width | Theme | History | Rows | Alignment |
+|---|---|---|---|---|
+| 472 | light | h463 (was 700 at 705) | 6 × 64–65px | score and status right edges all 412, chevrons all 424, titles all at 30, title centred ±1px |
+| 1280 | dark | h483, 0 tables | 6 × 64–65px | score and status right edges all 1171; status #ff9f0a / #30d158 / #ff6961 |
+
+No overflow.
+
+### 10.133 Results ring card fixed — ✅ BUILT locally 2026-12-06 (not committed)
+
+**Decisions.** Owner: "fix the ring card visually".
+- The card is a 64px ring (one number, no "avg", no glow) next to the title "Average score" (17/600) and the grey line "6 attempts · 1 passed".
+- There is no "Performance" eyebrow. The old title "Your exam score trend" was wrong once the graph went.
+
+**Before.**
+- The ring was 74–92px with a pink drop-shadow glow and a tiny "avg" under the number.
+- Hero h128 at 472 and h205 at 1280, with empty space from an old min-height and the 2-column "top / chart" grid.
+
+**Changes.**
+- `ResultsListPage.jsx` `ScoreRing`: default size 64, stroke ≥6, one centred `<text>` at 27% / 700. The eyebrow was removed and the h2 is now "Average score".
+- `student-cards.css` 10.133:
+  - hero padding 18px 20px, min-height 0;
+  - score block `display:block`; top grid `64px 1fr`, gap 16;
+  - ring with no filter, text ink colour (#1c1c1e / #f5f5f7).
+
+**After.** Hero h100 at 360 light and at 1280 dark. The ring, the title block and the card are centred on the same line (50 / 50 / 50). No overflow.
+

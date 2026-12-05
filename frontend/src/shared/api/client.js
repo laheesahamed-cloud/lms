@@ -201,6 +201,8 @@ function redirectToLoginIfNeeded() {
     publicPath === '/privacy-policy' ||
     publicPath === '/delete-account' ||
     publicPath === '/support' ||
+    publicPath === '/erpm' ||
+    publicPath === '/final-mbbs' ||
     publicPath.startsWith('/launch-preview/') ||
     publicPath === '/auth/login' ||
     publicPath === '/auth/register' ||

@@ -992,6 +992,18 @@ let LessonsService = LessonsService_1 = class LessonsService {
             this.forgetCanvasCatalog();
         return { ok: true, respread: result.respread };
     }
+    async canvasAdminBulkFree(lessonIds, isFree, token) {
+        await this.requireAdminToken(token);
+        const ids = Array.from(new Set(lessonIds.filter((id) => Number.isInteger(id) && id > 0)));
+        if (!ids.length)
+            throw new common_1.BadRequestException('Select at least one lesson');
+        if (ids.length > 500)
+            throw new common_1.BadRequestException('Select at most 500 lessons at a time');
+        const [result] = await this.db.execute(`UPDATE lessons SET is_free = ? WHERE id IN (${ids.map(() => '?').join(',')}) AND is_public = 1 AND is_free <> ?`, [isFree, ...ids, isFree]);
+        this.forgetCanvasCatalog();
+        const changed = Number(result.affectedRows || 0);
+        return { ok: true, isFree, changed, unchanged: ids.length - changed };
+    }
     async canvasAdminFindOne(id, token, engineKey = 'gemini') {
         await this.requireAdminToken(token);
         const [rows] = await this.db.execute(`

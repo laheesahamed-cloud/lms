@@ -9,7 +9,7 @@ export declare const subscriptionCounterKey: (row: SubscriptionKeyRow) => string
 export declare function bumpCounters(db: Executor, deltas: Map<string, number> | Array<[string, number]>): Promise<void>;
 export declare const bumpCounter: (db: Executor, name: string, delta: number) => Promise<void>;
 export declare const userCounterKey: (role: unknown, status: unknown) => string;
-export declare const bumpUserCounter: (db: Executor, role: unknown, status: unknown, delta: number) => Promise<void>;
+export declare function bumpUserCounter(db: Executor, role: unknown, status: unknown, delta: number): Promise<void>;
 export declare function moveUserCounter(db: Executor, from: {
     role: unknown;
     status: unknown;

@@ -7,7 +7,7 @@
  * Both ends are dropdowns of things that exist in this case, so an edge can't
  * be authored dangling the way the generator's own output sometimes is.
  */
-export function SummaryEditor({ doc, patchDoc }) {
+export function SummaryEditor({ doc, patchDoc, hideConnect = false }) {
   const summary = doc.summary || {};
   const signs = Array.isArray(doc.signs) ? doc.signs : [];
   const chain = Array.isArray(doc.chain) ? doc.chain : [];
@@ -47,6 +47,8 @@ export function SummaryEditor({ doc, patchDoc }) {
         placeholder="Time the murmur before naming it"
       />
 
+      {/* Picture stations have no findings or mechanism to connect. */}
+      {hideConnect ? null : (
       <div className="osce-card">
         <div className="osce-card-head">
           <b className="osce-long-h">Summary &amp; Connect</b>
@@ -146,6 +148,7 @@ export function SummaryEditor({ doc, patchDoc }) {
           </div>
         ) : null}
       </div>
+      )}
 
       {/* A read-only look at what the student will see, so the shape is obvious. */}
       {chain.length ? (

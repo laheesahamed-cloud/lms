@@ -23,7 +23,7 @@ export declare class UsersService {
         id: number;
         fullName: string;
         email: string;
-        role: "admin" | "content_editor" | "reviewer" | "tutor" | "finance" | "support" | "staff" | "student";
+        role: "student" | "admin" | "content_editor" | "reviewer" | "tutor" | "finance" | "support" | "staff";
         status: "active" | "inactive";
         createdAt: string | null;
     }[]>;
@@ -37,7 +37,7 @@ export declare class UsersService {
             id: number;
             fullName: string;
             email: string;
-            role: "admin" | "content_editor" | "reviewer" | "tutor" | "finance" | "support" | "staff" | "student";
+            role: "student" | "admin" | "content_editor" | "reviewer" | "tutor" | "finance" | "support" | "staff";
             status: "active" | "inactive";
             createdAt: string | null;
         }[];
@@ -59,7 +59,7 @@ export declare class UsersService {
         id: number;
         fullName: string;
         email: string;
-        role: "admin" | "content_editor" | "reviewer" | "tutor" | "finance" | "support" | "staff" | "student";
+        role: "student" | "admin" | "content_editor" | "reviewer" | "tutor" | "finance" | "support" | "staff";
         status: "active" | "inactive";
         createdAt: string | null;
         permissions: ("admin.access" | "content.manage" | "content.review" | "students.manage" | "questions.manage" | "quizzes.manage" | "subscriptions.manage" | "plans.manage" | "settings.manage" | "ai.manage" | "notifications.manage" | "reports.view")[] | null;
@@ -69,7 +69,7 @@ export declare class UsersService {
         id: number;
         fullName: string;
         email: string;
-        role: "admin" | "content_editor" | "reviewer" | "tutor" | "finance" | "support" | "staff" | "student";
+        role: "student" | "admin" | "content_editor" | "reviewer" | "tutor" | "finance" | "support" | "staff";
         status: "active" | "inactive";
         createdAt: string | null;
         permissions: ("admin.access" | "content.manage" | "content.review" | "students.manage" | "questions.manage" | "quizzes.manage" | "subscriptions.manage" | "plans.manage" | "settings.manage" | "ai.manage" | "notifications.manage" | "reports.view")[] | null;
@@ -80,9 +80,16 @@ export declare class UsersService {
             id: number;
             fullName: string;
             email: string;
-            role: "admin" | "content_editor" | "reviewer" | "tutor" | "finance" | "support" | "staff" | "student";
+            role: "student" | "admin" | "content_editor" | "reviewer" | "tutor" | "finance" | "support" | "staff";
             status: "active" | "inactive";
             createdAt: string | null;
+        };
+        profile: {
+            universityCountry: string;
+            university: string;
+            lastLoginAt: any;
+            lastLoginClient: string;
+            appDevices: ("ios" | "android")[];
         };
         progress: {
             trackedLessons: number;
@@ -114,19 +121,19 @@ export declare class UsersService {
         id: number;
         fullName: string;
         email: string;
-        role: "admin" | "content_editor" | "reviewer" | "tutor" | "finance" | "support" | "staff" | "student";
+        role: "student" | "admin" | "content_editor" | "reviewer" | "tutor" | "finance" | "support" | "staff";
         status: string;
     }>;
     update(actor: UserManagementActor, id: number, updateUserDto: UpdateUserDto): Promise<{
         id: number;
         fullName: string;
         email: string;
-        role: "admin" | "content_editor" | "reviewer" | "tutor" | "finance" | "support" | "staff" | "student";
+        role: "student" | "admin" | "content_editor" | "reviewer" | "tutor" | "finance" | "support" | "staff";
         status: "active" | "inactive";
         createdAt: string | null;
     } | {
         status: "active" | "inactive";
-        role: "admin" | "content_editor" | "reviewer" | "tutor" | "finance" | "support" | "staff" | "student";
+        role: "student" | "admin" | "content_editor" | "reviewer" | "tutor" | "finance" | "support" | "staff";
         email: string;
         fullName: string;
         ok: boolean;

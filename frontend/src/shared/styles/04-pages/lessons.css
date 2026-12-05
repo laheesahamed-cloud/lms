@@ -913,9 +913,9 @@
 .student-app-shell :is(.student-lessons-page:not(.student-quiz-map-page), .student-lessons-detail) .student-lessons-lesson-row__done {
   width: 20px !important;
   height: 20px !important;
-  background: rgba(52, 199, 89, 0.15) !important;
-  border: 1.5px solid rgba(52, 199, 89, 0.45) !important;
-  color: #34c759 !important;
+  background: color-mix(in srgb, var(--app-success) 15%, transparent) !important;
+  border: 1.5px solid color-mix(in srgb, var(--app-success) 45%, transparent) !important;
+  color: var(--app-success) !important;
   flex-shrink: 0 !important;
 }
 .student-app-shell :is(.student-lessons-page:not(.student-quiz-map-page), .student-lessons-detail) .student-lessons-lesson-row__done svg {
@@ -933,8 +933,8 @@
 
 /* free badge: vivid green */
 .student-app-shell :is(.student-lessons-page:not(.student-quiz-map-page), .student-lessons-detail) .student-lessons-lesson-row__title small[data-status="free"] {
-  background: rgba(52, 199, 89, 0.13) !important;
-  border-color: rgba(52, 199, 89, 0.35) !important;
+  background: color-mix(in srgb, var(--app-success) 13%, transparent) !important;
+  border-color: color-mix(in srgb, var(--app-success) 35%, transparent) !important;
   color: #25a244 !important;
 }
 :root[data-theme="dark"] .student-app-shell :is(.student-lessons-page:not(.student-quiz-map-page), .student-lessons-detail) .student-lessons-lesson-row__title small[data-status="free"],

@@ -48,6 +48,15 @@ export class OsceController {
       .trim().replace(/\/api\/?$/, '').replace(/\/+$/, '');
   }
 
+  /** OSCE home search box: up to 20 published stations by title words. */
+  @Get('search')
+  async search(@Query('q') q?: string, @Headers('authorization') auth?: string) {
+    const user = await this.authService.requireStudent(auth);
+    const text = String(q || '').trim().slice(0, 100);
+    if (text.length < 2) return { cases: [] };
+    return { cases: await this.svc.searchCases(text, Number((user as any).id)) };
+  }
+
   /** Step 1 of the drill-down: courses that have published stations. */
   @Get('courses')
   async courses(@Headers('authorization') auth?: string) {

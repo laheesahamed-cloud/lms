@@ -61,7 +61,10 @@ let OsceImportService = class OsceImportService {
         const errors = [];
         const warnings = [];
         const cd = raw?.case_data && typeof raw.case_data === 'object' ? raw.case_data : {};
-        const isLong = raw?.station_type === 'long' || cd.stationType === 'long' || Array.isArray(cd.sections) && cd.sections.length > 0;
+        const isPicture = raw?.station_type === 'picture' || cd.stationType === 'picture'
+            || (!!cd.picture && typeof cd.picture === 'object');
+        const isLong = !isPicture && (raw?.station_type === 'long' || cd.stationType === 'long'
+            || Array.isArray(cd.sections) && cd.sections.length > 0);
         const signs = (Array.isArray(cd.signs) ? cd.signs : []).map((s, i) => {
             const id = slugify(s?.id || s?.name) || `sign-${i + 1}`;
             const rawCat = str(s?.category || s?.method).toLowerCase();
@@ -158,7 +161,9 @@ let OsceImportService = class OsceImportService {
                     usedIx.add(media);
             }
             const findings = Array.isArray(ix?.findings) ? ix.findings.map(str) : ix?.findings ? [str(ix.findings)] : [];
-            return { modality, ref: ix?.ref ?? null, media, findings };
+            const group = ['blood', 'imaging', 'fluid', 'ecg', 'other'].includes(str(ix?.group).toLowerCase())
+                ? str(ix.group).toLowerCase() : '';
+            return { modality, ref: ix?.ref ?? null, media, findings, name: str(ix?.name), group, result: str(ix?.result) };
         });
         const sounds = (Array.isArray(cd.sounds) ? cd.sounds : []).map((s, i) => ({
             id: str(s?.id) || `sound-${i + 1}`,
@@ -202,7 +207,47 @@ let OsceImportService = class OsceImportService {
             summary: { keyPoints: strList(cd.summary?.keyPoints), osceTips: strList(cd.summary?.osceTips), connect },
             treatment, related, practice,
         };
-        if (isLong) {
+        if (isPicture) {
+            const pic = cd.picture || {};
+            const kindOf = (k) => (k === 'drawn' ? 'drawn' : 'real');
+            doc.stationType = 'picture';
+            doc.picture = {
+                stem: str(pic.stem),
+                images: (Array.isArray(pic.images) ? pic.images : []).map((img, i) => ({
+                    media: str(img?.media) || `pic:${i + 1}`,
+                    caption: str(img?.caption),
+                    kind: kindOf(img?.kind),
+                })),
+                questions: (Array.isArray(pic.questions) ? pic.questions : []).map((q) => ({
+                    q: str(q?.q ?? q?.question),
+                    a: str(q?.a ?? q?.answer),
+                    marks: Number(q?.marks) > 0 ? Number(q.marks) : undefined,
+                    points: strList(q?.points),
+                    media: q?.media ? str(q.media) : null,
+                    kind: q?.media ? kindOf(q?.kind) : undefined,
+                })).filter((q) => q.q),
+            };
+            if (cd.credits && typeof cd.credits === 'object' && !Array.isArray(cd.credits)) {
+                const credits = {};
+                for (const [slot, c] of Object.entries(cd.credits)) {
+                    if (FORBIDDEN_KEYS.has(slot) || !c || typeof c !== 'object')
+                        continue;
+                    credits[slot] = { source: str(c.source), author: str(c.author), licence: str(c.licence), url: str(c.url) };
+                }
+                doc.credits = credits;
+            }
+            if (!doc.picture.stem)
+                warnings.push('Picture station has no stem (the scenario line).');
+            if (!doc.picture.images.length)
+                errors.push('A picture station needs at least one image.');
+            if (!doc.picture.questions.length)
+                errors.push('A picture station needs at least one question.');
+            doc.picture.questions.forEach((q, i) => {
+                if (!q.a)
+                    errors.push(`Question ${i + 1} has no model answer.`);
+            });
+        }
+        else if (isLong) {
             const p = cd.patient || {};
             doc.stationType = 'long';
             doc.patient = {
@@ -250,7 +295,7 @@ let OsceImportService = class OsceImportService {
             return list.map((raw, index) => {
                 const slug = slugify(raw?.slug);
                 const { doc, errors, warnings } = this.adaptCase(raw);
-                const type = doc.stationType === 'long' ? 'long' : 'short';
+                const type = (0, osce_service_1.stationTypeOf)(doc.stationType);
                 if (!slug)
                     errors.push('Missing "slug".');
                 else if (seen.has(slug))
@@ -258,8 +303,8 @@ let OsceImportService = class OsceImportService {
                 seen.add(slug);
                 if (!str(raw?.title).trim())
                     errors.push('Missing "title".');
-                if (raw?.station_type && !['short', 'long'].includes(raw.station_type))
-                    errors.push(`station_type must be short or long.`);
+                if (raw?.station_type && !['short', 'long', 'picture'].includes(raw.station_type))
+                    errors.push(`station_type must be short, long or picture.`);
                 if (raw?.difficulty && !DIFFICULTIES.includes(raw.difficulty)) {
                     warnings.push(`difficulty "${raw.difficulty}" isn't core/intermediate/advanced — using core.`);
                 }

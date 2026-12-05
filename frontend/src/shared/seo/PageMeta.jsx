@@ -3,7 +3,7 @@ import { useEffect } from 'react';
 const DEFAULT_TITLE = 'xyndrome';
 const DEFAULT_DESCRIPTION =
   'xyndrome is the all-in-one study app for Sri Lankan medical students — write-on notes, a teaching Q-Bank, your own flashcards, timed mock exams and a study planner with reminders.';
-const DEFAULT_IMAGE = '/pwa-icon-512.png';
+const DEFAULT_IMAGE = '/og-image.jpg'; // 1200 x 630 share card (docs/SEO.md S2.3)
 const PUBLIC_WEBSITE_URL = String(import.meta.env.VITE_PUBLIC_WEBSITE_URL || '').trim().replace(/\/+$/, '');
 
 function upsertMeta(selector, attributes) {

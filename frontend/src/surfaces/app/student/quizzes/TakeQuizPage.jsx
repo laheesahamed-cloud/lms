@@ -19,7 +19,7 @@ import { TheoryRecapPopupTrigger } from '../components/QuickTheoryRecap.jsx';
 import { hasQuickTheoryRecapContent, normalizeQuickTheoryRecap } from '../components/quickTheoryRecapUtils.js';
 import { cx, ui } from '../../../../shared/styles/tailwindClasses.js';
 import { getQuizNumberLabel, getQuizDisplayLabel } from './quizLabels.js';
-import { reviewPrimaryButtonClass, reviewSecondaryButtonClass } from '../results/ReviewWorkspace.jsx';
+import { QuizChevron, reviewPrimaryButtonClass, reviewSecondaryButtonClass } from '../results/ReviewWorkspace.jsx';
 import { detectPlatform } from '../../../../shared/platform/detect.js';
 import { getPreferredScrollBehavior } from '../../../../shared/utils/scrollBehavior.js';
 import SubmitTransitionOverlay from './SubmitTransitionOverlay.jsx';
@@ -420,33 +420,30 @@ const examLayoutClass = 'lms-exam-layout mx-auto grid w-full max-w-[1560px] gap-
 const practiceQuizScreenShellClass = `${ui.studentScreenShell} lms-quiz-taking-page lms-quiz-take lms-review-page practice-review-page`;
 const practiceQuizLayoutClass = 'practice-review-shell grid grid-cols-1 min-w-0 gap-[clamp(16px,2vw,24px)]';
 const practiceQuizWorkspaceClass =
-  'lms-review-workspace lms-practice-workspace mx-auto grid w-full grid-cols-[minmax(220px,280px)_minmax(0,1040px)] items-start justify-center gap-[clamp(16px,2vw,24px)] pb-[calc(92px+env(safe-area-inset-bottom,0px))] max-[1199px]:grid-cols-1';
+  'lms-review-workspace lms-practice-workspace mx-auto grid w-full grid-cols-[minmax(220px,280px)_minmax(0,1040px)] items-start justify-center gap-[clamp(16px,2vw,24px)] pb-[calc(92px+env(safe-area-inset-bottom,0px))] max-[1023px]:grid-cols-1';
 const practiceQuizSidebarClass =
   'lms-review-sidebar lms-practice-quiz-sidebar sticky top-6 grid max-h-[calc(100dvh-48px)] gap-3.5 overflow-hidden max-[900px]:static max-[900px]:max-h-none max-[900px]:overflow-visible';
 const practiceQuizMainClass = 'lms-review-main lms-practice-question-main min-w-0';
-const practiceQuizNavHeadClass =
-  'flex items-baseline justify-between gap-2.5 [&_h3]:m-0 [&_h3]:text-[13px] [&_h3]:font-extrabold [&_h3]:text-ink-strong [&_span]:text-xs [&_span]:font-bold [&_span]:text-ink-soft';
 // Single merged overview card: summary stats + progress + question list in one card.
 const practiceQuizOverviewCardClass =
   'lms-review-side-nav lms-practice-quiz-overview grid min-h-0 gap-3 rounded-[18px] border border-line-soft bg-surface-1 p-3.5 shadow-none';
 const practiceQuizOverviewSectionClass =
-  'grid min-h-0 gap-2.5 border-t border-line-soft pt-3';
+  'grid min-h-0 gap-2.5';
 const practiceQuizBubbleNavClass =
   'lms-review-bubble-nav grid grid-cols-4 gap-2 min-[381px]:grid-cols-5 min-[701px]:grid-cols-6 min-[1024px]:grid-cols-8 min-[1200px]:grid-cols-5';
 const practiceQuizBubbleClass =
   'flex aspect-square w-full min-w-0 items-center justify-center whitespace-nowrap rounded-xl border border-[var(--exam-nav-idle-border)] bg-[var(--exam-nav-idle-bg)] text-[clamp(16px,4vw,20px)] font-bold leading-none text-[var(--exam-nav-idle-text)] shadow-none transition-[background,border-color,color,opacity,transform] duration-150 ease-[var(--ease-out)] active:scale-[0.98] active:opacity-80';
-const practiceQuizBubbleActiveClass = 'border-brand-primary/38 bg-brand-primary/12 text-brand-primary shadow-none';
+const practiceQuizBubbleActiveClass = 'border-[color-mix(in_srgb,var(--app-primary)_48%,transparent)] bg-[color-mix(in_srgb,var(--app-primary)_18%,var(--surface-1))] text-[var(--app-primary)] shadow-none';
 const practiceQuizBubbleAnsweredClass = 'border-brand-success/30 bg-brand-success/12 text-brand-success';
 const practiceQuizBubbleSavedClass = 'border-[color-mix(in_srgb,var(--color-primary)_30%,var(--line-soft))] bg-[color-mix(in_srgb,var(--color-primary)_12%,var(--surface-2))] text-brand-primary';
 const practiceQuizBubbleFlaggedClass = 'border-[color-mix(in_srgb,var(--color-warning)_30%,var(--line-soft))] bg-[color-mix(in_srgb,var(--color-warning)_12%,var(--surface-2))] text-[var(--color-warning)]';
 const practiceQuizBubbleLegendClass =
   'lms-review-bubble-legend mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-[11px] font-bold leading-tight text-ink-soft [&_i]:inline-block [&_i]:size-2.5 [&_i]:shrink-0 [&_i]:rounded-full [&_i]:border [&_span]:inline-flex [&_span]:min-h-5 [&_span]:min-w-max [&_span]:items-center [&_span]:gap-1.5 [&_span]:whitespace-nowrap';
+// 10.125: QuizChevron now lives in ReviewWorkspace.jsx (shared with review).
+
 const practiceQuizQuestionCardClass = 'lms-review-question-card grid gap-[clamp(16px,2vw,22px)] p-[clamp(24px,3vw,40px)] max-[640px]:gap-3.5 max-[640px]:p-4';
 const practiceQuizQuestionTextClass =
   'lms-reading-question m-0 max-w-[82ch] whitespace-pre-line text-left text-[16px] font-medium leading-[1.62] tracking-normal text-ink-strong [text-wrap:pretty] max-[640px]:text-[16px] max-[640px]:leading-[1.6]';
-const practiceQuizQuestionHeadClass = 'flex min-h-0 items-center justify-between gap-2 max-[640px]:flex-col max-[640px]:items-start';
-const practiceQuizQuestionMetaClass = 'flex flex-wrap items-center gap-1.5';
-const practiceQuizQuestionNumberClass = 'text-[11px] font-extrabold uppercase leading-none tracking-[0.02em] text-ink-soft';
 const practiceQuizQuestionNavClass =
   'lms-review-question-nav flex items-center justify-end border-t border-line-soft pt-4';
 const practiceQuizQuestionNavActionsClass =
@@ -459,7 +456,6 @@ const practiceQuizOptionToplineClass = 'flex items-center justify-between gap-2.
 const practiceQuizOptionLeadClass = 'flex min-w-0 flex-auto items-start gap-2';
 const practiceQuizOptionTextClass =
   'lms-reading-answer m-0 min-w-0 flex-auto whitespace-pre-line text-left text-[15.5px] font-medium leading-[1.52] text-ink-strong max-[640px]:text-[15.5px] max-[640px]:leading-[1.5]';
-const practiceQuizOptionLabelsClass = 'flex flex-wrap justify-end gap-1.5 max-[640px]:justify-start';
 const practiceQuizOptionCardClass =
   'lms-answer-card group/answer relative grid gap-2 overflow-hidden rounded-2xl border-[1.5px] border-line-soft bg-surface-1 px-4 py-3.5 transition-[background,border-color,transform] duration-150 ease-out focus-within:border-[color-mix(in_srgb,var(--color-primary)_32%,var(--line-soft))] focus-within:shadow-[0_0_0_3px_color-mix(in_srgb,var(--color-primary)_9%,transparent)]';
 const practiceQuizOptionInteractiveClass =
@@ -470,15 +466,17 @@ const practiceQuizOptionCorrectClass =
   'border-[color-mix(in_srgb,var(--color-success)_38%,var(--line-soft))] bg-[linear-gradient(135deg,color-mix(in_srgb,var(--color-success)_12%,var(--surface-1)),color-mix(in_srgb,var(--color-success)_5%,var(--surface-1)))] shadow-[0_0_0_3px_color-mix(in_srgb,var(--color-success)_9%,transparent)]';
 const practiceQuizOptionWrongClass =
   'border-[color-mix(in_srgb,var(--color-error)_40%,var(--line-soft))] bg-[linear-gradient(135deg,color-mix(in_srgb,var(--color-error)_10%,var(--surface-1)),color-mix(in_srgb,var(--color-error)_4%,var(--surface-1)))] shadow-[0_0_0_3px_color-mix(in_srgb,var(--color-error)_8%,transparent)]';
-const practiceQuizOptionUnansweredClass =
-  'border-[color-mix(in_srgb,var(--color-warning)_30%,var(--line-soft))] bg-[color-mix(in_srgb,var(--color-warning)_6%,var(--surface-1))] shadow-[0_0_0_1px_color-mix(in_srgb,var(--color-warning)_12%,transparent)]';
 const practiceQuizTfActionsClass = 'flex flex-wrap items-center justify-end gap-2 max-[640px]:justify-start';
-const practiceQuizTfToggleClass =
-  'min-h-10 touch-manipulation rounded-xl border border-[var(--exam-footer-btn-border,var(--sa-border))] bg-[var(--exam-footer-btn-bg,var(--sa-surface))] px-4 text-[13px] font-bold text-[var(--exam-footer-btn-text,var(--sa-ink))] shadow-none transition-[background,border-color,color,opacity,transform] duration-150 ease-[var(--ease-out)] active:scale-[0.98] active:opacity-85 max-[600px]:min-h-11 max-[600px]:flex-1';
-const practiceQuizTfTrueActiveClass = '!border-[color-mix(in_srgb,var(--sa-ok)_32%,var(--sa-border))] !bg-[color-mix(in_srgb,var(--sa-ok)_13%,var(--sa-surface))] !text-emerald-700 dark:!bg-[color-mix(in_srgb,var(--sa-ok)_19%,var(--sa-surface))] dark:!text-emerald-100';
-const practiceQuizTfFalseActiveClass = '!border-[color-mix(in_srgb,var(--sa-danger)_32%,var(--sa-border))] !bg-[color-mix(in_srgb,var(--sa-danger)_12%,var(--sa-surface))] !text-red-600 dark:!bg-[color-mix(in_srgb,var(--sa-danger)_18%,var(--sa-surface))] dark:!text-red-100';
-const practiceQuizTfChoiceCorrectClass = '!border-[color-mix(in_srgb,var(--sa-ok)_34%,var(--sa-border))] !bg-[color-mix(in_srgb,var(--sa-ok)_14%,var(--sa-surface))] !text-emerald-700 dark:!bg-[color-mix(in_srgb,var(--sa-ok)_20%,var(--sa-surface))] dark:!text-emerald-100';
-const practiceQuizTfChoiceWrongClass = '!border-[color-mix(in_srgb,var(--sa-danger)_34%,var(--sa-border))] !bg-[color-mix(in_srgb,var(--sa-danger)_12%,var(--sa-surface))] !text-red-600 dark:!bg-[color-mix(in_srgb,var(--sa-danger)_18%,var(--sa-surface))] dark:!text-red-100';
+// 10.89: one clean class, styled only in quiz-exam.css. The old Tailwind
+// string (rounded-xl + border) also pulled in student-surface's card look.
+const practiceQuizTfToggleClass = 'qx-tf-btn';
+const practiceQuizTfTrueActiveClass = 'qx-tf-picked';
+// The chosen answer is green whether it is True or False (red looked like
+// "wrong" before the answer is shown).
+const practiceQuizTfFalseActiveClass = practiceQuizTfTrueActiveClass;
+// 10.89: picked (before reveal) is blue, not green; green means correct.
+const practiceQuizTfChoiceCorrectClass = 'qx-tf-correct';
+const practiceQuizTfChoiceWrongClass = 'qx-tf-wrong';
 const examThemeLightVars = {
   '--exam-shell-bg': 'radial-gradient(circle at top left, rgba(59,130,246,0.10), transparent 24%), radial-gradient(circle at top right, rgba(124,58,237,0.08), transparent 20%), linear-gradient(180deg, rgba(255,255,255,0.98), rgba(245,247,255,0.95))',
   '--exam-card-bg': 'linear-gradient(180deg, rgba(255,255,255,0.96), rgba(246,249,255,0.92))',
@@ -583,61 +581,34 @@ const examHeaderIconClass = 'inline-grid place-items-center text-ink-soft';
 const examHeaderEndClass =
   'min-h-11 shrink-0 rounded-full border border-[var(--exam-end-border)] bg-[var(--exam-end-bg)] px-3.5 text-[12.5px] font-bold leading-none text-[var(--exam-end-text)] shadow-none transition-[background,border-color,color,opacity,transform] duration-150 ease-[var(--ease-out)] active:scale-[0.98] active:opacity-85 disabled:cursor-not-allowed disabled:opacity-60 max-[420px]:px-3';
 const practiceHeaderEndClass = `${reviewPrimaryButtonClass} shrink-0 border-brand-primary/35 bg-[var(--color-primary-light)] text-brand-primary`;
-const examGridClass = 'lms-exam-grid grid w-full max-w-none grid-cols-[minmax(220px,280px)_minmax(0,1120px)] items-start justify-center gap-[clamp(16px,2vw,24px)] max-[1180px]:grid-cols-1';
+const examGridClass = 'lms-exam-grid grid w-full max-w-none grid-cols-[minmax(220px,280px)_minmax(0,880px)] items-start justify-center gap-[clamp(16px,2vw,24px)] max-[1023px]:grid-cols-1';
 const examSidebarClass = 'lms-exam-sidebar grid gap-[18px]';
 const examPanelClass =
   'border border-[var(--exam-card-border)] bg-[var(--exam-card-bg)] p-[18px] shadow-[var(--exam-card-shadow)]';
 const examMainCardClass =
   'lms-exam-main-card grid min-h-[540px] grid-rows-[auto_auto_auto] border border-[var(--exam-card-border)] bg-[var(--exam-main-bg)] p-[clamp(24px,3.2vw,44px)] shadow-[var(--exam-card-shadow)] max-[600px]:min-h-[auto] max-[600px]:p-4';
-const examCardHeadClass = 'mb-4 flex items-start justify-between gap-3 text-ink-strong [&_strong]:block [&_strong]:text-[15px] [&_strong]:font-extrabold';
-const examProgressPercentClass = 'text-[13px] text-ink-soft';
 const examProgressBarClass = 'h-[7px] overflow-hidden rounded-full border border-[var(--exam-card-border)] bg-[var(--exam-progress-track)]';
 const examProgressFillClass = 'block h-full w-full origin-left rounded-[inherit] bg-[linear-gradient(90deg,var(--brand-primary-start),var(--brand-primary-end))] shadow-none';
 const quizFlashPanelClass = 'rounded-[22px] backdrop-blur-md max-[600px]:rounded-[18px]';
 const quizFlashQuestionCopyClass = 'lms-reading-question m-0 max-w-[82ch] whitespace-pre-line text-left text-[16px] font-medium leading-[1.62] tracking-normal text-ink-strong [text-wrap:pretty] max-[640px]:text-[16px] max-[640px]:leading-[1.6]';
 const examQuestionStartAnchorClass = 'scroll-mt-4';
-const examQuestionNavClass =
-  'lms-exam-question-nav grid grid-cols-4 gap-2 min-[381px]:grid-cols-5 min-[701px]:grid-cols-6 min-[1024px]:grid-cols-8 min-[1200px]:grid-cols-[repeat(auto-fill,minmax(44px,1fr))]';
-const examNavBubbleBaseClass =
-  'lms-exam-nav-bubble flex aspect-square w-full min-w-0 items-center justify-center whitespace-nowrap rounded-xl border border-[var(--exam-nav-idle-border)] bg-[var(--exam-nav-idle-bg)] text-[clamp(16px,4vw,20px)] font-bold leading-none text-[var(--exam-nav-idle-text)] shadow-none transition-[background,border-color,color,opacity,transform] duration-150 ease-[var(--ease-out)] active:scale-[0.98] active:opacity-85';
-const examNavLegendClass = 'lms-exam-nav-legend mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[11px] font-bold leading-tight text-ink-soft';
-const examNavLegendItemClass = 'inline-flex min-w-0 items-center gap-1 whitespace-nowrap';
-const examNavLegendDotClass = 'lms-exam-nav-legend-dot inline-block size-3 shrink-0 rounded border border-transparent';
-const practiceLearningSupportClass = 'mt-0 grid gap-3 pt-0';
-const quizReviewExplanationClass =
-  'lms-learning-reveal-card mt-0 grid gap-3 rounded-[var(--ds-card-radius-compact)] border border-[color-mix(in_srgb,var(--color-primary)_18%,var(--line-soft))] bg-[linear-gradient(135deg,color-mix(in_srgb,var(--color-primary)_5%,var(--surface-2))_0%,var(--surface-2)_58%,color-mix(in_srgb,var(--color-primary)_3%,var(--surface-1))_100%)] p-4 shadow-[var(--ds-card-shadow)] max-[640px]:rounded-[var(--ds-card-radius-inner)] max-[640px]:p-3.5';
-const quizReviewIncorrectCardClass =
-  'lms-learning-reveal-card mt-0 grid gap-3 rounded-[var(--ds-card-radius-compact)] border border-[color-mix(in_srgb,var(--color-warning)_24%,var(--line-soft))] bg-[linear-gradient(135deg,color-mix(in_srgb,var(--color-warning)_7%,var(--surface-2))_0%,var(--surface-2)_62%,color-mix(in_srgb,var(--color-warning)_4%,var(--surface-1))_100%)] p-4 shadow-[var(--ds-card-shadow)] max-[640px]:rounded-[var(--ds-card-radius-inner)] max-[640px]:p-3.5';
-const quizReviewExplanationHeaderClass =
-  'flex items-center justify-between gap-2.5 border-b border-[color-mix(in_srgb,var(--color-primary)_12%,transparent)] pb-2.5 max-[640px]:flex-col max-[640px]:items-start [&_h3]:m-0 [&_h3]:text-[12px] [&_h3]:font-extrabold [&_h3]:uppercase [&_h3]:tracking-[0.11em] [&_h3]:text-ink-soft max-[640px]:[&_h3]:text-[11px]';
-const quizReviewExplanationGridClass = 'grid grid-cols-1 gap-3.5';
-const quizReviewExplanationCopyClass =
-  'lms-reading-explanation grid gap-2.5 text-left [&_p]:m-0 [&_p]:max-w-[78ch] [&_p]:whitespace-pre-line [&_p]:text-[15.5px] [&_p]:font-normal [&_p]:leading-[1.72] [&_p]:tracking-normal [&_p]:text-ink-medium [&_p]:[text-wrap:pretty] max-[640px]:[&_p]:text-[15.5px] max-[640px]:[&_p]:leading-[1.68]';
-const quizReviewExplanationImageClass =
-  'overflow-hidden rounded-[14px] border border-[color-mix(in_srgb,var(--color-primary)_14%,var(--line-soft))] bg-surface-1 [&_img]:block [&_img]:max-h-[420px] [&_img]:w-full [&_img]:object-contain';
-const quizReviewIncorrectListClass =
-  'overflow-hidden rounded-[14px] border border-[color-mix(in_srgb,var(--color-warning)_18%,var(--line-soft))] bg-[color-mix(in_srgb,var(--color-warning)_5%,var(--surface-2))]';
-const quizReviewIncorrectItemClass =
-  'grid grid-cols-[24px_minmax(0,1fr)] items-start gap-2 border-t border-[color-mix(in_srgb,var(--color-warning)_14%,var(--line-soft))] px-2.5 py-2 first:border-t-0 max-[640px]:grid-cols-[22px_minmax(0,1fr)] max-[640px]:gap-1.5 max-[640px]:px-2 max-[640px]:py-1.5';
-const quizReviewIncorrectBadgeClass =
-  'inline-flex size-6 items-center justify-center rounded-full border border-[color-mix(in_srgb,var(--color-warning)_30%,var(--line-soft))] bg-[color-mix(in_srgb,var(--color-warning)_13%,var(--surface-2))] text-[11px] font-black text-[var(--color-warning)] max-[640px]:size-[22px] max-[640px]:text-[11px]';
-const quizReviewIncorrectCopyClass =
-  'lms-reading-incorrect min-w-0 text-left [&_strong]:mb-1 [&_strong]:block [&_strong]:text-[14px] [&_strong]:font-extrabold [&_strong]:leading-snug [&_strong]:text-ink-strong [&_p]:m-0 [&_p]:whitespace-pre-line [&_p]:text-[14.5px] [&_p]:font-normal [&_p]:leading-[1.6] [&_p]:text-ink-medium max-[640px]:[&_strong]:text-[14px] max-[640px]:[&_p]:text-[14.5px] max-[640px]:[&_p]:leading-[1.58]';
 const quizReviewRecapActionClass = 'lms-study-recap-action flex justify-start';
 const quizReviewStudyListClass = 'm-0 grid list-none gap-2 p-0';
 const quizReviewStudyCardClass =
   'lms-key-points-card relative grid gap-3 rounded-[var(--ds-card-radius-compact)] border border-line-soft bg-surface-card px-4 py-3.5 shadow-[var(--ds-card-shadow)] transition-[background,border-color] duration-150 ease-[var(--ease-out)] hover:border-[color-mix(in_srgb,var(--color-primary)_24%,var(--line-soft))] [&_h4]:m-0 [&_h4]:text-[11px] [&_h4]:font-extrabold [&_h4]:uppercase [&_h4]:tracking-[0.08em] [&_h4]:text-ink-soft [&_p]:m-0 [&_p]:whitespace-pre-line [&_p]:text-left [&_p]:text-[14.5px] [&_p]:font-normal [&_p]:leading-[1.66] [&_p]:text-ink-strong max-[640px]:rounded-[var(--ds-card-radius-inner)] max-[640px]:px-3.5 max-[640px]:[&_p]:text-[14.5px]';
 const examAnswerListClass = 'lms-review-options-grid grid gap-2.5';
 const examTfActionsClass = 'flex flex-wrap items-center justify-end gap-2 max-[640px]:justify-start';
-const examTfToggleClass =
-  'min-h-10 touch-manipulation rounded-xl border border-[var(--exam-tf-border)] bg-[var(--exam-tf-bg)] px-4 text-[13px] font-bold text-[var(--exam-tf-text)] shadow-none transition-[background,border-color,color,opacity,transform] duration-150 ease-[var(--ease-out)] active:scale-[0.98] active:opacity-85 max-[600px]:min-h-11 max-[600px]:flex-1';
-const examTfTrueActiveClass = '!border-[color-mix(in_srgb,var(--sa-ok)_32%,var(--sa-border))] !bg-[color-mix(in_srgb,var(--sa-ok)_13%,var(--sa-surface))] !text-emerald-700 dark:!bg-[color-mix(in_srgb,var(--sa-ok)_19%,var(--sa-surface))] dark:!text-emerald-100';
-const examTfFalseActiveClass = '!border-[color-mix(in_srgb,var(--sa-danger)_32%,var(--sa-border))] !bg-[color-mix(in_srgb,var(--sa-danger)_12%,var(--sa-surface))] !text-red-600 dark:!bg-[color-mix(in_srgb,var(--sa-danger)_18%,var(--sa-surface))] dark:!text-red-100';
+// 10.89: one clean class, styled only in quiz-exam.css. The old Tailwind
+// string (rounded-xl + border) also pulled in student-surface's card look.
+const examTfToggleClass = 'qx-tf-btn';
+// 10.89: exam True/False pick is blue like practice and single-best-answer (green read as "correct").
+const examTfTrueActiveClass = 'qx-tf-picked';
+const examTfFalseActiveClass = examTfTrueActiveClass;
 const examMainFooterClass = 'lms-exam-main-footer flex items-center justify-end border-t border-line-soft pt-4 max-[700px]:hidden';
 const examMainFooterActionsClass = 'lms-exam-footer-actions flex w-full items-center justify-end gap-3';
 const examMainFooterLeftClass = 'flex min-w-0 items-center justify-start gap-2';
 const examMainFooterRightClass = 'flex min-w-0 items-center justify-end gap-2';
-const examFooterFlagActiveClass = 'border-orange-500/30 bg-orange-50 text-orange-700 dark:bg-orange-500/15 dark:text-orange-200';
+const examFooterFlagActiveClass = 'border-[color-mix(in_srgb,var(--app-warning)_35%,transparent)] bg-[var(--app-warning-soft)] text-[var(--app-warning)]';
 const examFooterNextClass = 'border-brand-primary/35 bg-[var(--color-primary-light)] text-brand-primary';
 const mobileQuizBarClass =
   'lms-mobile-quiz-bar fixed inset-x-0 bottom-0 z-[95] hidden rounded-t-[var(--ds-card-radius)] border-x-0 border-b-0 border-t border-[var(--exam-card-border)] bg-[var(--exam-card-bg)] px-3 pb-[calc(12px+env(safe-area-inset-bottom,0px))] pt-3 shadow-[var(--ds-floating-shadow)] backdrop-blur-xl max-[700px]:block';
@@ -651,31 +622,19 @@ const quizUnifiedMainCardClass =
   'lms-review-question-card grid w-full justify-self-stretch gap-[16px] p-[22px_24px] max-[640px]:gap-3.5 max-[640px]:p-3.5';
 const quizUnifiedAnswerCardClass =
   'lms-answer-card group/answer relative grid cursor-pointer touch-manipulation gap-2 overflow-hidden rounded-2xl border-[1.5px] border-line-soft bg-surface-1 px-4 py-3.5 transition-[background,border-color,transform] duration-150 ease-[var(--ease-out)] hover:border-[color-mix(in_srgb,var(--color-primary)_22%,var(--line-soft))] hover:bg-[color-mix(in_srgb,var(--color-primary)_3%,var(--surface-1))] active:scale-[0.98] focus-within:border-[color-mix(in_srgb,var(--color-primary)_32%,var(--line-soft))] focus-within:shadow-[0_0_0_3px_color-mix(in_srgb,var(--color-primary)_9%,transparent)]';
-const quizUnifiedAnswerSelectedClass =
-  'is-selected border-[color-mix(in_srgb,var(--color-primary)_38%,var(--line-soft))] bg-[linear-gradient(135deg,color-mix(in_srgb,var(--color-primary)_7%,var(--surface-1)),color-mix(in_srgb,var(--color-primary)_3%,var(--surface-1)))] shadow-[0_0_0_3px_color-mix(in_srgb,var(--color-primary)_8%,transparent),0_12px_28px_-24px_color-mix(in_srgb,var(--color-primary)_38%,transparent)]';
+// 10.89: picked row colour comes from quiz-exam.css (blue), not a green tint.
+const quizUnifiedAnswerSelectedClass = 'is-selected';
 const quizReviewOptionToplineClass = 'flex items-center justify-between gap-2.5 max-[640px]:flex-col max-[640px]:items-start';
 const quizReviewOptionLeadClass = 'flex min-w-0 flex-auto items-start gap-2';
 const quizReviewOptionTextClass = 'lms-reading-answer m-0 min-w-0 flex-auto whitespace-pre-line text-left text-[15.5px] font-medium leading-[1.52] text-ink-strong max-[640px]:text-[15.5px] max-[640px]:leading-[1.5]';
-const quizReviewChipToneClass = {
-  correct: 'border-[color-mix(in_srgb,var(--color-success)_28%,var(--line-soft))] bg-[color-mix(in_srgb,var(--color-success)_12%,var(--surface-2))] text-brand-success',
-  wrong: 'border-[color-mix(in_srgb,var(--color-error)_28%,var(--line-soft))] bg-[color-mix(in_srgb,var(--color-error)_11%,var(--surface-2))] text-brand-error',
-  unanswered: 'border-[color-mix(in_srgb,var(--color-warning)_24%,var(--line-soft))] bg-[color-mix(in_srgb,var(--color-warning)_9%,var(--surface-2))] text-[var(--color-warning)]',
-  neutral: 'border-line-soft bg-surface-2 text-ink-soft',
-};
 const quizReviewOptionIconToneClass = {
-  selected: 'border-[color-mix(in_srgb,var(--color-primary)_42%,var(--line-soft))] bg-[color-mix(in_srgb,var(--color-primary)_10%,var(--surface-1))] text-brand-primary shadow-[0_0_0_3px_color-mix(in_srgb,var(--color-primary)_8%,transparent)]',
-  correct: 'border-[color-mix(in_srgb,var(--color-success)_45%,transparent)] bg-[color-mix(in_srgb,var(--color-success)_18%,transparent)] text-brand-success shadow-[0_0_0_3px_color-mix(in_srgb,var(--color-success)_12%,transparent)]',
-  wrong: 'border-[color-mix(in_srgb,var(--color-error)_45%,transparent)] bg-[color-mix(in_srgb,var(--color-error)_18%,transparent)] text-brand-error shadow-[0_0_0_3px_color-mix(in_srgb,var(--color-error)_12%,transparent)]',
+  // 10.89: a pick is blue everywhere (green means correct).
+  selected: 'border-transparent bg-[var(--app-primary)] text-white shadow-none',
+  correct: 'border-[color-mix(in_srgb,var(--color-success)_45%,transparent)] bg-[color-mix(in_srgb,var(--color-success)_18%,transparent)] text-brand-success shadow-none',
+  wrong: 'border-[color-mix(in_srgb,var(--color-error)_45%,transparent)] bg-[color-mix(in_srgb,var(--color-error)_18%,transparent)] text-brand-error shadow-none',
   unanswered: 'border-[color-mix(in_srgb,var(--color-warning)_30%,transparent)] bg-[color-mix(in_srgb,var(--color-warning)_14%,transparent)] text-[var(--color-warning)]',
   neutral: 'border-line-soft bg-surface-2 text-ink-soft',
 };
-
-function quizReviewChipClass(tone = 'neutral') {
-  return cx(
-    'inline-flex min-h-[22px] items-center gap-1.5 rounded-full border px-[7px] py-[3px] text-[11px] font-extrabold tracking-[0.01em]',
-    quizReviewChipToneClass[tone] || quizReviewChipToneClass.neutral
-  );
-}
 
 function quizReviewOptionIconClass(tone = 'neutral') {
   return cx(
@@ -783,23 +742,6 @@ function MobileQuizActionBar({
         </button>
       </div>
     </nav>
-  );
-}
-
-function getExamNavBubbleClass({ active, answered, flagged, review }) {
-  const stateClass = active
-    ? 'is-current'
-    : flagged
-      ? 'is-flagged'
-      : review
-        ? 'is-review'
-        : answered
-          ? 'is-answered'
-          : 'is-idle';
-
-  return cx(
-    examNavBubbleBaseClass,
-    stateClass
   );
 }
 
@@ -1198,6 +1140,9 @@ function ExamModeHeader({
   endButtonClass = '',
   progressValue = '',
   progressLabel = 'Progress',
+  onBack = null,
+  onProgressClick = null,
+  showEndButton = true,
 }) {
   const barRef = useRef(null);
   const resolvedSecondaryValue = secondaryValue ?? formatDuration(0);
@@ -1236,7 +1181,14 @@ function ExamModeHeader({
   // reach up behind the status bar and cover the whole safe area.
   const bar = (
     <div className="lms-quiz-bar-layer">
-      <header ref={barRef} className="lms-quiz-topbar">
+      <header ref={barRef} className={cx('lms-quiz-topbar', onBack && 'has-back')}>
+        {onBack ? (
+          <button type="button" className="lms-quiz-topbar__back" onClick={onBack} aria-label="Back">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+              <path d="M11 3.5 5.5 9l5.5 5.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </button>
+        ) : null}
         <div className="lms-quiz-topbar__title">
           <strong>{resolvedTitle}</strong>
           {subtitle ? <small>{subtitle}</small> : null}
@@ -1261,20 +1213,35 @@ function ExamModeHeader({
               {secondaryLabel ? <span>{secondaryLabel}</span> : null}
               <strong className={examHeaderChipValueClass}>{resolvedSecondaryValue}</strong>
             </div>
-          ) : progressValue ? (
+          ) : null}
+
+          {progressValue && onProgressClick ? (
+            // Like the app: tap "1 / 15" to open the question grid.
+            <button type="button" className={cx(examHeaderChipClass, 'lms-quiz-topbar__progress')} onClick={onProgressClick} aria-label={`${progressLabel}: ${progressValue}. Open question list`}>
+              <strong className={examHeaderChipValueClass}>{progressValue}</strong>
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <rect x="2" y="2" width="5" height="5" rx="1.2" stroke="currentColor" strokeWidth="1.5" />
+                <rect x="9" y="2" width="5" height="5" rx="1.2" stroke="currentColor" strokeWidth="1.5" />
+                <rect x="2" y="9" width="5" height="5" rx="1.2" stroke="currentColor" strokeWidth="1.5" />
+                <rect x="9" y="9" width="5" height="5" rx="1.2" stroke="currentColor" strokeWidth="1.5" />
+              </svg>
+            </button>
+          ) : !showSecondary && progressValue ? (
             <div className={examHeaderChipClass} aria-label={`${progressLabel}: ${progressValue}`}>
               <strong className={examHeaderChipValueClass}>{progressValue}</strong>
             </div>
           ) : null}
 
-          <button
-            className={endButtonClass || examHeaderEndClass}
-            type="button"
-            onClick={onEndSession}
-            disabled={saving}
-          >
-            {endLabel}
-          </button>
+          {showEndButton ? (
+            <button
+              className={endButtonClass || examHeaderEndClass}
+              type="button"
+              onClick={onEndSession}
+              disabled={saving}
+            >
+              {endLabel}
+            </button>
+          ) : null}
         </div>
       </header>
     </div>
@@ -1375,98 +1342,66 @@ function PracticeStudySupport({ currentQuestion, revealed = true, className = ''
 
 function PracticeInlineLearningSupport({ currentQuestion, currentQuestionRevealed, className = '', showStudySupport = false }) {
   const answerKeyItems = getAnswerKeyItems(currentQuestion);
-  const incorrectReasons = getIncorrectOptionReasons(currentQuestion);
-  const explanationBlocks = formatPrimaryExplanationBlocks(getQuestionExplanationText(currentQuestion), incorrectReasons.length > 0);
+  const allIncorrectReasons = getIncorrectOptionReasons(currentQuestion);
+  // 10.89: every option's "why" now sits inside its own card (single best
+  // answer and True/False), so there is no separate list here.
+  const explanationBlocks = formatPrimaryExplanationBlocks(getQuestionExplanationText(currentQuestion), allIncorrectReasons.length > 0);
   const explanationImage = getQuestionExplanationImage(currentQuestion);
   const approachBlocks = formatExplanationBlocks(getQuestionApproachText(currentQuestion));
   const hasStudySupport = showStudySupport && hasQuickTheoryRecapContent(normalizeQuickTheoryRecap(getQuestionRecapPayload(currentQuestion)));
-  const explanationTitle = explanationBlocks.length
-    ? 'Explanation'
-    : incorrectReasons.length
-      ? 'Why other options are incorrect'
-      : 'Explanation';
 
   if (!currentQuestionRevealed) return null;
-  if (!answerKeyItems.length && !explanationBlocks.length && !explanationImage && !incorrectReasons.length && !approachBlocks.length && !hasStudySupport) return null;
+  if (!answerKeyItems.length && !explanationBlocks.length && !explanationImage && !approachBlocks.length && !hasStudySupport) return null;
 
+  // 10.89: one clear order — the answer (green), then the explanation,
+  // then why the others are wrong. Own class names (qx-reveal-*) so the old
+  // review-card layers don't restyle it; Results review keeps its own markup.
   return (
-    <div className={cx(practiceLearningSupportClass, className)}>
-      {answerKeyItems.length ? (
-        <section className={quizReviewExplanationClass} aria-label="Answer key">
-          <div className={quizReviewExplanationHeaderClass}>
-            <h3>Answer Key</h3>
-          </div>
-          <div className={quizReviewExplanationGridClass}>
-            <div className={quizReviewIncorrectListClass}>
-              {answerKeyItems.map((item, index) => (
-                <div className={quizReviewIncorrectItemClass} key={`${item.label}-${index}`}>
-                  <span className={quizReviewIncorrectBadgeClass}>{item.label}</span>
-                  <div className={quizReviewIncorrectCopyClass}>
-                    {item.text ? <MedicalText as="strong" text={item.text} /> : null}
-                    {item.answer ? <MedicalText as="p" text={item.answer} /> : null}
-                  </div>
+    <div className={cx('qx-reveal', className)}>
+      {/* 10.113: SBA skips this box; the green option row above already
+          shows the answer (the box repeated it as a second big card). */}
+      {answerKeyItems.length && !isSbaQuestion(currentQuestion) ? (
+        <section className="qx-reveal-answer" aria-label="Answer key">
+          <p className="qx-reveal-label">{answerKeyItems.length > 1 ? 'Answers' : 'Correct answer'}</p>
+          <ul className="qx-reveal-list">
+            {answerKeyItems.map((item, index) => (
+              <li key={`${item.label}-${index}`}>
+                <span className="qx-letter">{item.label}</span>
+                <div>
+                  {item.text ? <MedicalText as="strong" text={item.text} /> : null}
+                  {item.answer ? <MedicalText as="span" className="qx-reveal-tf" text={item.answer} /> : null}
                 </div>
-              ))}
-            </div>
-          </div>
+              </li>
+            ))}
+          </ul>
         </section>
       ) : null}
 
       {explanationBlocks.length || explanationImage ? (
-        <section className={quizReviewExplanationClass} aria-label="Answer explanation">
-          <div className={quizReviewExplanationHeaderClass}>
-            <h3>Explanation</h3>
-          </div>
-          <div className={quizReviewExplanationGridClass}>
-            {explanationImage ? (
-              <div className={quizReviewExplanationImageClass}>
-                <img src={explanationImage} alt="Explanation figure" loading="lazy" />
-              </div>
-            ) : null}
-            {explanationBlocks.length ? (
-              <div className={quizReviewExplanationCopyClass}>
-                {explanationBlocks.map((part, index) => (
-                  <MedicalText as="p" key={`${index}-${part.slice(0, 24)}`} text={part} />
-                ))}
-              </div>
-            ) : null}
-          </div>
+        <section className="qx-reveal-section" aria-label="Answer explanation">
+          <h3 className="qx-reveal-title">Explanation</h3>
+          {explanationImage ? (
+            <img className="qx-reveal-img" src={explanationImage} alt="Explanation figure" loading="lazy" />
+          ) : null}
+          {explanationBlocks.length ? (
+            <div className="qx-reveal-copy">
+              {explanationBlocks.map((part, index) => (
+                <MedicalText as="p" key={`${index}-${part.slice(0, 24)}`} text={part} />
+              ))}
+            </div>
+          ) : null}
         </section>
       ) : null}
 
       {approachBlocks.length ? (
-        <section className={quizReviewExplanationClass} aria-label="How to approach this question">
-          <div className={quizReviewExplanationHeaderClass}>
-            <h3>How to approach this question</h3>
-          </div>
-          <div className={quizReviewExplanationGridClass}>
-            <div className={quizReviewExplanationCopyClass}>
-              <ApproachSteps text={getQuestionApproachText(currentQuestion)} />
-            </div>
+        <section className="qx-reveal-section" aria-label="How to approach this question">
+          <h3 className="qx-reveal-title">How to approach this question</h3>
+          <div className="qx-reveal-copy">
+            <ApproachSteps text={getQuestionApproachText(currentQuestion)} />
           </div>
         </section>
       ) : null}
 
-      {incorrectReasons.length ? (
-        <section className={quizReviewIncorrectCardClass} aria-label="Why other answers are incorrect">
-          <div className={quizReviewExplanationHeaderClass}>
-            <h3>{explanationBlocks.length ? 'Why other answers are incorrect' : explanationTitle}</h3>
-          </div>
-          <div className={quizReviewExplanationGridClass}>
-            <div className={quizReviewIncorrectListClass}>
-              {incorrectReasons.map((item) => (
-                <div className={quizReviewIncorrectItemClass} key={item.label}>
-                  <span className={quizReviewIncorrectBadgeClass}>{item.label}</span>
-                  <div className={quizReviewIncorrectCopyClass}>
-                    {item.text ? <MedicalText as="strong" text={item.text} /> : null}
-                    <MedicalText as="p" text={item.reason} />
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-      ) : null}
       {showStudySupport ? (
         <PracticeStudySupport
           currentQuestion={currentQuestion}
@@ -1503,6 +1438,15 @@ export function TakeQuizPage() {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  // Practice: the question grid is hidden (like the app) and opens from the
+  // "1/15" counter in the top bar.
+  const [questionNavOpen, setQuestionNavOpen] = useState(false);
+  useEffect(() => {
+    if (!questionNavOpen || typeof window === 'undefined') return undefined;
+    const onKey = (event) => { if (event.key === 'Escape') setQuestionNavOpen(false); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [questionNavOpen]);
   const [error, setError] = useState('');
   // Only access/entitlement failures should send the student to plans; a
   // timeout or unreachable API must offer a retry instead.
@@ -1947,6 +1891,20 @@ export function TakeQuizPage() {
     }
   }
 
+  // Back chevron (practice): answers are kept on this device as you go, so
+  // leaving loses nothing — the same as the app's back arrow.
+  // Back chevron (exam): answers are saved as you go, but the exam clock is
+  // on the server and keeps running, so ask first.
+  function leaveExam() {
+    if (typeof window !== 'undefined' && !window.confirm('Leave this exam? Your answers are saved, but the timer keeps running.')) return;
+    leavePractice();
+  }
+
+  function leavePractice() {
+    if (typeof window !== 'undefined' && window.history.length > 1) navigate(-1);
+    else navigate('/quizzes');
+  }
+
   async function finishPractice() {
     if (practiceCompleting) return;
     setError('');
@@ -2109,6 +2067,7 @@ export function TakeQuizPage() {
         });
       });
     } catch {
+      // Loading the answer failed: the question stays as it was (silent, as before).
     } finally {
       setQuestionActionBusy(false);
     }
@@ -2266,10 +2225,44 @@ export function TakeQuizPage() {
   );
 
   if (!isExam) {
-    const questionTypeLabel = isSbaQuestion(currentQuestion) ? 'SBA' : 'True / False';
     const practiceEndLabel = isSingleQuestionPractice ? 'Done' : 'Finish';
     const practiceEndBusyLabel = isSingleQuestionPractice ? 'Saving...' : 'Submitting...';
     const practiceAnswerVisible = currentQuestionRevealed;
+    const practiceNavContent = (
+                <div className={practiceQuizOverviewSectionClass} aria-label="Question navigator">
+                  <div className={practiceQuizBubbleNavClass}>
+                    {data.questions.map((question, index) => (
+                      <button
+                        className={getPracticeQuizBubbleClass({
+                          active: index === currentIndex,
+                          answered: isAnswered(question, answers[question.id]),
+                          flagged: flaggedQuestionIds.has(question.id),
+                          saved: bookmarkedQuestionIds.has(question.id),
+                        })}
+                        key={question.id}
+                        type="button"
+                        onClick={() => { goTo(index); setQuestionNavOpen(false); }}
+                        title={`Question ${index + 1}`}
+                        aria-current={index === currentIndex ? 'step' : undefined}
+                        aria-label={getQuestionNavButtonLabel(index, {
+                          active: index === currentIndex,
+                          answered: isAnswered(question, answers[question.id]),
+                          flagged: flaggedQuestionIds.has(question.id),
+                          saved: bookmarkedQuestionIds.has(question.id),
+                        })}
+                      >
+                        {index + 1}
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className={practiceQuizBubbleLegendClass}>
+                    <span><i className="border-[color-mix(in_srgb,var(--app-primary)_30%,transparent)] bg-[color-mix(in_srgb,var(--app-primary)_30%,transparent)]" />Current</span>
+                    <span><i className="border-brand-success/30 bg-brand-success/30" />Answered</span>
+                    <span><i className="is-idle" />Not answered</span>
+                  </div>
+                </div>
+    );
 
     return (
       <main className={practiceQuizScreenShellClass}>
@@ -2288,65 +2281,18 @@ export function TakeQuizPage() {
             showSecondary={false}
             progressValue={totalQuestions ? `${currentIndex + 1}/${totalQuestions}` : ''}
             endButtonClass={practiceHeaderEndClass}
+            onBack={leavePractice}
+            onProgressClick={() => setQuestionNavOpen(true)}
+            showEndButton={false}
           />
 
           {error ? <div className={ui.feedbackError} role="alert" aria-live="assertive">{error}</div> : null}
 
           <section className={practiceQuizWorkspaceClass}>
-            <aside className={practiceQuizSidebarClass}>
+            <aside className={cx(practiceQuizSidebarClass, 'lms-practice-nav-sheet')}>
               <section className={cx(practiceQuizOverviewCardClass, 'lms-practice-progress-card lms-practice-question-key')} aria-label="Practice overview">
 
-                <div className={practiceQuizOverviewSectionClass} aria-label="Question navigator">
-                  <div className={practiceQuizNavHeadClass}>
-                    <h3>Question {currentIndex + 1} of {totalQuestions}{questionTypeLabel ? ` · ${questionTypeLabel}` : ''}</h3>
-                    <span>{progressPercent}%</span>
-                  </div>
-                  <div
-                    className="h-1.5 overflow-hidden rounded-full bg-surface-3"
-                    role="progressbar"
-                    aria-label="Practice progress"
-                    aria-valuemin={0}
-                    aria-valuemax={100}
-                    aria-valuenow={progressPercent}
-                  >
-                    <span
-                      className="block h-full w-full origin-left rounded-full bg-[linear-gradient(90deg,var(--brand-primary-start),var(--brand-primary-end))]"
-                      style={{ transform: `scaleX(${progressPercent / 100})` }}
-                    />
-                  </div>
-
-                  <div className={practiceQuizBubbleNavClass}>
-                    {data.questions.map((question, index) => (
-                      <button
-                        className={getPracticeQuizBubbleClass({
-                          active: index === currentIndex,
-                          answered: isAnswered(question, answers[question.id]),
-                          flagged: flaggedQuestionIds.has(question.id),
-                          saved: bookmarkedQuestionIds.has(question.id),
-                        })}
-                        key={question.id}
-                        type="button"
-                        onClick={() => goTo(index)}
-                        title={`Question ${index + 1}`}
-                        aria-current={index === currentIndex ? 'step' : undefined}
-                        aria-label={getQuestionNavButtonLabel(index, {
-                          active: index === currentIndex,
-                          answered: isAnswered(question, answers[question.id]),
-                          flagged: flaggedQuestionIds.has(question.id),
-                          saved: bookmarkedQuestionIds.has(question.id),
-                        })}
-                      >
-                        {index + 1}
-                      </button>
-                    ))}
-                  </div>
-
-                  <div className={practiceQuizBubbleLegendClass}>
-                    <span><i className="border-brand-primary/30 bg-brand-primary/30" />Current</span>
-                    <span><i className="border-brand-success/30 bg-brand-success/30" />Answered</span>
-                    <span><i className="is-idle" />Not answered</span>
-                  </div>
-                </div>
+                {practiceNavContent}
               </section>
             </aside>
 
@@ -2363,16 +2309,6 @@ export function TakeQuizPage() {
                 />
 
 
-                <div className={practiceQuizQuestionHeadClass}>
-                  <div className={practiceQuizQuestionMetaClass}>
-                    <span className={practiceQuizQuestionNumberClass}>Question {currentIndex + 1} of {totalQuestions}</span>
-                    <span className={quizReviewChipClass('neutral')}>{questionTypeLabel}</span>
-	                    {practiceAnswerVisible ? <span className={quizReviewChipClass('correct')}>Explanation shown</span> : null}
-                  </div>
-                  <span className={quizReviewChipClass(currentQuestionAnswered ? 'neutral' : 'unanswered')}>
-                    {currentQuestionAnswered ? 'Answered' : 'Unanswered'}
-                  </span>
-                </div>
                 <p className="sr-only" aria-live="polite">
 	                  Question {currentIndex + 1} of {totalQuestions}. {currentQuestionAnswered ? 'Answered.' : 'Not answered.'} {practiceAnswerVisible ? 'Explanation is shown.' : ''}
                 </p>
@@ -2393,6 +2329,8 @@ export function TakeQuizPage() {
                             ? 'selected'
                             : 'neutral';
                       const letterLabel = getOptionDisplayLabel(option, optionIndex);
+                      // 10.89: why this option is wrong sits inside its own row.
+                      const optionReason = practiceAnswerVisible && !isCorrect ? getOptionIncorrectReason(option) : '';
 
                       return (
                         <label
@@ -2404,7 +2342,8 @@ export function TakeQuizPage() {
                             optionTone === 'wrong' && practiceQuizOptionWrongClass,
                             optionTone === 'correct' && 'is-correct',
                             optionTone === 'wrong' && 'is-wrong',
-                            optionTone === 'unanswered' && 'is-unanswered'
+                            // 10.89: after Show answer the choice is locked.
+                            practiceAnswerVisible && 'is-locked'
                           )}
                           key={option.id}
                         >
@@ -2413,28 +2352,23 @@ export function TakeQuizPage() {
                             type="radio"
                             name={`q-${currentQuestion.id}`}
                             checked={isSelected}
-                            onChange={() => updateSba(currentQuestion.id, option.id)}
+                            disabled={practiceAnswerVisible}
+                            onChange={() => { if (!practiceAnswerVisible) updateSba(currentQuestion.id, option.id); }}
                           />
                           <span className={practiceQuizOptionToplineClass}>
                             <span className={practiceQuizOptionLeadClass}>
                               <span className={quizReviewOptionIconClass(optionTone)} aria-hidden="true">{letterLabel}</span>
                               <MedicalText as="span" className={practiceQuizOptionTextClass} text={option.optionText} />
                             </span>
-	                            {practiceAnswerVisible ? (
-                              <span className={practiceQuizOptionLabelsClass}>
-                                {isSelected ? (
-                                  <span className={quizReviewChipClass(hasCorrectValue ? (isCorrect ? 'correct' : 'wrong') : 'neutral')}>
-                                    Your Answer
-                                  </span>
-                                ) : null}
-                                {hasCorrectValue && isCorrect ? (
-                                  <span className={quizReviewChipClass('correct')}>
-                                    Correct
-                                  </span>
-                                ) : null}
+                            {/* 10.89: the whole row turns green (correct) or red (your wrong
+                                pick) instead of small chips; the words stay for screen readers. */}
+                            {practiceAnswerVisible && (isSelected || (hasCorrectValue && isCorrect)) ? (
+                              <span className="sr-only">
+                                {[isSelected ? 'Your answer' : null, hasCorrectValue && isCorrect ? 'Correct answer' : null].filter(Boolean).join(', ')}
                               </span>
                             ) : null}
                           </span>
+                          {optionReason ? <MedicalText as="p" className="qx-option-reason" text={optionReason} /> : null}
                         </label>
                       );
                     })
@@ -2454,7 +2388,7 @@ export function TakeQuizPage() {
                             ? 'selected'
                             : 'neutral'
                           : !hasSelectedValue
-                          ? 'unanswered'
+                          ? 'neutral' // 10.89: not answered stays plain, no extra orange
                           : selectedCorrect
                             ? 'correct'
                             : 'wrong'
@@ -2465,35 +2399,23 @@ export function TakeQuizPage() {
                       return (
                         <div className={cx(
                           practiceQuizOptionCardClass,
-                          answerTone === 'selected' && practiceQuizOptionSelectedClass,
+                          'qx-tf-card',
                           answerTone === 'correct' && practiceQuizOptionCorrectClass,
                           answerTone === 'wrong' && practiceQuizOptionWrongClass,
-                          answerTone === 'unanswered' && practiceQuizOptionUnansweredClass,
                           answerTone === 'correct' && 'is-correct',
                           answerTone === 'wrong' && 'is-wrong',
-                          answerTone === 'unanswered' && 'is-unanswered'
                         )} key={option.id}>
                           <div className={practiceQuizOptionToplineClass}>
                             <div className={practiceQuizOptionLeadClass}>
-                              <span className={quizReviewOptionIconClass(answerTone)} aria-hidden="true">
+                              {/* 10.89: a pick shows on the True/False button only; the letter
+                                  colours with the card after Show answer. */}
+                              <span className={quizReviewOptionIconClass(answerTone === 'selected' ? 'neutral' : answerTone)} aria-hidden="true">
                                 {letterLabel}
                               </span>
                               <MedicalText as="span" className={practiceQuizOptionTextClass} text={option.optionText} />
                             </div>
-	                            {practiceAnswerVisible ? (
-                              <span className={practiceQuizOptionLabelsClass}>
-                                <span className={quizReviewChipClass(hasCorrectValue && selectedCorrect ? 'correct' : hasCorrectValue && hasSelectedValue ? 'wrong' : hasSelectedValue ? 'neutral' : 'unanswered')}>
-                                  Your Answer: {selectedLabel}
-                                </span>
-                                {hasCorrectValue ? (
-                                  <span className={quizReviewChipClass('correct')}>
-                                    Correct: {correctLabel}
-                                  </span>
-                                ) : null}
-                              </span>
-                            ) : null}
                           </div>
-                          <div className={practiceQuizTfActionsClass}>
+                          <div className={cx(practiceQuizTfActionsClass, 'qx-tf-actions')}>
                             <button
                               className={cx(
                                 practiceQuizTfToggleClass,
@@ -2504,7 +2426,8 @@ export function TakeQuizPage() {
                               type="button"
                               aria-pressed={selectedValue === 1}
                               aria-label={`Question ${currentIndex + 1}, statement ${letterLabel}: answer True`}
-                              onClick={() => updateTf(currentQuestion.id, option.id, 1)}
+                              disabled={practiceAnswerVisible}
+                              onClick={() => { if (!practiceAnswerVisible) updateTf(currentQuestion.id, option.id, 1); }}
                             >
                               True
                             </button>
@@ -2518,11 +2441,23 @@ export function TakeQuizPage() {
                               type="button"
                               aria-pressed={selectedValue === 0}
                               aria-label={`Question ${currentIndex + 1}, statement ${letterLabel}: answer False`}
-                              onClick={() => updateTf(currentQuestion.id, option.id, 0)}
+                              disabled={practiceAnswerVisible}
+                              onClick={() => { if (!practiceAnswerVisible) updateTf(currentQuestion.id, option.id, 0); }}
                             >
                               False
                             </button>
                           </div>
+                          {/* 10.89: no "Your Answer / Correct" chips. The buttons show it
+                              (correct = green, your wrong pick = red); the reason for the
+                              statement sits inside its card. Words kept for screen readers. */}
+                          {practiceAnswerVisible ? (
+                            <span className="sr-only">
+                              Your answer: {selectedLabel}.{hasCorrectValue ? ` Correct: ${correctLabel}.` : ''}
+                            </span>
+                          ) : null}
+                          {practiceAnswerVisible && getOptionIncorrectReason(option) ? (
+                            <MedicalText as="p" className="qx-option-reason" text={getOptionIncorrectReason(option)} />
+                          ) : null}
                         </div>
                       );
                     })
@@ -2535,16 +2470,19 @@ export function TakeQuizPage() {
                   showStudySupport
                 />
 
-                <div className={quizActionReviewGroupClass}>
-                  <button
-                    className={reviewSecondaryButtonClass}
-                    type="button"
-                    onClick={revealCurrentAnswer}
-                    disabled={questionActionBusy || currentQuestionRevealed}
-                  >
-                    {questionActionBusy ? 'Loading...' : currentQuestionRevealed ? 'Shown' : 'Show answer'}
-                  </button>
-                </div>
+                {/* 10.89: once the answer is shown the button goes (it was a dead "Shown"). */}
+                {currentQuestionRevealed ? null : (
+                  <div className={quizActionReviewGroupClass}>
+                    <button
+                      className={reviewSecondaryButtonClass}
+                      type="button"
+                      onClick={revealCurrentAnswer}
+                      disabled={questionActionBusy}
+                    >
+                      {questionActionBusy ? 'Loading...' : 'Show answer'}
+                    </button>
+                  </div>
+                )}
 
                 <nav className={practiceQuizQuestionNavClass} aria-label="Practice question actions">
                   <div className={practiceQuizQuestionNavActionsClass}>
@@ -2557,7 +2495,7 @@ export function TakeQuizPage() {
                         aria-label="Previous question"
                         title="Previous"
                       >
-                        &lt;
+                        <QuizChevron dir="left" />
                       </button>
                     </div>
 
@@ -2569,7 +2507,7 @@ export function TakeQuizPage() {
                           onClick={() => goTo(currentIndex + 1)}
                           disabled={saving || practiceCompleting}
                         >
-                          {saving ? 'Saving...' : 'Next question >'}
+                          {saving ? 'Saving...' : <>Next question <QuizChevron dir="right" /></>}
                         </button>
                       ) : (
                         <button
@@ -2589,6 +2527,15 @@ export function TakeQuizPage() {
 
           </section>
         </section>
+        {questionNavOpen && typeof document !== 'undefined' ? createPortal(
+          <div className="lms-practice-nav-portal">
+            <button type="button" className="lms-practice-nav-backdrop" aria-label="Close question list" onClick={() => setQuestionNavOpen(false)} />
+            <section className={cx(practiceQuizOverviewCardClass, 'lms-practice-nav-portal__sheet lms-practice-progress-card lms-practice-question-key')} aria-label="Question list">
+              {practiceNavContent}
+            </section>
+          </div>,
+          document.body,
+        ) : null}
         <SubmitTransitionOverlay
           phase={submitPhase}
           submittingLabel="Your practice is submitting…"
@@ -2597,6 +2544,41 @@ export function TakeQuizPage() {
       </main>
     );
   }
+
+  // Same list as practice (same header, buttons and legend), so the exam and
+  // practice question lists look identical.
+  const examNavContent = (
+    <div className={practiceQuizOverviewSectionClass} aria-label="Question navigator">
+      <div className={practiceQuizBubbleNavClass}>
+        {data.questions.map((question, index) => {
+          const state = {
+            active: index === currentIndex,
+            answered: isAnswered(question, answers[question.id]),
+            flagged: flaggedQuestionIds.has(question.id),
+            saved: bookmarkedQuestionIds.has(question.id),
+          };
+          return (
+            <button
+              className={getPracticeQuizBubbleClass(state)}
+              key={question.id}
+              type="button"
+              onClick={() => { goTo(index); setQuestionNavOpen(false); }}
+              title={`Question ${index + 1}`}
+              aria-current={state.active ? 'step' : undefined}
+              aria-label={getQuestionNavButtonLabel(index, state)}
+            >
+              {index + 1}
+            </button>
+          );
+        })}
+      </div>
+      <div className={practiceQuizBubbleLegendClass}>
+        <span><i className="border-[color-mix(in_srgb,var(--app-primary)_30%,transparent)] bg-[color-mix(in_srgb,var(--app-primary)_30%,transparent)]" />Current</span>
+        <span><i className="border-brand-success/30 bg-brand-success/30" />Answered</span>
+        <span><i className="is-idle" />Not answered</span>
+      </div>
+    </div>
+  );
 
   return (
     <main className={examScreenShellClass}>
@@ -2609,71 +2591,22 @@ export function TakeQuizPage() {
           secondaryValue={formatDuration(secondsRemaining)}
           onEndSession={requestExamSubmit}
           saving={saving || questionActionBusy}
+          workspaceLabel=""
           showThemeToggle={false}
           endButtonClass={practiceHeaderEndClass}
+          progressValue={totalQuestions ? `${currentIndex + 1}/${totalQuestions}` : ''}
+          onBack={leaveExam}
+          onProgressClick={() => setQuestionNavOpen(true)}
+          showEndButton={false}
         />
 
         {error ? <div className={ui.feedbackError} role="alert" aria-live="assertive">{error}</div> : null}
 
         <div className={examGridClass}>
-          <aside className={examSidebarClass}>
+          <aside className={cx(examSidebarClass, 'lms-practice-nav-sheet')}>
 
             <section className={cx(examPanelClass, quizFlashPanelClass, 'lms-practice-question-key')}>
-              <div className={examCardHeadClass}>
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center justify-between gap-2">
-                    <strong>Question {currentIndex + 1} of {totalQuestions}{isSbaQuestion(currentQuestion) ? ' · SBA' : ' · T/F'}</strong>
-                    <span className={examProgressPercentClass}>{progressPercent}%</span>
-                  </div>
-                  <div
-                    className="mt-2 h-1.5 overflow-hidden rounded-full bg-surface-3"
-                    role="progressbar"
-                    aria-label="Exam progress"
-                    aria-valuemin={0}
-                    aria-valuemax={100}
-                    aria-valuenow={progressPercent}
-                  >
-                    <span className={examProgressFillClass} style={{ transform: `scaleX(${progressPercent / 100})` }} />
-                  </div>
-                </div>
-              </div>
-
-              <div className={examQuestionNavClass}>
-                {data.questions.map((question, index) => {
-                  const answered = isAnswered(question, answers[question.id]);
-                  const flagged = flaggedQuestionIds.has(question.id);
-                  const reviewing = bookmarkedQuestionIds.has(question.id);
-                  return (
-                    <button className={getExamNavBubbleClass({
-                        active: index === currentIndex,
-                        answered,
-                        flagged,
-                        review: reviewing,
-                      })}
-                      key={question.id}
-                      type="button"
-                     
-                      onClick={() => goTo(index)}
-                      aria-current={index === currentIndex ? 'step' : undefined}
-                      aria-label={getQuestionNavButtonLabel(index, {
-                        active: index === currentIndex,
-                        answered,
-                        flagged,
-                        review: reviewing,
-                      })}
-                    >
-                      {index + 1}
-                    </button>
-                  );
-                })}
-              </div>
-
-              <div className={examNavLegendClass}>
-                <span className={examNavLegendItemClass}><i className={cx(examNavLegendDotClass, 'is-current')} />Current</span>
-                <span className={examNavLegendItemClass}><i className={cx(examNavLegendDotClass, 'is-answered')} />Answered</span>
-                <span className={examNavLegendItemClass}><i className={cx(examNavLegendDotClass, 'is-idle')} />Not answered</span>
-              </div>
-
+              {examNavContent}
             </section>
           </aside>
 
@@ -2725,23 +2658,21 @@ export function TakeQuizPage() {
               ) : (
                 currentQuestion.options.map((option, optionIndex) => {
                   const selectedValue = getTfSelectedValue(answers[currentQuestion.id], option.id);
-                  const hasSelectedValue = selectedValue !== null;
                   const letterLabel = getOptionDisplayLabel(option, optionIndex);
 
                   return (
-                    <div className={cx(
-                      quizUnifiedAnswerCardClass,
-                      hasSelectedValue && quizUnifiedAnswerSelectedClass
-                    )} key={option.id}>
+                    // 10.89: like practice, a True/False pick shows on the button only
+                    // (no green row tint, no lone coloured letter).
+                    <div className={cx(quizUnifiedAnswerCardClass, 'qx-tf-card')} key={option.id}>
                       <div className={quizReviewOptionToplineClass}>
                         <div className={quizReviewOptionLeadClass}>
-                          <span className={quizReviewOptionIconClass(hasSelectedValue ? 'selected' : 'neutral')} aria-hidden="true">
+                          <span className={quizReviewOptionIconClass('neutral')} aria-hidden="true">
                             {letterLabel}
                           </span>
                           <MedicalText as="span" className={quizReviewOptionTextClass} text={option.optionText} />
                         </div>
                       </div>
-                      <div className={examTfActionsClass}>
+                      <div className={cx(examTfActionsClass, 'qx-tf-actions')}>
                         <button className={cx(examTfToggleClass, selectedValue === 1 && examTfTrueActiveClass)}
                           type="button"
                           aria-pressed={selectedValue === 1}
@@ -2776,7 +2707,7 @@ export function TakeQuizPage() {
                     aria-label="Previous question"
                     title="Previous"
                   >
-                    &lt;
+                    <QuizChevron dir="left" />
                   </button>
                 </div>
 
@@ -2787,7 +2718,7 @@ export function TakeQuizPage() {
                     onClick={currentIndex < totalQuestions - 1 ? () => goTo(currentIndex + 1) : requestExamSubmit}
                     disabled={saving}
                   >
-                    {currentIndex < totalQuestions - 1 ? 'Next question >' : saving ? 'Submitting...' : 'Submit exam'}
+                    {currentIndex < totalQuestions - 1 ? <>Next question <QuizChevron dir="right" /></> : saving ? 'Submitting...' : 'Submit exam'}
                   </button>
                 </div>
               </div>
@@ -2811,6 +2742,15 @@ export function TakeQuizPage() {
           onFinish={requestExamSubmit}
         />
 
+        {questionNavOpen && typeof document !== 'undefined' ? createPortal(
+          <div className="lms-practice-nav-portal">
+            <button type="button" className="lms-practice-nav-backdrop" aria-label="Close question list" onClick={() => setQuestionNavOpen(false)} />
+            <section className={cx(examPanelClass, 'lms-practice-nav-portal__sheet lms-practice-question-key')} aria-label="Question list">
+              {examNavContent}
+            </section>
+          </div>,
+          document.body,
+        ) : null}
         <SubmitTransitionOverlay
           phase={submitPhase}
           submittingLabel={isExam ? 'Your quiz is submitting…' : 'Your practice is submitting…'}

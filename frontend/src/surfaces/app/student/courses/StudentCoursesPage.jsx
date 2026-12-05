@@ -139,22 +139,7 @@ export function StudentCoursesPage() {
 
         {error ? <FeedbackNotice tone="error">{error}</FeedbackNotice> : null}
 
-        <section className="grid gap-4">
-          <div className="flex flex-wrap items-end justify-between gap-3">
-            <div className="grid gap-1">
-              <span className={ui.eyebrow}>Available courses</span>
-              <h2 className="m-0 text-[19px] font-black uppercase leading-tight text-ink-strong dark:text-white max-[520px]:text-[16px]">
-                Choose a Course
-              </h2>
-            </div>
-
-            {!loading ? (
-              <span className="rounded-full border border-line-soft bg-surface-card px-3 py-1.5 text-[12px] font-extrabold text-ink-medium dark:border-white/10 dark:bg-white/[0.04]">
-                {visibleCourses.length} {visibleCourses.length === 1 ? 'course' : 'courses'}
-              </span>
-            ) : null}
-          </div>
-
+        <section className="mt-4 grid gap-5">
           {!loading && examTypes.length > 0 ? (
             <div className="student-lessons-filter-bar">
               <button
@@ -177,7 +162,7 @@ export function StudentCoursesPage() {
             </div>
           ) : null}
 
-          <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,260px),1fr))] gap-3 max-[520px]:grid-cols-1 max-[520px]:gap-2">
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,260px),1fr))] gap-3 max-[520px]:grid-cols-1">
             {loading ? [1, 2, 3, 4, 5, 6].map((item) => <CourseSkeleton key={item} />) : null}
 
             {!loading && visibleCourses.length === 0 ? (

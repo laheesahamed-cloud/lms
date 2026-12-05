@@ -1,4 +1,5 @@
 import { Pool, PoolConnection, RowDataPacket } from 'mysql2/promise';
+import { bumpDaily } from './analytics-daily';
 
 /**
  * 10.57: stored admin counters, one small table `admin_counters (name, value)`.
@@ -45,8 +46,11 @@ export const bumpCounter = (db: Executor, name: string, delta: number) => bumpCo
 
 export const userCounterKey = (role: unknown, status: unknown) => `users:${String(role ?? '')}:${String(status ?? '')}`;
 
-export const bumpUserCounter = (db: Executor, role: unknown, status: unknown, delta: number) =>
-  bumpCounter(db, userCounterKey(role, status), delta);
+export async function bumpUserCounter(db: Executor, role: unknown, status: unknown, delta: number) {
+  await bumpCounter(db, userCounterKey(role, status), delta);
+  // 10.67: a new student account is today's sign-up for admin Analytics.
+  if (String(role) === 'student' && delta > 0) await bumpDaily(db, 'signups', delta);
+}
 
 /** A live user changed role and/or status (no-op when both are unchanged). */
 export async function moveUserCounter(

@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { useNavigate } from 'react-router-dom';
 import { createUser, deleteUser, fetchUsersPage, fetchUsersSummary, updateUser, updateUserStatus } from '../../../../shared/api/users.api.js';
 import { getErrorMessage } from '../../../../shared/api/client.js';
 import { AppHeader } from '../../../../shared/layout/AppHeader.jsx';
@@ -9,6 +8,7 @@ import { FeedbackNotice } from '../../../../shared/ui/FeedbackNotice.jsx';
 import { PasswordField } from '../../../../shared/ui/PasswordField.jsx';
 import { cx, statusPill, ui } from '../../../../shared/styles/tailwindClasses.js';
 import { getAdminUserIdentifier, getAdminUserSecondaryIdentifier } from '../../../../shared/utils/userIdentity.js';
+import { StudentDetailPopup } from './StudentDetailPopup.jsx';
 
 const initialFilters = {
   search: '',
@@ -86,7 +86,9 @@ function UserOverviewCards({ summary, activeQuickFilter, onQuickFilter }) {
 const PAGE_SIZE = 20;
 
 export function UsersPage() {
-  const navigate = useNavigate();
+  // Student popup (2026-12-05): set on row tap; the popup fetches the detail.
+  const [detailUser, setDetailUser] = useState(null);
+  const closeDetail = useCallback(() => setDetailUser(null), []);
   const [filters, setFilters] = useState(initialFilters);
   const lastLoadedFilterKeyRef = useRef(getFilterKey(initialFilters));
   const usersRequestIdRef = useRef(0);
@@ -527,7 +529,14 @@ export function UsersPage() {
                   const smallButton = 'inline-flex min-h-8 items-center justify-center whitespace-nowrap rounded-md border px-3 text-xs font-extrabold transition';
 
                   return (
-                    <tr key={user.id} className="transition hover:bg-surface-2/50 [&>td]:!py-2.5">
+                    <tr
+                      key={user.id}
+                      className={cx('transition hover:bg-surface-2/50 [&>td]:!py-2.5', user.role === 'student' && 'cursor-pointer')}
+                      tabIndex={user.role === 'student' ? 0 : undefined}
+                      aria-label={user.role === 'student' ? `Open ${userIdentifier}` : undefined}
+                      onClick={user.role === 'student' ? (event) => { if (!event.target.closest('button, a, input')) setDetailUser(user); } : undefined}
+                      onKeyDown={user.role === 'student' ? (event) => { if ((event.key === 'Enter' || event.key === ' ') && event.target === event.currentTarget) { event.preventDefault(); setDetailUser(user); } } : undefined}
+                    >
                       <td className={cx(ui.tableCell, 'min-w-[220px]')}>
                         <strong className="block truncate text-[13.5px] text-ink-strong">{userIdentifier}</strong>
                         {userSecondaryIdentifier ? <div className={cx(ui.tableSubtext, 'truncate')}>{userSecondaryIdentifier}</div> : null}
@@ -559,11 +568,6 @@ export function UsersPage() {
                               onClick={() => handleStatusChange(user, 'inactive')}
                             >
                               {pending ? 'Reject' : 'Disable'}
-                            </button>
-                          ) : null}
-                          {user.role === 'student' ? (
-                            <button className={cx(ui.secondaryAction, '!min-h-8 !px-3 text-xs')} type="button" onClick={() => navigate(`/users/${user.id}`)}>
-                              View
                             </button>
                           ) : null}
                           <button className={cx(ui.iconButton, '!size-8 !min-h-0 !min-w-0')}
@@ -600,6 +604,7 @@ export function UsersPage() {
           ) : null}
         </section>
         </section>
+        {detailUser ? <StudentDetailPopup user={detailUser} onClose={closeDetail} /> : null}
       </main>
   );
 }

@@ -30,7 +30,7 @@ import { DATABASE_CONNECTION } from '../../database/database.tokens';
 import { CreateQuizDto } from './dto/create-quiz.dto';
 import { UpdateQuizDto } from './dto/update-quiz.dto';
 import { BulkDeleteQuizzesDto } from './dto/bulk-delete-quizzes.dto';
-import { BulkQuizStatusDto } from './dto/bulk-quiz-status.dto';
+import { BulkQuizFreeDto, BulkQuizStatusDto } from './dto/bulk-quiz-status.dto';
 import { cachedAdminRead } from '../../common/utils/admin-read-cache';
 import { forgetContentHistory } from '../../common/utils/content-history';
 import { applyQuestionTotalChanges, applyQuizCountChanges, bumpQuestionLinkCounts, linkCountsForQuizzes, QuestionCourse, readQuestionCourses, readQuizStates } from '../../common/utils/quiz-counts';
@@ -896,6 +896,24 @@ export class QuizzesService {
     }
 
     return { ok: true, status: target, changed: changes.length, skipped };
+  }
+
+  /// Make many assessments free or paid. One statement: only rows that actually
+  /// change are written, and their content stamp goes up so phones re-read them.
+  /// Without review permission, published assessments are left alone (same rule
+  /// as editing one).
+  async bulkSetFree(dto: BulkQuizFreeDto, actor?: ContentActorInput) {
+    const ids = Array.from(new Set((dto.quizIds || []).map(Number).filter((id) => Number.isInteger(id) && id > 0)));
+    if (!ids.length) throw new BadRequestException('Select at least one assessment');
+    const isFree = Number(dto.isFree) === 1 ? 1 : 0;
+    const canReview = this.canReviewContent(actor);
+    const [result] = await this.db.execute<ResultSetHeader>(
+      `UPDATE quizzes SET is_free = ?, content_stamp = content_stamp + 1
+        WHERE id IN (${sqlPlaceholders(ids)}) AND is_free <> ?${canReview ? '' : " AND status <> 'active'"}`,
+      [isFree, ...ids, isFree],
+    );
+    const changed = Number(result.affectedRows || 0);
+    return { ok: true, isFree, changed, unchanged: ids.length - changed, needsReview: !canReview };
   }
 
   async bulkDelete(dto: BulkDeleteQuizzesDto, actor?: ContentActorInput) {

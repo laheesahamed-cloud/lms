@@ -12,7 +12,7 @@ type ContentWorkflowState = 'draft' | 'in_review' | 'published' | 'archived';
 import { CreateQuizDto } from './dto/create-quiz.dto';
 import { UpdateQuizDto } from './dto/update-quiz.dto';
 import { BulkDeleteQuizzesDto } from './dto/bulk-delete-quizzes.dto';
-import { BulkQuizStatusDto } from './dto/bulk-quiz-status.dto';
+import { BulkQuizFreeDto, BulkQuizStatusDto } from './dto/bulk-quiz-status.dto';
 export declare class QuizzesService {
     private readonly db;
     private readonly authService;
@@ -225,6 +225,13 @@ export declare class QuizzesService {
             id: number;
             reason: string;
         }[];
+    }>;
+    bulkSetFree(dto: BulkQuizFreeDto, actor?: ContentActorInput): Promise<{
+        ok: boolean;
+        isFree: number;
+        changed: number;
+        unchanged: number;
+        needsReview: boolean;
     }>;
     bulkDelete(dto: BulkDeleteQuizzesDto, actor?: ContentActorInput): Promise<{
         ok: boolean;

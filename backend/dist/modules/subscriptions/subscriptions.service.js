@@ -26,6 +26,7 @@ const word_search_1 = require("../../common/utils/word-search");
 const settings_service_1 = require("../settings/settings.service");
 const apple_iap_service_1 = require("./apple-iap.service");
 const admin_counters_1 = require("../../common/utils/admin-counters");
+const analytics_daily_1 = require("../../common/utils/analytics-daily");
 const SUBSCRIPTION_LIST_COLUMNS = `
   us.id,
   us.user_id,
@@ -107,6 +108,9 @@ let SubscriptionsService = SubscriptionsService_1 = class SubscriptionsService {
             featureCategories: featureCatalog.categories,
             features: featureCatalog.features,
         };
+    }
+    notePlansOpened(userId) {
+        return (0, analytics_daily_1.markPlansOpened)(this.db, Number(userId) || 0);
     }
     async adminDashboardFinance(db, day) {
         const serverToday = this.toDateOnly(new Date());

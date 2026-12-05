@@ -43,6 +43,13 @@ let OsceController = class OsceController {
         return String(process.env.API_PUBLIC_URL || process.env.APP_PUBLIC_URL || '')
             .trim().replace(/\/api\/?$/, '').replace(/\/+$/, '');
     }
+    async search(q, auth) {
+        const user = await this.authService.requireStudent(auth);
+        const text = String(q || '').trim().slice(0, 100);
+        if (text.length < 2)
+            return { cases: [] };
+        return { cases: await this.svc.searchCases(text, Number(user.id)) };
+    }
     async courses(auth) {
         const user = await this.authService.requireStudent(auth);
         return { courses: await this.svc.listStudentCourses(Number(user.id)) };
@@ -162,6 +169,14 @@ let OsceController = class OsceController {
     }
 };
 exports.OsceController = OsceController;
+__decorate([
+    (0, common_1.Get)('search'),
+    __param(0, (0, common_1.Query)('q')),
+    __param(1, (0, common_1.Headers)('authorization')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, String]),
+    __metadata("design:returntype", Promise)
+], OsceController.prototype, "search", null);
 __decorate([
     (0, common_1.Get)('courses'),
     __param(0, (0, common_1.Headers)('authorization')),

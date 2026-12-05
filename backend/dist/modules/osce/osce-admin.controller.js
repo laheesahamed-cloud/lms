@@ -101,6 +101,10 @@ let OsceAdminController = class OsceAdminController {
             throw new common_1.BadRequestException('A condition name is required');
         if (!body?.categoryId)
             throw new common_1.BadRequestException('Pick a category first');
+        if ((0, osce_service_1.stationTypeOf)(body.stationType) === 'picture') {
+            throw new common_1.BadRequestException('Picture stations are not AI-generated. Create an empty picture station and fill it in, '
+                + 'or import it from a JSON file.');
+        }
         const categoryName = await this.svc.categoryName(Number(body.categoryId));
         const draft = await this.generator.generateCase(body.title.trim(), categoryName, body.notes, body.stationType === 'long' ? 'long' : 'short');
         const created = await this.svc.createCase({
@@ -163,9 +167,13 @@ let OsceAdminController = class OsceAdminController {
     }
     async generateSlot(id, slot, body, auth) {
         await this.authService.requireAdmin(auth);
-        if (!this.svc.canGenerateSlot(slot)) {
-            throw new common_1.BadRequestException('ECG, X-ray and echo images cannot be generated — an image model draws what the film '
-                + 'looks like with no signal behind it. Link a real ECG or auscultation card instead.');
+        const owner = slot.startsWith('pic:') ? await this.svc.getCaseById(id) : null;
+        if (!this.svc.canGenerateSlot(slot, owner?.caseData)) {
+            throw new common_1.BadRequestException(slot.startsWith('pic:')
+                ? 'This picture is marked as a REAL image (a diagnostic or a clinical photo), so it must be '
+                    + 'uploaded, never generated. Mark it "drawn" only for instruments, diagrams or steps.'
+                : 'ECG, X-ray and echo images cannot be generated — an image model draws what the film '
+                    + 'looks like with no signal behind it. Link a real ECG or auscultation card instead.');
         }
         const prompt = body?.prompt?.trim() || await this.svc.promptForSlot(id, slot);
         const model = await this.svc.getImageModel();

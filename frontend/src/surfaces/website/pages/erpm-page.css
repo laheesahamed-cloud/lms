@@ -1,0 +1,110 @@
+/* Public ERPM page (/erpm, docs/SEO.md S3). Built on try-page.css (same
+   tokens, header, buttons, question panel, dark mode); these rules only add
+   the scrolling sections. Scoped to .erpm-page.
+   Hierarchy: H1 34 → group H2 26 (blue label above) → item title 15 → body 14.5 muted.
+   Groups are separated by space only, no lines. */
+.erpm-wrap { max-width: 680px; padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
+.erpm-block { margin: 0 0 64px; }
+.erpm-group { padding-top: 24px; }
+.erpm-h2 { margin: 0 0 28px; font-size: clamp(22px, 4.6vw, 26px); }
+
+/* top */
+.erpm-hero { padding: clamp(28px, 6vw, 64px) 0 clamp(12px, 3vw, 28px); }
+.erpm-h1 { max-width: 620px; margin: 0 0 14px; font-size: clamp(34px, 7vw, 52px); line-height: 1.08; letter-spacing: -.03em; }
+.erpm-lead { max-width: 600px; margin: 0; font-size: clamp(16px, 2.2vw, 18px); line-height: 1.6; }
+.erpm-grad { background: linear-gradient(135deg, #4aa3f4 0%, #5274f3 52%, #6d35df 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.erpm-panel { max-width: none; margin: 0; padding: 20px; }
+@media (max-width: 560px) { .erpm-panel { margin: 0; padding: 16px; } }
+
+/* sample questions (inside the /try question panel) */
+.erpm-qmeta { margin: 0 0 10px; color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.erpm-why { margin: 0; font-size: 14px; line-height: 1.6; }
+.erpm-qfoot { display: flex; justify-content: flex-end; }
+.erpm-qdone { padding: 18px 4px; text-align: center; }
+.erpm-qdone-k { margin: 0 0 4px; font-size: 18px; font-weight: 800; letter-spacing: -.01em; }
+.erpm-qdone .try-lead { max-width: 340px; margin: 0 auto 8px; }
+
+/* about the exam: one paragraph */
+.erpm-about { max-width: 600px; margin: 0; font-size: 16.5px; line-height: 1.7; }
+.erpm-note { margin: 16px 0 0; color: var(--muted); font-size: 13px; }
+.erpm-note a, .erpm-foot a { color: var(--accent); font-weight: 700; text-decoration: none; }
+
+/* study kit: the homepage stat tiles (white, pastel border, soft shadow) */
+.erpm-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin: 0; }
+@media (min-width: 640px) { .erpm-stats { grid-template-columns: repeat(4, 1fr); gap: 14px; } }
+.erpm-stats > div { --tone: #d6f0ff; padding: 22px 10px 18px; border: 2px solid var(--tone); border-radius: 20px; background: var(--card); text-align: center;
+  box-shadow: 0 10px 30px -18px rgba(17, 17, 24, .18); transition: transform .2s ease; }
+.erpm-stats > div:hover { transform: translateY(-2px); }
+.erpm-stats > div:nth-child(2) { --tone: #e8d6ff; }
+.erpm-stats > div:nth-child(3) { --tone: #d6ffe8; }
+.erpm-stats > div:nth-child(4) { --tone: #fff3d6; }
+:root[data-theme='dark'] .erpm-stats > div { border-color: color-mix(in srgb, var(--tone) 25%, var(--line)); box-shadow: none; }
+.erpm-stats b { display: block; white-space: nowrap; font-size: clamp(28px, 5vw, 34px); line-height: 1; font-weight: 800; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.erpm-stats span { display: block; margin-top: 8px; color: var(--muted); font-size: 13px; font-weight: 600; }
+/* what's inside: four pastel feature tiles */
+.erpm-feats { display: grid; gap: 12px; margin-top: 16px; }
+@media (min-width: 640px) { .erpm-feats { grid-template-columns: repeat(2, 1fr); gap: 14px; } }
+.erpm-feats > div { --tone: #eef5ff; padding: 18px 18px 20px; border-radius: 18px; background: var(--tone); }
+.erpm-feats > div:nth-child(2) { --tone: #f3eeff; }
+.erpm-feats > div:nth-child(3) { --tone: #fff4e8; }
+.erpm-feats > div:nth-child(4) { --tone: #ecfaf2; }
+:root[data-theme='dark'] .erpm-feats > div, :root[data-theme='dark'] .erpm-subs > div { background: color-mix(in srgb, var(--tone) 8%, var(--card)); }
+.erpm-feats h3, .erpm-subs h3 { margin: 0 0 6px; font-size: 15px; font-weight: 800; }
+.erpm-feats p { margin: 0; color: var(--muted); font-size: 14.5px; line-height: 1.55; }
+
+/* subjects: one tile per subject, topics as a dotted line */
+.erpm-subs { display: grid; gap: 12px; }
+@media (min-width: 640px) { .erpm-subs { grid-template-columns: repeat(2, 1fr); gap: 14px; } .erpm-subs > div:last-child { grid-column: 1 / -1; } }
+.erpm-subs > div { --tone: #eef5ff; padding: 18px 18px 20px; border-radius: 18px; background: var(--tone); }
+.erpm-subs > div:nth-child(2) { --tone: #fff0f3; }
+.erpm-subs > div:nth-child(3) { --tone: #ecfaf2; }
+.erpm-subs > div:nth-child(4) { --tone: #f3eeff; }
+.erpm-subs > div:nth-child(5) { --tone: #fff7e0; }
+.erpm-sub-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.erpm-sub-head span { flex: none; color: var(--accent); font-size: 12.5px; font-weight: 700; }
+.erpm-subs p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.65; }
+
+/* faq: questions only until opened */
+.erpm-faq details { border-bottom: 1px solid var(--line); }
+.erpm-faq details:first-child summary { padding-top: 0; }
+.erpm-faq summary:hover { color: var(--accent); }
+.erpm-faq summary { transition: color .15s; }
+.erpm-faq summary { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 18px 0; font-size: 15px; font-weight: 700; list-style: none; cursor: pointer; }
+.erpm-faq summary::-webkit-details-marker { display: none; }
+.erpm-faq summary::after { content: '+'; color: var(--accent); font-size: 20px; font-weight: 400; }
+.erpm-faq details[open] summary::after { content: '\2212'; }
+.erpm-faq details[open] p { animation: try-in .3s ease both; }
+.erpm-faq details p { margin: 0 0 18px; color: var(--muted); font-size: 14.5px; line-height: 1.6; }
+
+/* closing, like the /try end screen */
+.erpm-end { text-align: center; }
+.erpm-end .erpm-h2 { margin-bottom: 10px; }
+.erpm-end .try-lead { max-width: 460px; margin: 0 auto 14px; }
+.erpm-end .try-cta-text { font-size: 18px; }
+.erpm-block.erpm-end { margin-bottom: 48px; }
+
+.erpm-disclaimer { max-width: 540px; margin: 12px auto 0; color: var(--muted); font-size: 10px; line-height: 1.5; text-align: center; opacity: .85; }
+.erpm-disclaimer strong { color: var(--ink); font-weight: 700; }
+
+.erpm-foot { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12.5px; }
+
+/* where students study (Final MBBS page): a quiet note, not a feature */
+.erpm-block.erpm-local { max-width: 600px; margin-top: -24px; }
+.erpm-local-h { margin: 0 0 6px; color: var(--muted); font-size: 13px; font-weight: 700; letter-spacing: 0; }
+.erpm-local p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
+
+/* hero check points (ERPM page): plain lines with a tick, no pills */
+.erpm-points { display: grid; gap: 10px; margin: 22px 0 0; padding: 0; list-style: none; }
+.erpm-points li { display: flex; align-items: center; gap: 10px; font-size: clamp(15px, 2vw, 16px); font-weight: 600; color: var(--ink); }
+.erpm-points svg { flex: none; color: var(--accent); }
+
+/* end of the free questions: sign-up first, demo as a quiet second link */
+.erpm-qdone .try-lead { max-width: 380px; }
+.erpm-qdone-btn { margin-top: 4px; }
+.erpm-qdone-alt { margin: 12px 0 0; font-size: 13px; }
+.erpm-qdone-alt a { color: var(--muted); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+
+/* mid-page statement: "For the SLMC ERPM / Prepare for the ERPM / with xyndrome." */
+.erpm-statement { padding: clamp(24px, 6vw, 56px) 0; text-align: center; }
+.erpm-statement-k { margin: 0 0 12px; color: var(--accent); font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.erpm-statement-h { margin: 0; font-size: clamp(32px, 7vw, 54px); line-height: 1.06; letter-spacing: -.03em; }

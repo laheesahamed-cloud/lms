@@ -105,8 +105,8 @@
 
 .student-app-shell .lms-course-summary-page {
   /* Apple HIG system colors — light */
-  --c-blue:   #007AFF;
-  --c-green:  #34C759;
+  --c-blue:   var(--app-primary);
+  --c-green:  var(--app-success);
   --c-orange: #FF9500;
   --c-gray:   #8E8E93;
   --csum-rule: var(--line-soft);
@@ -116,8 +116,8 @@
 
 :root[data-theme="dark"] .student-app-shell .lms-course-summary-page {
   /* Apple HIG system colors — dark */
-  --c-blue:   #0A84FF;
-  --c-green:  #30D158;
+  --c-blue:   var(--app-primary);
+  --c-green:  var(--app-success);
   --c-orange: #FF9F0A;
   --c-gray:   #98989D;
 }
@@ -777,4 +777,84 @@
   .student-app-shell .student-course-card--simple {
     padding: 12px !important;
   }
+}
+
+/* 10.96: course page laid out like the Flutter app (course_detail_page.dart). */
+.student-app-shell .cfl { display: grid; gap: 22px; }
+.student-app-shell .cfl-hero { display: grid; justify-items: center; gap: 16px; text-align: center; }
+.student-app-shell .cfl-ring { position: relative; width: 132px; height: 132px; }
+.student-app-shell .cfl-ring circle { fill: none; stroke-width: 10; }
+.student-app-shell .cfl-ring-track { stroke: var(--surface-2, rgba(148, 163, 184, .18)); }
+.student-app-shell .cfl-ring-fill { stroke: var(--app-primary); stroke-linecap: round; transition: stroke-dashoffset 500ms var(--ease-out, ease); }
+.student-app-shell .cfl-ring-label { position: absolute; inset: 0; display: grid; place-content: center; gap: 2px; }
+.student-app-shell .cfl-ring-label b { font-size: 28px; font-weight: 700; color: var(--ink-strong); letter-spacing: -0.02em; }
+.student-app-shell .cfl-ring-label small { font-size: 12px; font-weight: 600; color: var(--ink-soft); }
+.student-app-shell .cfl-title { margin: 0; font-size: 24px; font-weight: 700; line-height: 1.15; letter-spacing: -0.02em; color: var(--ink-strong); }
+.student-app-shell .cfl-done { margin: 0; font-size: 15.5px; font-weight: 700; color: var(--app-success-text); }
+.student-app-shell .cfl-cta {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  width: 100%; min-height: 50px; border: 0; border-radius: 14px;
+  background: var(--app-primary); color: #fff; font-size: 16px; font-weight: 600; cursor: pointer;
+}
+.student-app-shell .cfl-cta:hover { background: var(--app-primary-hover); }
+.student-app-shell .cfl-cta:active { transform: scale(0.98); }
+.student-app-shell .cfl-glance { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.student-app-shell .cfl-tile {
+  display: grid; justify-items: start; gap: 2px; padding: 14px 12px;
+  border-radius: 14px; background: var(--surface-card); border: 1px solid var(--line-soft);
+}
+.student-app-shell .cfl-tile svg { color: var(--app-primary); margin-bottom: 6px; }
+.student-app-shell .cfl-tile strong { font-size: 18px; font-weight: 700; color: var(--ink-strong); }
+.student-app-shell .cfl-tile span { font-size: 12px; font-weight: 600; color: var(--ink-soft); }
+.student-app-shell .cfl-section { display: grid; gap: 10px; }
+.student-app-shell .cfl-section h2 { margin: 0; font-size: 17px; font-weight: 700; color: var(--ink-strong); }
+.student-app-shell .cfl-bar { display: block; height: 9px; overflow: hidden; border-radius: 99px; background: var(--surface-2, rgba(148, 163, 184, .18)); }
+.student-app-shell .cfl-bar > span { display: block; width: 100%; height: 100%; border-radius: inherit; background: var(--app-primary); transform-origin: left; }
+.student-app-shell .cfl-bar--thin { height: 5px; margin: 0 12px 6px; }
+.student-app-shell .cfl-note { margin: 0; font-size: 13px; color: var(--ink-soft); }
+.student-app-shell .cfl-subjects { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.student-app-shell .cfl-subject {
+  overflow: hidden; padding: 6px 0; border: 1px solid var(--line-soft);
+  border-radius: var(--ds-card-radius); background: var(--surface-card); box-shadow: var(--ds-card-shadow);
+}
+.student-app-shell .cfl-subject-head {
+  display: grid; grid-template-columns: 38px minmax(0, 1fr) 22px; align-items: center; gap: 12px;
+  width: 100%; min-height: 0; padding: 8px 12px; border: 0; background: transparent; text-align: left; cursor: pointer; color: var(--ink-strong);
+}
+.student-app-shell .cfl-subject-icon {
+  display: grid; place-items: center; width: 38px; height: 38px; border-radius: 11px;
+  background: var(--app-primary-soft); color: var(--app-primary);
+}
+.student-app-shell .cfl-subject-copy { display: grid; gap: 2px; min-width: 0; }
+.student-app-shell .cfl-subject-copy strong { font-size: 16px; font-weight: 700; color: var(--ink-strong); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.student-app-shell .cfl-subject-copy small { font-size: 13px; font-weight: 600; color: var(--ink-soft); }
+.student-app-shell .cfl-chev { color: var(--ink-muted); transition: transform 200ms var(--ease-out, ease); }
+.student-app-shell .cfl-subject.is-open .cfl-chev { transform: rotate(180deg); }
+.student-app-shell .cfl-lessons { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line-soft); margin-inline: 14px; }
+.student-app-shell .cfl-lessons > li + li { border-top: 1px solid var(--line-soft); margin-left: 42px; }
+.student-app-shell .cfl-lessons > li + li .cfl-lesson { margin-left: -42px; width: calc(100% + 42px); }
+.student-app-shell .cfl-lesson {
+  display: grid; grid-template-columns: 28px minmax(0, 1fr) 22px; align-items: center; gap: 12px;
+  width: 100%; min-height: 0; padding: 11px 0; border: 0; background: transparent; text-align: left; cursor: pointer;
+}
+.student-app-shell .cfl-lesson-num {
+  display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%;
+  background: var(--surface-2, rgba(148, 163, 184, .16)); font-size: 13px; font-weight: 700; color: var(--ink-medium, #475569);
+}
+.student-app-shell .cfl-lesson.is-done .cfl-lesson-num { color: var(--app-success-text); }
+.student-app-shell .cfl-lesson-title { font-size: 15.5px; font-weight: 600; line-height: 1.3; color: var(--ink-strong); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.student-app-shell .cfl-lesson.is-locked .cfl-lesson-title { color: var(--ink-soft); }
+.student-app-shell .cfl-lesson-end { color: var(--ink-muted); }
+.student-app-shell .cfl-lesson-end.is-go { color: var(--app-primary); }
+.student-app-shell .cfl-tick {
+  display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%;
+  background: color-mix(in srgb, var(--app-success) 16%, transparent); color: var(--app-success-text);
+}
+.student-app-shell .cfl-empty { padding: 14px 0; }
+@media (hover: hover) and (pointer: fine) {
+  .student-app-shell .cfl-subject-head:hover,
+  .student-app-shell .cfl-lesson:hover { background: color-mix(in srgb, var(--app-primary) 5%, transparent); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .student-app-shell .cfl-chev, .student-app-shell .cfl-ring-fill { transition: none; }
 }

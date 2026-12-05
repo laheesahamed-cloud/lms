@@ -4,6 +4,8 @@
 .app-gate-phone svg { width: 28px; height: 28px; }
 .app-gate-title { margin: 0; font-size: 19px; font-weight: 800; color: var(--ink-strong, #0f172a); }
 .app-gate-body { max-width: 400px; margin: 8px auto 0; font-size: 14px; line-height: 1.55; color: var(--ink-soft, #475569); }
+/* 10.92: one small line above the badges (owner: "say we made it for the best experience, a small thing"). */
+.app-gate-hint { margin: 6px auto 0; font-size: 12.5px; font-weight: 500; color: var(--ink-muted, #64748b); }
 .app-gate-badges { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 20px; }
 .app-gate-badge { display: inline-flex; align-items: center; gap: 10px; min-width: 168px; padding: 9px 16px 9px 12px; border-radius: 12px; background: #0b0b0d; color: #fff; text-decoration: none; text-align: left; transition: transform .15s ease, opacity .15s ease; }
 .app-gate-badge:hover { transform: translateY(-1px); }
@@ -15,3 +17,129 @@
 .app-gate-badge-big { font-size: 17px; font-weight: 700; letter-spacing: -.01em; }
 .app-gate-soon { margin: 12px 0 0; font-size: 12.5px; color: var(--ink-muted, #64748b); }
 :root[data-theme="dark"] .app-gate-badge, .dark .app-gate-badge { background: #fff; color: #0b0b0d; }
+.app-gate-action { margin-top: 18px; }
+/* 10.92: secondary button (owner: "keep View plans below, a secondary button"). */
+.app-gate-plans { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 22px; border: 1px solid var(--line-soft, rgba(15, 23, 42, .12)); border-radius: 12px; background: transparent; color: var(--app-primary-text); font-size: 15px; font-weight: 600; cursor: pointer; transition: background .15s ease; }
+.app-gate-plans:hover { background: var(--app-primary-soft); }
+
+
+/* 10.88 — the app promo picture with the words. Layout follows the
+   space the gate gets (container query), not the window: the Q-Bank
+   locked-set popup is 380px wide even on a desktop.
+   Narrow: picture on top, centred. Wide (≥640px): picture beside the
+   words, card capped at 760px and centred.
+   Light picture in light mode, night picture in dark mode. */
+.app-gate-wrap { container-type: inline-size; width: 100%; }
+.app-gate { display: grid; grid-template-columns: 1fr; justify-items: center; gap: 18px; text-align: center; padding: 20px; max-width: 760px; margin: 0 auto; overflow: hidden; }
+.app-gate-shot { width: 100%; max-width: 220px; border-radius: 16px; overflow: hidden; background: #f5f3fd; }
+.app-gate-shot-img { display: block; width: 100%; height: auto; }
+.app-gate-shot-img.is-dark { display: none; }
+:root[data-theme="dark"] .app-gate-shot { background: #000; }
+:root[data-theme="dark"] .app-gate-shot-img.is-light { display: none; }
+:root[data-theme="dark"] .app-gate-shot-img.is-dark { display: block; }
+.app-gate-copy { min-width: 0; }
+.app-gate-title { font-size: 20px; font-weight: 700; }
+@container (min-width: 640px) {
+  .app-gate { grid-template-columns: 260px minmax(0, 1fr); justify-items: stretch; align-items: center; gap: 32px; text-align: left; padding: 28px; }
+  .app-gate-shot { max-width: none; }
+  .app-gate-copy .app-gate-body { margin-left: 0; margin-right: 0; }
+  .app-gate-copy .app-gate-badges { justify-content: flex-start; }
+}
+/* Inside the Q-Bank popup the dialog is already the card. */
+[role="dialog"] .app-gate { padding: 0; border: 0; background: transparent; }
+/* Room above and below when the gate is the whole page (quiz / lesson). */
+.app-gate-wrap { margin: 40px 0; }
+[role="dialog"] .app-gate-wrap { margin: 0; }
+
+/* 10.107: the popup takes the picture's own background so the two blend
+   (owner: "make the popup colour blend with the image bg colour").
+   Light picture: lavender #f7f3ff only in its top quarter, white below; the
+   popup does the same (lavender → white by 26%).
+   Night picture: pure black. */
+.app-gate-dialog { background: linear-gradient(180deg, #f7f3ff 0%, #f7f3ff 4%, #ffffff 26%); }
+:root[data-theme="dark"] .app-gate-dialog { background: #000; }
+.app-gate-dialog .app-gate-shot { background: transparent; }
+
+/* 10.108: small screens — the picture becomes a wide rectangle banner across
+   the top of the popup (owner: "in small devices also make this image like
+   the rectangle design"). Cropped to the headline + top of the phone, the
+   bottom fades into the popup so there is no hard edge. */
+@container (max-width: 639px) {
+  .app-gate-dialog .app-gate-shot {
+    max-width: none;
+    width: 100%;
+    margin-top: 8px;
+    aspect-ratio: 5 / 4;
+    border-radius: 16px;
+  }
+  .app-gate-dialog .app-gate-shot-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 0;
+    -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 70%, transparent 100%);
+    mask-image: linear-gradient(180deg, #000 0%, #000 70%, transparent 100%);
+  }
+}
+
+/* 10.109: clear groups, less text (owner: "too much text, no visual
+   hierarchy, no grouping").
+   1. Message: title (strong) + one line (soft).
+   2. Get the app: both badges in ONE row, equal width, + small caption.
+   3. Plans: View plans under a thin separator. */
+.app-gate-copy .app-gate-title { font-size: 21px; line-height: 1.25; letter-spacing: -.01em; }
+.app-gate-copy .app-gate-body { margin-top: 6px; font-size: 14.5px; line-height: 1.5; }
+.app-gate-get { margin-top: 20px; }
+.app-gate-get .app-gate-badges { margin-top: 0; flex-wrap: nowrap; gap: 8px; }
+.app-gate-get .app-gate-badge { flex: 1 1 0; min-width: 0; max-width: 180px; justify-content: center; gap: 8px; padding: 8px 10px; }
+.app-gate-get .app-gate-logo { width: 22px; height: 22px; }
+.app-gate-get .app-gate-badge-small { font-size: 9.5px; white-space: nowrap; }
+.app-gate-get .app-gate-badge-big { font-size: 15px; white-space: nowrap; }
+.app-gate-get .app-gate-hint { margin: 10px 0 0; font-size: 12px; }
+.app-gate-copy .app-gate-action {
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line-soft, rgba(15, 23, 42, .1));
+}
+:root[data-theme="dark"] .app-gate-copy .app-gate-action { border-top-color: rgba(255, 255, 255, 0.08); }
+@container (min-width: 640px) {
+  .app-gate-get .app-gate-badges { justify-content: flex-start; }
+}
+/* View plans centred on every layout (owner: "view plans centre it"). */
+.app-gate-copy .app-gate-action { display: flex; justify-content: center; }
+
+/* Primary version of the gate button (landing popup on computers: sign-up first). */
+.app-gate-plans--primary { border: 0; background: linear-gradient(135deg, #4aa3f4 0%, #5274f3 52%, #6d35df 100%); color: #fff; font-weight: 700; box-shadow: 0 12px 28px -14px rgba(82, 116, 243, .7); }
+.app-gate-plans--primary:hover { background: linear-gradient(135deg, #4aa3f4 0%, #5274f3 52%, #6d35df 100%); filter: brightness(1.05); }
+
+/* Popups (Q-Bank locked set, in-app Unlock, landing app popup): fit short
+   screens so the main button is visible without scrolling. The picture
+   shrinks with the screen height, and is dropped on very short screens. */
+[role="dialog"] .app-gate { gap: 14px; }
+[role="dialog"] .app-gate-shot { max-width: min(320px, 34vh); }
+[role="dialog"] .app-gate-shot-img { max-height: 42vh; object-fit: contain; }
+/* Short phones (iPhone SE size): a bit smaller so View plans stays on screen. */
+@media (max-height: 600px) { [role="dialog"] .app-gate-shot { max-width: min(250px, 27vh); } [role="dialog"] .app-gate-shot-img { max-height: 36vh; } }
+[role="dialog"] .app-gate-badges { margin-top: 14px; }
+[role="dialog"] .app-gate-action { margin-top: 12px; }
+@container (min-width: 640px) {
+  [role="dialog"] .app-gate { grid-template-columns: min(260px, 36vh) minmax(0, 1fr); }
+  [role="dialog"] .app-gate-shot { max-width: none; }
+  [role="dialog"] .app-gate-shot-img { max-height: none; }
+}
+@media (max-height: 520px) {
+  [role="dialog"] .app-gate-shot { display: none; }
+}
+@media (max-height: 520px) {
+  [role="dialog"]:has(> .app-gate-wrap) { padding: 14px !important; max-height: calc(100dvh - 16px); }
+  [role="dialog"] .app-gate-hint { display: none; }
+  [role="dialog"] .app-gate-body { margin-top: 4px; }
+  [role="dialog"] .app-gate-badges { margin-top: 10px; }
+  [role="dialog"] .app-gate-action { margin-top: 8px; }
+}
+/* Narrow popups (phones): the two store buttons were packed side by side,
+   so stack them in 2 rows, same width, centred. */
+@container (max-width: 420px) {
+  [role="dialog"] .app-gate-badges { flex-direction: column; align-items: center; gap: 8px; }
+  [role="dialog"] .app-gate-badge { width: 100%; max-width: 240px; justify-content: center; }
+}

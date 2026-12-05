@@ -1,5 +1,5 @@
 const DEFAULT_THEME_COLORS = {
-  light: '#dce6f4',
+  light: '#e0e7f0',
   dark: '#060d22',
 };
 

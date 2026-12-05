@@ -238,8 +238,11 @@ export class UsersService {
 
   async detail(actor: UserManagementActor, id: number) {
     this.assertActiveStaff(actor);
+    // 2026-12-05: + university country/name and last sign-in (same 1-row read).
     const [userRows] = await this.db.execute<UserRow[]>(
-      'SELECT id, full_name, email, role, status, created_at FROM users WHERE id = ? LIMIT 1',
+      `SELECT id, full_name, email, role, status, created_at,
+              university_country, university, last_login_at, last_login_client
+         FROM users WHERE id = ? LIMIT 1`,
       [id]
     );
     const user = userRows[0];
@@ -248,7 +251,7 @@ export class UsersService {
     }
     this.assertCanManageTarget(actor, user);
 
-    const [[subscriptionRows], [attemptRows], [progressRows]] = await Promise.all([
+    const [[subscriptionRows], [attemptRows], [progressRows], [deviceRows]] = await Promise.all([
       this.db.execute<RowDataPacket[]>(
         `SELECT
            us.id,
@@ -292,11 +295,26 @@ export class UsersService {
           last_progress_at: rows[0]?.last_active_day || null,
         } as unknown as RowDataPacket], []] as [RowDataPacket[], unknown];
       }),
+      // Phones that have the app (from push sign-up), by user index.
+      this.db.execute<RowDataPacket[]>(
+        'SELECT DISTINCT platform FROM native_push_tokens WHERE user_id = ? LIMIT 4',
+        [id]
+      ),
     ]);
 
     const progress = progressRows[0] || {};
+    const raw = user as unknown as RowDataPacket;
     return {
       user: this.mapUser(user),
+      profile: {
+        universityCountry: raw.university_country ? String(raw.university_country) : '',
+        university: raw.university ? String(raw.university) : '',
+        lastLoginAt: raw.last_login_at || null,
+        lastLoginClient: raw.last_login_client ? String(raw.last_login_client) : '',
+        appDevices: deviceRows
+          .map((row) => String(row.platform || ''))
+          .filter((platform) => platform === 'ios' || platform === 'android'),
+      },
       progress: {
         trackedLessons: Number(progress.tracked_lessons || 0),
         completedLessons: Number(progress.completed_lessons || 0),

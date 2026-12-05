@@ -5,7 +5,7 @@ const THEME_KEY = 'lms_theme_mode';
 const ACCENT_THEME_KEY = 'lms_accent_theme';
 const ACCENT_THEMES = new Set(['erpm', 'codeforge']);
 const CHROME_THEME_COLORS = {
-  light: '#dce6f4',
+  light: '#e0e7f0',
   dark: '#060d22',
 };
 let themeTransitionTimer = null;
@@ -32,7 +32,7 @@ function commitTheme(theme, options = {}) {
   document.documentElement.dataset.theme = theme;
   document.documentElement.style.colorScheme = theme;
   // Don't overwrite the dark bg that boot.js locks in for the landing page —
-  // setting #dce6f4 here is what causes the white flash before BootLoader renders.
+  // setting #e0e7f0 here is what causes the white flash before BootLoader renders.
   const isLanding = window.location.pathname === '/' || window.location.pathname.startsWith('/lms/frontend/dist');
   if (!isLanding) {
     document.documentElement.style.backgroundColor = CHROME_THEME_COLORS[theme];

@@ -345,7 +345,7 @@ function syncNativeChromeSurface() {
   const sourceStyles = window.getComputedStyle(source);
   const rootStyles = window.getComputedStyle(document.documentElement);
   const theme = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
-  const fallbackColor = theme === 'dark' ? '#060d22' : '#dce6f4';
+  const fallbackColor = theme === 'dark' ? '#060d22' : '#e0e7f0';
   const routeBackground =
     readCssVariable(sourceStyles, '--app-bg') ||
     readCssVariable(sourceStyles, '--page-background') ||
@@ -537,8 +537,8 @@ export function AppFrame() {
     const metaThemeColor = document.querySelector('meta[name="theme-color"]');
     const root = document.documentElement;
     const isStudyHubScreen = user?.role === 'student' && isStudentStudyHubPath(location.pathname);
-    const routeThemeColors = { light: '#dce6f4', dark: '#060d22' };
-    const appThemeColors = { light: '#dce6f4', dark: '#060d22' };
+    const routeThemeColors = { light: '#e0e7f0', dark: '#060d22' };
+    const appThemeColors = { light: '#e0e7f0', dark: '#060d22' };
     const getTheme = () => (root.dataset.theme === 'dark' ? 'dark' : 'light');
     const syncThemeColor = () => {
       const theme = getTheme();
@@ -1112,7 +1112,8 @@ export function AppFrame() {
     !allowAdminLogin;
   const shouldShowLaunchMode = showMaintenance || showComingSoon;
   // The demo page (/try) never shows the popup, so it skips the popup code and its check (OPTIMIZE 10.53).
-  const isDemoRoute = location.pathname === '/try' || location.pathname.startsWith('/try/');
+  // The ERPM page (docs/SEO.md S3) is a public landing page too: no popup there either.
+  const isDemoRoute = location.pathname === '/try' || location.pathname.startsWith('/try/') || location.pathname === '/erpm' || location.pathname === '/final-mbbs';
   const shouldSuppressMarketingPopup =
     showMaintenance ||
     showComingSoon ||

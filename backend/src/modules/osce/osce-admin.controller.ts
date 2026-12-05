@@ -7,7 +7,7 @@ import { memoryStorage } from 'multer';
 import type { Request } from 'express';
 import { AuthService } from '../auth/auth.service';
 import { RequirePermissions } from '../auth/permissions.decorator';
-import { OsceService, CaseDocument } from './osce.service';
+import { OsceService, CaseDocument, StationType, stationTypeOf } from './osce.service';
 import { OsceImportService } from './osce-import.service';
 import { OsceGeneratorService } from './osce-generator.service';
 import { SmartNotesImageApiService } from '../smart-notes/smart-notes-image-api.service';
@@ -123,7 +123,7 @@ export class OsceAdminController {
   @Post('cases')
   @RequirePermissions('content.manage')
   async createCase(
-    @Body() body: { categoryId: number; title: string; summary?: string; difficulty?: string; stationType?: 'short' | 'long' },
+    @Body() body: { categoryId: number; title: string; summary?: string; difficulty?: string; stationType?: StationType },
     @Headers('authorization') auth?: string,
   ) {
     const admin = await this.authService.requireAdmin(auth);
@@ -164,12 +164,20 @@ export class OsceAdminController {
   @Post('cases/generate')
   @RequirePermissions('content.manage')
   async generateCase(
-    @Body() body: { categoryId: number; title: string; notes?: string; stationType?: 'short' | 'long' },
+    @Body() body: { categoryId: number; title: string; notes?: string; stationType?: StationType },
     @Headers('authorization') auth?: string,
   ) {
     const admin = await this.authService.requireAdmin(auth);
     if (!body?.title?.trim()) throw new BadRequestException('A condition name is required');
     if (!body?.categoryId) throw new BadRequestException('Pick a category first');
+    if (stationTypeOf(body.stationType) === 'picture') {
+      // A picture station's questions come from the past papers and its main
+      // image must be a real film or photo, so there is nothing safe to draft.
+      throw new BadRequestException(
+        'Picture stations are not AI-generated. Create an empty picture station and fill it in, '
+        + 'or import it from a JSON file.'
+      );
+    }
 
     const categoryName = await this.svc.categoryName(Number(body.categoryId));
     const draft = await this.generator.generateCase(
@@ -192,7 +200,7 @@ export class OsceAdminController {
     @Body() body: {
       title?: string; summary?: string; difficulty?: string;
       categoryId?: number; caseData?: CaseDocument; isPublic?: boolean; isFree?: boolean;
-      stationType?: 'short' | 'long';
+      stationType?: StationType;
     },
     @Headers('authorization') auth?: string,
   ) {
@@ -316,10 +324,13 @@ export class OsceAdminController {
     @Headers('authorization') auth?: string,
   ) {
     await this.authService.requireAdmin(auth);
-    if (!this.svc.canGenerateSlot(slot)) {
-      throw new BadRequestException(
-        'ECG, X-ray and echo images cannot be generated — an image model draws what the film '
-        + 'looks like with no signal behind it. Link a real ECG or auscultation card instead.'
+    const owner = slot.startsWith('pic:') ? await this.svc.getCaseById(id) : null;
+    if (!this.svc.canGenerateSlot(slot, owner?.caseData)) {
+      throw new BadRequestException(slot.startsWith('pic:')
+        ? 'This picture is marked as a REAL image (a diagnostic or a clinical photo), so it must be '
+          + 'uploaded, never generated. Mark it "drawn" only for instruments, diagrams or steps.'
+        : 'ECG, X-ray and echo images cannot be generated — an image model draws what the film '
+          + 'looks like with no signal behind it. Link a real ECG or auscultation card instead.'
       );
     }
     const prompt = body?.prompt?.trim() || await this.svc.promptForSlot(id, slot);

@@ -3,7 +3,7 @@ import { QuizzesService } from './quizzes.service';
 import { CreateQuizDto } from './dto/create-quiz.dto';
 import { UpdateQuizDto } from './dto/update-quiz.dto';
 import { BulkDeleteQuizzesDto } from './dto/bulk-delete-quizzes.dto';
-import { BulkQuizStatusDto } from './dto/bulk-quiz-status.dto';
+import { BulkQuizFreeDto, BulkQuizStatusDto } from './dto/bulk-quiz-status.dto';
 export declare class QuizzesController {
     private readonly quizzesService;
     private readonly authService;
@@ -119,19 +119,19 @@ export declare class QuizzesController {
         ok: boolean;
         id: number;
         status: "active" | "inactive";
-        workflowState: "draft" | "in_review" | "published" | "archived";
+        workflowState: "published" | "draft" | "in_review" | "archived";
     }>;
     submitForReview(authorization: string | undefined, id: number): Promise<{
         ok: boolean;
         id: number;
         status: "active" | "inactive";
-        workflowState: "draft" | "in_review" | "published" | "archived";
+        workflowState: "published" | "draft" | "in_review" | "archived";
     }>;
     publish(authorization: string | undefined, id: number): Promise<{
         ok: boolean;
         id: number;
         status: "active" | "inactive";
-        workflowState: "draft" | "in_review" | "published" | "archived";
+        workflowState: "published" | "draft" | "in_review" | "archived";
     }>;
     rollback(authorization: string | undefined, id: number, versionNumber: number): Promise<void>;
     create(authorization: string | undefined, createQuizDto: CreateQuizDto): Promise<{
@@ -163,6 +163,13 @@ export declare class QuizzesController {
             id: number;
             reason: string;
         }[];
+    }>;
+    bulkSetFree(authorization: string | undefined, dto: BulkQuizFreeDto): Promise<{
+        ok: boolean;
+        isFree: number;
+        changed: number;
+        unchanged: number;
+        needsReview: boolean;
     }>;
     remove(authorization: string | undefined, id: number): Promise<{
         ok: boolean;

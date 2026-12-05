@@ -6,6 +6,17 @@ export declare class OsceController {
     private readonly authService;
     constructor(svc: OsceService, authService: AuthService);
     private baseUrl;
+    search(q?: string, auth?: string): Promise<{
+        cases: {
+            id: number;
+            title: string;
+            slug: string;
+            stationType: import("./osce.service").StationType;
+            courseTitle: string;
+            subjectName: string;
+            locked: boolean;
+        }[];
+    }>;
     courses(auth?: string): Promise<{
         courses: {
             id: number;
@@ -56,7 +67,7 @@ export declare class OsceController {
             isFree: boolean;
             courseId: number;
             categoryId: number;
-            stationType: string;
+            stationType: import("./osce.service").StationType;
             sortOrder: number;
             systemKey: string | null;
             systemName: string | null;
@@ -70,6 +81,26 @@ export declare class OsceController {
                 full: string;
                 thumb: string;
             } | null> | undefined;
+            summary: {
+                connect: {
+                    from: string;
+                    to: number;
+                }[];
+                graph: {
+                    step: number;
+                    title: string;
+                    body: string;
+                    signs: {
+                        id: any;
+                        name: any;
+                        short: any;
+                        category: any;
+                    }[];
+                }[];
+                keyPoints?: string[];
+                osceTips?: string[];
+            };
+            picture?: import("./osce.service").PictureStation;
             scenes: {
                 image: {
                     full: string;
@@ -161,6 +192,9 @@ export declare class OsceController {
                     height: null;
                 } | null;
                 modality: "ecg" | "cxr" | "echo" | "labs" | "other";
+                name?: string;
+                group?: string;
+                result?: string;
                 ref?: import("./osce.service").ContentRef | null;
                 media?: string | null;
                 findings?: string[];
@@ -174,6 +208,9 @@ export declare class OsceController {
                     mime: string | null;
                 } | null;
                 modality: "ecg" | "cxr" | "echo" | "labs" | "other";
+                name?: string;
+                group?: string;
+                result?: string;
                 ref?: import("./osce.service").ContentRef | null;
                 media?: string | null;
                 findings?: string[];
@@ -198,25 +235,6 @@ export declare class OsceController {
                 }>;
             }[];
             related: Record<string, unknown>[];
-            summary: {
-                connect: {
-                    from: string;
-                    to: number;
-                }[];
-                graph: {
-                    step: number;
-                    title: string;
-                    body: string;
-                    signs: {
-                        id: any;
-                        name: any;
-                        short: any;
-                        category: any;
-                    }[];
-                }[];
-                keyPoints?: string[];
-                osceTips?: string[];
-            };
             version: number;
             treatment?: Array<{
                 group: string;
@@ -232,6 +250,7 @@ export declare class OsceController {
                     a: string;
                 }>;
             };
+            credits?: Record<string, import("./osce.service").ImageCredit>;
             simulation?: Record<string, unknown>;
             clinical_review?: Record<string, unknown>;
         };
@@ -253,7 +272,7 @@ export declare class OsceController {
         isFree: boolean;
         courseId: number;
         categoryId: number;
-        stationType: string;
+        stationType: import("./osce.service").StationType;
         sortOrder: number;
         systemKey: string | null;
         systemName: string | null;

@@ -39,6 +39,8 @@ const CookiePolicyPage = lazyNamed(() => import('../surfaces/website/pages/Cooki
 const DeleteAccountPage = lazyNamed(() => import('../surfaces/website/pages/DeleteAccountPage.jsx'),      'DeleteAccountPage');
 const SupportPage = lazyNamed(() => import('../surfaces/website/pages/SupportPage.jsx'),                  'SupportPage');
 const TryPage = lazyNamed(() => import('../surfaces/website/pages/TryPage.jsx'), 'TryPage');
+const ErpmPage = lazyNamed(() => import('../surfaces/website/pages/ErpmPage.jsx'), 'ErpmPage');
+const FinalMbbsPage = lazyNamed(() => import('../surfaces/website/pages/FinalMbbsPage.jsx'), 'FinalMbbsPage');
 
 const AdminDashboardPage = lazyNamed(() => import('../surfaces/admin/pages/dashboard/AdminDashboardPage.jsx'), 'AdminDashboardPage');
 const QuizzesPage = lazyNamed(() => import('../surfaces/admin/pages/quizzes/QuizzesPage.jsx'), 'QuizzesPage');
@@ -46,6 +48,7 @@ const QuizBuilderPage = lazyNamed(() => import('../surfaces/admin/pages/quizzes/
 const QuizSetImportPage = lazyNamed(() => import('../surfaces/admin/pages/quizzes/QuizSetImportPage.jsx'), 'QuizSetImportPage');
 const AdminSubscriptionsPage = lazyNamed(() => import('../surfaces/admin/pages/subscriptions/AdminSubscriptionsPage.jsx'), 'AdminSubscriptionsPage');
 const AdminFinancePage = lazyNamed(() => import('../surfaces/admin/pages/finance/AdminFinancePage.jsx'), 'AdminFinancePage');
+const AdminAnalyticsPage = lazyNamed(() => import('../surfaces/admin/pages/analytics/AdminAnalyticsPage.jsx'), 'AdminAnalyticsPage');
 const QuestionsPage = lazyNamed(() => import('../surfaces/admin/pages/questions/QuestionsPage.jsx'), 'QuestionsPage');
 const AdminQuestionReportsPage = lazyNamed(() => import('../surfaces/admin/pages/questions/AdminQuestionReportsPage.jsx'), 'AdminQuestionReportsPage');
 const BulkQuestionInputPage = lazyNamed(() => import('../surfaces/admin/pages/questions/BulkQuestionInputPage.jsx'), 'BulkQuestionInputPage');
@@ -108,6 +111,7 @@ const roleRoutePreloaders = {
     ['/quizzes/new', QuizBuilderPage.preload],
     ['/subscriptions', AdminSubscriptionsPage.preload],
     ['/finance', AdminFinancePage.preload],
+    ['/analytics', AdminAnalyticsPage.preload],
     ['/users', UsersPage.preload],
     ['/announcements', AdminAnnouncementsPage.preload],
     ['/reports', AdminReportsPage.preload],
@@ -495,6 +499,14 @@ const adminPanelRoutes = [
     ),
   },
   {
+    path: 'analytics',
+    element: withSuspense(
+      <ProtectedRoute role="admin" requiredPermissions={['subscriptions.manage', 'reports.view']}>
+        <AdminAnalyticsPage />
+      </ProtectedRoute>
+    ),
+  },
+  {
     // The separate Lessons list was merged into Structure (lessons live under
     // course → subject → topic; search, add, publish/hide are there).
     path: 'ai-notes',
@@ -856,6 +868,16 @@ const router = createBrowserRouter([
         element: withSuspense(<TryPage />),
       },
       {
+        // Public ERPM page (docs/SEO.md S3), linked from the site footer.
+        path: 'erpm',
+        element: withSuspense(<ErpmPage />),
+      },
+      {
+        // Public Final MBBS page (docs/SEO.md S7), linked from the site footer.
+        path: 'final-mbbs',
+        element: withSuspense(<FinalMbbsPage />),
+      },
+      {
         path: 'launch-preview/:mode',
         element: withSuspense(<LaunchModePreviewPage />),
       },
@@ -1067,6 +1089,14 @@ const router = createBrowserRouter([
             element: (
               <ProtectedRoute role="admin" requiredPermissions={['subscriptions.manage', 'reports.view']}>
                 {withSuspense(<AdminFinancePage />)}
+              </ProtectedRoute>
+            ),
+          },
+          {
+            path: 'analytics',
+            element: (
+              <ProtectedRoute role="admin" requiredPermissions={['subscriptions.manage', 'reports.view']}>
+                {withSuspense(<AdminAnalyticsPage />)}
               </ProtectedRoute>
             ),
           },

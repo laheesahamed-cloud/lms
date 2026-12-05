@@ -38,7 +38,8 @@ let StudyStatsService = StudyStatsService_1 = class StudyStatsService {
         if (running)
             return running;
         const task = (async () => {
-            await this.db.execute('INSERT IGNORE INTO student_study_summary (user_id) VALUES (?)', [userId]);
+            await this.db.execute(`INSERT IGNORE INTO student_study_summary (user_id, open_days)
+         SELECT id, IF(last_login_at IS NOT NULL AND DATE(last_login_at) > DATE(created_at), 2, 0) FROM users WHERE id = ?`, [userId]);
             this.built.add(userId);
         })().finally(() => this.building.delete(userId));
         this.building.set(userId, task);
@@ -72,7 +73,8 @@ let StudyStatsService = StudyStatsService_1 = class StudyStatsService {
               DATE_FORMAT(streak_forgiven_day, '%Y-%m-%d') AS streak_forgiven_day, streak_after_forgiven,
               IF(last_active_day <=> ?, 15, 0) AS today_bits,
               xp_total AS total_xp, IF(xp_day = ?, xp_today, 0) AS d_xp,
-              lessons_done, quiz_marks, recent_results, progress_version, flash_history, practice_seq
+              lessons_done, quiz_marks, recent_results, progress_version, flash_history, practice_seq,
+              DATE_FORMAT(last_open_day, '%Y-%m-%d') AS last_open_day, open_days
          FROM student_study_summary
         WHERE user_id = ?
         LIMIT 1`, [today, today, userId]);

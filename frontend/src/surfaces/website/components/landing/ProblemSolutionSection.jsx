@@ -92,7 +92,7 @@ export function ProblemSolutionSection() {
   }, [progress]);
 
   return (
-    <section className="lpv2-section relative overflow-hidden bg-[#fafaf7]">
+    <section id="after-hero" className="lpv2-section relative overflow-hidden bg-[#fafaf7]">
       <div className="lpv2-shell relative z-[2] flex flex-col items-center text-center">
         <motion.span
           className="lpv2-eyebrow mb-2 inline-block text-[12px] font-bold uppercase tracking-[0.12em] text-[#b91c1c]"

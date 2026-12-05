@@ -20,6 +20,7 @@ import { UploadsModule } from './modules/uploads/uploads.module';
 import { PapersModule } from './modules/papers/papers.module';
 import { SchemaModule } from './modules/schema/schema.module';
 import { AiModule } from './modules/ai/ai.module';
+import { AnalyticsModule } from './modules/analytics/analytics.module';
 import { SettingsModule } from './modules/settings/settings.module';
 import { FlashcardsModule } from './modules/flashcards/flashcards.module';
 import { PlansModule } from './modules/plans/plans.module';
@@ -56,6 +57,7 @@ import { DatabaseModule } from './database/database.module';
     DatabaseModule,
     SchemaModule,
     AiModule,
+    AnalyticsModule,
     SettingsModule,
     AuthModule,
     UsersModule,

@@ -23,8 +23,17 @@ slug = c.get('slug', '')
 if not re.fullmatch(r'[a-z0-9]+(-[a-z0-9]+)*', slug):
     E(f'slug "{slug}" must be lower-case kebab-case')
 stype = c.get('station_type')
-if stype not in ('short', 'long'):
-    E('station_type must be short or long')
+if stype not in ('short', 'long', 'picture'):
+    E('station_type must be short, long or picture')
+
+# Rule 1 (OSCE_CONTENT_PLAN.md): no university, faculty, batch or author names
+# anywhere a student can see. Checked on the whole case for every type.
+NAMES = re.compile(r"\b(ruhuna|colombo|kelaniya|ragama|rajarata|peradeniya|jaffna|sabaragamuwa|jayewardenepura|"
+                   r"usj|kdu|kotelawala|eastern university|wayamba|faculty of medicine|medical faculty|"
+                   r"\d{1,2}(st|nd|rd|th) batch|batch \d+|end appointment)\b", re.I)
+_hits = sorted({m.group(0) for m in NAMES.finditer(json.dumps(c, ensure_ascii=False))})
+if _hits:
+    E(f'university / batch names found (rule 1, never shown to students): {_hits}')
 if c.get('difficulty') not in ('core', 'intermediate', 'advanced'):
     E('difficulty must be core, intermediate or advanced')
 
@@ -35,7 +44,48 @@ def count(name, items, lo, hi):
 
 ABSENT = re.compile(r"\b(no [a-z\- ]{0,30}(is|are|was|were) (seen|present|found|visible)|not present|is absent|are absent|there is no|there are no|without (any )?(obvious|gross|convincing)|no convincing|in this teaching case|not expected in this)\b", re.I)
 
-if stype == 'long':
+if stype == 'picture':
+    pic = doc.get('picture') or {}
+    if not str(pic.get('stem', '')).strip(): E('picture.stem (the scenario line) is empty')
+    imgs = pic.get('images') or []
+    qs = pic.get('questions') or []
+    if not imgs: E('a picture station needs at least one image')
+    if not qs: E('a picture station needs at least one question')
+    count('questions', qs, 2, 8)
+    slots = []
+    for i, im in enumerate(imgs, 1):
+        m = im.get('media', '')
+        if not re.fullmatch(r'pic:[a-z0-9-]+', m or ''): E(f'image {i}: media should look like pic:{i}')
+        if im.get('kind') not in ('real', 'drawn'): E(f'image {i}: kind must be "real" or "drawn"')
+        slots.append(m)
+    for i, q in enumerate(qs, 1):
+        if not str(q.get('q', '')).strip(): E(f'question {i}: question text is empty')
+        if not str(q.get('a', '')).strip(): E(f'question {i}: model answer is empty')
+        if not isinstance(q.get('marks'), int) or q.get('marks', 0) < 1: W(f'question {i}: marks should be a whole number of 1 or more')
+        if not q.get('points'): W(f'question {i}: no marking points')
+        if q.get('media'):
+            if not re.fullmatch(r'pic:q[0-9]+', q['media']): E(f'question {i}: media should look like pic:q{i}')
+            if q.get('kind') not in ('real', 'drawn'): E(f'question {i}: image kind must be "real" or "drawn"')
+            slots.append(q['media'])
+    dup = {x for x in slots if slots.count(x) > 1}
+    if dup: E(f'duplicate picture slots: {sorted(dup)}')
+    stem_l = str(pic.get('stem', '')).lower()
+    for i, im in enumerate(imgs, 1):
+        cap = str(im.get('caption', '')).lower()
+        if cap and any(w in cap for w in ('diagnosis', 'shows ', 'consistent with')): W(f'image {i}: caption may give the answer away: "{im.get("caption")}"')
+    cr = doc.get('credits') or {}
+    for slot, cred in cr.items():
+        if slot not in slots: W(f'credit for unknown slot {slot}')
+        if cred.get('source') and not cred.get('licence'): E(f'credit for {slot}: licence missing (open-licence images must name it)')
+    sm = doc.get('summary') or {}
+    count('keyPoints', sm.get('keyPoints') or [], 3, 8)
+    count('osceTips', sm.get('osceTips') or [], 2, 6)
+    if img_dir:
+        have = {os.path.splitext(f)[0] for f in (os.listdir(img_dir) if os.path.isdir(img_dir) else [])
+                if os.path.splitext(f)[1].lower() in ('.jpg', '.jpeg', '.png', '.webp')}
+        for sl in slots:
+            if sl.replace(':', '-') not in have: (E if sl.startswith('pic:') and not sl.startswith('pic:q') else W)(f'missing picture for {sl} (expected {sl.replace(":", "-")}.jpg/.png/.webp)')
+elif stype == 'long':
     secs = doc.get('sections') or []
     count('history sections', secs, 7, 9)
     for s in secs:

@@ -36,9 +36,7 @@
 :root[data-theme="light"] .student-app-shell .student-results-page,
 .student-app-shell[data-theme="light"] .student-results-page {
   background:
-    radial-gradient(circle at 78% 4%, rgba(37, 99, 235, 0.12), transparent 30%),
-    radial-gradient(circle at 10% 0%, rgba(20, 184, 166, 0.09), transparent 32%),
-    linear-gradient(180deg, #eef4fc 0%, #e4ecf7 46%, #dce6f4 100%) !important;
+    linear-gradient(180deg, #eff3f9 0%, #e7ecf3 46%, #e0e7f0 100%) !important;
   color: #0F172A !important;
 }
 
@@ -311,13 +309,13 @@
 }
 
 .student-app-shell .result-chart-trend.is-up {
-  background: rgba(16, 185, 129, 0.13);
-  color: #34d399;
+  background: var(--app-success-soft);
+  color: var(--app-success);
 }
 
 .student-app-shell .result-chart-trend.is-down {
-  background: rgba(239, 68, 68, 0.13);
-  color: #f87171;
+  background: var(--app-error-soft);
+  color: var(--app-error);
 }
 
 .student-app-shell .result-sparkline__label {
@@ -480,7 +478,7 @@
 }
 
 .student-app-shell .student-results-mobile-history {
-  display: none;
+  display: block; /* 10.132: the list at every width (table removed) */
 }
 
 :root[data-theme="light"] .student-app-shell .student-results-hero,
@@ -700,15 +698,16 @@
 }
 
 .student-app-shell .student-results-attempt-status--passed {
-  border-color: rgba(16, 185, 129, 0.22);
-  background: rgba(16, 185, 129, 0.1);
-  color: #10b981;
+  /* App colours (tokens.dart success / warning / error) */
+  border-color: color-mix(in srgb, var(--app-success) 25%, transparent);
+  background: var(--app-success-soft);
+  color: var(--app-success);
 }
 
 .student-app-shell .student-results-attempt-status--review {
-  border-color: rgba(245, 158, 11, 0.22);
-  background: rgba(245, 158, 11, 0.11);
-  color: #d97706;
+  border-color: color-mix(in srgb, var(--app-warning) 25%, transparent);
+  background: var(--app-warning-soft);
+  color: var(--app-warning);
 }
 
 .student-app-shell .student-results-attempt-status--reviewed {
@@ -718,9 +717,9 @@
 }
 
 .student-app-shell .student-results-attempt-status--failed {
-  border-color: rgba(239, 68, 68, 0.22);
-  background: rgba(239, 68, 68, 0.1);
-  color: #ef4444;
+  border-color: color-mix(in srgb, var(--app-error) 25%, transparent);
+  background: var(--app-error-soft);
+  color: var(--app-error);
 }
 
 .student-app-shell .student-results-attempt-status--progress {

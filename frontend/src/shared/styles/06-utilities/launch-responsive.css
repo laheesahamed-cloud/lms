@@ -30,7 +30,7 @@ body {
   max-width: 100%;
   min-height: 100%;
   overflow-x: hidden !important;
-  background: var(--app-bg, var(--page-background, #dce6f4));
+  background: var(--app-bg, var(--page-background, #e0e7f0));
 }
 
 body {
@@ -59,7 +59,7 @@ body {
   min-width: 0 !important;
   max-width: 100% !important;
   overflow-x: visible !important;
-  background: var(--app-bg, var(--page-background, #dce6f4));
+  background: var(--app-bg, var(--page-background, #e0e7f0));
 }
 
 .app-shell,
@@ -519,7 +519,7 @@ html[data-lms-runtime="pwa"][data-lms-os="ios"][data-lms-form-factor="phone"] bo
    (#070a14 → #06070f → #050608), so every area the opaque gradient doesn't
    reach — the rubber-band overscroll and the safe-area strips — read as a
    second, greyer colour next to the gradient. Match the solid to the gradient
-   base so the page is one seamless tone. (Light dashboard is a flat #dce6f4, so
+   base so the page is one seamless tone. (Light dashboard is a flat #e0e7f0, so
    it already matches itself and needs no override.) Scoped to study-hub only —
    the global #0a0a0f page token (dark elevation ladder) is left untouched. */
 html[data-theme="dark"][data-lms-runtime="native"][data-lms-os="ios"][data-lms-form-factor="phone"] body.study-hub-screen,
@@ -556,70 +556,38 @@ html[data-lms-runtime="pwa"][data-lms-os="ios"][data-lms-form-factor="phone"] bo
 /* Quiz-taking pages: wider, centered, and padded without going full-bleed. */
 
 .student-app-shell.quiz-focus-mode .lms-exam-page .lms-exam-grid {
-  grid-template-columns: minmax(220px, 280px) minmax(0, 1120px) !important;
+  grid-template-columns: minmax(220px, 280px) minmax(0, 880px) !important; /* 10.114: same question width as practice + review */
   gap: clamp(16px, 2vw, 24px) !important;
   justify-content: center !important;
 }
 
-.student-app-shell :where(.lms-exam-page, .practice-review-page, .lms-review-page) .lms-answer-card.is-selected {
-  border-color: color-mix(in srgb, var(--color-primary, #2563eb) 44%, var(--line-soft, rgba(148, 163, 184, 0.18))) !important;
-  background:
-    linear-gradient(90deg, color-mix(in srgb, var(--color-primary, #2563eb) 8%, transparent), transparent 42%),
-    linear-gradient(135deg, color-mix(in srgb, var(--color-primary, #2563eb) 7%, var(--surface-1, #fbfcff)), color-mix(in srgb, var(--color-primary, #2563eb) 3%, var(--surface-1, #fbfcff))) !important;
-  box-shadow:
-    0 0 0 3px color-mix(in srgb, var(--color-primary, #2563eb) 10%, transparent),
-    0 16px 30px -26px color-mix(in srgb, var(--color-primary, #2563eb) 46%, transparent) !important;
-}
-
-.student-app-shell :where(.lms-exam-page, .practice-review-page, .lms-review-page) .lms-answer-card.is-selected::before {
-  content: "";
-  position: absolute;
-  inset-block: 12px;
-  left: 0;
-  width: 3px;
-  border-radius: 0 999px 999px 0;
-  background: linear-gradient(180deg, var(--brand-primary-start, #3b82f6), var(--brand-primary-end, #2563eb));
-}
-
-:root[data-theme="dark"] .student-app-shell :where(.lms-exam-page, .practice-review-page, .lms-review-page) .lms-answer-card.is-selected {
-  background:
-    linear-gradient(90deg, color-mix(in srgb, var(--color-primary, #60a5fa) 14%, transparent), transparent 44%),
-    linear-gradient(135deg, color-mix(in srgb, var(--color-primary, #60a5fa) 10%, var(--surface-1, #0b1019)), color-mix(in srgb, var(--color-primary, #60a5fa) 5%, var(--surface-1, #0b1019))) !important;
-  box-shadow:
-    0 0 0 3px color-mix(in srgb, var(--color-primary, #60a5fa) 15%, transparent),
-    0 18px 34px -28px color-mix(in srgb, var(--color-primary, #60a5fa) 58%, transparent) !important;
-}
-
+/* Answer cards: a coloured border on a flat, light tint — no gradients,
+   glows or left bar. Chosen (before "Show answer") and right = green,
+   wrong = red. */
+.student-app-shell :where(.lms-exam-page, .practice-review-page, .lms-review-page) .lms-answer-card.is-selected,
 .student-app-shell :where(.lms-exam-page, .practice-review-page, .lms-review-page) .lms-answer-card.is-correct {
-  border-color: color-mix(in srgb, var(--color-success, #16a34a) 42%, var(--line-soft, rgba(148, 163, 184, 0.18))) !important;
-  background:
-    linear-gradient(90deg, color-mix(in srgb, var(--color-success, #16a34a) 9%, transparent), transparent 44%),
-    linear-gradient(135deg, color-mix(in srgb, var(--color-success, #16a34a) 10%, var(--surface-1, #fbfcff)), color-mix(in srgb, var(--color-success, #16a34a) 4%, var(--surface-1, #fbfcff))) !important;
-  box-shadow:
-    0 0 0 3px color-mix(in srgb, var(--color-success, #16a34a) 10%, transparent),
-    0 16px 30px -26px color-mix(in srgb, var(--color-success, #16a34a) 42%, transparent) !important;
+  border-color: color-mix(in srgb, var(--app-success, #2e7d32) 50%, var(--line-soft, rgba(148, 163, 184, 0.18))) !important;
+  background: color-mix(in srgb, var(--app-success, #2e7d32) 7%, var(--surface-1, #fbfcff)) !important;
+  box-shadow: none !important;
 }
 
 .student-app-shell :where(.lms-exam-page, .practice-review-page, .lms-review-page) .lms-answer-card.is-wrong {
-  border-color: color-mix(in srgb, var(--color-error, #dc2626) 42%, var(--line-soft, rgba(148, 163, 184, 0.18))) !important;
-  background:
-    linear-gradient(90deg, color-mix(in srgb, var(--color-error, #dc2626) 8%, transparent), transparent 44%),
-    linear-gradient(135deg, color-mix(in srgb, var(--color-error, #dc2626) 9%, var(--surface-1, #fbfcff)), color-mix(in srgb, var(--color-error, #dc2626) 4%, var(--surface-1, #fbfcff))) !important;
-  box-shadow:
-    0 0 0 3px color-mix(in srgb, var(--color-error, #dc2626) 9%, transparent),
-    0 16px 30px -26px color-mix(in srgb, var(--color-error, #dc2626) 40%, transparent) !important;
+  border-color: color-mix(in srgb, var(--app-error, #b3261e) 48%, var(--line-soft, rgba(148, 163, 184, 0.18))) !important;
+  background: color-mix(in srgb, var(--app-error, #b3261e) 6%, var(--surface-1, #fbfcff)) !important;
+  box-shadow: none !important;
 }
 
+:root[data-theme="dark"] .student-app-shell :where(.lms-exam-page, .practice-review-page, .lms-review-page) .lms-answer-card.is-selected,
 :root[data-theme="dark"] .student-app-shell :where(.lms-exam-page, .practice-review-page, .lms-review-page) .lms-answer-card.is-correct {
-  background:
-    linear-gradient(90deg, color-mix(in srgb, var(--color-success, #22c55e) 14%, transparent), transparent 44%),
-    linear-gradient(135deg, color-mix(in srgb, var(--color-success, #22c55e) 13%, var(--surface-1, #0b1019)), color-mix(in srgb, var(--color-success, #22c55e) 6%, var(--surface-1, #0b1019))) !important;
+  border-color: color-mix(in srgb, var(--app-success, #34d399) 55%, var(--line-soft, rgba(148, 163, 184, 0.18))) !important;
+  background: color-mix(in srgb, var(--app-success, #34d399) 13%, var(--surface-1, #0b1019)) !important;
+  box-shadow: none !important;
 }
 
 :root[data-theme="dark"] .student-app-shell :where(.lms-exam-page, .practice-review-page, .lms-review-page) .lms-answer-card.is-wrong {
-  background:
-    linear-gradient(90deg, color-mix(in srgb, var(--color-error, #f87171) 13%, transparent), transparent 44%),
-    linear-gradient(135deg, color-mix(in srgb, var(--color-error, #f87171) 12%, var(--surface-1, #0b1019)), color-mix(in srgb, var(--color-error, #f87171) 5%, var(--surface-1, #0b1019))) !important;
+  border-color: color-mix(in srgb, var(--app-error, #f87171) 55%, var(--line-soft, rgba(148, 163, 184, 0.18))) !important;
+  background: color-mix(in srgb, var(--app-error, #f87171) 12%, var(--surface-1, #0b1019)) !important;
+  box-shadow: none !important;
 }
 
 @media (max-width: 1320px) {
@@ -649,7 +617,6 @@ html[data-lms-runtime="pwa"][data-lms-os="ios"][data-lms-form-factor="phone"] bo
     .lms-review-page:not(.lms-quiz-take)
   ) :where(
     .lms-review-question-card .lms-reading-explanation,
-    .lms-review-explanation-side .lms-reading-explanation,
     .lms-review-question-card .lms-reading-incorrect,
     .lms-exam-main-card .lms-reading-explanation:not([aria-label="Answer key"]),
     .lms-exam-main-card .lms-reading-incorrect
@@ -1053,13 +1020,6 @@ body :where(.lms-topbar, .study-hub-topbar) .lms-floating-panel:not(.lms-profile
     padding: 2px 0 5px !important;
   }
 
-  html[data-theme] body .student-app-shell .lms-exam-page .lms-exam-main-card {
-    border-radius: 14px !important;
-    background: var(--surface-card, var(--surface-0, #fbfcff)) !important;
-    box-shadow: 0 14px 30px -28px rgba(15, 23, 42, 0.34) !important;
-    padding: 12px !important;
-  }
-
   :root[data-theme] body .student-app-shell.student-app-shell
     .lms-exam-page.lms-exam-page
     .lms-exam-header.lms-exam-header {
@@ -1070,15 +1030,6 @@ body :where(.lms-topbar, .study-hub-topbar) .lms-floating-panel:not(.lms-profile
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
     padding: 2px 0 5px !important;
-  }
-
-  :root[data-theme] body .student-app-shell.student-app-shell
-    .lms-exam-page.lms-exam-page
-    .lms-exam-main-card.lms-exam-main-card {
-    border-radius: 14px !important;
-    background: var(--surface-card, var(--surface-1, #fbfcff)) !important;
-    box-shadow: 0 14px 30px -28px rgba(15, 23, 42, 0.34) !important;
-    padding: 12px !important;
   }
 
 }
@@ -1170,38 +1121,38 @@ body :where(.lms-topbar, .study-hub-topbar) .lms-floating-panel:not(.lms-profile
   }
 
   body .student-app-shell.student-app-shell :where(.lms-exam-page, .practice-review-page, .lms-review-page) :is(.lms-exam-question-nav, .lms-review-bubble-nav) > button.is-answered {
-    border-color: #047857 !important;
-    background: #d1fae5 !important;
-    color: #064e3b !important;
+    border-color: color-mix(in srgb, var(--app-success, #2e7d32) 55%, transparent) !important;
+    background: color-mix(in srgb, var(--app-success, #2e7d32) 14%, transparent) !important;
+    color: var(--app-success-text, #2e7d32) !important;
     box-shadow: none !important;
   }
 
   body .student-app-shell.student-app-shell :where(.lms-exam-page, .practice-review-page, .lms-review-page) :where(.lms-answer-card.is-correct, .lms-answer-card.is-selected) {
-    border-color: #047857 !important;
-    background: linear-gradient(180deg, #ecfdf5, #d1fae5) !important;
-    box-shadow: inset 0 0 0 1px rgba(4, 120, 87, 0.12) !important;
+    border-color: color-mix(in srgb, var(--app-success, #2e7d32) 55%, var(--line-soft, rgba(148, 163, 184, 0.18))) !important;
+    background: color-mix(in srgb, var(--app-success, #2e7d32) 9%, var(--surface-1, #fbfcff)) !important;
+    box-shadow: none !important;
   }
 
   body .student-app-shell.student-app-shell :where(.lms-exam-page, .practice-review-page, .lms-review-page) :where(.lms-answer-card.is-unanswered) {
     border-color: #b45309 !important;
-    background: linear-gradient(180deg, #fff7ed, #ffedd5) !important;
-    box-shadow: inset 0 0 0 1px rgba(180, 83, 9, 0.16) !important;
+    background: #fff7ed !important;
+    box-shadow: none !important;
   }
 
   :root[data-theme="dark"] body .student-app-shell.student-app-shell :where(.lms-exam-page, .practice-review-page, .lms-review-page) :is(.lms-exam-question-nav, .lms-review-bubble-nav) > button.is-answered {
-    border-color: #6ee7b7 !important;
-    background: rgba(110, 231, 183, 0.18) !important;
-    color: #d1fae5 !important;
+    border-color: color-mix(in srgb, var(--app-success, #34d399) 60%, transparent) !important;
+    background: color-mix(in srgb, var(--app-success, #34d399) 18%, transparent) !important;
+    color: var(--app-success, #34d399) !important;
   }
 
   :root[data-theme="dark"] body .student-app-shell.student-app-shell :where(.lms-exam-page, .practice-review-page, .lms-review-page) :where(.lms-answer-card.is-correct, .lms-answer-card.is-selected) {
-    border-color: #6ee7b7 !important;
-    background: linear-gradient(180deg, rgba(110, 231, 183, 0.20), rgba(52, 211, 153, 0.13)) !important;
+    border-color: color-mix(in srgb, var(--app-success, #34d399) 60%, transparent) !important;
+    background: color-mix(in srgb, var(--app-success, #34d399) 14%, var(--surface-1, #0b1019)) !important;
   }
 
   :root[data-theme="dark"] body .student-app-shell.student-app-shell :where(.lms-exam-page, .practice-review-page, .lms-review-page) :where(.lms-answer-card.is-unanswered) {
     border-color: #fcd34d !important;
-    background: linear-gradient(180deg, rgba(252, 211, 77, 0.20), rgba(251, 191, 36, 0.13)) !important;
+    background: rgba(252, 211, 77, 0.14) !important;
   }
 
   body .student-app-shell.student-app-shell :where(.lms-exam-page, .practice-review-page, .lms-review-page) :where(.lms-exam-footer-actions) {
@@ -1223,7 +1174,7 @@ body :where(.lms-topbar, .study-hub-topbar) .lms-floating-panel:not(.lms-profile
     width: 100% !important;
     max-width: 1440px !important;
     margin-inline: auto !important;
-    grid-template-columns: minmax(220px, 280px) minmax(0, 1040px) !important;
+    grid-template-columns: minmax(220px, 280px) minmax(0, 880px) !important; /* 10.122: was 1040 — exam question wider than practice/review at 1440 */
     justify-content: center !important;
     gap: clamp(14px, 1.6vw, 22px) !important;
   }
@@ -1332,7 +1283,7 @@ html[data-lms-runtime="native"] .student-app-shell :where(.lms-exam-main-card, .
   box-shadow: var(--sa-shadow-card, 0 16px 34px rgba(15, 23, 42, 0.06)) !important;
 }
 
-html[data-lms-runtime="native"] .student-app-shell :where(.lms-review-summary-grid, .lms-review-side-nav, .lms-exam-sidebar > section, .lms-review-explanation-side > section) {
+html[data-lms-runtime="native"] .student-app-shell :where(.lms-review-side-nav, .lms-exam-sidebar > section) {
   border-color: color-mix(in srgb, var(--sa-border, var(--line-soft)) 84%, transparent) !important;
   background: color-mix(in srgb, var(--surface-card, var(--sa-surface)) 88%, transparent) !important;
   box-shadow: none !important;
@@ -1581,7 +1532,6 @@ html[data-lms-runtime="native"] .student-app-shell :where(
   h2,
   h3,
   h4,
-  .study-hero-name,
   .study-topbar-title h1,
   .lms-topbar h1,
   .student-page-hero h1) {

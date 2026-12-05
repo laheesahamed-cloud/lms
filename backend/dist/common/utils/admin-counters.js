@@ -1,7 +1,8 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.countNewSubscription = exports.bumpUserCounter = exports.userCounterKey = exports.bumpCounter = exports.subscriptionCounterKey = void 0;
+exports.countNewSubscription = exports.userCounterKey = exports.bumpCounter = exports.subscriptionCounterKey = void 0;
 exports.bumpCounters = bumpCounters;
+exports.bumpUserCounter = bumpUserCounter;
 exports.moveUserCounter = moveUserCounter;
 exports.trackSubscriptionChange = trackSubscriptionChange;
 exports.readCounters = readCounters;
@@ -9,6 +10,7 @@ exports.readUserGroups = readUserGroups;
 exports.readSubscriptionGroups = readSubscriptionGroups;
 exports.rebuildAdminCounters = rebuildAdminCounters;
 exports.rebuildAdminCountersOn = rebuildAdminCountersOn;
+const analytics_daily_1 = require("./analytics-daily");
 const subscriptionCounterKey = (row) => `subs:${Number(row.plan_id) || 0}:${String(row.payment_status ?? '')}:${String(row.status ?? '')}`;
 exports.subscriptionCounterKey = subscriptionCounterKey;
 async function bumpCounters(db, deltas) {
@@ -22,8 +24,11 @@ const bumpCounter = (db, name, delta) => bumpCounters(db, [[name, delta]]);
 exports.bumpCounter = bumpCounter;
 const userCounterKey = (role, status) => `users:${String(role ?? '')}:${String(status ?? '')}`;
 exports.userCounterKey = userCounterKey;
-const bumpUserCounter = (db, role, status, delta) => (0, exports.bumpCounter)(db, (0, exports.userCounterKey)(role, status), delta);
-exports.bumpUserCounter = bumpUserCounter;
+async function bumpUserCounter(db, role, status, delta) {
+    await (0, exports.bumpCounter)(db, (0, exports.userCounterKey)(role, status), delta);
+    if (String(role) === 'student' && delta > 0)
+        await (0, analytics_daily_1.bumpDaily)(db, 'signups', delta);
+}
 async function moveUserCounter(db, from, to) {
     const a = (0, exports.userCounterKey)(from.role, from.status);
     const b = (0, exports.userCounterKey)(to.role, to.status);

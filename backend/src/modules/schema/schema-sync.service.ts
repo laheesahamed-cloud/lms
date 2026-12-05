@@ -21,7 +21,7 @@ import { rebuildAdminCountersOn } from '../../common/utils/admin-counters';
 // CHANGE THIS VALUE whenever a step is added to or changed in
 // ensureCriticalTables(), or the new step will never run on a database that
 // already recorded the old value.
-export const CRITICAL_SCHEMA_VERSION = '2026-11-29.1';
+export const CRITICAL_SCHEMA_VERSION = '2026-12-05.2';
 
 export const PAYER_EMAIL_TABLES = [
   'user_subscriptions',
@@ -784,6 +784,15 @@ export class SchemaSyncService implements OnModuleInit {
         await this.ensureFulltextIndex(conn, 'quizzes', 'ft_quizzes_title', 'quiz_title'); // 10.54: one name column
         await this.ensureFulltextIndex(conn, 'users', 'ft_users_name_email', 'full_name, email');
       });
+      // App OSCE home search (2026-11-23): word-start match on station titles,
+      // LIMIT 20 — reads only the matching rows instead of every station.
+      // Subjects list (tile tap): count a course's published stations per
+      // category from the index alone. Measured on 525 stations: 756 → 429
+      // rows examined; search 546 → 20.
+      await step('osce search index', async () => {
+        await this.ensureFulltextIndex(conn, 'osce_cases', 'ft_osce_cases_title', 'title');
+        await this.ensureIndex(conn, 'osce_cases', 'idx_osce_cases_cat_pub', 'category_id, status, is_public, is_free');
+      });
       // Subscriptions page: the paid list skips the one free-plan row every
       // student has; Apple purchases find their plan by product id.
       await step('subscriptions page indexes', async () => {
@@ -823,6 +832,12 @@ export class SchemaSyncService implements OnModuleInit {
         if (old.length) await conn.query('ALTER TABLE users CHANGE COLUMN country university_country VARCHAR(64) NULL');
         await this.ensureColumn(conn, 'users', 'university_country', 'VARCHAR(64) NULL');
         await this.ensureColumn(conn, 'users', 'university', 'VARCHAR(160) NULL');
+      });
+      // 2026-12-05: last sign-in time and where from ('app' or 'web'), shown on
+      // the admin student page. Written once per sign-in, never read in lists.
+      await step('users last sign-in', async () => {
+        await this.ensureColumn(conn, 'users', 'last_login_at', 'DATETIME NULL');
+        await this.ensureColumn(conn, 'users', 'last_login_client', 'VARCHAR(16) NULL');
       });
       // OPTIMIZE 10.37: flashcard progress is phone-only; the old per-card
       // review table (frozen since 10.23) is dropped. Backup first.
@@ -1160,6 +1175,56 @@ export class SchemaSyncService implements OnModuleInit {
         );
         if (!fp.length) await conn.query('ALTER TABLE ecg_learn_images ADD COLUMN file_path VARCHAR(255) NULL');
       });
+      // 10.67: admin Analytics. Daily totals kept as they happen (one row per
+      // day), three columns on the student's own row, and the action board.
+      await step('analytics 10.67', async () => {
+        await this.ensureColumn(conn, 'student_study_summary', 'last_open_day', 'DATE NULL');
+        await this.ensureColumn(conn, 'student_study_summary', 'open_days', 'SMALLINT UNSIGNED NOT NULL DEFAULT 0');
+        await this.ensureColumn(conn, 'student_study_summary', 'first_plans_day', 'DATE NULL');
+        await conn.query(`
+          CREATE TABLE IF NOT EXISTS analytics_daily (
+            day DATE NOT NULL PRIMARY KEY,
+            signups INT UNSIGNED NOT NULL DEFAULT 0,
+            came_back INT UNSIGNED NOT NULL DEFAULT 0,
+            opened_plans INT UNSIGNED NOT NULL DEFAULT 0
+          ) ENGINE=InnoDB`);
+        await conn.query(`
+          CREATE TABLE IF NOT EXISTS admin_analytics_tasks (
+            id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+            title VARCHAR(200) NOT NULL,
+            why VARCHAR(600) NOT NULL DEFAULT '',
+            col ENUM('todo','doing','done') NOT NULL DEFAULT 'todo',
+            source ENUM('ai','manual') NOT NULL DEFAULT 'manual',
+            created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+            done_at DATETIME NULL
+          ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`);
+        // One-time fill (empty table only): sign-ups per day, and an estimate of
+        // "came back" for the time before tracking: a last sign-in on a later
+        // day than the sign-up, counted on that day. Those students start at
+        // open_days = 2 so their next opens don't count them again.
+        await conn.query(
+          "INSERT IGNORE INTO system_settings (setting_key, setting_value) VALUES ('analytics_tracking_since', DATE_FORMAT(CURDATE(), '%Y-%m-%d'))");
+        const [[existing]] = await conn.query<RowDataPacket[]>('SELECT COUNT(*) AS n FROM analytics_daily');
+        if (Number(existing?.n || 0) === 0) {
+          await conn.query(`
+            INSERT INTO analytics_daily (day, signups)
+            SELECT DATE(created_at), COUNT(*) FROM users
+             WHERE role = 'student' AND deleted_at IS NULL
+             GROUP BY DATE(created_at)`);
+          await conn.query(`
+            INSERT INTO analytics_daily (day, came_back)
+            SELECT DATE(last_login_at), COUNT(*) FROM users
+             WHERE role = 'student' AND deleted_at IS NULL
+               AND last_login_at IS NOT NULL AND DATE(last_login_at) > DATE(created_at)
+             GROUP BY DATE(last_login_at)
+            ON DUPLICATE KEY UPDATE came_back = VALUES(came_back)`);
+          await conn.query(`
+            UPDATE student_study_summary s JOIN users u ON u.id = s.user_id
+               SET s.open_days = GREATEST(s.open_days, 2), s.last_open_day = COALESCE(s.last_open_day, DATE(u.last_login_at))
+             WHERE u.last_login_at IS NOT NULL AND DATE(u.last_login_at) > DATE(u.created_at)`);
+        }
+      });
       if (failed === 0) {
         await step('record critical_schema_version', () => conn.execute(
           `INSERT INTO system_settings (setting_key, setting_value) VALUES ('critical_schema_version', ?)
@@ -1225,7 +1290,20 @@ export class SchemaSyncService implements OnModuleInit {
     // Short case = examination-led. Long case = history-led, played as a
     // conversation with the patient.
     await this.ensureColumn(connection, 'osce_cases', 'station_type',
-      "ENUM('short','long') NOT NULL DEFAULT 'short' AFTER difficulty");
+      "ENUM('short','long','picture') NOT NULL DEFAULT 'short' AFTER difficulty");
+    // Picture stations (OSPE: an ECG / film / CTG / photo + questions) were added
+    // 2026-11-23. ensureColumn only adds a missing column, so an install made
+    // with the old two-value ENUM has to be widened explicitly — otherwise every
+    // picture station insert is rejected (or silently stored as '').
+    const [typeCol] = await connection.execute<RowDataPacket[]>(
+      `SELECT COLUMN_TYPE FROM INFORMATION_SCHEMA.COLUMNS
+        WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'osce_cases' AND COLUMN_NAME = 'station_type'`
+    );
+    if (typeCol.length && !String(typeCol[0].COLUMN_TYPE).includes("'picture'")) {
+      await connection.execute(
+        "ALTER TABLE osce_cases MODIFY COLUMN station_type ENUM('short','long','picture') NOT NULL DEFAULT 'short'"
+      );
+    }
     // Categories moved from a standalone systems table to the course's own
     // subjects. CREATE TABLE IF NOT EXISTS leaves the old NOT NULL column in
     // place on installs that ran the earlier shape, which then rejects every

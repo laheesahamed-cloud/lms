@@ -135,8 +135,13 @@ export async function initiatePayHereCheckout(payload) {
   return response.data;
 }
 
-export async function requestManualPayment(payload) {
-  const response = await apiClient.post('/subscriptions/manual-payment/request', payload);
+// `onUploadProgress` (optional): 0–100 while the slip uploads (2026-12-05).
+export async function requestManualPayment(payload, { onUploadProgress } = {}) {
+  const response = await apiClient.post('/subscriptions/manual-payment/request', payload, onUploadProgress ? {
+    onUploadProgress: (event) => {
+      if (event.total) onUploadProgress(Math.min(100, Math.round((event.loaded / event.total) * 100)));
+    },
+  } : undefined);
   clearMySubscriptionCache();
   return response.data;
 }

@@ -6,12 +6,12 @@
 import { motion } from 'framer-motion';
 
 const FEATURES = [
-  'Exam-style MCQs (10,000+)',
+  'Exam-style MCQs (20,000+)',
   'Updated explanations',
   'Subject mastery tracking',
   'Timed mock exams',
-  'Updated for 2025 exams',
-  'Mobile app (iOS + Android)',
+  'Updated regularly',
+  'Mobile app (iOS, Android soon)',
   'Progress analytics',
   'Sri Lanka–specific content',
 ];

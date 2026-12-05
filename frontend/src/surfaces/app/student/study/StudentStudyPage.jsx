@@ -9,8 +9,6 @@ const studyItems = [
     to: '/app/lessons',
     preload: '/lessons',
     label: 'Lessons',
-    eyebrow: 'Learn',
-    description: 'Browse your courses and open their lessons.',
     tone: 'lessons',
     icon: (
       <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -23,8 +21,6 @@ const studyItems = [
     to: '/app/flashcards',
     preload: '/flashcards',
     label: 'Flashcards',
-    eyebrow: 'Recall',
-    description: 'Review flashcards and reinforce what you learn.',
     tone: 'flashcards',
     icon: (
       <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -37,8 +33,6 @@ const studyItems = [
     to: '/app/planner',
     preload: '/planner',
     label: 'Planner',
-    eyebrow: 'Schedule',
-    description: 'Plan study sessions and track your goals.',
     tone: 'planner',
     icon: (
       <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -52,8 +46,6 @@ const studyItems = [
     to: '/app/bookmarks',
     preload: '/bookmarks',
     label: 'Saved',
-    eyebrow: 'Bookmarks',
-    description: 'Your saved notes, questions, quizzes and exams.',
     tone: 'bookmarks',
     icon: (
       <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -66,8 +58,6 @@ const studyItems = [
     hidden: !LAUNCH_FLAGS.drugs,
     preload: '/drugs',
     label: 'Drug Randomizer',
-    eyebrow: 'Pharmacology',
-    description: 'Spin for a random drug, answer a quiz, see the full drug card.',
     tone: 'drugs',
     icon: (
       <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -97,13 +87,8 @@ export function StudentStudyPage() {
             >
               <span className="student-study-row__icon">{item.icon}</span>
               <span className="student-study-row__copy">
-                <span>{item.eyebrow}</span>
                 <strong>{item.label}</strong>
-                <small>{item.description}</small>
               </span>
-              <svg className="student-study-row__chev" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <path d="M9 5l7 7-7 7" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
             </NavLink>
           ))}
         </nav>

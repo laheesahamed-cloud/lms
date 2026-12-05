@@ -57,7 +57,6 @@
   .study-card,
   .study-continue-card,
   .study-streak-card,
-  .study-mood-card,
   .study-action-card,
   .study-plan-card,
   .study-analytics-card,
@@ -75,7 +74,6 @@
 /* Dark cards: drop the hairline stroke (keep bg + shadow for separation). */
 :root[data-theme='dark'] :where(
   .study-metric,
-  .study-course-row,
   .study-level-summary__stats,
   .student-study-card-stack,
   .student-study-row
@@ -130,7 +128,6 @@
   .study-action-card,
   .study-streak-card,
   .study-plan-card,
-  .study-mood-card,
   .study-analytics-card,
   .study-upcoming-card):where(:hover, :focus-visible, :active) {
   transform: none !important;

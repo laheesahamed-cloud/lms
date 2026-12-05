@@ -25,7 +25,7 @@ const quiz_counts_1 = require("../../common/utils/quiz-counts");
 const question_content_1 = require("../../common/utils/question-content");
 const subscription_catalog_1 = require("../plans/subscription-catalog");
 const admin_counters_1 = require("../../common/utils/admin-counters");
-exports.CRITICAL_SCHEMA_VERSION = '2026-11-29.1';
+exports.CRITICAL_SCHEMA_VERSION = '2026-12-05.2';
 exports.PAYER_EMAIL_TABLES = [
     'user_subscriptions',
     'subscription_requests',
@@ -615,6 +615,10 @@ let SchemaSyncService = SchemaSyncService_1 = class SchemaSyncService {
                 await this.ensureFulltextIndex(conn, 'quizzes', 'ft_quizzes_title', 'quiz_title');
                 await this.ensureFulltextIndex(conn, 'users', 'ft_users_name_email', 'full_name, email');
             });
+            await step('osce search index', async () => {
+                await this.ensureFulltextIndex(conn, 'osce_cases', 'ft_osce_cases_title', 'title');
+                await this.ensureIndex(conn, 'osce_cases', 'idx_osce_cases_cat_pub', 'category_id, status, is_public, is_free');
+            });
             await step('subscriptions page indexes', async () => {
                 await this.ensureIndex(conn, 'user_subscriptions', 'idx_user_subscriptions_payment_status', 'payment_status, id');
                 await this.ensureIndex(conn, 'plans', 'idx_plans_apple_product', 'apple_product_id');
@@ -641,6 +645,10 @@ let SchemaSyncService = SchemaSyncService_1 = class SchemaSyncService {
                     await conn.query('ALTER TABLE users CHANGE COLUMN country university_country VARCHAR(64) NULL');
                 await this.ensureColumn(conn, 'users', 'university_country', 'VARCHAR(64) NULL');
                 await this.ensureColumn(conn, 'users', 'university', 'VARCHAR(160) NULL');
+            });
+            await step('users last sign-in', async () => {
+                await this.ensureColumn(conn, 'users', 'last_login_at', 'DATETIME NULL');
+                await this.ensureColumn(conn, 'users', 'last_login_client', 'VARCHAR(16) NULL');
             });
             await step('drop flashcard reviews table', async () => {
                 await conn.query('DROP TABLE IF EXISTS lesson_flashcard_reviews');
@@ -899,6 +907,49 @@ let SchemaSyncService = SchemaSyncService_1 = class SchemaSyncService {
                 if (!fp.length)
                     await conn.query('ALTER TABLE ecg_learn_images ADD COLUMN file_path VARCHAR(255) NULL');
             });
+            await step('analytics 10.67', async () => {
+                await this.ensureColumn(conn, 'student_study_summary', 'last_open_day', 'DATE NULL');
+                await this.ensureColumn(conn, 'student_study_summary', 'open_days', 'SMALLINT UNSIGNED NOT NULL DEFAULT 0');
+                await this.ensureColumn(conn, 'student_study_summary', 'first_plans_day', 'DATE NULL');
+                await conn.query(`
+          CREATE TABLE IF NOT EXISTS analytics_daily (
+            day DATE NOT NULL PRIMARY KEY,
+            signups INT UNSIGNED NOT NULL DEFAULT 0,
+            came_back INT UNSIGNED NOT NULL DEFAULT 0,
+            opened_plans INT UNSIGNED NOT NULL DEFAULT 0
+          ) ENGINE=InnoDB`);
+                await conn.query(`
+          CREATE TABLE IF NOT EXISTS admin_analytics_tasks (
+            id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+            title VARCHAR(200) NOT NULL,
+            why VARCHAR(600) NOT NULL DEFAULT '',
+            col ENUM('todo','doing','done') NOT NULL DEFAULT 'todo',
+            source ENUM('ai','manual') NOT NULL DEFAULT 'manual',
+            created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+            done_at DATETIME NULL
+          ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`);
+                await conn.query("INSERT IGNORE INTO system_settings (setting_key, setting_value) VALUES ('analytics_tracking_since', DATE_FORMAT(CURDATE(), '%Y-%m-%d'))");
+                const [[existing]] = await conn.query('SELECT COUNT(*) AS n FROM analytics_daily');
+                if (Number(existing?.n || 0) === 0) {
+                    await conn.query(`
+            INSERT INTO analytics_daily (day, signups)
+            SELECT DATE(created_at), COUNT(*) FROM users
+             WHERE role = 'student' AND deleted_at IS NULL
+             GROUP BY DATE(created_at)`);
+                    await conn.query(`
+            INSERT INTO analytics_daily (day, came_back)
+            SELECT DATE(last_login_at), COUNT(*) FROM users
+             WHERE role = 'student' AND deleted_at IS NULL
+               AND last_login_at IS NOT NULL AND DATE(last_login_at) > DATE(created_at)
+             GROUP BY DATE(last_login_at)
+            ON DUPLICATE KEY UPDATE came_back = VALUES(came_back)`);
+                    await conn.query(`
+            UPDATE student_study_summary s JOIN users u ON u.id = s.user_id
+               SET s.open_days = GREATEST(s.open_days, 2), s.last_open_day = COALESCE(s.last_open_day, DATE(u.last_login_at))
+             WHERE u.last_login_at IS NOT NULL AND DATE(u.last_login_at) > DATE(u.created_at)`);
+                }
+            });
             if (failed === 0) {
                 await step('record critical_schema_version', () => conn.execute(`INSERT INTO system_settings (setting_key, setting_value) VALUES ('critical_schema_version', ?)
            ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)`, [exports.CRITICAL_SCHEMA_VERSION]));
@@ -948,7 +999,12 @@ let SchemaSyncService = SchemaSyncService_1 = class SchemaSyncService {
         await this.ensureColumn(connection, 'osce_cases', 'topic_id', 'INT NOT NULL DEFAULT 0 AFTER course_id');
         await this.ensureColumn(connection, 'osce_cases', 'is_free', 'TINYINT(1) NOT NULL DEFAULT 0 AFTER is_public');
         await this.ensureColumn(connection, 'osce_cases', 'category_id', 'INT UNSIGNED NULL AFTER topic_id');
-        await this.ensureColumn(connection, 'osce_cases', 'station_type', "ENUM('short','long') NOT NULL DEFAULT 'short' AFTER difficulty");
+        await this.ensureColumn(connection, 'osce_cases', 'station_type', "ENUM('short','long','picture') NOT NULL DEFAULT 'short' AFTER difficulty");
+        const [typeCol] = await connection.execute(`SELECT COLUMN_TYPE FROM INFORMATION_SCHEMA.COLUMNS
+        WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'osce_cases' AND COLUMN_NAME = 'station_type'`);
+        if (typeCol.length && !String(typeCol[0].COLUMN_TYPE).includes("'picture'")) {
+            await connection.execute("ALTER TABLE osce_cases MODIFY COLUMN station_type ENUM('short','long','picture') NOT NULL DEFAULT 'short'");
+        }
         const [staleCols] = await connection.execute(`SELECT COLUMN_NAME FROM information_schema.COLUMNS
         WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'osce_cases' AND COLUMN_NAME = 'system_id'`);
         if (staleCols.length) {

@@ -11,6 +11,8 @@ const publicDir = path.join(repoRoot, 'frontend', 'public');
 const rootPublicFiles = [
   ['robots.txt', 'robots.txt'],
   ['sitemap.xml', 'sitemap.xml'],
+  ['llms.txt', 'llms.txt'],
+  ['og-image.jpg', 'og-image.jpg'],
   ['apple-touch-icon.png', 'apple-touch-icon.png'],
   ['favicon-light-32.png', 'favicon-light-32.png'],
   ['favicon-light-180.png', 'favicon-light-180.png'],

@@ -15,6 +15,7 @@ import { RequestSubscriptionDto } from './dto/request-subscription.dto';
 import { SubscriptionCouponDto } from './dto/subscription-coupon.dto';
 import { AppleIapService, AppleTransaction } from './apple-iap.service';
 import { countNewSubscription, readCounters, readSubscriptionGroups, trackSubscriptionChange } from '../../common/utils/admin-counters';
+import { markPlansOpened } from '../../common/utils/analytics-daily';
 
 type SubscriptionRow = RowDataPacket & {
   /** Apple's exact expiry; NULL for manual/bank-transfer/PayHere subscriptions. */
@@ -238,6 +239,11 @@ export class SubscriptionsService {
       featureCategories: featureCatalog.categories,
       features: featureCatalog.features,
     };
+  }
+
+  /** 10.67: the student opened the plans screen (first time ever counts for admin Analytics; 1 row). */
+  notePlansOpened(userId: number) {
+    return markPlansOpened(this.db, Number(userId) || 0);
   }
 
   /**

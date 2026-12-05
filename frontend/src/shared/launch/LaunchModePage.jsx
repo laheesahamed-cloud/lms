@@ -105,7 +105,7 @@ export function LaunchModePage({ mode = 'maintenance', preview = false, adminUnl
       className="launch-mode-page relative isolate min-h-dvh overflow-x-hidden px-5 py-[calc(env(safe-area-inset-top,0px)+28px)] text-ink-strong"
       data-mode={mode}
       onPointerDown={focusSecretInput}
-      style={{ background: 'var(--app-bg, var(--page-background, #dce6f4))' }}
+      style={{ background: 'var(--app-bg, var(--page-background, #e0e7f0))' }}
     >
       <div
         className="pointer-events-none absolute inset-0 -z-10 opacity-[0.42] [background-image:linear-gradient(color-mix(in_srgb,var(--color-primary)_7%,transparent)_1px,transparent_1px),linear-gradient(90deg,color-mix(in_srgb,var(--color-primary)_7%,transparent)_1px,transparent_1px)] [background-size:32px_32px]"

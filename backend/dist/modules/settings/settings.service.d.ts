@@ -231,7 +231,7 @@ export declare class SettingsService {
         };
         note: string;
         enabled: boolean;
-        placement: "all" | "landing" | "login" | "app";
+        placement: "landing" | "login" | "app" | "all";
         title: string;
         body: string;
         buttonLabel: string;
@@ -421,6 +421,7 @@ export declare class SettingsService {
         message: string;
         sentAt: string;
     }>;
+    private describeSmtpError;
     updatePopupAlertSettings(input: Partial<PopupAlertSettings> & {
         imageDataUrl?: string;
     }): Promise<{
@@ -432,7 +433,7 @@ export declare class SettingsService {
         };
         note: string;
         enabled: boolean;
-        placement: "all" | "landing" | "login" | "app";
+        placement: "landing" | "login" | "app" | "all";
         title: string;
         body: string;
         buttonLabel: string;

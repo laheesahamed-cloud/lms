@@ -65,7 +65,13 @@ const sections = [
   },
   {
     title: '12. Educational Use',
-    body: 'xyndrome is an educational study platform. To ensure completeness and depth of coverage, some study materials are developed with the help of advanced technology tools and reviewed by qualified medical professionals before being published. This means the content you study is checked for accuracy and relevance to your curriculum, not simply generated and released. That said, xyndrome is a preparation aid — your results will always reflect your own effort, consistency, and readiness. The platform is not a substitute for professional medical advice, clinical supervision, university requirements, or official examination guidance. Reference tools such as the Drug Reference, ECG Library, and Auscultation (heart and lung sounds) library are provided strictly for study and exam preparation. They are not intended for clinical diagnosis or treatment, are not a substitute for a qualified healthcare professional, and must never be used to make decisions about an actual patient.',
+    body: 'xyndrome is an educational study platform. To ensure completeness and depth of coverage, some study materials, including some Q-Bank answers and explanations, are prepared with the help of artificial intelligence (AI) tools and then reviewed before being published. xyndrome is a preparation aid — your results will always reflect your own effort, consistency, and readiness. The platform is not a substitute for professional medical advice, clinical supervision, university requirements, or official examination guidance. Reference tools such as the Drug Reference, ECG Library, and Auscultation (heart and lung sounds) library are provided strictly for study and exam preparation. They are not intended for clinical diagnosis or treatment, are not a substitute for a qualified healthcare professional, and must never be used to make decisions about an actual patient.',
+    list: [
+      'No study resource is perfect. Even with careful review, some lessons, questions, answer keys, or explanations may contain mistakes, be out of date, or differ from what your university or examiners teach. xyndrome does not guarantee that every item is 100% correct.',
+      'If a Q-Bank answer is marked wrong, or anything else looks incorrect, please tell us. Use the Report button on the question in the Q-Bank, or message us using the WhatsApp button on our website. We review every report and correct confirmed mistakes as soon as we can.',
+      'Always check important facts against your standard textbooks, lecture notes, current clinical guidelines, and your teachers. Where xyndrome differs from them, follow your official sources.',
+      'Because study material can contain errors and some of it is prepared with AI assistance, you agree that xyndrome is not responsible for an incorrect answer or explanation, and you may not make a claim against xyndrome on the basis that it taught you something wrong. You remain responsible for how you use what you learn, in exams and in practice.',
+    ],
   },
   {
     title: '13. Account Decisions',
@@ -112,7 +118,7 @@ export function TermsPage() {
           <div className={ui.eyebrow}>Student Agreement</div>
           <h1 className="mt-3 mb-4 font-display text-[28px] font-extrabold leading-tight text-ink-strong">Terms &amp; Conditions</h1>
           <p className="m-0 text-[14.5px] leading-[1.75] text-ink-soft">
-            Last updated: November 1, 2026. These terms explain the rules for using xyndrome, creating an account,
+            Last updated: November 27, 2026. These terms explain the rules for using xyndrome, creating an account,
             buying digital subscription access, and paying for it, including by in-app purchase through the Apple App Store.
             {' '}Read the <Link to="/privacy-policy" className="font-bold text-brand-primary no-underline">Privacy Policy</Link> and <Link to="/refund-policy" className="font-bold text-brand-primary no-underline">Refund Policy</Link> for more details.
           </p>

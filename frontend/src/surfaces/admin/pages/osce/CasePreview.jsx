@@ -20,6 +20,8 @@ const STEPS = [
 ];
 
 const ROOT = '__patient';
+// Tap dots on the pictures — off for now, same switch as kOsceShowDots in the app.
+const SHOW_DOTS = false;
 const TECHNIQUE_ORDER = ['inspection', 'palpation', 'percussion', 'auscultation', 'symptom'];
 const METHOD_LABEL = {
   inspection: 'Look', palpation: 'Feel', percussion: 'Percuss', auscultation: 'Listen', symptom: 'Ask',
@@ -142,11 +144,11 @@ export function CasePreview({ caseId, reloadKey }) {
   const learnCards = useMemo(() => {
     if (!doc) return [];
     const out = [];
-    if (doc.chain?.length) out.push(['chain', 'Mechanism', 'Follow the disease from cause to signs.']);
+    if (doc.chain?.length) out.push(['chain', 'How it happens', 'Follow the disease from cause to clinical signs.']);
     if (doc.investigations?.length) out.push(['ix', 'Investigations', 'Which tests confirm it, and what they show.']);
     if (doc.sounds?.length) out.push(['sounds', 'Sounds', 'What to listen for.']);
     if (doc.treatment?.length) out.push(['treatment', 'Management', 'What you do about it, in order.']);
-    if (doc.summary?.keyPoints?.length || doc.summary?.osceTips?.length) out.push(['summary', 'Quick revision', 'Key points and OSCE tips.']);
+    if (doc.summary?.keyPoints?.length || doc.summary?.osceTips?.length) out.push(['summary', 'Quick revision', 'Key points, exam tips and a recall quiz.']);
     if (doc.related?.length) out.push(['related', 'Related cases', 'Causes, complications and differentials.']);
     if (doc.practice?.questions?.length) out.push(['viva', 'Viva questions', 'Questions an examiner may ask.']);
     return out;
@@ -173,6 +175,20 @@ export function CasePreview({ caseId, reloadKey }) {
           <button type="button" onClick={load}>Reload preview</button>
         </div>
         <LongPreview data={data} doc={doc} />
+      </div>
+    );
+  }
+
+  if (data.stationType === 'picture') {
+    return (
+      <div className="osce-preview-wrap">
+        <div className="osce-preview-bar">
+          <span className="osce-hint">
+            The picture station as a student sees it: one question per step, answer hidden until tapped.
+          </span>
+          <button type="button" onClick={load}>Reload preview</button>
+        </div>
+        <PicturePreview data={data} doc={doc} />
       </div>
     );
   }
@@ -206,12 +222,12 @@ export function CasePreview({ caseId, reloadKey }) {
                 <p className="osce-pv-purpose">
                   Tap a marker on the patient, or pick a region below.
                 </p>
-                <div className="osce-pv-scene" style={{ aspectRatio: '3 / 4' }}>
+                <div className="osce-pv-scene" style={{ aspectRatio: '4 / 3' }}>
                   <div className="osce-pv-img">
                     {root.image?.full
                       ? <img src={root.image.full} alt="" />
                       : <div className="osce-pv-noimg">No image in this slot yet</div>}
-                    {regions.filter((r) => r.hotspot).map((r) => (
+                    {SHOW_DOTS && regions.filter((r) => r.hotspot).map((r) => (
                       <button key={r.id} type="button" className="osce-pv-dot is-zoom"
                               style={{ left: `${r.hotspot.x * 100}%`, top: `${r.hotspot.y * 100}%` }}
                               title={r.title} onClick={() => openRegion(r.id)} />
@@ -279,7 +295,7 @@ export function CasePreview({ caseId, reloadKey }) {
                 <p className="osce-pv-purpose">The points an examiner is listening for.</p>
                 <b className="osce-pv-h">Key points</b>
                 <ul>{(doc.summary?.keyPoints || []).map((k, i) => <li key={i}>{k}</li>)}</ul>
-                <b className="osce-pv-h">OSCE tips</b>
+                <b className="osce-pv-h">Exam tips</b>
                 <ul>{(doc.summary?.osceTips || []).map((k, i) => <li key={i}>{k}</li>)}</ul>
               </>
             ) : null}
@@ -392,13 +408,14 @@ export function CasePreview({ caseId, reloadKey }) {
                       </div>
                       <button type="button" onClick={closePopup} aria-label="Close">✕</button>
                     </div>
-                    {/* The region picture is fixed; the finding's own picture, if it
-                        has one, sits under "What is it?". */}
-                    {activeRegion.scene?.image?.full
-                      ? <img src={activeRegion.scene.image.full} alt="" />
-                      : <div className="osce-pv-noimg osce-pv-noimg--sm">No image in this slot yet</div>}
+                    {/* The finding's own picture replaces the region picture; the
+                        region picture shows only when the finding has none (same as the app). */}
+                    {openSign.image?.full
+                      ? <img src={openSign.image.full} alt="" />
+                      : activeRegion.scene?.image?.full
+                        ? <img src={activeRegion.scene.image.full} alt="" />
+                        : <div className="osce-pv-noimg osce-pv-noimg--sm">No image in this slot yet</div>}
                     {openSign.short ? <><b className="osce-pv-h">What is it?</b><p>{openSign.short}</p></> : null}
-                    {openSign.image?.full ? <img src={openSign.image.full} alt="" /> : null}
                     {soundOf(openSign) ? (
                       <div className="osce-pv-sound">
                         <b>Listen</b>
@@ -438,7 +455,7 @@ export function CasePreview({ caseId, reloadKey }) {
                     {activeRegion.scene?.image?.full ? (
                       <div className="osce-pv-regionimg">
                         <img src={activeRegion.scene.image.full} alt="" />
-                        {(activeRegion.scene.hotspots || [])
+                        {SHOW_DOTS && (activeRegion.scene.hotspots || [])
                           .filter((h) => h.action?.type === 'sign'
                             && (signById(h.action.id)?.category || 'inspection') === activeTechnique)
                           .map((h, i) => (
@@ -499,7 +516,7 @@ function LongPreview({ data, doc }) {
     doc.differentials?.length ? ['differentials', 'Differentials', 'What it could be, and what argues against each.'] : null,
     doc.initialManagement?.length ? ['initial', 'Initial management', 'The first steps at the bedside.'] : null,
     doc.treatment?.length ? ['treatment', 'Management', 'What you do about it, in order.'] : null,
-    (doc.summary?.keyPoints?.length || doc.summary?.osceTips?.length) ? ['summary', 'Quick revision', 'Key points and OSCE tips.'] : null,
+    (doc.summary?.keyPoints?.length || doc.summary?.osceTips?.length) ? ['summary', 'Quick revision', 'Key points, exam tips and a recall quiz.'] : null,
     (doc.practice?.checklist || []).length ? ['checklist', 'Checklist', 'What a good history covers — tick it off as you rehearse.'] : null,
   ].filter(Boolean);
 
@@ -593,7 +610,7 @@ function LongPreview({ data, doc }) {
                   <>
                     <b className="osce-pv-h">Key points</b>
                     <ul>{(doc.summary?.keyPoints || []).map((k, i) => <li key={i}>{k}</li>)}</ul>
-                    <b className="osce-pv-h">OSCE tips</b>
+                    <b className="osce-pv-h">Exam tips</b>
                     <ul>{(doc.summary?.osceTips || []).map((k, i) => <li key={i}>{k}</li>)}</ul>
                   </>
                 ) : null}
@@ -638,3 +655,128 @@ function LongPreview({ data, doc }) {
 }
 
 export default CasePreview;
+
+/**
+ * A picture station, as the app shows it (design option A): the scenario and
+ * image stay on top, one question per step with the answer hidden until
+ * tapped, then a last step with key notes, exam tips and the checklist.
+ */
+function PicturePreview({ data, doc }) {
+  const pic = doc.picture || { stem: '', images: [], questions: [] };
+  const questions = pic.questions || [];
+  const hasEnd = !!(doc.summary?.keyPoints?.length || doc.summary?.osceTips?.length
+    || (doc.practice?.checklist || []).length);
+  const total = questions.length + (hasEnd ? 1 : 0);
+  const [step, setStep] = useState(0);
+  const [shown, setShown] = useState({});
+  const [marks, setMarks] = useState({});
+  const [ticked, setTicked] = useState({});
+  const atEnd = step >= questions.length;
+  const q = atEnd ? null : questions[step];
+
+  const credit = (c) => (c && (c.source || c.author || c.licence)
+    ? <p className="osce-pv-credit">{[c.author, c.source, c.licence].filter(Boolean).join(' · ')}</p>
+    : null);
+
+  const picture = (img, i) => (
+    <div key={i}>
+      {img.image?.full
+        ? <img src={img.image.full} alt="" />
+        : <div className="osce-pv-noimg osce-pv-noimg--sm">
+            {img.kind === 'drawn' ? 'Drawn image' : 'Real image'} not uploaded yet ({img.media})
+          </div>}
+      {img.caption ? <p className="osce-pv-caption">{img.caption}</p> : null}
+      {credit(img.credit)}
+    </div>
+  );
+
+  const scored = Object.entries(marks).filter(([, v]) => v === 'got').length;
+
+  return (
+    <div className="osce-phone">
+      <div className="osce-phone-screen">
+        <div className="osce-pv-head">
+          <span className="osce-pv-back">‹</span>
+          <div>
+            <b>{data.title}</b>
+            <span>
+              {total ? `Step ${Math.min(step + 1, total)} of ${total} · ${atEnd ? 'Key notes' : `Question ${step + 1}`}` : 'No questions yet'}
+            </span>
+          </div>
+        </div>
+        <div className="osce-pv-progress">
+          {Array.from({ length: total }).map((_, i) => (
+            <i key={i} className={i < step ? 'is-done' : i === step ? 'is-now' : ''} />
+          ))}
+        </div>
+
+        <div className="osce-pv-body">
+          <div className="osce-pv-picard">
+            {pic.stem ? <p className="osce-pv-stem">{pic.stem}</p> : <p className="osce-hint osce-hint--muted">No scenario written yet.</p>}
+            {(pic.images || []).map(picture)}
+          </div>
+
+          {q ? (
+            <div className="osce-pv-picard">
+              <div className="osce-pv-qhead">
+                <span>Question {step + 1}</span>
+                {q.marks ? <em>{q.marks} mark{q.marks === 1 ? '' : 's'}</em> : null}
+              </div>
+              <b className="osce-pv-qtext">{q.q || '(question not written)'}</b>
+              {q.media ? picture({ ...q, caption: '' }, 'q') : null}
+              {shown[step] ? (
+                <>
+                  <div className="osce-pv-answer">
+                    <span>Model answer</span>
+                    <p>{q.a || '(no answer written)'}</p>
+                    {(q.points || []).filter(Boolean).length ? (
+                      <ul>{q.points.filter(Boolean).map((pt, k) => <li key={k}>{pt}</li>)}</ul>
+                    ) : null}
+                  </div>
+                  <div className="osce-pv-actions">
+                    <button type="button" className={`osce-pv-ghost ${marks[step] === 'missed' ? 'is-on' : ''}`}
+                            onClick={() => setMarks({ ...marks, [step]: 'missed' })}>I missed it</button>
+                    <button type="button" className={`osce-pv-ghost ${marks[step] === 'got' ? 'is-on' : ''}`}
+                            onClick={() => setMarks({ ...marks, [step]: 'got' })}>I got it</button>
+                  </div>
+                </>
+              ) : (
+                <button type="button" className="osce-pv-cta" onClick={() => setShown({ ...shown, [step]: true })}>
+                  Show answer
+                </button>
+              )}
+            </div>
+          ) : null}
+
+          {atEnd && hasEnd ? (
+            <div className="osce-pv-picard">
+              {questions.length ? <p className="osce-pv-purpose">You got {scored} of {questions.length} questions.</p> : null}
+              {doc.summary?.keyPoints?.length ? <><b className="osce-pv-h">Key notes</b><ul>{doc.summary.keyPoints.map((k, i) => <li key={i}>{k}</li>)}</ul></> : null}
+              {doc.summary?.osceTips?.length ? <><b className="osce-pv-h">Exam tips</b><ul>{doc.summary.osceTips.map((k, i) => <li key={i}>{k}</li>)}</ul></> : null}
+              {(doc.practice?.checklist || []).map((sec, i) => (
+                <div key={i}>
+                  <b className="osce-pv-h">{String(sec.section).replace(/[_-]/g, ' ')}</b>
+                  {(sec.items || []).map((it, k) => (
+                    <label key={k} className="osce-pv-check">
+                      <input type="checkbox" checked={!!ticked[`${i}:${k}`]}
+                             onChange={(e) => setTicked({ ...ticked, [`${i}:${k}`]: e.target.checked })} />
+                      <span>{typeof it === 'string' ? it : it?.text}</span>
+                    </label>
+                  ))}
+                </div>
+              ))}
+            </div>
+          ) : null}
+        </div>
+
+        <div className="osce-pv-rail">
+          <button type="button" disabled={step === 0} onClick={() => setStep((n) => Math.max(0, n - 1))}>‹ Back</button>
+          <button type="button" className="is-on" disabled={step >= total - 1}
+                  onClick={() => setStep((n) => Math.min(total - 1, n + 1))}>
+            {step >= total - 1 ? 'Done' : step + 1 >= questions.length ? 'Next: Key notes ›' : `Next: Question ${step + 2} ›`}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}

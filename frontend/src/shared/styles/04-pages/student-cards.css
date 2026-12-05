@@ -1,0 +1,1678 @@
+/* ============================================================
+   10.70 — One card look on every student page (2026-12-05)
+   Model: the Plans (subscriptions) page, which already uses the
+   shared .lms-global-card. Every other student page copies it here,
+   so all pages match. Light mode only (dark mode already shares one
+   dark card ladder).
+
+   Big card   : #fbfcff · 22px corners · 1px ink 10% · Plans soft shadow
+   Small card : white 92% · 18px corners · 1px ink 8% · no shadow
+   Grey text  : #5d6475 (10.72: darker than Apple #8e8e93, which looked faded) · labels 12px / 600 caps
+
+   Older page rules use !important and :root:not(#_) id tricks, so this
+   file uses !important and one more id level. Loaded last in
+   surfaces/app/student-surface.css.
+   ============================================================ */
+
+/* ---------- Big cards ---------- */
+:root:not(#_):not(#__):not(#___)[data-theme="light"] .student-app-shell :is(
+  .lms-global-card,
+  .study-card,
+  .study-continue-card,
+  .study-level-summary,
+  .student-course-card,
+  .student-results-hero,
+  .student-results-history,
+  .xfc-deck-list,
+  .planner-reminders-card,
+  .planner-list-section,
+  .profile-hero-card
+) {
+  background: #fbfcff !important;
+  background-image: none !important;
+  border: 1px solid rgba(15, 23, 42, 0.1) !important;
+  border-radius: 22px !important;
+  box-shadow: 0 1px 2px rgba(11, 18, 32, 0.035), 0 8px 18px rgba(15, 23, 42, 0.043) !important;
+}
+
+/* ---------- Small cards and tiles ---------- */
+:root:not(#_):not(#__):not(#___)[data-theme="light"] .student-app-shell :is(
+  .study-metric,
+  .study-action-card,
+  .study-heatmap,
+  .study-empty-copy,
+  .study-answer-option,
+  .planner-native-stat,
+  .xfc-sumstat,
+  .student-results-performance-stats > *,
+  .study-analytics-grid > span,
+  .profile-status-chip
+) {
+  background: rgba(255, 255, 255, 0.92) !important;
+  background-image: none !important;
+  border: 1px solid rgba(15, 23, 42, 0.08) !important;
+  border-radius: 18px !important;
+  box-shadow: none !important;
+}
+
+/* Quick-action tiles and answer options are smaller: keep their shape. */
+:root:not(#_):not(#__):not(#___)[data-theme="light"] .student-app-shell :is(.study-action-card, .study-answer-option, .study-empty-copy) {
+  border-radius: 14px !important;
+}
+
+/* Danger zone on Profile keeps its red tint; only the shape and shadow match. */
+:root:not(#_):not(#__):not(#___)[data-theme="light"] .student-app-shell .profile-danger-card {
+  border-radius: 22px !important;
+  box-shadow: 0 1px 2px rgba(11, 18, 32, 0.035), 0 8px 18px rgba(15, 23, 42, 0.043) !important;
+}
+
+/* Tab switchers (Q-Bank, Planner): same surface and border, no glow. */
+:root:not(#_):not(#__):not(#___)[data-theme="light"] .student-app-shell :is(.qbank-mode-switch, .planner-native-segment) {
+  background: #fbfcff !important;
+  border: 1px solid rgba(15, 23, 42, 0.1) !important;
+  box-shadow: none !important;
+}
+
+/* Decorative circle and glow band on Results (no other page has them). */
+:root:not(#_):not(#__):not(#___)[data-theme="light"] .student-app-shell .student-results-hero::before,
+:root:not(#_):not(#__):not(#___)[data-theme="light"] .student-app-shell .student-results-hero::after,
+:root:not(#_):not(#__):not(#___)[data-theme="light"] .student-app-shell .student-results-hero__score::before {
+  display: none !important;
+}
+
+/* ---------- Grey text and labels (Plans values) ---------- */
+:root:not(#_):not(#__):not(#___)[data-theme="light"] .student-app-shell :is(
+  .study-eyebrow,
+  .study-metric > div > span,
+  .study-streak-days > span,
+  .study-plan-row small
+) {
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.04em !important;
+  text-transform: uppercase !important;
+  color: #5d6475 !important;
+  -webkit-text-fill-color: #5d6475 !important;
+}
+
+:root:not(#_):not(#__):not(#___)[data-theme="light"] .student-app-shell :is(
+  .study-hub-greeting p,
+  .study-metric > div > p:not(.study-metric__hint--up):not(.study-metric__hint--down),
+  .study-course-line span,
+  .study-course-line em,
+  .study-course-overview small,
+  .study-streak-footer span,
+  .study-heatmap__cell:not(.is-today) .study-heatmap__label,
+  .study-plan-row em,
+  .study-qotd-crumb,
+  .study-readiness-chart__caption,
+  .study-level-summary__message p,
+  .study-level-summary small,
+  .study-analytics-card small,
+  .study-analytics-card em,
+  .study-empty-copy
+) {
+  color: #5d6475 !important;
+  -webkit-text-fill-color: #5d6475 !important;
+}
+
+/* ============================================================
+   10.71 — Status chips like the Plans page badges
+   11px / 600 · 3px 9px · pill · soft tint · no border · normal case.
+   Colours: the Apple set from theme.css (--app-success / -error / -warning).
+   ============================================================ */
+:root:not(#_):not(#__):not(#___)[data-theme="light"] .student-app-shell :is(
+  .student-results-attempt-status,
+  .planner-status-chip,
+  .result-chart-trend,
+  .study-chip-row span
+) {
+  padding: 3px 9px !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  box-shadow: none !important;
+  font-size: 12px !important; /* 10.81: 11 → 12 (pill size, same as Plans badges now) */
+  font-weight: 600 !important;
+  line-height: 1.3 !important;
+  letter-spacing: normal !important;
+  text-transform: none !important;
+}
+
+/* Green: passed, done, trend up (Plans "Current plan" badge). */
+:root:not(#_):not(#__):not(#___)[data-theme="light"] .student-app-shell :is(
+  .student-results-attempt-status--passed,
+  .planner-status-chip.is-completed,
+  .result-chart-trend.is-up
+) {
+  background: color-mix(in srgb, var(--app-success) 14%, transparent) !important;
+  color: var(--app-success-text) !important;
+  -webkit-text-fill-color: var(--app-success-text) !important;
+}
+
+/* Red: failed, overdue, trend down. */
+:root:not(#_):not(#__):not(#___)[data-theme="light"] .student-app-shell :is(
+  .student-results-attempt-status--failed,
+  .planner-status-chip.is-overdue,
+  .result-chart-trend.is-down
+) {
+  background: color-mix(in srgb, var(--app-error) 12%, transparent) !important;
+  color: var(--app-error-text) !important;
+  -webkit-text-fill-color: var(--app-error-text) !important;
+}
+
+/* Orange: due today, in progress. */
+:root:not(#_):not(#__):not(#___)[data-theme="light"] .student-app-shell :is(
+  .planner-status-chip.is-due,
+  .planner-status-chip.is-in
+) {
+  background: rgba(255, 149, 0, 0.14) !important;
+  color: #c93400 !important;
+  -webkit-text-fill-color: #c93400 !important;
+}
+
+/* Grey: reviewed, locked, optional (Plans count pill). */
+:root:not(#_):not(#__):not(#___)[data-theme="light"] .student-app-shell :is(
+  .student-results-attempt-status--reviewed,
+  .planner-status-chip.is-locked,
+  .planner-status-chip.is-optional
+) {
+  background: rgba(118, 118, 128, 0.12) !important;
+  color: #636366 !important;
+  -webkit-text-fill-color: #636366 !important;
+}
+
+/* Study Hub course / topic chips: blue badge like Plans "Trial". */
+:root:not(#_):not(#__):not(#___)[data-theme="light"] .student-app-shell .study-chip-row span {
+  background: color-mix(in srgb, var(--app-primary) 10%, transparent) !important;
+  color: var(--app-primary) !important;
+  -webkit-text-fill-color: var(--app-primary) !important;
+}
+
+/* Planner row buttons: same shape and weight as the Plans buttons. */
+:root:not(#_):not(#__):not(#___)[data-theme="light"] .student-app-shell .planner-action {
+  border-radius: 12px !important;
+  font-weight: 600 !important;
+}
+
+/* ============================================================
+   10.72 — Greys that don't look faded
+   Owner: text "seems like faded", and the analytics mockup greys look
+   better. The mockup uses #5d6475 for secondary text (#8a90a0 only for
+   struck-out prices) and normal font smoothing. The app used Apple
+   #8e8e93 nearly everywhere and forced antialiased (thinner) text.
+   ============================================================ */
+:root:not(#_):not(#__):not(#___)[data-theme="light"] .student-app-shell {
+  -webkit-font-smoothing: auto !important;
+  -moz-osx-font-smoothing: auto !important;
+}
+
+/* Plans page secondary text (its own CSS uses #8e8e93 for both themes). */
+:root:not(#_):not(#__):not(#___)[data-theme="light"] .student-app-shell :is(
+  .billing-invoice-row__meta,
+  .billing-row__meta:not(.is-warn):not(.is-bad),
+  .billing-status:not(.is-pending):not(.is-approved):not(.is-active):not(.is-completed):not(.is-rejected):not(.is-expired):not(.is-cancelled),
+  .plan-card__length,
+  .billing-subtitle,
+  .current-plan__length,
+  .current-plan__facts span,
+  .current-plan__note,
+  h2.current-plan__label,
+  .plan-card__button.is-static
+) {
+  color: #5d6475 !important; /* color only: a fill would pass down to the green/orange words inside */
+}
+
+:root:not(#_):not(#__):not(#___)[data-theme="light"] .student-app-shell :is(.billing-price > s, .plan-card__price s) {
+  color: #8a90a0 !important;
+  -webkit-text-fill-color: #8a90a0 !important;
+}
+
+/* Older rules painted these grey through -webkit-text-fill-color, which
+   wins over color: let the real colour show. */
+:root:not(#_):not(#__):not(#___)[data-theme="light"] .student-app-shell .study-question-text,
+:root:not(#_):not(#__):not(#___)[data-theme="light"] .student-app-shell .study-answer-option strong {
+  color: #0f172a !important;
+  -webkit-text-fill-color: #0f172a !important;
+}
+
+:root:not(#_):not(#__):not(#___)[data-theme="light"] .student-app-shell .student-results-history th,
+:root:not(#_):not(#__):not(#___)[data-theme="light"] .student-app-shell :is(.student-results-hero, .result-chart-card) p {
+  color: #5d6475 !important;
+  -webkit-text-fill-color: #5d6475 !important;
+}
+
+/* ============================================================
+   10.73 — One type scale on every student page (both themes)
+   Owner: "check the text groupings, hierarchy, font sizes".
+   Before: page title and card titles were both 18/800; card titles
+   16–18px at 700–950; numbers 22–25px at 800–950; labels 10.5–12px at
+   600–900; buttons up to 900.
+     Hero 28/700 · hero card title 22/700 · page title 20/700 ·
+     card title 17/700 · card item 16/700 · row title 15/600 ·
+     big number 24/700 (prices 22) · button 14/600 · body 14 ·
+     meta 12.5/500 · label 11.5/600 caps · pill 12/600 · max weight 700.
+   ============================================================ */
+
+/* Max weight 700 for headings, bold text and Tailwind heavy classes. */
+:root:not(#_):not(#__):not(#___) .student-app-shell main :is(h1, h2, h3, h4, strong, b, th, .font-extrabold, .font-black),
+:root:not(#_):not(#__):not(#___) .student-app-shell main svg text {
+  font-weight: 700 !important;
+}
+
+/* Page title (header). */
+:root:not(#_):not(#__):not(#___) .student-app-shell .study-topbar-title h1 {
+  font-size: 20px !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.01em !important;
+}
+
+/* Hero. */
+:root:not(#_):not(#__):not(#___) .student-app-shell .study-hub-greeting h2,
+:root:not(#_):not(#__):not(#___) .student-app-shell .study-hub-greeting h2 * {
+  font-size: 28px !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.02em !important;
+}
+
+:root:not(#_):not(#__):not(#___) .student-app-shell :is(
+  .student-results-performance-top h2,
+  .current-plan__name,
+  .profile-hero-card h2
+) {
+  font-size: 22px !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.01em !important;
+}
+
+/* Card / section titles. */
+:root:not(#_):not(#__):not(#___) .student-app-shell :is(
+  main h2.m-0,
+  main h3.m-0,
+  .billing-fold__title,
+  .study-section-head strong,
+  .study-eyebrow + strong,
+  .study-course-head > strong,
+  .planner-section-heading h2,
+  .student-lessons-mascot-strip h2
+) {
+  font-size: 17px !important;
+  font-weight: 700 !important;
+  line-height: 1.3 !important;
+  letter-spacing: -0.005em !important;
+  text-transform: none !important;
+}
+
+/* Card items (one card per item). */
+:root:not(#_):not(#__):not(#___) .student-app-shell :is(.lms-card-title, .plan-card__name, .xfc-deck-label) {
+  font-size: 16px !important;
+  font-weight: 700 !important;
+  line-height: 1.3 !important;
+}
+
+/* Row titles (lists). */
+:root:not(#_):not(#__):not(#___) .student-app-shell :is(
+  .study-plan-row strong,
+  .student-results-attempt-row strong.leading-snug,
+  .student-results-attempt-card .min-w-0:not(.text-right) strong,
+  .planner-row__title-line h3
+) {
+  font-size: 15px !important;
+  font-weight: 600 !important;
+  line-height: 1.35 !important;
+}
+
+/* Big numbers. */
+:root:not(#_):not(#__):not(#___) .student-app-shell :is(
+  .study-metric > div > strong,
+  .xfc-sumstat-value,
+  .planner-native-stat strong,
+  .student-results-performance-stat strong,
+  .study-analytics-grid strong
+) {
+  font-size: 24px !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.01em !important;
+}
+
+:root:not(#_):not(#__):not(#___) .student-app-shell .study-streak-days > strong {
+  font-size: 28px !important;
+}
+
+:root:not(#_):not(#__):not(#___) .student-app-shell .plan-card__price strong {
+  font-size: 22px !important;
+  font-weight: 700 !important;
+}
+
+/* Labels: small capitals, one size. */
+:root:not(#_):not(#__):not(#___) .student-app-shell :is(
+  .study-eyebrow,
+  .study-topbar-title > span,
+  .study-metric > div > span,
+  .study-streak-days > span,
+  .study-plan-row small,
+  .student-results-performance-stat small,
+  .result-chart-stat small,
+  main th,
+  .student-results-mobile-history__head span,
+  .xfc-sumstat-label,
+  .xfc-deck-head span,
+  .planner-native-stat span,
+  .current-plan__label,
+  main span.inline-block.font-extrabold
+) {
+  font-size: 11.5px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.04em !important;
+  text-transform: uppercase !important;
+}
+
+/* Buttons. */
+:root:not(#_):not(#__):not(#___) .student-app-shell :is(
+  .planner-native-round-button span,
+  .planner-native-segment button,
+  .plan-card__button,
+  .study-button > span
+) {
+  font-size: 14px !important;
+  font-weight: 600 !important;
+}
+
+:root:not(#_):not(#__):not(#___) .student-app-shell :is(.student-lessons-filter-chip, .planner-action) {
+  font-weight: 600 !important;
+}
+
+/* Pills and counts. */
+:root:not(#_):not(#__):not(#___) .student-app-shell :is(
+  .student-lessons-count-pill,
+  .planner-section-heading > span,
+  .xfc-count,
+  .planner-row__title-line > span,
+  .profile-status-chip span
+) {
+  font-size: 12px !important;
+  font-weight: 600 !important;
+}
+
+/* Meta lines. */
+:root:not(#_):not(#__):not(#___) .student-app-shell :is(
+  .planner-row__description,
+  .planner-row__meta span,
+  .student-results-attempt-row td span,
+  .student-results-attempt-card span
+) {
+  font-size: 12.5px !important;
+  font-weight: 500 !important;
+}
+
+/* Label colour (light mode): the same grey everywhere. */
+:root:not(#_):not(#__):not(#___)[data-theme="light"] .student-app-shell :is(
+  .study-topbar-title > span,
+  .student-results-performance-stat small,
+  .result-chart-stat small,
+  main th,
+  .student-results-mobile-history__head span,
+  .xfc-sumstat-label,
+  .xfc-deck-head span,
+  .planner-native-stat span,
+  main span.inline-block.font-extrabold
+) {
+  color: #5d6475 !important;
+}
+
+/* Course cards (Courses, Q-Bank, Lessons): lesson count and percent at meta size. */
+:root:not(#_):not(#__):not(#___) .student-app-shell .student-course-card span:not(.lms-card-title) {
+  font-size: 12px !important;
+  font-weight: 500 !important;
+}
+
+:root:not(#_):not(#__):not(#___) .student-app-shell .student-course-card span.font-extrabold {
+  font-weight: 600 !important;
+}
+
+/* ============================================================
+   10.74 — Same content width on every student page (both themes)
+   Owner: "keep the subs/profile pages width for whole page".
+   Plans (.billing-layout) and Profile (.management-layout) cap content
+   at 920px, centred under the full-width header; other pages ran the
+   full 976px. Now every block under the header is capped the same way.
+   ============================================================ */
+:root:not(#_):not(#__):not(#___) .student-app-shell main.dashboard-page > .study-hub-shell > :not(.study-hub-topbar):not(.hidden):not(.xfc-body),
+:root:not(#_):not(#__):not(#___) .student-app-shell main.dashboard-page .xfc-body > :not(.study-hub-topbar):not(header) {
+  width: 100% !important;
+  max-width: 920px !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  justify-self: center !important;
+  box-sizing: border-box !important;
+}
+
+/* ============================================================
+   10.75 — No coloured glows behind or around cards (both themes)
+   Owner: "some colors overlapping, check and remove them".
+   Removed: the 380px blue glow in the page corner (every page),
+   the glow behind the Study Hub mascot, and (in theme.css /
+   results.css) the blue + teal blobs in the page background.
+   ============================================================ */
+/* 10.77: the mascot glow is back (owner), only the page-corner glow stays off. */
+:root:not(#_):not(#__):not(#___) .student-app-shell .dashboard-page::before {
+  display: none !important;
+}
+
+/* ============================================================
+   10.77 — Continue card less crowded (owner: "this area is kinda
+   crowded"). More room inside the two hero cards, a clear gap under
+   the greeting, and even steps between label > title > chips > button.
+   ============================================================ */
+/* 10.80: greeting gap now comes from the shell's 16px gap. */
+:root:not(#_):not(#__):not(#___) .student-app-shell .study-hero-grid > :is(.study-continue-card, .study-course-progress-card) {
+  padding: 24px !important;
+}
+:root:not(#_):not(#__):not(#___) .student-app-shell .study-continue-card .study-eyebrow {
+  margin-bottom: 12px !important;
+}
+:root:not(#_):not(#__):not(#___) .student-app-shell .study-continue-card .study-hero-lead {
+  margin-top: 0 !important;
+  font-size: 17px !important;
+  line-height: 1.35 !important;
+}
+:root:not(#_):not(#__):not(#___) .student-app-shell .study-continue-card .study-chip-row {
+  margin-top: 12px !important;
+  margin-bottom: 0 !important;
+}
+:root:not(#_):not(#__):not(#___) .student-app-shell .study-continue-card .study-hero-actions {
+  margin-top: 20px !important;
+}
+
+/* ============================================================
+   10.78 — Study plan, Upcoming tasks, Learning analytics: simpler
+   (owner: "study plan fully crowded, learning analytics kinda
+   crowded, not simple"). Same content; more room, fewer boxes.
+   ============================================================ */
+/* More space between the three cards, and inside them (as the hero cards). */
+:root:not(#_):not(#__):not(#___) .student-app-shell .study-readiness-stack {
+  gap: 16px !important;
+}
+:root:not(#_):not(#__):not(#___) .student-app-shell .study-readiness-stack > .study-card {
+  padding: 24px !important;
+  gap: 16px !important;
+}
+
+/* Study plan rows: one title + one grey line. The small capital
+   "LESSON / EXAM" tag repeated what the title already says. */
+:root:not(#_):not(#__):not(#___) .student-app-shell .study-plan-row {
+  padding: 14px 0 !important;
+  gap: 14px !important;
+  align-items: center !important;
+}
+:root:not(#_):not(#__):not(#___) .student-app-shell .study-plan-row:first-child {
+  padding-top: 4px !important;
+}
+:root:not(#_):not(#__):not(#___) .student-app-shell .study-plan-row:last-child {
+  padding-bottom: 0 !important;
+}
+:root:not(#_):not(#__):not(#___) .student-app-shell .study-plan-row > div > small {
+  display: none !important;
+}
+:root:not(#_):not(#__):not(#___) .student-app-shell .study-plan-row > div {
+  gap: 3px !important;
+}
+
+/* Upcoming tasks empty state: plain grey text, not a box inside the card. */
+:root:not(#_):not(#__):not(#___)[data-theme] .student-app-shell .study-upcoming-card .study-upcoming-list > .study-empty-copy {
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  color: #5d6475 !important;
+  -webkit-text-fill-color: #5d6475 !important;
+}
+
+/* Learning analytics: two plain numbers side by side, no boxes. */
+:root:not(#_):not(#__):not(#___) .student-app-shell .study-analytics-grid {
+  gap: 32px !important;
+  grid-template-columns: max-content max-content !important;
+}
+:root:not(#_):not(#__):not(#___)[data-theme] .student-app-shell .study-analytics-card .study-analytics-grid > span {
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+/* Goal lines: thin solid grey, grey numbers (no green/yellow dashes). */
+:root:not(#_):not(#__):not(#___) .student-app-shell .study-readiness-chart__line {
+  border-top: 1px solid rgba(15, 23, 42, 0.08) !important;
+  color: #8a90a0 !important;
+}
+:root:not(#_):not(#__):not(#___) .student-app-shell .study-readiness-chart__caption {
+  color: #5d6475 !important;
+  -webkit-text-fill-color: #5d6475 !important;
+  font-size: 12.5px !important;
+  margin-top: 8px !important;
+}
+/* Same 24px inside every big Study Hub card (streak, question, level). */
+:root:not(#_):not(#__):not(#___) .student-app-shell .study-hub-shell > :is(.study-card, .study-level-summary) {
+  padding: 24px !important;
+}
+
+/* ============================================================
+   10.79 — Learning analytics in 2 lines (owner: "so many rows").
+   Row 1: title + status chip + Results. Row 2: "0 attempts · last
+   7 days    0% average" — number and label on the same line.
+   ============================================================ */
+:root:not(#_):not(#__):not(#___) .student-app-shell .study-analytics-title {
+  display: flex !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  gap: 10px !important;
+}
+:root:not(#_):not(#__):not(#___) .student-app-shell .study-analytics-status {
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  padding: 3px 10px !important;
+  border-radius: 999px !important;
+  background: rgba(255, 149, 0, 0.14) !important;
+  color: #c93400 !important;
+  -webkit-text-fill-color: #c93400 !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+}
+:root:not(#_):not(#__):not(#___)[data-theme] .student-app-shell .study-analytics-card .study-analytics-grid > span {
+  display: flex !important;
+  align-items: baseline !important;
+  gap: 6px !important;
+}
+:root:not(#_):not(#__):not(#___) .student-app-shell .study-analytics-card .study-analytics-grid > span > strong {
+  font-size: 22px !important;
+  line-height: 1.1 !important;
+}
+:root:not(#_):not(#__):not(#___) .student-app-shell .study-analytics-card .study-analytics-grid > span > em {
+  font-style: normal !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  color: #5d6475 !important;
+  -webkit-text-fill-color: #5d6475 !important;
+}
+
+/* ============================================================
+   10.80 — One card gap everywhere (owner: "check the card spacing").
+   Plans uses 16px between cards; every student page now does:
+   16px between stacked cards and big side-by-side cards, 12px
+   between small tiles in a row, 12px from a section heading to
+   its row. Before: 8 / 10 / 14 / 18 / 20 / 24px mixed.
+   ============================================================ */
+:root:not(#_):not(#__):not(#___) .student-app-shell .study-hub-shell {
+  gap: 0 !important;
+  row-gap: 0 !important;
+}
+/* The shell is a grid on wide screens and a plain block on narrow
+   ones, where gap does nothing. A top margin on each card works in
+   both, so the 16px holds at every width. */
+:root:not(#_):not(#__):not(#___) .student-app-shell .study-hub-shell > * {
+  margin-bottom: 0 !important;
+}
+:root:not(#_):not(#__):not(#___) .student-app-shell .study-hub-shell > * + * {
+  margin-top: 16px !important;
+}
+:root:not(#_):not(#__):not(#___) .student-app-shell .study-hub-shell > .study-section-head + * {
+  margin-top: 12px !important;
+}
+:root:not(#_):not(#__):not(#___) .student-app-shell :is(.study-hero-grid, .study-readiness-stack, .planner-agenda-column) {
+  gap: 16px !important;
+}
+:root:not(#_):not(#__):not(#___) .student-app-shell :is(.study-metric-grid, .xfc-summary, .planner-summary-strip) {
+  gap: 12px !important;
+}
+:root:not(#_):not(#__):not(#___) .student-app-shell .xfc-body {
+  gap: 16px !important;
+  row-gap: 16px !important;
+}
+/* Profile two-column card grid (24px before). */
+:root:not(#_):not(#__):not(#___) .student-app-shell .management-layout > .grid {
+  gap: 16px !important;
+}
+/* Tablet (≤900px): the Course progress card was ~250px wide, so its
+   title wrapped and "Courses" broke into "Course / s". Stack the two
+   top cards like on phones. */
+@media (max-width: 1100px) {
+  :root:not(#_):not(#__):not(#___) .student-app-shell .study-hero-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
+:root:not(#_):not(#__):not(#___) .student-app-shell .study-plan-card__head > button {
+  white-space: nowrap !important;
+}
+
+/* ============================================================
+   10.81 — Text sizes: page-to-page odd ones out (owner: "some text
+   too big or too small on different pages / screen sizes").
+   Audit at 375 and 1280: sizes are the same at every width (no
+   jumps); these were the off-scale ones.
+   ============================================================ */
+/* Chips / pills / filter chips / plan badges: 11 → 12 (scale pill 12/600). */
+:root:not(#_):not(#__):not(#___) .student-app-shell :is(
+  .student-results-attempt-status,
+  .planner-status-chip,
+  .result-chart-trend,
+  .study-chip-row span,
+  .plan-card__badge,
+  .student-lessons-filter-chip,
+  .study-analytics-status
+),
+:root:not(#_):not(#__):not(#___) .student-app-shell .profile-hero-card > span.whitespace-nowrap {
+  font-size: 12px !important;
+  font-weight: 600 !important;
+}
+/* Chart goal-line labels: 9.5 was too small to read. */
+:root:not(#_):not(#__):not(#___) .student-app-shell .study-readiness-chart__line b {
+  font-size: 11.5px !important;
+  font-weight: 600 !important;
+}
+/* Tab switches and small toolbar buttons: button size 14/600
+   (Flashcards were 13/700, Q-Bank Practice/Exams 16/700). */
+:root:not(#_):not(#__):not(#___) .student-app-shell :is(.xfc-tab, .xfc-action),
+:root:not(#_):not(#__):not(#___) .student-app-shell .qbank-mode-switch :is(button, button *) {
+  font-size: 14px !important;
+  font-weight: 600 !important;
+}
+/* Profile action buttons were 16/700, every other button is 14/600. */
+:root:not(#_):not(#__):not(#___) .student-app-shell main :is(.lms-card, .profile-danger-card) button.min-h-11 {
+  font-size: 14px !important;
+  font-weight: 600 !important;
+}
+/* Plans current-plan facts (Active / 344 / date): 13.5 → row size 15/600. */
+:root:not(#_):not(#__):not(#___) .student-app-shell .current-plan__facts strong {
+  font-size: 15px !important;
+  font-weight: 600 !important;
+}
+/* Results: attempt scores 18 → 16; two subtitles at 650 → grey 13/500. */
+:root:not(#_):not(#__):not(#___) .student-app-shell .student-results-history .text-right > strong {
+  font-size: 16px !important;
+  font-weight: 700 !important;
+}
+:root:not(#_):not(#__):not(#___) .student-app-shell :is(.student-results-hero, .result-chart-card) p {
+  font-size: 13px !important;
+  font-weight: 500 !important;
+}
+/* Results attempt date ("17 Nov") was 11px; meta size 12.5/500. */
+:root:not(#_):not(#__):not(#___) .student-app-shell .student-results-history .min-w-0 > div.mt-1 {
+  font-size: 12.5px !important;
+  font-weight: 500 !important;
+}
+
+/* ============================================================
+   10.83 — The app's desk photograph in the Continue card (owner:
+   "fill the images used for the app for the continue cards"; then
+   "it is stretched — always show the photo, if it can't stretch
+   blend with white").
+   The photo keeps its own shape (1448×1086): full card height,
+   width from the aspect ratio, pinned to the right. Its left edge
+   fades into the card colour, so where the picture ends the card
+   is plain white — no stretching, no crop on wide cards.
+   ============================================================ */
+:root:not(#_):not(#__):not(#___) .student-app-shell .study-hero-grid > .study-continue-card {
+  position: relative !important;
+  overflow: hidden !important;
+  isolation: isolate;
+}
+:root:not(#_):not(#__):not(#___) .student-app-shell .study-continue-photo {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  aspect-ratio: 1448 / 1086;
+  z-index: 0;
+  pointer-events: none;
+  background: var(--hub-hero-light) center / 100% 100% no-repeat;
+  /* Fade only the left quarter (was 0–48%, which read as "low opacity"),
+     and lift the airy daylight photos a little. */
+  filter: saturate(1.12) contrast(1.06);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.7) 14%, #000 26%);
+  mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.7) 14%, #000 26%);
+}
+:root[data-theme="dark"]:not(#_):not(#__):not(#___) .student-app-shell .study-continue-photo {
+  background-image: var(--hub-hero-dark);
+}
+/* Words, chips and button above the photo. */
+:root:not(#_):not(#__):not(#___) .student-app-shell .study-continue-card > .study-continue-card__copy {
+  position: relative;
+  z-index: 1;
+}
+/* Phones / narrow cards: the photo is wider than the card and sits
+   behind the words, so a white veil keeps them readable. */
+@media (max-width: 520px) {
+  :root:not(#_):not(#__):not(#___) .student-app-shell .study-continue-photo {
+    -webkit-mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.18) 0%, rgba(0, 0, 0, 0.35) 55%, rgba(0, 0, 0, 0.9) 100%);
+    mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.18) 0%, rgba(0, 0, 0, 0.35) 55%, rgba(0, 0, 0, 0.9) 100%);
+  }
+}
+
+/* ============================================================
+   10.85 — Stat tiles above Course progress when the cards stack
+   (owner selected the 5 courses / 19% / 0 streak row: "move this
+   above the course"). ≤1100px (where the cards stack) only; on wide screens Continue and
+   Course progress sit side by side with the tiles below, unchanged.
+   The hero grid steps aside (display: contents) so its two cards and
+   the tiles can be ordered in one column.
+   ============================================================ */
+@media (max-width: 1100px) {
+  :root:not(#_):not(#__):not(#___) .student-app-shell .study-hub-shell.study-hub-shell--ready {
+    display: flex !important;
+    flex-direction: column !important;
+  }
+  :root:not(#_):not(#__):not(#___) .student-app-shell .study-hub-shell--ready > * {
+    order: 10;
+  }
+  :root:not(#_):not(#__):not(#___) .student-app-shell .study-hub-shell--ready > :is(.study-hub-topbar, .hidden, .study-hub-greeting, .study-plans-card) {
+    order: 1;
+  }
+  :root:not(#_):not(#__):not(#___) .student-app-shell .study-hub-shell--ready > .study-hero-grid {
+    display: contents !important;
+  }
+  :root:not(#_):not(#__):not(#___) .student-app-shell .study-hero-grid > .study-continue-card {
+    order: 2;
+    margin-top: 16px !important;
+  }
+  :root:not(#_):not(#__):not(#___) .student-app-shell .study-hub-shell--ready > .study-metric-grid {
+    order: 3;
+  }
+  :root:not(#_):not(#__):not(#___) .student-app-shell .study-hero-grid > .study-course-progress-card {
+    order: 4;
+    margin-top: 16px !important;
+  }
+}
+
+/* 10.85 fix: the 10.69 block painted card titles #0f172a and the streak
+   footer #b45309 in BOTH themes — in dark mode "Course progress" (and
+   the other card titles) were dark text on a dark card. */
+:root[data-theme="dark"]:not(#_):not(#__):not(#___) .dashboard-page.study-hub-page :is(
+  .study-eyebrow + strong,
+  .study-course-head > strong,
+  .study-streak-top strong:not(.study-streak-days strong)
+) {
+  color: #f5f7fb !important;
+  -webkit-text-fill-color: #f5f7fb !important;
+}
+:root[data-theme="dark"]:not(#_):not(#__):not(#___) .dashboard-page.study-hub-page .study-streak-footer b {
+  color: #ff9f0a !important;
+  -webkit-text-fill-color: #ff9f0a !important;
+}
+
+/* ============================================================
+   10.86 — Continue card hierarchy (owner: "fix the visual hierarchy
+   grouping for continue where left, so much bottom space").
+   Label (11.5 caps) → topic title 22/700 → one grey meta line, held
+   tight as one group; the button sits at the card's bottom, so any
+   extra height (side-by-side with Course progress) falls between the
+   group and the button, not under the button.
+   ============================================================ */
+:root:not(#_):not(#__):not(#___) .student-app-shell .study-continue-card > .study-continue-card__copy {
+  display: flex !important;
+  flex-direction: column !important;
+  height: 100%;
+  gap: 0 !important;
+}
+:root:not(#_):not(#__):not(#___) .student-app-shell .study-continue-head {
+  display: grid;
+  gap: 6px;
+  max-width: 62%;
+}
+:root:not(#_):not(#__):not(#___) .student-app-shell .study-continue-head .study-eyebrow {
+  margin: 0 !important;
+}
+:root:not(#_):not(#__):not(#___) .student-app-shell .study-continue-title {
+  font-size: 22px !important;
+  font-weight: 700 !important;
+  line-height: 1.2 !important;
+  letter-spacing: -0.01em;
+  color: #0f172a;
+  -webkit-text-fill-color: #0f172a;
+}
+:root[data-theme="dark"]:not(#_):not(#__):not(#___) .student-app-shell .study-continue-title {
+  color: #f5f7fb;
+  -webkit-text-fill-color: #f5f7fb;
+}
+:root:not(#_):not(#__):not(#___) .student-app-shell .study-continue-meta {
+  margin: 0 !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  color: #5d6475 !important;
+  -webkit-text-fill-color: #5d6475 !important;
+}
+:root[data-theme="dark"]:not(#_):not(#__):not(#___) .student-app-shell .study-continue-meta {
+  color: #a1a7b5 !important;
+  -webkit-text-fill-color: #a1a7b5 !important;
+}
+:root:not(#_):not(#__):not(#___) .student-app-shell .study-continue-card .study-hero-actions {
+  margin-top: auto !important;
+  padding-top: 20px;
+}
+@media (max-width: 520px) {
+  :root:not(#_):not(#__):not(#___) .student-app-shell .study-continue-head {
+    max-width: 100%;
+  }
+  :root:not(#_):not(#__):not(#___) .student-app-shell .study-continue-title {
+    font-size: 20px !important;
+  }
+}
+/* Keep the button its old size (owner: "undo the small button"): the
+   flex column made the actions row shrink to its content. */
+:root:not(#_):not(#__):not(#___) .student-app-shell .study-continue-card .study-hero-actions {
+  display: flex !important;
+  align-self: stretch !important;
+  justify-content: flex-start !important;
+  width: 100% !important;
+  max-width: 360px !important;
+  gap: 10px !important;
+}
+:root:not(#_):not(#__):not(#___) .student-app-shell .study-continue-card .study-hero-actions > .study-button {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+}
+@media (max-width: 1100px) {
+  :root:not(#_):not(#__):not(#___) .student-app-shell .study-continue-card .study-hero-actions {
+    max-width: none !important;
+  }
+}
+/* Title rule above lost to the 10.73 ".study-eyebrow + strong" (17px). */
+:root[data-theme]:not(#_):not(#__):not(#___) .student-app-shell .study-continue-card .study-continue-head > strong.study-continue-title {
+  font-size: 22px !important;
+}
+@media (max-width: 520px) {
+  :root[data-theme]:not(#_):not(#__):not(#___) .student-app-shell .study-continue-card .study-continue-head > strong.study-continue-title {
+    font-size: 20px !important;
+  }
+}
+:root:not(#_):not(#__):not(#___) .student-app-shell .study-course-head > button {
+  white-space: nowrap !important;
+}
+
+/* 10.103/10.104: ONE dark card look across the student app, matching the
+   Flutter app's card. Inner cards (plan cards etc.) keep their own
+   one-step-up fill (#1C1F27 = cardElevated). */
+:root:not(#_):not(#__):not(#___):not(#____)[data-theme="dark"] .student-app-shell :is(
+  .lms-card,
+  .glass-card,
+  .study-card,
+  .study-continue-card,
+  .study-action-card,
+  .study-level-summary,
+  .student-course-card,
+  .lms-quiz-course-card,
+  .cfl-subject,
+  .cfl-tile,
+  .student-results-hero,
+  .student-results-history,
+  .profile-hero-card,
+  .profile-danger-card,
+  .lms-empty-state
+) {
+  /* 10.104: the Flutter app's dark GlassCard (mobile/lib/widgets/glass_card.dart):
+     no border; #1C1E26 at 86% (= #1a1b23 over the #0A0A0F page, solid so no
+     blur is needed) under the cool-grey 135deg wash 0x13C8D2DC → 0x0AB4C3D2 →
+     0x04A0AFBE; shadow 0 14 34 -26 0x8A000000; radius 22 (AppRadius.card). */
+  background:
+    linear-gradient(135deg, rgba(200, 210, 220, 0.075) 0%, rgba(180, 195, 210, 0.04) 50%, rgba(160, 175, 190, 0.016) 100%),
+    #1a1b23 !important;
+  border: 1px solid transparent !important;
+  box-shadow: 0 14px 34px -26px rgba(0, 0, 0, 0.54) !important;
+  border-radius: 22px !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+/* Inner blocks that were see-through: solid one step up. */
+:root:not(#_):not(#__):not(#___):not(#____)[data-theme="dark"] .student-app-shell .study-heatmap {
+  background: var(--surface-card-elevated, #1c1f27) !important;
+}
+/* Small course tiles = AppRadius.inner (14). */
+:root:not(#_):not(#__):not(#___):not(#____)[data-theme="dark"] .student-app-shell .cfl-tile {
+  border-radius: 14px !important;
+}
+
+/* 10.105: dark Continue card — the photo itself is left as it was; a
+   card-coloured veil over the photo's left side blends it into the card
+   (owner: "make the blend left side, don't touch the image"). */
+:root[data-theme="dark"]:not(#_):not(#__):not(#___):not(#____) .student-app-shell .study-continue-photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, #1a1b23 0%, rgba(26, 27, 35, 0.92) 12%, rgba(26, 27, 35, 0.66) 24%, rgba(26, 27, 35, 0.34) 36%, rgba(26, 27, 35, 0.1) 46%, rgba(26, 27, 35, 0) 56%);
+}
+
+/* 10.105: Question of the day — options were dark bordered boxes inside the
+   card and out-weighed it (owner: "other cards dominating, remove them").
+   Dark: plain rows on the card, a hairline between them, soft fill on hover.
+   Picked / right / wrong states keep their own colours. */
+:root:not(#_):not(#__):not(#___):not(#____)[data-theme="dark"] .student-app-shell .study-question-card .study-answer-list {
+  gap: 0 !important;
+}
+:root:not(#_):not(#__):not(#___):not(#____)[data-theme="dark"] .student-app-shell .study-question-card .study-answer-option {
+  border: 0 !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.06) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+:root:not(#_):not(#__):not(#___):not(#____)[data-theme="dark"] .student-app-shell .study-question-card .study-answer-option:first-child {
+  border-top-color: transparent !important;
+}
+:root:not(#_):not(#__):not(#___):not(#____)[data-theme="dark"] .student-app-shell .study-question-card .study-answer-option:not(.is-correct):not(.is-wrong):not(.is-selected) {
+  background: transparent !important;
+}
+:root:not(#_):not(#__):not(#___):not(#____)[data-theme="dark"] .student-app-shell .study-question-card .study-answer-option:not(.is-correct):not(.is-wrong):not(.is-selected):hover {
+  background: rgba(255, 255, 255, 0.04) !important;
+}
+:root:not(#_):not(#__):not(#___):not(#____)[data-theme="dark"] .student-app-shell .study-question-card .study-answer-option:is(.is-correct, .is-wrong, .is-selected) {
+  border-radius: 12px !important;
+  border-top-color: transparent !important;
+}
+
+/* ============================================================
+   10.106 — Results + Review pages, dark: same card system as the rest
+   (owner: "review page needs a fix right? and results page behaves diff").
+   Outer panels = app card (10.104). Anything INSIDE a card is a soft fill
+   (white 4–6%), never another bordered box. No grid art, no glows, no
+   outlined pills.
+   ============================================================ */
+/* Results: no grid lines / glow behind the hero. */
+:root:not(#_):not(#__):not(#___):not(#____)[data-theme="dark"] .student-app-shell .student-results-hero::before,
+:root:not(#_):not(#__):not(#___):not(#____)[data-theme="dark"] .student-app-shell .student-results-hero::after,
+:root:not(#_):not(#__):not(#___):not(#____)[data-theme="dark"] .student-app-shell .student-results-hero__score::before {
+  display: none !important;
+}
+/* Results: stats and score trend sit flat inside the hero. */
+:root:not(#_):not(#__):not(#___):not(#____)[data-theme="dark"] .student-app-shell :is(.student-results-performance-stat, .result-chart-card) {
+  background: rgba(255, 255, 255, 0.04) !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+/* Results: the table blends into its card; header row = card colour. */
+:root:not(#_):not(#__):not(#___):not(#____)[data-theme="dark"] .student-app-shell .student-results-history .lms-table-shell {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+:root:not(#_):not(#__):not(#___):not(#____)[data-theme="dark"] .student-app-shell .student-results-history .lms-table-shell .sticky {
+  background: #1c1d25 !important;
+}
+:root:not(#_):not(#__):not(#___):not(#____)[data-theme="dark"] .student-app-shell .student-results-attempt-status {
+  border-color: transparent !important;
+}
+
+/* Review: panels = app card. */
+:root:not(#_):not(#__):not(#___):not(#____)[data-theme="dark"] .student-app-shell :is(.lms-review-side-nav, .lms-review-question-card) {
+  background:
+    linear-gradient(135deg, rgba(200, 210, 220, 0.075) 0%, rgba(180, 195, 210, 0.04) 50%, rgba(160, 175, 190, 0.016) 100%),
+    #1a1b23 !important;
+  border: 1px solid transparent !important;
+  box-shadow: 0 14px 34px -26px rgba(0, 0, 0, 0.54) !important;
+  border-radius: 22px !important;
+}
+:root:not(#_):not(#__):not(#___):not(#____)[data-theme="dark"] .student-app-shell .lms-review-side-nav .border-line-soft,
+:root:not(#_):not(#__):not(#___):not(#____)[data-theme="dark"] .student-app-shell .lms-review-side-nav [class*="border-t"] {
+  border-color: rgba(255, 255, 255, 0.06) !important;
+}
+/* Review: answers = soft fills, no borders; right / wrong tinted. */
+:root:not(#_):not(#__):not(#___):not(#____)[data-theme="dark"] .student-app-shell .lms-review-options-grid > article {
+  background: rgba(255, 255, 255, 0.04) !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+:root:not(#_):not(#__):not(#___):not(#____)[data-theme="dark"] .student-app-shell .lms-review-options-grid > article.is-correct {
+  background: color-mix(in srgb, var(--app-success) 16%, transparent) !important;
+}
+:root:not(#_):not(#__):not(#___):not(#____)[data-theme="dark"] .student-app-shell .lms-review-options-grid > article.is-wrong {
+  background: color-mix(in srgb, var(--app-error) 16%, transparent) !important;
+}
+:root:not(#_):not(#__):not(#___):not(#____)[data-theme="dark"] .student-app-shell .lms-review-options-grid span[class*="rounded-full"] {
+  border-color: transparent !important;
+}
+:root:not(#_):not(#__):not(#___):not(#____)[data-theme="dark"] .student-app-shell .lms-review-question-nav {
+  border-color: rgba(255, 255, 255, 0.06) !important;
+}
+:root:not(#_):not(#__):not(#___):not(#____)[data-theme="dark"] .student-app-shell .lms-review-question-nav .lms-assessment-btn--secondary {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border-color: transparent !important;
+}
+/* Review: number tiles = fills, no outlines. */
+:root:not(#_):not(#__):not(#___):not(#____)[data-theme="dark"] .student-app-shell .lms-review-bubble-nav > button {
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+:root:not(#_):not(#__):not(#___):not(#____)[data-theme="dark"] .student-app-shell .lms-review-bubble-nav > button:not([class*="bg-brand"]) {
+  background: rgba(255, 255, 255, 0.05) !important;
+}
+/* Review: Quick theory recap = soft blue fill, no outline. */
+:root:not(#_):not(#__):not(#___):not(#____)[data-theme="dark"] .student-app-shell .qtr-popup-trigger {
+  border-color: transparent !important;
+}
+
+/* ============================================================
+   10.110 — Q-Bank practice / exam / review, dark (owner: "fix the Q-Bank
+   in dark mode, practice exam review"). Same rules as 10.106:
+   panels = app card; inside a card = soft fills, no outlines.
+   ============================================================ */
+/* Answers: neutral = white 4% fill, no border; picked / right / wrong keep
+   their colour fill, outline dropped. */
+:root:not(#_):not(#__):not(#___):not(#____)[data-theme="dark"] .student-app-shell .lms-answer-card {
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+:root:not(#_):not(#__):not(#___):not(#____)[data-theme="dark"] .student-app-shell .lms-answer-card:not(.is-selected):not(.is-correct):not(.is-wrong) {
+  background: rgba(255, 255, 255, 0.04) !important;
+}
+:root:not(#_):not(#__):not(#___):not(#____)[data-theme="dark"] .student-app-shell .lms-answer-card:not(.is-selected):not(.is-correct):not(.is-wrong):hover {
+  background: rgba(255, 255, 255, 0.07) !important;
+}
+:root:not(#_):not(#__):not(#___):not(#____)[data-theme="dark"] .student-app-shell .lms-answer-card.is-selected:not(.is-correct):not(.is-wrong) {
+  background: color-mix(in srgb, var(--app-primary) 18%, transparent) !important;
+}
+/* Secondary buttons (Show answer, Previous, Finish…) = soft fill. */
+:root:not(#_):not(#__):not(#___):not(#____)[data-theme="dark"] .student-app-shell .lms-review-question-card .lms-assessment-btn--secondary,
+:root:not(#_):not(#__):not(#___):not(#____)[data-theme="dark"] .student-app-shell .lms-review-question-nav .lms-assessment-btn--secondary {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+/* Top bar chips (1/15, Score, timer) = soft fill, no hard outline. The bar
+   is portaled to <body>, so no .student-app-shell here. */
+:root:not(#_):not(#__):not(#___):not(#____)[data-theme="dark"] .lms-quiz-bar-layer .lms-quiz-topbar :is(button, div)[class*="min-h-10"],
+:root:not(#_):not(#__):not(#___):not(#____)[data-theme="dark"] .lms-quiz-bar-layer .lms-quiz-topbar :is([role="timer"], .lms-quiz-topbar__pill) {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+/* ============================================================
+   10.111 — Dark page background: ONE flat colour (owner: "fix the empty
+   spaces, they show different colours"). html, body, #root and the scroll
+   root each painted the same blue corner glow (4 stacked full-viewport
+   gradients), and body was #05070d vs #0a0a0f elsewhere, so empty space
+   changed colour from corner to corner and past the shell. Now everything
+   behind the cards is the app's page colour #0A0A0F (Flutter AppColors.page).
+   Student app only (:has). 10.112: light mode gets the same one-colour
+   skeleton, #F2F2F7 (Flutter light AppColors.page), instead of its own 4
+   stacked gradients.
+   ============================================================ */
+:root:not([data-theme="dark"]):has(.student-app-shell):not(#_):not(#__):not(#___):not(#____),
+:root:not([data-theme="dark"]):has(.student-app-shell):not(#_):not(#__):not(#___):not(#____) :is(body, #root, .lms-app-scroll-root, .app-shell) {
+  background: #f2f2f7 !important;
+  background-image: none !important;
+}
+/* 10.113: layers inside the shell paint nothing, so only the one colour above shows. */
+:root:has(.student-app-shell):not(#_):not(#__):not(#___):not(#____) .student-app-shell :is(.main-content, .portal-content, .portal-content__frame, .lms-route-reveal, .lms-route-page) {
+  background: transparent !important;
+  background-image: none !important;
+}
+:root[data-theme="dark"]:has(.student-app-shell):not(#_):not(#__):not(#___):not(#____),
+:root[data-theme="dark"]:has(.student-app-shell):not(#_):not(#__):not(#___):not(#____) :is(body, #root, .lms-app-scroll-root, .app-shell) {
+  background: #0a0a0f !important;
+  background-image: none !important;
+}
+
+/* ============================================================
+   10.113 — Quiz top bar + sticky Previous/Next bar = page colour (owner:
+   "now it shows in 2 colours"). With the flat page (10.111) behind the
+   question, the bars stayed #fbfcff / #16181f, so on phone widths the screen
+   was grey with white bands at top and bottom. Now both bars are the page
+   colour, light #F2F2F7 / dark #0A0A0F, and keep their hairline. The
+   Previous/Next bar only on phone widths (≤700px), where the question has
+   no card frame; on wider screens it sits inside the card and keeps it.
+   ============================================================ */
+:root:not([data-theme="dark"]) .lms-quiz-bar-layer > .lms-quiz-topbar:not(#_):not(#__) {
+  background: #f2f2f7 !important;
+}
+:root[data-theme="dark"] .lms-quiz-bar-layer > .lms-quiz-topbar:not(#_):not(#__) {
+  background: #0a0a0f !important;
+}
+/* 10.116: every width (the question has no card frame anywhere now). */
+:root:not([data-theme="dark"]):not(#_):not(#__):not(#___):not(#____) .student-app-shell .lms-quiz-taking-page :is(.lms-review-question-nav, .lms-exam-main-footer) {
+  background: #f2f2f7 !important;
+}
+:root[data-theme="dark"]:not(#_):not(#__):not(#___):not(#____) .student-app-shell .lms-quiz-taking-page :is(.lms-review-question-nav, .lms-exam-main-footer) {
+  background: #0a0a0f !important;
+}
+
+/* ============================================================
+   10.114 — Review explanation = the practice layout, both themes (owner:
+   "in dark some cards make it look different"). Explanation, "why other
+   answers" and "how to approach" were boxes inside the question card, with
+   the wrong-answer list a third box inside them. Now each is a plain section
+   like practice's .qx-reveal-section: a hairline above, a sentence-case
+   title, text on the card. Replaces the 10.106 dark soft-fill rules.
+   Phone (<=700px): the Review question card sits flat on the page, like
+   practice and exam.
+   ============================================================ */
+:root:not(#_):not(#__):not(#___):not(#____) .student-app-shell .lms-review-question-card .lms-learning-reveal-card {
+  background: transparent !important;
+  border: 0 !important;
+  border-top: 1px solid var(--line-soft) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 20px 0 0 !important;
+}
+:root:not(#_):not(#__):not(#___):not(#____) .student-app-shell .lms-review-question-card .lms-learning-reveal-card > div:first-child {
+  border-bottom: 0 !important;
+  padding-bottom: 0 !important;
+}
+:root:not(#_):not(#__):not(#___):not(#____) .student-app-shell .lms-review-question-card .lms-learning-reveal-card h3 {
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  line-height: 1.3 !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  color: var(--sa-ink, var(--ink-strong)) !important;
+}
+:root:not(#_):not(#__):not(#___):not(#____) .student-app-shell .lms-review-question-card .lms-learning-reveal-card div.overflow-hidden {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+}
+:root:not(#_):not(#__):not(#___):not(#____) .student-app-shell .lms-review-question-card .lms-learning-reveal-card div.overflow-hidden > div {
+  padding-inline: 0 !important;
+}
+:root[data-theme="dark"]:not(#_):not(#__):not(#___):not(#____) .student-app-shell .lms-review-question-card .lms-learning-reveal-card,
+:root[data-theme="dark"]:not(#_):not(#__):not(#___):not(#____) .student-app-shell .lms-review-question-card .lms-learning-reveal-card [class*="border-t"] {
+  border-color: rgba(255, 255, 255, 0.06) !important;
+}
+
+/* ============================================================
+   10.115 — One card look for practice, exam and review (owner: "card colours
+   also different", "on phone it comes differently in different sizes").
+   - Exam's side card was #16181f with a 13% outline and no shadow; practice
+     and review use the app card (#1a1b23 + wash). (10.117: all flat now.)
+   - Review answer rows were 14px round and number tiles 14px; practice/exam
+     are 12px and 13px. Now 12 / 13 everywhere.
+   - Phone layout: the flat page (no card frame) now runs up to 1023px, so
+     every phone size, portrait or landscape, looks the same; the framed card
+     and side panel start at 1024px. (10.113/10.114 media queries 700 → 1023.)
+   ============================================================ */
+:root:not(#_):not(#__):not(#___):not(#____) .student-app-shell .lms-review-options-grid > article {
+  border-radius: 12px !important;
+}
+:root:not(#_):not(#__):not(#___):not(#____) .student-app-shell .lms-review-bubble-nav > button {
+  border-radius: 13px !important;
+}
+
+/* ============================================================
+   10.116 — The question has NO card frame at any width, both themes (owner:
+   "dark mode shows a different colour when the size is bigger, it uses a
+   different card"). 10.115 kept a framed card from 1024px; now practice,
+   exam and review show the question on the page at every size, so phone,
+   tablet and desktop look the same. The number panel (side card, >=1024px)
+   stays a card. Replaces the two phone-only card rules of 10.113/10.114.
+   ============================================================ */
+:root[data-theme]:not(#_):not(#__):not(#___):not(#____) .student-app-shell :is(.lms-review-question-card, .lms-exam-main-card) {
+  background: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding-inline: 0 !important;
+}
+
+/* ============================================================
+   10.117 — The number panel is flat too (owner: "yes, flatten it"). With
+   10.116 the question had no frame but the number panel (>=1024px) was
+   still a card, so practice, exam and review now have no framed surface:
+   only the number tiles and answer rows keep their soft fills.
+   Replaces the 10.115 dark exam side-card rule.
+   ============================================================ */
+:root[data-theme]:not(#_):not(#__):not(#___):not(#____) .student-app-shell :is(.lms-review-sidebar > section, .lms-exam-sidebar > section, .lms-review-side-nav) {
+  background: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+
+/* ============================================================
+   10.118 — One text style for practice, exam and review, both themes
+   (owner: "after removing, fonts are kind of different, some other CSS is
+   dominating"). Measured at 1280 dark before:
+   - Explanation text: practice 15px/24 ink-strong, review 15.5px/24.5
+     ink-medium (#cbd5e1).
+   - "Why other answers" text: review 14.5px at 78% opacity; practice's
+     per-option reason is 14px/1.5 #5d6475 (light) / #a1a7b5 (dark).
+   - Number tiles: review 16px w450, practice/exam 14px w850.
+   Practice is the standard; review takes the same values.
+   ============================================================ */
+:root[data-theme]:not(#_):not(#__):not(#___):not(#____) .student-app-shell .lms-review-question-card .lms-reading-explanation p {
+  font-size: 15px !important;
+  line-height: 1.6 !important;
+  font-weight: 400 !important;
+  color: var(--sa-ink, var(--ink-strong)) !important;
+}
+:root[data-theme]:not(#_):not(#__):not(#___):not(#____) .student-app-shell :is(.lms-review-bubble-nav, [aria-label="Question navigator"] [class*="grid-cols"]) > button {
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+}
+
+/* 10.118 — exam light mode painted the question and answers in slate-600
+   (#475569) while practice and review use ink-strong. Same ink everywhere. */
+:root[data-theme]:not(#_):not(#__):not(#___):not(#____) .student-app-shell .lms-exam-main-card :is(.lms-reading-question, .lms-reading-answer) {
+  color: var(--sa-ink, var(--ink-strong)) !important;
+}
+
+/* ============================================================
+   10.119 — Light mode, wide screens (>=1024px): white cards back
+   (owner: "light looks bad without the card background on a big screen").
+   Grey page #f2f2f7, white cards, no border/shadow — the iOS grouped look.
+   Phones and dark mode stay flat (10.116/10.117).
+   ============================================================ */
+@media (min-width: 1024px) {
+  :root[data-theme="light"]:not(#_):not(#__):not(#___):not(#____) .student-app-shell :is(.lms-review-question-card, .lms-exam-main-card) {
+    background: #ffffff !important;
+    border-radius: 22px !important;
+    padding: 24px 28px !important;
+  }
+  :root[data-theme="light"]:not(#_):not(#__):not(#___):not(#____) .student-app-shell :is(.lms-review-sidebar > section, .lms-exam-sidebar > section) {
+    background: #ffffff !important;
+    border-radius: 22px !important;
+    padding: 16px !important;
+  }
+  /* 10.120 — dark gets the same cards (owner: "Yes, dark cards"). One solid
+     app-card colour, no wash, so both cards are the same shade. */
+  :root[data-theme="dark"]:not(#_):not(#__):not(#___):not(#____) .student-app-shell :is(.lms-review-question-card, .lms-exam-main-card, .lms-review-sidebar > section, .lms-exam-sidebar > section) {
+    background: #1a1b23 !important;
+    background-image: none !important;
+    border-radius: 22px !important;
+  }
+  :root[data-theme="dark"]:not(#_):not(#__):not(#___):not(#____) .student-app-shell :is(.lms-review-question-card, .lms-exam-main-card) {
+    padding: 24px 28px !important;
+  }
+  :root[data-theme="dark"]:not(#_):not(#__):not(#___):not(#____) .student-app-shell :is(.lms-review-sidebar > section, .lms-exam-sidebar > section) {
+    padding: 16px !important;
+  }
+}
+
+/* 10.121 — Previous/Next bar sits INSIDE the question card from 1024px, so it
+   takes no fill there (owner screenshot: a black page-coloured strip inside the
+   dark card at 1106). Phones keep the page-coloured pinned bar (10.116). */
+@media (min-width: 1024px) {
+  :root[data-theme]:not(#_):not(#__):not(#___):not(#____) .student-app-shell .lms-quiz-taking-page :is(.lms-review-question-nav, .lms-exam-main-footer) {
+    background: transparent !important;
+  }
+}
+
+
+/* ============================================================
+   10.128 — Results: one level of cards (owner: "so many cards in results",
+   "charts need a fix and they are so big").
+   Before: page → hero card → three stat cards + a chart card (cards in
+   cards), history card. Now: the hero and the history are the only cards
+   (white light / #1a1b23 dark, r22, no border or shadow — same as the quiz
+   pages); stats and the chart sit flat inside the hero.
+   ============================================================ */
+:root[data-theme="light"]:not(#_):not(#__):not(#___):not(#____) .student-app-shell :is(.student-results-hero, .student-results-history, .student-results-focus) {
+  background: #ffffff !important;
+}
+:root[data-theme="dark"]:not(#_):not(#__):not(#___):not(#____) .student-app-shell :is(.student-results-hero, .student-results-history, .student-results-focus) {
+  background: #1a1b23 !important;
+}
+:root[data-theme]:not(#_):not(#__):not(#___):not(#____) .student-app-shell :is(.student-results-hero, .student-results-history, .student-results-focus) {
+  background-image: none !important;
+  border: 0 !important;
+  border-radius: 22px !important;
+  box-shadow: none !important;
+}
+:root[data-theme]:not(#_):not(#__):not(#___):not(#____) .student-app-shell :is(.student-results-hero, .student-results-history, .student-results-focus)::before,
+:root[data-theme]:not(#_):not(#__):not(#___):not(#____) .student-app-shell :is(.student-results-hero, .student-results-history, .student-results-focus)::after {
+  display: none !important;
+}
+/* Stats: plain numbers in a row, no tiles. */
+:root[data-theme]:not(#_):not(#__):not(#___):not(#____) .student-app-shell .student-results-performance-stat {
+  min-height: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+:root[data-theme]:not(#_):not(#__):not(#___):not(#____) .student-app-shell .student-results-performance-stat strong {
+  font-size: 22px !important;
+  font-weight: 700 !important;
+}
+:root[data-theme]:not(#_):not(#__):not(#___):not(#____) .student-app-shell .student-results-performance-stat small {
+  margin-top: 4px !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0 !important;
+}
+/* Chart: flat inside the hero, a hairline above it, shorter. */
+:root[data-theme]:not(#_):not(#__):not(#___):not(#____) .student-app-shell .result-chart-card {
+  min-height: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+:root[data-theme]:not(#_):not(#__):not(#___):not(#____) .student-app-shell .result-sparkline {
+  height: 44px !important; /* 10.129: 64 → 44 */
+}
+/* 10.128 — Learning analytics shorter: the number row was kept 72px
+   tall by an old tile min-height, and the day row under the bars was
+   26px for 4px dots. */
+:root:not(#_):not(#__):not(#___)[data-theme] .student-app-shell .study-analytics-card .study-analytics-grid > span {
+  min-height: 0 !important;
+}
+:root:not(#_):not(#__):not(#___) .student-app-shell .study-analytics-card .study-readiness-chart {
+  margin-top: 14px !important;
+}
+:root:not(#_):not(#__):not(#___) .student-app-shell .study-analytics-card .study-readiness-chart__foot {
+  height: 14px !important;
+}
+:root:not(#_):not(#__):not(#___) .student-app-shell .study-analytics-card .study-readiness-chart__foot:has(small) {
+  height: 24px !important;
+}
+
+/* ============================================================
+   10.129 — Learning analytics calmer + Results chart simpler.
+   Owner: "this area kinda saturated", "make the results chart
+   more nice and simple and short".
+   ============================================================ */
+/* Title over a plain grey status line (no orange pill). */
+:root:not(#_):not(#__):not(#___):not(#____) .student-app-shell .study-analytics-card .study-analytics-title {
+  display: grid !important;
+  gap: 2px !important;
+}
+:root:not(#_):not(#__):not(#___):not(#____)[data-theme] .student-app-shell .study-analytics-card .study-analytics-status {
+  padding: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  color: #5d6475 !important;
+  -webkit-text-fill-color: #5d6475 !important;
+}
+:root:not(#_):not(#__):not(#___):not(#____)[data-theme="dark"] .student-app-shell .study-analytics-card .study-analytics-status {
+  color: #8e8e93 !important;
+  -webkit-text-fill-color: #8e8e93 !important;
+}
+/* One line: "0 attempts · 0% average · last 7 days". */
+:root:not(#_):not(#__):not(#___):not(#____)[data-theme] .student-app-shell .study-analytics-card p.study-analytics-line {
+  margin: 12px 0 0 !important;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  line-height: 1.4 !important;
+  color: #5d6475 !important;
+  -webkit-text-fill-color: #5d6475 !important;
+}
+:root:not(#_):not(#__):not(#___):not(#____)[data-theme="dark"] .student-app-shell .study-analytics-card p.study-analytics-line {
+  color: #8e8e93 !important;
+  -webkit-text-fill-color: #8e8e93 !important;
+}
+:root:not(#_):not(#__):not(#___):not(#____)[data-theme="light"] .student-app-shell .study-analytics-line b {
+  font-weight: 600 !important;
+  color: #1c1c1e !important;
+  -webkit-text-fill-color: #1c1c1e !important;
+}
+:root:not(#_):not(#__):not(#___):not(#____)[data-theme="dark"] .student-app-shell .study-analytics-line b {
+  font-weight: 600 !important;
+  color: #f5f5f7 !important;
+  -webkit-text-fill-color: #f5f5f7 !important;
+}
+
+/* Results chart: "Score trend ...... 45% → 60%  +15 pts", then a 44px
+   line. Trend is coloured text, not a pill. */
+:root:not(#_):not(#__):not(#___):not(#____) .student-app-shell .result-chart-card__head {
+  justify-content: flex-start !important;
+  gap: 10px !important;
+}
+:root:not(#_):not(#__):not(#___):not(#____) .student-app-shell .result-chart-card__head > :first-child {
+  margin-right: auto !important;
+}
+:root:not(#_):not(#__):not(#___):not(#____) .student-app-shell .result-chart-range {
+  order: 1;
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: #5d6475;
+}
+:root:not(#_):not(#__):not(#___):not(#____)[data-theme="dark"] .student-app-shell .result-chart-range {
+  color: #8e8e93;
+}
+:root:not(#_):not(#__):not(#___):not(#____)[data-theme] .student-app-shell .result-chart-trend {
+  order: 2;
+  padding: 0 !important;
+  background: transparent !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+}
+:root:not(#_):not(#__):not(#___):not(#____) .student-app-shell .result-sparkline {
+  display: block;
+  width: 100%;
+  height: 44px !important;
+  margin-top: 10px;
+}
+/* 10.130 — the numbers line sits small under the bars (same size as
+   the chart caption above it). */
+:root:not(#_):not(#__):not(#___):not(#____)[data-theme] .student-app-shell .study-analytics-card p.study-analytics-line {
+  /* 10.131: the card is a grid with a 16px row gap; -12px leaves 4px
+     between the caption and this line. */
+  margin: -12px 0 0 !important;
+  font-size: 12.5px !important;
+}
+:root:not(#_):not(#__):not(#___):not(#____) .student-app-shell .study-analytics-card .study-readiness-chart {
+  margin-top: 16px !important;
+}
+/* 10.131 — Results: ring + title + one plain line, then the chart line.
+   No stat tiles, no chart head. */
+:root:not(#_):not(#__):not(#___):not(#____)[data-theme] .student-app-shell .student-results-hero p.student-results-line {
+  margin: 4px 0 0 !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  line-height: 1.4 !important;
+  color: #5d6475 !important;
+  -webkit-text-fill-color: #5d6475 !important;
+}
+:root:not(#_):not(#__):not(#___):not(#____)[data-theme="dark"] .student-app-shell .student-results-hero p.student-results-line {
+  color: #8e8e93 !important;
+  -webkit-text-fill-color: #8e8e93 !important;
+}
+
+/* ============================================================
+   10.132 — Results attempt rows (phone list, ≤820px): 2 lines each
+   side, no pill, plain chevron. Owner: "fix the results card".
+   ============================================================ */
+:root:not(#_):not(#__):not(#___):not(#____) .student-app-shell .student-results-attempt-card {
+  /* "visually align them": one fixed score column, every row the same
+     height, everything centred on the row. */
+  grid-template-columns: minmax(0, 1fr) 96px 18px !important;
+  align-items: center !important;
+  gap: 12px !important;
+  min-height: 64px !important;
+  padding: 10px 0 !important;
+}
+:root:not(#_):not(#__):not(#___):not(#____) .student-app-shell .student-results-attempt-card strong.student-results-attempt-card__title {
+  display: block !important;
+  overflow: hidden !important;
+  white-space: nowrap !important;
+  text-overflow: ellipsis !important;
+  font-size: 15px !important;
+  font-weight: 600 !important;
+  line-height: 1.3 !important;
+}
+:root:not(#_):not(#__):not(#___):not(#____) .student-app-shell .student-results-attempt-card span.student-results-attempt-card__meta {
+  display: block !important;
+  overflow: hidden !important;
+  white-space: nowrap !important;
+  text-overflow: ellipsis !important;
+  margin-top: 3px !important;
+  font-size: 12.5px !important;
+  font-weight: 500 !important;
+  color: #5d6475 !important;
+  -webkit-text-fill-color: #5d6475 !important;
+}
+:root:not(#_):not(#__):not(#___):not(#____)[data-theme="dark"] .student-app-shell .student-results-attempt-card span.student-results-attempt-card__meta {
+  color: #8e8e93 !important;
+  -webkit-text-fill-color: #8e8e93 !important;
+}
+:root:not(#_):not(#__):not(#___):not(#____) .student-app-shell .student-results-attempt-card strong.student-results-attempt-card__score {
+  display: block !important;
+  font-size: 16px !important;
+  font-weight: 700 !important;
+  line-height: 1.3 !important;
+  font-variant-numeric: tabular-nums !important;
+}
+:root:not(#_):not(#__):not(#___):not(#____) .student-app-shell .student-results-attempt-card span.student-results-attempt-card__status {
+  display: block !important;
+  margin-top: 3px !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  white-space: nowrap !important;
+  color: #5d6475 !important;
+  -webkit-text-fill-color: #5d6475 !important;
+}
+:root:not(#_):not(#__):not(#___):not(#____)[data-theme="dark"] .student-app-shell .student-results-attempt-card span.student-results-attempt-card__status {
+  color: #8e8e93 !important;
+  -webkit-text-fill-color: #8e8e93 !important;
+}
+:root:not(#_):not(#__):not(#___):not(#____)[data-theme] .student-app-shell .student-results-attempt-card span.student-results-attempt-card__status.is-passed {
+  color: var(--app-success-text) !important;
+  -webkit-text-fill-color: var(--app-success-text) !important;
+}
+:root:not(#_):not(#__):not(#___):not(#____)[data-theme] .student-app-shell .student-results-attempt-card span.student-results-attempt-card__status.is-failed {
+  color: var(--app-error-text) !important;
+  -webkit-text-fill-color: var(--app-error-text) !important;
+}
+:root:not(#_):not(#__):not(#___):not(#____)[data-theme="light"] .student-app-shell .student-results-attempt-card span.student-results-attempt-card__status.is-review {
+  color: #c93400 !important;
+  -webkit-text-fill-color: #c93400 !important;
+}
+:root:not(#_):not(#__):not(#___):not(#____)[data-theme="dark"] .student-app-shell .student-results-attempt-card span.student-results-attempt-card__status.is-review {
+  color: #ff9f0a !important;
+  -webkit-text-fill-color: #ff9f0a !important;
+}
+/* Plain grey chevron, no circle. */
+:root:not(#_):not(#__):not(#___):not(#____) .student-app-shell .student-results-attempt-card .student-results-attempt-chevron {
+  width: 18px !important;
+  height: 18px !important;
+  border: 0 !important;
+  background: transparent !important;
+  color: #aeaeb2 !important;
+  transform: none !important;
+}
+/* 10.132: rows now carry their own 10px top space; the heading keeps 6px. */
+:root:not(#_):not(#__):not(#___):not(#____) .student-app-shell .student-results-history > :first-child {
+  margin-bottom: 6px !important;
+}
+
+/* ============================================================
+   10.133 — Results ring card: ring 64px (no glow), title + one grey
+   line beside it, one column at every width. Owner: "fix the ring
+   card visually".
+   ============================================================ */
+:root:not(#_):not(#__):not(#___):not(#____) .student-app-shell .student-results-hero {
+  padding: 18px 20px !important;
+}
+:root:not(#_):not(#__):not(#___):not(#____) .student-app-shell .student-results-hero__score {
+  display: block !important;
+}
+:root:not(#_):not(#__):not(#___):not(#____) .student-app-shell .student-results-performance-top {
+  grid-template-columns: 64px minmax(0, 1fr) !important;
+  gap: 16px !important;
+  align-items: center !important;
+}
+:root:not(#_):not(#__):not(#___):not(#____) .student-app-shell .result-score-ring {
+  width: 64px !important;
+  height: 64px !important;
+  filter: none !important;
+}
+:root:not(#_):not(#__):not(#___):not(#____) .student-app-shell .result-score-ring text {
+  fill: currentColor !important;
+}
+:root:not(#_):not(#__):not(#___):not(#____)[data-theme="light"] .student-app-shell .result-score-ring { color: #1c1c1e; }
+:root:not(#_):not(#__):not(#___):not(#____)[data-theme="dark"] .student-app-shell .result-score-ring { color: #f5f5f7; }
+:root:not(#_):not(#__):not(#___):not(#____)[data-theme] .student-app-shell .student-results-performance-top h2 {
+  margin: 0 !important;
+  font-size: 17px !important;
+  font-weight: 600 !important;
+  line-height: 1.3 !important;
+}
+:root:not(#_):not(#__):not(#___):not(#____)[data-theme] .student-app-shell .student-results-hero p.student-results-line {
+  margin-top: 2px !important;
+}
+:root:not(#_):not(#__):not(#___):not(#____) .student-app-shell .student-results-hero {
+  min-height: 0 !important; /* an old 205px hero floor left empty space at ≥1024 */
+}
+
+/* ============================================================
+   10.134 — Side nav = the same flat card as the content (owner:
+   "side nav need any ui fix?" → "yes, fix it").
+   Frame: white / #1a1b23, r22, no outline, shadow or glass.
+   Text: links 500, current page 600 in the app blue; one tinted row
+   for the current page (no gradient, no icon tile, no side bar).
+   Labels: 12/600 grey, small letter spacing.
+   ============================================================ */
+/* In @layer utilities: the old sidebar frame (90-compat) and Tailwind's
+   !bg icon tile are layered !important rules, which beat any unlayered
+   !important. Same layer + higher specificity wins. */
+@layer utilities {
+:root:not(#_):not(#__):not(#___):not(#____)[data-theme="light"] aside.lms-sidebar.lms-sidebar--student-model {
+  background: #ffffff !important;
+}
+:root:not(#_):not(#__):not(#___):not(#____)[data-theme="dark"] aside.lms-sidebar.lms-sidebar--student-model {
+  background: #1a1b23 !important;
+}
+:root:not(#_):not(#__):not(#___):not(#____)[data-theme] aside.lms-sidebar.lms-sidebar--student-model {
+  background-image: none !important;
+  border: 0 !important;
+  border-radius: 22px !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+:root:not(#_):not(#__):not(#___):not(#____)[data-theme] aside.lms-sidebar--student-model :is(.lms-sidebar-section-label) {
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.04em !important;
+}
+:root:not(#_):not(#__):not(#___):not(#____)[data-theme="light"] aside.lms-sidebar--student-model .lms-sidebar-section-label { color: #8e8e93 !important; }
+:root:not(#_):not(#__):not(#___):not(#____)[data-theme="dark"] aside.lms-sidebar--student-model .lms-sidebar-section-label { color: #8e8e93 !important; }
+
+/* Links */
+:root:not(#_):not(#__):not(#___):not(#____)[data-theme] aside.lms-sidebar--student-model a.lms-sidebar-link {
+  background-image: none !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+  font-weight: 500 !important;
+}
+:root:not(#_):not(#__):not(#___):not(#____)[data-theme="light"] aside.lms-sidebar--student-model a.lms-sidebar-link { color: #3a3a3c !important; }
+:root:not(#_):not(#__):not(#___):not(#____)[data-theme="dark"] aside.lms-sidebar--student-model a.lms-sidebar-link { color: #c7c7cc !important; }
+:root:not(#_):not(#__):not(#___):not(#____)[data-theme="light"] aside.lms-sidebar--student-model a.lms-sidebar-link:not([aria-current]):hover { background-color: rgba(120, 120, 128, 0.08) !important; }
+:root:not(#_):not(#__):not(#___):not(#____)[data-theme="dark"] aside.lms-sidebar--student-model a.lms-sidebar-link:not([aria-current]):hover { background-color: rgba(255, 255, 255, 0.05) !important; }
+/* Icons follow the text colour; no tile behind them. */
+:root:not(#_):not(#__):not(#___):not(#____)[data-theme] aside.lms-sidebar--student-model a.lms-sidebar-link .lms-sidebar-link-icon {
+  background: transparent !important;
+  color: inherit !important;
+  box-shadow: none !important;
+}
+:root:not(#_):not(#__):not(#___):not(#____)[data-theme] aside.lms-sidebar--student-model a.lms-sidebar-link::before {
+  display: none !important;
+}
+/* Current page: one tinted row. */
+:root:not(#_):not(#__):not(#___):not(#____)[data-theme] aside.lms-sidebar--student-model a.lms-sidebar-link[aria-current] {
+  font-weight: 600 !important;
+}
+:root:not(#_):not(#__):not(#___):not(#____)[data-theme="light"] aside.lms-sidebar--student-model a.lms-sidebar-link[aria-current] {
+  background-color: rgba(0, 122, 255, 0.1) !important;
+  color: #007aff !important;
+}
+:root:not(#_):not(#__):not(#___):not(#____)[data-theme="dark"] aside.lms-sidebar--student-model a.lms-sidebar-link[aria-current] {
+  background-color: rgba(10, 132, 255, 0.16) !important;
+  color: #4da3ff !important;
+}
+@media (min-width: 901px) {
+  :root:not(#_):not(#__):not(#___):not(#____)[data-theme] aside.lms-sidebar.lms-sidebar--student-model:not(.is-overlay-nav) {
+    border: 0 !important;
+    border-radius: 22px !important;
+    box-shadow: none !important;
+  }
+}
+}

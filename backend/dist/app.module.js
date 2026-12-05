@@ -29,6 +29,7 @@ const uploads_module_1 = require("./modules/uploads/uploads.module");
 const papers_module_1 = require("./modules/papers/papers.module");
 const schema_module_1 = require("./modules/schema/schema.module");
 const ai_module_1 = require("./modules/ai/ai.module");
+const analytics_module_1 = require("./modules/analytics/analytics.module");
 const settings_module_1 = require("./modules/settings/settings.module");
 const flashcards_module_1 = require("./modules/flashcards/flashcards.module");
 const plans_module_1 = require("./modules/plans/plans.module");
@@ -58,6 +59,7 @@ exports.AppModule = AppModule = __decorate([
             database_module_1.DatabaseModule,
             schema_module_1.SchemaModule,
             ai_module_1.AiModule,
+            analytics_module_1.AnalyticsModule,
             settings_module_1.SettingsModule,
             auth_module_1.AuthModule,
             users_module_1.UsersModule,

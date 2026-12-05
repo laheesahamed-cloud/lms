@@ -14,6 +14,7 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
 var OsceService_1;
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.OsceService = exports.GLOBAL_SLOTS = exports.GLOBAL_CASE_ID = exports.SLOT_SPECS = exports.STANDARD_SPEC = exports.BODY_SPEC = void 0;
+exports.stationTypeOf = stationTypeOf;
 exports.specForSlot = specForSlot;
 exports.slotToFileBase = slotToFileBase;
 const common_1 = require("@nestjs/common");
@@ -21,8 +22,13 @@ const promises_1 = require("fs/promises");
 const path_1 = require("path");
 const database_tokens_1 = require("../../database/database.tokens");
 const signed_media_util_1 = require("../../common/utils/signed-media.util");
+const word_search_1 = require("../../common/utils/word-search");
 const AUSCULTATION_AUDIO_DIR = () => (0, path_1.join)(process.cwd(), 'uploads', 'sound-clips');
-exports.BODY_SPEC = { ratio: '3:4', width: 1536, height: 2048 };
+function stationTypeOf(value) {
+    const v = String(value || '').toLowerCase();
+    return v === 'long' ? 'long' : v === 'picture' ? 'picture' : 'short';
+}
+exports.BODY_SPEC = { ratio: '4:3', width: 1536, height: 1152 };
 exports.STANDARD_SPEC = { ratio: '4:3', width: 1536, height: 1152 };
 exports.SLOT_SPECS = {
     cover: exports.STANDARD_SPEC,
@@ -124,6 +130,30 @@ let OsceService = OsceService_1 = class OsceService {
             locked: false,
         }));
     }
+    async searchCases(query, userId) {
+        const words = (0, word_search_1.searchWords)(query);
+        const filter = (0, word_search_1.wordSearchFilter)(['c.title'], words);
+        if (!filter)
+            return [];
+        const [rows] = await this.db.execute(`SELECT c.id, c.title, c.slug, c.station_type, c.is_free, c.course_id,
+              co.course_title, cat.name AS category_name
+         FROM osce_cases c
+         LEFT JOIN courses co ON co.id = c.course_id
+         LEFT JOIN osce_categories cat ON cat.id = c.category_id
+        WHERE ${filter.sql} AND c.status = 'published' AND c.is_public = 1
+        ORDER BY c.title
+        LIMIT 20`, filter.params);
+        const profile = userId && rows.length ? await this.accessProfile(userId) : null;
+        return rows.map((r) => ({
+            id: Number(r.id),
+            title: String(r.title),
+            slug: String(r.slug),
+            stationType: stationTypeOf(r.station_type),
+            courseTitle: r.course_title ? String(r.course_title) : '',
+            subjectName: r.category_name ? String(r.category_name) : '',
+            locked: profile ? !this.caseInScope(r, profile) : false,
+        }));
+    }
     async listRegions(baseUrl, userId) {
         const cases = await this.listCases({ publishedOnly: true, userId, baseUrl });
         const profile = userId ? await this.accessProfile(userId) : null;
@@ -131,7 +161,7 @@ let OsceService = OsceService_1 = class OsceService {
         for (const key of REGION_ORDER)
             buckets.set(key, []);
         for (const item of cases) {
-            if (String(item.stationType) === 'long')
+            if (stationTypeOf(item.stationType) !== 'short')
                 continue;
             const full = await this.getCaseById(Number(item.id));
             if (!full)
@@ -327,8 +357,18 @@ let OsceService = OsceService_1 = class OsceService {
        ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)`, [String(model || '').trim()]);
         return { model: String(model || '').trim() };
     }
-    canGenerateSlot(slotKey) {
-        return !slotKey.startsWith('ix:');
+    canGenerateSlot(slotKey, doc) {
+        if (slotKey.startsWith('ix:'))
+            return false;
+        if (slotKey.startsWith('pic:')) {
+            const all = [
+                ...(doc?.picture?.images || []),
+                ...(doc?.picture?.questions || []).map((q) => ({ media: q.media, kind: q.kind })),
+            ];
+            const hit = all.find((i) => i.media === slotKey);
+            return hit?.kind === 'drawn';
+        }
+        return true;
     }
     async categoryName(categoryId) {
         const [rows] = await this.db.execute('SELECT name FROM osce_categories WHERE id = ? LIMIT 1', [categoryId]);
@@ -414,7 +454,7 @@ let OsceService = OsceService_1 = class OsceService {
             isFree: Number(r.is_free) === 1,
             courseId: Number(r.course_id || 0),
             categoryId: Number(r.category_id || 0),
-            stationType: String(r.station_type || 'short'),
+            stationType: stationTypeOf(r.station_type),
             sortOrder: Number(r.sort_order || 0),
             systemKey: r.category_id ? String(r.category_id) : null,
             systemName: r.category_name ? String(r.category_name) : null,
@@ -484,7 +524,7 @@ let OsceService = OsceService_1 = class OsceService {
             slug,
             input.summary ?? null,
             ['core', 'intermediate', 'advanced'].includes(String(input.difficulty)) ? String(input.difficulty) : 'core',
-            input.stationType === 'long' ? 'long' : 'short',
+            stationTypeOf(input.stationType),
             JSON.stringify(doc),
             input.createdBy ?? null,
         ]);
@@ -571,7 +611,7 @@ let OsceService = OsceService_1 = class OsceService {
         }
         if (patch.stationType !== undefined) {
             sets.push('station_type = ?');
-            params.push(patch.stationType === 'long' ? 'long' : 'short');
+            params.push(stationTypeOf(patch.stationType));
         }
         if (patch.categoryId !== undefined) {
             const [catRows] = await this.db.execute('SELECT id, course_id FROM osce_categories WHERE id = ? LIMIT 1', [Number(patch.categoryId)]);
@@ -615,8 +655,15 @@ let OsceService = OsceService_1 = class OsceService {
         }
         for (const ix of doc.investigations || []) {
             if (!ix.ref)
-                push(ix.media, `Investigation — ${ix.modality.toUpperCase()}`, '');
+                push(ix.media, `Investigation — ${ix.name || ix.modality.toUpperCase()}`, '');
         }
+        (doc.picture?.images || []).forEach((img, i) => {
+            const real = img.kind !== 'drawn';
+            push(img.media, `Picture ${i + 1}${img.caption ? ` — ${img.caption}` : ''}`, real ? 'REAL image only (upload) — a diagnostic or clinical photo is never generated.' : 'Drawn image.');
+        });
+        (doc.picture?.questions || []).forEach((q, i) => {
+            push(q.media, `Question ${i + 1} image`, 'Shown with this question only.');
+        });
         return out;
     }
     async listMedia(caseId) {
@@ -755,9 +802,9 @@ let OsceService = OsceService_1 = class OsceService {
             const scene = (doc.scenes || []).find((s) => s.media === slotKey || s.flip?.media === slotKey || s.compare?.media === slotKey);
             const what = scene?.title || slotKey.slice(6).replace(/-/g, ' ');
             if (slotKey.startsWith('scene:body')) {
-                return `Full-length clinical photograph of a standing patient, front on, in a hospital `
-                    + `gown, whole body head to toe inside the frame, plain neutral background, even `
-                    + `lighting. ${clean} ${shape}`;
+                return `Clinical photograph of a patient sitting on an examination couch, front on, in a `
+                    + `hospital gown, head to knees inside a landscape frame with space either side, plain `
+                    + `neutral background, even lighting. ${clean} ${shape}`;
             }
             return `Medical illustration of the ${what}, textbook anatomical accuracy, clean neutral `
                 + `background, even lighting, centred in frame. ${clean} ${shape}`;
@@ -766,6 +813,14 @@ let OsceService = OsceService_1 = class OsceService {
             const step = (doc.chain || []).find((c) => c.media === slotKey);
             return `Simple medical illustration of a single concept: ${step?.title || ''}. `
                 + `${step?.body || ''} One clear subject, clean neutral background. ${clean} ${shape}`;
+        }
+        if (slotKey.startsWith('pic:')) {
+            const img = (doc.picture?.images || []).find((i) => i.media === slotKey);
+            const q = (doc.picture?.questions || []).find((x) => x.media === slotKey);
+            const what = img?.caption || q?.q || found.title;
+            return `Simple, accurate medical teaching illustration for an OSCE station on ${found.title}: `
+                + `${what}. Clean flat style, neutral background, the subject large and centred. `
+                + `${clean} ${shape}`;
         }
         if (slotKey.startsWith('ix:')) {
             const modality = slotKey.slice(3).toUpperCase();
@@ -871,19 +926,21 @@ let OsceService = OsceService_1 = class OsceService {
         }));
     }
     async saveProgress(userId, caseId, body) {
+        const favourite = body.favourite === undefined ? null : (body.favourite ? 1 : 0);
         await this.db.execute(`INSERT INTO osce_progress
          (user_id, case_id, checklist_json, seen_json, completed_at, is_favourite)
-       VALUES (?, ?, ?, ?, ?, ?)
+       VALUES (?, ?, ?, ?, ?, COALESCE(?, 0))
        ON DUPLICATE KEY UPDATE
          checklist_json = COALESCE(VALUES(checklist_json), checklist_json),
          seen_json      = COALESCE(VALUES(seen_json), seen_json),
          completed_at   = COALESCE(VALUES(completed_at), completed_at),
-         is_favourite   = COALESCE(VALUES(is_favourite), is_favourite)`, [
+         is_favourite   = COALESCE(?, is_favourite)`, [
             userId, caseId,
             body.checklist === undefined ? null : JSON.stringify(body.checklist),
             body.seen === undefined ? null : JSON.stringify(body.seen),
             body.completed ? new Date() : null,
-            body.favourite === undefined ? null : (body.favourite ? 1 : 0),
+            favourite,
+            favourite,
         ]);
         return { saved: true };
     }
@@ -965,6 +1022,22 @@ let OsceService = OsceService_1 = class OsceService {
         })));
         const isLong = String(found.stationType || '') === 'long'
             || doc.stationType === 'long';
+        const credits = doc.credits || {};
+        const picture = doc.picture
+            ? {
+                stem: String(doc.picture.stem || ''),
+                images: (doc.picture.images || []).map((img) => ({
+                    ...img,
+                    image: url(img.media),
+                    credit: credits[img.media] || null,
+                })),
+                questions: (doc.picture.questions || []).map((q) => ({
+                    ...q,
+                    image: url(q.media),
+                    credit: q.media ? credits[q.media] || null : null,
+                })),
+            }
+            : null;
         const related = await this.resolveRelated(doc.related, publishedOnly, found.slug);
         const signById = new Map((doc.signs || []).map((s) => [s.id, s]));
         const edges = Array.isArray(doc.summary?.connect) ? doc.summary.connect : [];
@@ -990,6 +1063,7 @@ let OsceService = OsceService_1 = class OsceService {
             caseData: {
                 ...doc,
                 scenes, signs, chain, investigations, sounds, related,
+                ...(picture ? { picture } : {}),
                 summary: { ...(doc.summary || {}), connect: doc.summary?.connect || [], graph: connect },
                 ...(isLong ? { cast: await this.globalMedia(baseUrl) } : {}),
             },

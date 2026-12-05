@@ -128,6 +128,14 @@ const Icons = {
       <circle cx="15" cy="13" r="1.25" stroke="currentColor" strokeWidth="1.3"/>
     </svg>
   ),
+  Analytics: () => (
+    <svg width="16" height="16" viewBox="0 0 20 20" fill="none">
+      <path d="M3 16.5H17" stroke="currentColor" strokeWidth="1.45" strokeLinecap="round"/>
+      <path d="M4 13L8 9L11 11.5L16 5.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+      <circle cx="16" cy="5.5" r="1.4" stroke="currentColor" strokeWidth="1.3"/>
+      <path d="M13.5 2.5L14 3.6L15.1 4.1L14 4.6L13.5 5.7L13 4.6L11.9 4.1L13 3.6L13.5 2.5Z" stroke="currentColor" strokeWidth="1" strokeLinejoin="round"/>
+    </svg>
+  ),
   Finance: () => (
     <svg width="16" height="16" viewBox="0 0 20 20" fill="none">
       <path d="M3.5 16.5H16.5" stroke="currentColor" strokeWidth="1.45" strokeLinecap="round"/>
@@ -232,6 +240,7 @@ const adminLinks = [
   { to: '/roles',         label: 'Roles & Access', icon: 'Users', requiredPermissions: ['students.manage'] },
   { to: '/subscriptions', label: 'Subscriptions', icon: 'Billing', requiredPermissions: ['subscriptions.manage'] },
   { to: '/finance',       label: 'Finance',       icon: 'Finance', requiredPermissions: ['subscriptions.manage', 'reports.view'] },
+  { to: '/analytics',     label: 'Analytics',     icon: 'Analytics', requiredPermissions: ['subscriptions.manage', 'reports.view'] },
 
   { section: 'Engagement' },
   { to: '/announcements', label: 'Announcements', icon: 'Bell', requiredPermissions: ['notifications.manage'] },
@@ -254,11 +263,14 @@ const studentLinks = [
   ...(LAUNCH_FLAGS.drugs ? [{ to: '/drugs', label: 'Drugs', icon: 'Drugs' }] : []),
   ...(LAUNCH_FLAGS.ecg ? [{ to: '/ecg', label: 'ECG', icon: 'Ecg' }] : []),
   ...(LAUNCH_FLAGS.auscultation ? [{ to: '/auscultation', label: 'Auscultation', icon: 'Auscultation' }] : []),
+  // Plans (2026-12-05): students couldn't find Subscriptions (only in the profile menu).
+  { section: 'Account' },
+  { to: '/subscriptions', label: 'Plans',         icon: 'Billing'    },
 ];
 
 const END_EXACT = new Set([
   '/dashboard',
-  '/bookmarks', '/subscriptions', '/finance', '/exams', '/flashcards',
+  '/bookmarks', '/subscriptions', '/finance', '/analytics', '/exams', '/flashcards',
   '/structure', '/users', '/roles', '/settings', '/announcements',
   '/question-reports',
   '/reports', '/notifications', '/planner',
@@ -579,9 +591,12 @@ export function AppSidebar({
         {links.map((item, i) => {
           if (item.section) {
             return (
+              // 10.76: shrink-0. The label has overflow:hidden, so in the
+              // flex column a short window squashed it to ~1.5px and the
+              // "Study" / "Account" headings vanished. Now the nav scrolls.
               <p
                 key={item.section}
-                className={cx('lms-sidebar-section-label', sidebarUi.navLabel, 'mt-4', isCollapsed && 'min-[901px]:hidden')}
+                className={cx('lms-sidebar-section-label', sidebarUi.navLabel, 'mt-4 shrink-0', isCollapsed && 'min-[901px]:hidden')}
               >
                 {item.section}
               </p>

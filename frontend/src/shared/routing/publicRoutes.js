@@ -14,6 +14,8 @@ const PUBLIC_WEBSITE_PATHS = new Set([
   '/delete-account',
   '/support',
   '/try',
+  '/erpm',
+  '/final-mbbs',
   '/ai',
   '/ai/gemini',
   '/ai/chatgpt',

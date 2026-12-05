@@ -1,0 +1,26 @@
+# xyndrome
+
+> xyndrome is an all-in-one study app for Sri Lankan medical students. It has notes you can write on, 20,000+ exam-style MCQs (SBA and True/False) with full explanations, flashcards with spaced repetition, timed mock exams and model papers, and a study planner. It runs on the web, iPhone and iPad. Android is coming soon.
+
+Who it is for:
+
+- Local Final MBBS students at Sri Lankan medical faculties (state universities and KDU). Many students call Final MBBS papers "local papers".
+- Sri Lankans who studied medicine abroad and are preparing for the SLMC ERPM (Examination for Registration to Practise Medicine).
+
+Subjects: Medicine, Surgery, Paediatrics, Obstetrics and Gynaecology, and Psychiatry, with 1,744+ lessons.
+
+xyndrome is an independent study app. It is not connected with the SLMC or any university, and it does not publish copied past papers. Its questions are written in exam style. For exam dates and the latest updates, check the SLMC examinations page or your faculty's notices.
+
+## Pages
+
+- [Home](https://xyndrome.lk/): what the app does, features, FAQ
+- [ERPM MCQs and notes](https://xyndrome.lk/erpm): ERPM preparation, 5 free sample MCQs with explanations, FAQ
+- [Final MBBS MCQs and notes](https://xyndrome.lk/final-mbbs): Final MBBS preparation for local students, 5 free sample MCQs, FAQ
+- [Free demo](https://xyndrome.lk/try): a sample lesson, MCQs and a flashcard, no account needed
+- [Create a free account](https://xyndrome.lk/auth/register)
+
+## Optional
+
+- [Terms](https://xyndrome.lk/terms)
+- [Privacy policy](https://xyndrome.lk/privacy-policy)
+- [Refund policy](https://xyndrome.lk/refund-policy)

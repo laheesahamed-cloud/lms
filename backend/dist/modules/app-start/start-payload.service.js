@@ -24,6 +24,7 @@ const quiz_attempts_service_1 = require("../quiz-attempts/quiz-attempts.service"
 const flashcards_service_1 = require("../flashcards/flashcards.service");
 const subscription_scope_1 = require("../../common/auth/subscription-scope");
 const progress_write_1 = require("../../common/utils/progress-write");
+const analytics_daily_1 = require("../../common/utils/analytics-daily");
 const streak_1 = require("../xp/streak");
 exports.START_PAYLOAD = 'START_PAYLOAD';
 let StartPayloadService = class StartPayloadService {
@@ -41,6 +42,8 @@ let StartPayloadService = class StartPayloadService {
         if (student && userId && (0, progress_write_1.rideAlongPending)())
             await (0, progress_write_1.applyProgress)(this.db, userId, (0, streak_1.localDateKey)(new Date()));
         const dashboard = student ? await this.dashboardService.getStudentHubTop(`Bearer ${accessToken}`, true) : null;
+        if (student && userId)
+            await (0, analytics_daily_1.markOpenDay)(this.db, userId, (0, subscription_scope_1.summaryRowFromRequest)(userId));
         return {
             contentVersion: await (0, content_version_1.getContentVersion)(this.db),
             dashboard,

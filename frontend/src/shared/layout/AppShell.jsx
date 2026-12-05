@@ -9,6 +9,7 @@ import { preloadRouteByPath } from '../../app/routePreloading.js';
 import { isStaffUser, roleRouteMode } from '../auth/roleAccess.js';
 import { getRoutePreloadLimit } from '../utils/performanceProfile.js';
 import { cx } from '../styles/tailwindClasses.js';
+import { PlanAnnouncement } from '../ui/PlanAnnouncement.jsx';
 
 const PLATFORM = detectPlatform();
 const SIDEBAR_MOBILE_QUERY = '(max-width: 900px)';
@@ -23,7 +24,7 @@ function shouldUseMobileNavigation(platform = detectPlatform()) {
 
 const shellUi = {
   shell:
-    'app app-shell main-layout portal-shell relative isolate block bg-[#dce6f4] [.theme-transition_&]:!transition-none [.theme-soft-transition_&]:!transition-[background-color,color,border-color] [.theme-soft-transition_&]:!duration-[160ms] [.theme-soft-transition_&]:!ease-[var(--ease-out)] dark:bg-[var(--app-bg-solid)]',
+    'app app-shell main-layout portal-shell relative isolate block bg-[#e0e7f0] [.theme-transition_&]:!transition-none [.theme-soft-transition_&]:!transition-[background-color,color,border-color] [.theme-soft-transition_&]:!duration-[160ms] [.theme-soft-transition_&]:!ease-[var(--ease-out)] dark:bg-[var(--app-bg-solid)]',
   shellMobile: '',
   shellQuizFocus: '',
   content:
@@ -360,6 +361,9 @@ export function AppShell({ children, desktopSidebarToggle = false, desktopSideba
       >
         <div className={cx(shellUi.frame, isQuizFocusMode && shellUi.frameQuizFocus)}>{children}</div>
       </main>
+
+      {/* 10.98: plan announcement for free students on the website (not in study screens). */}
+      {!PLATFORM.isNative && user?.role === 'student' && !isSigningOut ? <PlanAnnouncement /> : null}
 
       {isSigningOut && (
         <div className={shellUi.signoutCurtain} aria-hidden="true">

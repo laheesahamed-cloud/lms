@@ -6,10 +6,10 @@ import { useEffect, useRef, useState } from 'react';
 import { motion, useInView } from 'framer-motion';
 
 const STATS = [
-  { value: 10000, suffix: '+', label: 'Questions in the bank', bg: '#d6f0ff' },
+  { value: 20000, suffix: '+', label: 'Questions in the bank', bg: '#d6f0ff' },
   { value: 5,     suffix: '+', label: 'Core clinical subjects', bg: '#d6ffe8' },
-  { value: 3,     suffix: '',  label: 'Platforms: Web, iOS & Android', bg: '#fff3d6' },
-  { value: 1,     suffix: '',  label: 'Place for all your study tools', bg: '#e8d6ff' },
+  { value: 3,     suffix: '',  label: 'Platforms: Web, iOS & Android (soon)', bg: '#fff3d6' },
+  { value: 1744,  suffix: '+', label: 'Lessons', bg: '#e8d6ff' },
 ];
 
 function CountUp({ value, suffix, active }) {
@@ -36,7 +36,7 @@ export function StatsSection() {
   const inView = useInView(ref, { once: true, margin: '-80px' });
 
   return (
-    <section ref={ref} className="lpv2-section bg-[#fafaf7]">
+    <section id="stats" ref={ref} className="lpv2-section bg-[#fafaf7]">
       <div className="lpv2-shell grid grid-cols-2 gap-4 lg:grid-cols-4 lg:gap-5">
         {STATS.map((s, i) => (
           <motion.div

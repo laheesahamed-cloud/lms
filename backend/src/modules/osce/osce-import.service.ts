@@ -1,7 +1,7 @@
 import { BadRequestException, Inject, Injectable } from '@nestjs/common';
 import { Pool, RowDataPacket } from 'mysql2/promise';
 import { DATABASE_CONNECTION } from '../../database/database.tokens';
-import { CaseDocument, OsceService } from './osce.service';
+import { CaseDocument, OsceService, StationType, stationTypeOf } from './osce.service';
 
 /**
  * JSON bulk import.
@@ -30,7 +30,7 @@ export interface ImportRow {
   index: number;
   slug: string;
   title: string;
-  stationType: 'short' | 'long';
+  stationType: StationType;
   courseRef: string;
   topicRef: string;
   refKey: string;
@@ -88,7 +88,10 @@ export class OsceImportService {
     const errors: string[] = [];
     const warnings: string[] = [];
     const cd = raw?.case_data && typeof raw.case_data === 'object' ? raw.case_data : {};
-    const isLong = raw?.station_type === 'long' || cd.stationType === 'long' || Array.isArray(cd.sections) && cd.sections.length > 0;
+    const isPicture = raw?.station_type === 'picture' || cd.stationType === 'picture'
+      || (!!cd.picture && typeof cd.picture === 'object');
+    const isLong = !isPicture && (raw?.station_type === 'long' || cd.stationType === 'long'
+      || Array.isArray(cd.sections) && cd.sections.length > 0);
 
     // ── findings ──
     const signs = (Array.isArray(cd.signs) ? cd.signs : []).map((s: any, i: number) => {
@@ -184,7 +187,9 @@ export class OsceImportService {
         if (usedIx.has(media)) media = null; else usedIx.add(media);
       }
       const findings = Array.isArray(ix?.findings) ? ix.findings.map(str) : ix?.findings ? [str(ix.findings)] : [];
-      return { modality, ref: ix?.ref ?? null, media, findings };
+      const group = ['blood', 'imaging', 'fluid', 'ecg', 'other'].includes(str(ix?.group).toLowerCase())
+        ? str(ix.group).toLowerCase() : '';
+      return { modality, ref: ix?.ref ?? null, media, findings, name: str(ix?.name), group, result: str(ix?.result) };
     });
 
     const sounds = (Array.isArray(cd.sounds) ? cd.sounds : []).map((s: any, i: number) => ({
@@ -237,8 +242,42 @@ export class OsceImportService {
       treatment, related, practice,
     };
 
-    // ── long case ──
-    if (isLong) {
+    // ── picture station ──
+    if (isPicture) {
+      const pic = cd.picture || {};
+      const kindOf = (k: any) => (k === 'drawn' ? 'drawn' : 'real');
+      doc.stationType = 'picture';
+      doc.picture = {
+        stem: str(pic.stem),
+        images: (Array.isArray(pic.images) ? pic.images : []).map((img: any, i: number) => ({
+          media: str(img?.media) || `pic:${i + 1}`,
+          caption: str(img?.caption),
+          kind: kindOf(img?.kind),
+        })),
+        questions: (Array.isArray(pic.questions) ? pic.questions : []).map((q: any) => ({
+          q: str(q?.q ?? q?.question),
+          a: str(q?.a ?? q?.answer),
+          marks: Number(q?.marks) > 0 ? Number(q.marks) : undefined,
+          points: strList(q?.points),
+          media: q?.media ? str(q.media) : null,
+          kind: q?.media ? kindOf(q?.kind) : undefined,
+        })).filter((q: any) => q.q),
+      };
+      if (cd.credits && typeof cd.credits === 'object' && !Array.isArray(cd.credits)) {
+        const credits: Record<string, any> = {};
+        for (const [slot, c] of Object.entries<any>(cd.credits)) {
+          if (FORBIDDEN_KEYS.has(slot) || !c || typeof c !== 'object') continue;
+          credits[slot] = { source: str(c.source), author: str(c.author), licence: str(c.licence), url: str(c.url) };
+        }
+        doc.credits = credits;
+      }
+      if (!doc.picture.stem) warnings.push('Picture station has no stem (the scenario line).');
+      if (!doc.picture.images.length) errors.push('A picture station needs at least one image.');
+      if (!doc.picture.questions.length) errors.push('A picture station needs at least one question.');
+      doc.picture.questions.forEach((q: any, i: number) => {
+        if (!q.a) errors.push(`Question ${i + 1} has no model answer.`);
+      });
+    } else if (isLong) {
       const p = cd.patient || {};
       doc.stationType = 'long';
       doc.patient = {
@@ -291,12 +330,12 @@ export class OsceImportService {
       return list.map((raw, index) => {
         const slug = slugify(raw?.slug);
         const { doc, errors, warnings } = this.adaptCase(raw);
-        const type: 'short' | 'long' = (doc as any).stationType === 'long' ? 'long' : 'short';
+        const type: StationType = stationTypeOf((doc as any).stationType);
         if (!slug) errors.push('Missing "slug".');
         else if (seen.has(slug)) errors.push(`Slug "${slug}" appears twice in this file.`);
         seen.add(slug);
         if (!str(raw?.title).trim()) errors.push('Missing "title".');
-        if (raw?.station_type && !['short', 'long'].includes(raw.station_type)) errors.push(`station_type must be short or long.`);
+        if (raw?.station_type && !['short', 'long', 'picture'].includes(raw.station_type)) errors.push(`station_type must be short, long or picture.`);
         if (raw?.difficulty && !DIFFICULTIES.includes(raw.difficulty)) {
           warnings.push(`difficulty "${raw.difficulty}" isn't core/intermediate/advanced — using core.`);
         }

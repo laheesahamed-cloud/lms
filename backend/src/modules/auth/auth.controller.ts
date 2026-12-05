@@ -34,7 +34,13 @@ export class AuthController {
    * notices and Study Hub requests. The feature list is left out of the phone's
    * copy of the user (the app never reads it).
    */
+  private noteSignIn(result: any, client: 'app' | 'web') {
+    const userId = Number(result?.user?.id);
+    if (result?.sessionToken || result?.accessToken) this.authService.recordSignIn(userId, client);
+  }
+
   private async withAppStart(result: any, appClient?: string, lastNoticeId?: string, request?: any) {
+    this.noteSignIn(result, isMobileAppClient(appClient) ? 'app' : 'web');
     if (!isMobileAppClient(appClient) || !result?.accessToken || !result?.user) return result;
     const { featureAccess: _f, ...user } = result.user;
     try {
@@ -143,6 +149,7 @@ export class AuthController {
     let result: any;
     try {
       result = await this.authService.loginWithGoogleCode(googleCodeLoginDto, { origin, requestedWith });
+      this.noteSignIn(result, 'web');
     } catch (err) {
       // Clean, intended errors (400/401 etc.) pass through unchanged.
       if (err instanceof HttpException) throw err;
@@ -234,6 +241,7 @@ export class AuthController {
         identityToken: String(payload.id_token || ''),
         fullName: fullName || undefined,
       } as AppleLoginDto);
+      this.noteSignIn(result, 'web');
       this.setSessionCookie(response, request, result.sessionToken, result.sessionTtlDays);
       return this.redirectTo(response, successUrl);
     } catch (err) {

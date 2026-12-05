@@ -101,10 +101,10 @@ function scoreTone(score) {
   return { color: '#EF4444', bg: 'rgba(239,68,68,.12)', track: 'rgba(239,68,68,.18)' };
 }
 
-function ScoreRing({ value = 0, size = 112 }) {
+function ScoreRing({ value = 0, size = 64 }) {
   const pct = Math.min(100, Math.max(0, Math.round(Number(value || 0))));
   const tone = scoreTone(pct);
-  const stroke = Math.max(9, Math.round(size * 0.1));
+  const stroke = Math.max(6, Math.round(size * 0.1));
   const radius = (size - stroke * 2) / 2;
   const circumference = 2 * Math.PI * radius;
   const offset = circumference - (pct / 100) * circumference;
@@ -123,133 +123,9 @@ function ScoreRing({ value = 0, size = 112 }) {
         strokeLinecap="round"
         transform={`rotate(-90 ${center} ${center})`}
       />
-      <text x={center} y={center - 2} textAnchor="middle" fill="var(--ink-strong)" fontSize={Math.round(size * 0.24)} fontWeight="900">{pct}%</text>
-      <text x={center} y={center + Math.round(size * 0.16)} textAnchor="middle" fill="var(--ink-soft)" fontSize={Math.round(size * 0.1)} fontWeight="800">avg</text>
+      {/* 10.133: one centred number, no tiny "avg" under it. */}
+      <text x={center} y={center} dominantBaseline="central" textAnchor="middle" fill="var(--ink-strong)" fontSize={Math.round(size * 0.27)} fontWeight="700">{pct}%</text>
     </svg>
-  );
-}
-
-function ScoreSparkline({ results }) {
-  const points = results
-    .slice()
-    .reverse()
-    .slice(-8)
-    .map((result) => Math.min(100, Math.max(0, Math.round(Number(result.percentage || 0)))));
-  if (points.length < 2) {
-    return (
-      <div className="result-chart-card" aria-label="Score trend chart">
-        <div className="result-chart-card__head">
-          <span className={ui.eyebrow}>Score trend</span>
-        </div>
-        <p>Your exam scores over time, oldest to newest.</p>
-        <div className="result-spark-empty">
-          <span>Complete at least two exams to chart your trend.</span>
-        </div>
-      </div>
-    );
-  }
-
-  // Geometry — leave headroom up top for the latest-value label.
-  const width = 240;
-  const height = 96;
-  const padY = 16;        // top padding for the value label
-  const baseline = 84;    // x-axis line
-  const span = baseline - padY;
-  const step = width / Math.max(1, points.length - 1);
-  const xy = points.map((score, index) => ({
-    x: index * step,
-    y: baseline - (score / 100) * span,
-    score,
-  }));
-  const line = xy.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
-  const area = `${line} L${width} ${baseline} L0 ${baseline} Z`;
-
-  const first = points[0];
-  const latest = points[points.length - 1];
-  const best = Math.max(...points);
-  const delta = latest - first;
-  const trendUp = delta >= 0;
-  const lastPt = xy[xy.length - 1];
-  // Keep the latest-value label inside the viewport at both ends.
-  const labelX = Math.min(Math.max(lastPt.x, 14), width - 14);
-
-  return (
-    <div
-      className="result-chart-card"
-      aria-label={`Score trend across ${points.length} recent attempts: from ${first}% to ${latest}%, best ${best}%`}
-    >
-      <div className="result-chart-card__head">
-        <span className={ui.eyebrow}>Score trend</span>
-        <span className={`result-chart-trend ${trendUp ? 'is-up' : 'is-down'}`}>
-          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-            <path
-              d={trendUp ? 'M3 8l3-3 3 3' : 'M3 4l3 3 3-3'}
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-          {trendUp ? '+' : ''}{delta} pts
-        </span>
-      </div>
-      <p>Your last {points.length} exam scores, oldest to newest.</p>
-
-      <div className="result-chart-card__plot">
-        <svg className="result-sparkline" viewBox={`0 0 ${width} ${height}`} role="img" aria-label="Line chart of recent exam percentages">
-          {/* Reference gridlines at 100% / 50% / 0% */}
-          <line x1="0" y1={padY} x2={width} y2={padY} stroke="rgba(148,163,184,.16)" strokeWidth="1" strokeDasharray="3 4" />
-          <line x1="0" y1={baseline - span / 2} x2={width} y2={baseline - span / 2} stroke="rgba(148,163,184,.16)" strokeWidth="1" strokeDasharray="3 4" />
-          <line x1="0" y1={baseline} x2={width} y2={baseline} stroke="rgba(148,163,184,.28)" strokeWidth="1.5" />
-          <path d={area} fill="url(#resultSparkFill)" stroke="none" />
-          <path d={line} fill="none" stroke="url(#resultSpark)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-          {xy.map((p, i) => (
-            <circle
-              key={i}
-              cx={p.x}
-              cy={p.y}
-              r={i === xy.length - 1 ? 4 : 2.5}
-              fill={i === xy.length - 1 ? '#2F73FF' : 'var(--sa-surface, #fff)'}
-              stroke="#2F73FF"
-              strokeWidth="1.6"
-            />
-          ))}
-          <text
-            x={labelX}
-            y={Math.max(lastPt.y - 8, 11)}
-            textAnchor={lastPt.x > width - 28 ? 'end' : 'middle'}
-            className="result-sparkline__label"
-          >
-            {latest}%
-          </text>
-          <defs>
-            <linearGradient id="resultSpark" x1="0" y1="0" x2={width} y2="0">
-              <stop stopColor="#2563EB" />
-              <stop offset="1" stopColor="#2F73FF" />
-            </linearGradient>
-            <linearGradient id="resultSparkFill" x1="0" y1="0" x2="0" y2="1">
-              <stop stopColor="#2F73FF" stopOpacity="0.22" />
-              <stop offset="1" stopColor="#2F73FF" stopOpacity="0" />
-            </linearGradient>
-          </defs>
-        </svg>
-      </div>
-
-      <div className="result-chart-card__stats" aria-hidden="true">
-        <span className="result-chart-stat"><strong>{latest}%</strong><small>Latest</small></span>
-        <span className="result-chart-stat"><strong>{best}%</strong><small>Best</small></span>
-        <span className="result-chart-stat"><strong>{first}%</strong><small>First</small></span>
-      </div>
-    </div>
-  );
-}
-
-function ResultStatBox({ value, label, tone }) {
-  return (
-    <article className={`student-results-performance-stat student-results-performance-stat--${tone}`}>
-      <strong>{value}</strong>
-      <small>{label}</small>
-    </article>
   );
 }
 
@@ -328,25 +204,22 @@ export function ResultsListPage() {
             <div className="student-results-performance-top">
               <ScoreRing value={averagePercentage} />
               <div>
-                <span className={ui.eyebrow}>Performance</span>
-                <h2>Your exam score trend</h2>
-                <p>
-                  {loading
-                    ? 'Loading your latest score trend.'
-                    : totalAttempts
-                      ? 'Recent performance shape from your exam attempts.'
-                      : 'Complete an exam to start building your score trend.'}
-                </p>
+                {/* 10.133: no eyebrow; the graph is gone, so the title says
+                    what the ring shows. */}
+                <h2>Average score</h2>
+                {/* 10.82: only the empty-state hint stays; the other lines
+                    told students what the card plainly shows. */}
+                {!loading && !totalAttempts ? <p>Complete an exam to start building your score trend.</p> : null}
+                {/* 10.131: the 3 stat tiles are now one plain line; the
+                    average is the ring. */}
+                {!loading && totalAttempts ? (
+                  <p className="student-results-line">{totalAttempts} attempt{totalAttempts === 1 ? '' : 's'} · {passedAttempts} passed</p>
+                ) : null}
               </div>
             </div>
 
-            <div className="student-results-performance-stats" aria-label="Results statistics">
-              <ResultStatBox value={loading ? '...' : totalAttempts} label="Attempts" tone="attempts" />
-              <ResultStatBox value={loading ? '...' : passedAttempts} label="Passed" tone="passed" />
-              <ResultStatBox value={loading ? '...' : `${averagePercentage}%`} label="Average" tone="average" />
-            </div>
 
-            <ScoreSparkline results={visibleResults} />
+            {/* 10.132: score-trend graph removed (owner: "remove the graph also"). */}
           </div>
         </section>
 
@@ -395,7 +268,6 @@ export function ResultsListPage() {
           <div className={ui.panelTop}>
             <div>
               <h2 className={ui.panelTitle}>Attempt history</h2>
-              <p className={cx(ui.panelText, 'max-[520px]:text-sm')}>Exam attempts, scores, submitted time, and review status.</p>
             </div>
           </div>
 
@@ -432,68 +304,14 @@ export function ResultsListPage() {
             </div>
           ) : (
             <>
-            <div className={cx(ui.tableShell, 'max-[820px]:hidden')}>
-              <table className={cx(ui.modernTable, 'min-w-[720px]')}>
-                <thead>
-                  <tr>
-                    <th className={ui.tableHeadCell}>Attempt</th>
-                    <th className={ui.tableHeadCell}>Date</th>
-                    <th className={ui.tableHeadCell}>Score</th>
-                    <th className={ui.tableHeadCell}>Status</th>
-                    <th className={ui.tableHeadCell} aria-label="Open review" />
-                  </tr>
-                </thead>
-                <tbody>
-                  {visibleResults.map((result) => {
-                    const reviewStatus = getAttemptReviewStatus(result);
-                    const marks = getAttemptMarks(result);
-                    return (
-                      <tr
-                        key={result.attemptId}
-                        className="student-results-attempt-row"
-                        role="button"
-                        tabIndex={0}
-                        aria-label={getAttemptAriaLabel(result)}
-                        onClick={() => openAttemptReview(result.attemptId)}
-                        onKeyDown={(event) => handleAttemptKeyDown(event, result.attemptId)}
-                      >
-                        <td className={ui.tableCell}>
-                          <strong className="block max-w-[260px] text-[13.5px] leading-snug text-ink-strong">{getResultQuizTitle(result)}</strong>
-                          <div className={ui.tableSubtext}>{getAttemptSubtitle(result)}</div>
-                        </td>
-                        <td className={ui.tableCell}>
-                          <span className="tabular-nums text-ink-medium">{formatShortDate(result.submittedAt)}</span>
-                        </td>
-                        <td className={ui.tableCell}>
-                          <strong className="block tabular-nums text-[15px] text-ink-strong">{formatPercentage(result.percentage)}%</strong>
-                          {marks ? <span className={ui.tableSubtext}>{marks}</span> : null}
-                        </td>
-                        <td className={ui.tableCell}>
-                          <span className={`student-results-attempt-status student-results-attempt-status--${reviewStatus.tone}`}>
-                            {reviewStatus.label}
-                          </span>
-                        </td>
-                        <td className={cx(ui.tableCell, 'text-right')}>
-                          <AttemptChevron />
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+            {/* 10.132 (owner: "make the history simple"): one plain list at
+                every width; the 5-column table with status pills is gone. */}
             <div className="student-results-mobile-history">
               <div className="student-results-mobile-history__shell">
-                <div className="student-results-mobile-history__head">
-                  <span>Attempt</span>
-                  <span className="text-right">Score</span>
-                  <span className="text-right" aria-label="Open review" />
-                </div>
-
+                {/* 10.132: no "Attempt / Score" header — each row says it. */}
                 <div className="student-results-attempt-list">
                   {visibleResults.map((result) => {
                     const reviewStatus = getAttemptReviewStatus(result);
-                    const marks = getAttemptMarks(result);
                     const score = Number(formatPercentage(result.percentage));
                     return (
                       <div
@@ -505,28 +323,19 @@ export function ResultsListPage() {
                         onClick={() => openAttemptReview(result.attemptId)}
                         onKeyDown={(event) => handleAttemptKeyDown(event, result.attemptId)}
                       >
+                        {/* 10.132 (owner: "fix the results card", "remove the dates
+                            and those stuffs"): left = title only; right = score
+                            over status as coloured text (no pill, no x/y line).
+                            Course, topic and date stay in the aria-label. */}
                         <div className="min-w-0">
-                          <strong className="block truncate text-[14px] font-extrabold leading-tight text-ink-strong">
+                          <strong className="student-results-attempt-card__title">
                             {getResultQuizTitle(result)}
                           </strong>
-                          <div className="mt-1 flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] font-semibold leading-snug text-ink-soft">
-                            <span className="truncate">{result.courseTitle || 'Course'}</span>
-                            <span aria-hidden="true">•</span>
-                            <span className="truncate">{result.topicDisplay || 'Topic'}</span>
-                          </div>
-                          <div className="mt-1 text-[11px] font-semibold text-ink-muted">
-                            {formatShortDate(result.submittedAt)}
-                          </div>
                         </div>
 
                         <div className="min-w-0 text-right">
-                          <strong className="block text-[18px] font-extrabold leading-none text-ink-strong tabular-nums">
-                            {score}%
-                          </strong>
-                          <span className="mt-0.5 block text-[11px] font-semibold text-ink-muted tabular-nums">
-                            {marks}
-                          </span>
-                          <span className={`student-results-attempt-status student-results-attempt-status--${reviewStatus.tone}`}>
+                          <strong className="student-results-attempt-card__score">{score}%</strong>
+                          <span className={`student-results-attempt-card__status is-${reviewStatus.tone}`}>
                             {reviewStatus.label}
                           </span>
                         </div>

@@ -1,5 +1,6 @@
 import '../../../../shared/styles/04-pages/quiz-exam.css';
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { ApproachSteps } from '../../../../shared/components/ApproachSteps.jsx';
 import { MedicalText } from '../../../../shared/components/MedicalText.jsx';
 import { HighlightedQuestionText } from '../../../../shared/components/HighlightedQuestionText.jsx';
@@ -100,17 +101,6 @@ function getQuestionRecapPayload(question) {
   return hasQuickTheoryRecapContent(flatRecap) ? flatRecap : null;
 }
 
-function hasQuestionRecapPayload(question) {
-  if (!question) return false;
-  return Boolean(
-    Object.prototype.hasOwnProperty.call(question, 'theoryRecap') ||
-    Object.prototype.hasOwnProperty.call(question, 'theory_recap') ||
-    Object.prototype.hasOwnProperty.call(question, 'quickTheoryRecap') ||
-    Object.prototype.hasOwnProperty.call(question, 'quick_theory_recap') ||
-    getQuestionRecapPayload(question)
-  );
-}
-
 function getOptionIncorrectReason(option) {
   return String(firstNonEmptyValue([
     option?.whyIncorrect,
@@ -125,7 +115,7 @@ function getOptionIncorrectReason(option) {
 
 const reviewUi = {
   shell:
-    'lms-review-workspace mx-auto grid w-full grid-cols-[minmax(220px,280px)_minmax(0,1040px)_minmax(220px,280px)] items-start justify-center gap-[clamp(16px,2vw,24px)] max-[1199px]:grid-cols-1',
+    'lms-review-workspace mx-auto grid w-full grid-cols-[minmax(220px,260px)_minmax(0,880px)] items-start justify-center gap-[clamp(16px,2vw,24px)] max-[1023px]:grid-cols-1',
   shellThree:
     '',
   shellFocus:
@@ -134,16 +124,9 @@ const reviewUi = {
     'lms-review-sidebar sticky top-6 grid max-h-[calc(100dvh-48px)] gap-3.5 overflow-hidden max-[900px]:static max-[900px]:max-h-none max-[900px]:overflow-visible',
   main: 'lms-review-main min-w-0',
   mainFocus: 'lms-review-main lms-review-main--focus w-full min-w-0',
-  explanationSide:
-    'lms-review-explanation-side sticky top-6 grid max-h-[calc(100dvh-48px)] min-w-0 gap-3.5 overflow-auto overscroll-contain max-[1180px]:hidden',
-  summaryGrid: 'lms-review-summary-grid grid grid-cols-4 gap-2 min-[901px]:gap-1.5 min-[901px]:[&_span]:!text-[9px] min-[901px]:[&_span]:!tracking-[0.02em] min-[901px]:[&_strong]:!text-[17px] min-[901px]:[&>div]:!px-1 max-[420px]:gap-1.5',
-  summaryTile:
-    'lms-review-summary-tile grid min-h-[64px] place-items-center gap-1 rounded-[14px] border border-line-soft bg-surface-1 px-2 py-2 text-center shadow-none [&_span]:whitespace-nowrap [&_span]:text-[11px] [&_span]:font-bold [&_span]:uppercase [&_span]:leading-tight [&_span]:tracking-[0.06em] [&_span]:text-ink-soft [&_strong]:text-[20px] [&_strong]:font-bold [&_strong]:leading-none [&_strong]:tracking-normal [&_strong]:text-ink-strong max-[420px]:min-h-[58px] max-[420px]:rounded-xl max-[420px]:px-1.5 max-[420px]:[&_span]:text-[11px] max-[420px]:[&_strong]:text-[18px]',
   nav: 'lms-review-side-nav grid min-h-0 gap-2.5',
-  // Single merged overview card: summary stats + progress + question list in one card.
+  // 10.112: the side card holds only the question numbers and their legend.
   overviewCard: 'lms-review-side-nav lms-review-overview grid min-h-0 gap-4 rounded-[18px] border border-line-soft bg-surface-1 p-3.5 shadow-none',
-  overviewSection: 'grid min-h-0 gap-2.5 border-t border-line-soft pt-4',
-  navHead: 'flex items-baseline justify-between gap-2.5 [&_h3]:m-0 [&_h3]:text-[13px] [&_h3]:font-extrabold [&_h3]:text-ink-strong [&_span]:text-xs [&_span]:font-bold [&_span]:text-ink-soft',
   navList: 'lms-review-nav-list grid min-h-0 gap-2 overflow-y-auto pr-1 max-[980px]:max-h-60',
   navItem:
     'relative grid w-full justify-items-start gap-[5px] rounded-[14px] border-[1.5px] border-line-soft bg-surface-1 px-3 py-2.5 text-left shadow-none transition-[background,border-color] duration-150 ease-[var(--ease-out)] hover:border-[color-mix(in_srgb,var(--color-primary)_25%,var(--line-soft))] hover:bg-[color-mix(in_srgb,var(--color-primary)_5%,var(--surface-1))]',
@@ -165,11 +148,9 @@ const reviewUi = {
   optionsGrid: 'lms-review-options-grid grid gap-3 max-[640px]:gap-2.5',
   optionTopline: 'flex items-center justify-between gap-2.5 max-[640px]:flex-col max-[640px]:items-start',
   optionLead: 'flex min-w-0 flex-auto items-start gap-2',
-  optionLabels: 'flex flex-wrap justify-end gap-1.5 max-[640px]:justify-start',
+  tfActions: 'qx-tf-actions flex flex-wrap items-center justify-end gap-2 max-[640px]:justify-start',
   optionText: 'lms-reading-answer m-0 min-w-0 flex-auto whitespace-pre-line text-left text-[15.5px] font-medium leading-[1.52] text-ink-strong max-[640px]:text-[15.5px] max-[640px]:leading-[1.5]',
   explanation:
-    'lms-learning-reveal-card mt-0 grid gap-3 rounded-[18px] border border-line-soft bg-surface-2 p-4 max-[640px]:rounded-[16px] max-[640px]:p-3.5',
-  incorrectExplanation:
     'lms-learning-reveal-card mt-0 grid gap-3 rounded-[18px] border border-line-soft bg-surface-2 p-4 max-[640px]:rounded-[16px] max-[640px]:p-3.5',
   explanationEmpty:
     'grid gap-1 rounded-[16px] border border-dashed border-line-soft bg-surface-2 p-4 text-sm leading-relaxed text-ink-soft [&_strong]:text-ink-strong',
@@ -181,14 +162,6 @@ const reviewUi = {
   explanationImage:
     'overflow-hidden rounded-[14px] border border-line-soft bg-surface-1 [&_img]:block [&_img]:max-h-[420px] [&_img]:w-full [&_img]:object-contain',
   studyList: 'm-0 grid list-none gap-2 p-0',
-  incorrectList:
-    'overflow-hidden rounded-[14px] border border-line-soft bg-surface-1',
-  incorrectItem:
-    'grid grid-cols-[24px_minmax(0,1fr)] items-start gap-2 border-t border-line-soft px-2.5 py-2 first:border-t-0 max-[640px]:grid-cols-[22px_minmax(0,1fr)] max-[640px]:gap-1.5 max-[640px]:px-2 max-[640px]:py-1.5',
-  incorrectBadge:
-    'inline-flex size-6 items-center justify-center rounded-full border border-line-soft bg-surface-2 text-[11px] font-black text-ink-soft max-[640px]:size-[22px] max-[640px]:text-[11px]',
-  incorrectCopy:
-    'lms-reading-incorrect min-w-0 text-left [&_strong]:mb-1 [&_strong]:block [&_strong]:text-[14px] [&_strong]:font-extrabold [&_strong]:leading-snug [&_strong]:text-ink-strong [&_p]:m-0 [&_p]:whitespace-pre-line [&_p]:text-[14.5px] [&_p]:font-normal [&_p]:leading-[1.6] [&_p]:text-ink-medium max-[640px]:[&_strong]:text-[14px] max-[640px]:[&_p]:text-[14.5px] max-[640px]:[&_p]:leading-[1.58]',
   bubbleNav: 'lms-review-bubble-nav grid grid-cols-5 gap-2',
   bubble:
     'min-h-9 rounded-xl border border-[var(--exam-nav-idle-border)] bg-[var(--exam-nav-idle-bg)] text-sm font-bold text-[var(--exam-nav-idle-text)] shadow-none transition-[background,border-color,color,opacity,transform] duration-150 ease-[var(--ease-out)] active:scale-[0.98] active:opacity-80',
@@ -205,19 +178,19 @@ const reviewUi = {
     'lms-question-utility-row flex flex-wrap items-center justify-end gap-2.5 border-t border-line-soft pt-3 max-[640px]:justify-end',
 };
 
+// 10.89 / 10.125: real chevrons instead of typed "<" and ">" (shared with practice + exam).
+export function QuizChevron({ dir }) {
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" className="shrink-0">
+      <path d={dir === 'left' ? 'M10 3.5 5.5 8l4.5 4.5' : 'M6 3.5 10.5 8 6 12.5'} stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
 export const reviewSecondaryButtonClass =
   'lms-assessment-btn lms-assessment-btn--secondary inline-flex min-h-11 min-w-[112px] touch-manipulation items-center justify-center gap-2 rounded-xl border border-[var(--exam-footer-btn-border,var(--sa-border))] bg-[var(--exam-footer-btn-bg,var(--sa-surface))] px-[18px] text-center text-sm font-bold leading-tight text-[var(--exam-footer-btn-text,var(--sa-ink))] shadow-none transition-[background,border-color,color,opacity,transform] duration-150 ease-[var(--ease-out)] hover:border-brand-primary/28 hover:bg-brand-primary/8 hover:text-brand-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/35 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface-0)] active:scale-[0.98] active:opacity-85 disabled:cursor-not-allowed disabled:opacity-55 max-[420px]:min-w-0 max-[420px]:px-3';
 export const reviewPrimaryButtonClass =
   'lms-assessment-btn lms-assessment-btn--primary inline-flex min-h-11 min-w-[112px] touch-manipulation items-center justify-center rounded-xl border border-brand-primary/35 bg-[var(--color-primary-light)] px-[18px] text-center text-sm font-bold leading-tight text-brand-primary shadow-none transition-[background,border-color,color,opacity,transform] duration-150 ease-[var(--ease-out)] hover:border-brand-primary/45 hover:bg-[color-mix(in_srgb,var(--color-primary)_12%,var(--surface-1))] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface-0)] active:scale-[0.98] active:opacity-85 disabled:cursor-not-allowed disabled:opacity-55 max-[420px]:min-w-0 max-[420px]:px-3';
-
-const summaryTileToneClass = {
-  correct:
-    'border-[color-mix(in_srgb,var(--color-success)_32%,var(--line-soft))] bg-[color-mix(in_srgb,var(--color-success)_10%,var(--surface-2))] [&_strong]:text-brand-success',
-  wrong:
-    'border-[color-mix(in_srgb,var(--color-error)_32%,var(--line-soft))] bg-[color-mix(in_srgb,var(--color-error)_9%,var(--surface-2))] [&_strong]:text-brand-error',
-  unanswered:
-    'border-line-soft bg-surface-2 [&_strong]:text-ink-strong',
-};
 
 const chipToneClass = {
   correct: 'border-[color-mix(in_srgb,var(--color-success)_28%,var(--line-soft))] bg-[color-mix(in_srgb,var(--color-success)_12%,var(--surface-2))] text-brand-success',
@@ -237,9 +210,9 @@ const optionCardToneClass = {
 
 const optionIconToneClass = {
   correct:
-    'border-[color-mix(in_srgb,var(--color-success)_45%,transparent)] bg-[color-mix(in_srgb,var(--color-success)_18%,transparent)] text-brand-success shadow-[0_0_0_3px_color-mix(in_srgb,var(--color-success)_12%,transparent)]',
+    'border-[color-mix(in_srgb,var(--app-success)_55%,transparent)] bg-[color-mix(in_srgb,var(--app-success)_14%,transparent)] text-[var(--app-success-text)] shadow-none',
   wrong:
-    'border-[color-mix(in_srgb,var(--color-error)_45%,transparent)] bg-[color-mix(in_srgb,var(--color-error)_18%,transparent)] text-brand-error shadow-[0_0_0_3px_color-mix(in_srgb,var(--color-error)_12%,transparent)]',
+    'border-[color-mix(in_srgb,var(--color-error)_45%,transparent)] bg-[color-mix(in_srgb,var(--color-error)_14%,transparent)] text-brand-error shadow-none',
   unanswered: 'border-line-soft bg-surface-2 text-ink-soft',
   neutral: 'border-line-soft bg-surface-2 text-ink-soft',
 };
@@ -260,7 +233,9 @@ function reviewChipClass(tone = 'neutral') {
 function reviewOptionCardClass(tone) {
   return cx(
     'relative grid gap-2 overflow-hidden rounded-2xl border-[1.5px] border-line-soft bg-surface-1 px-4 py-3.5 transition-shadow',
-    optionCardToneClass[tone] || optionCardToneClass.neutral
+    optionCardToneClass[tone] || optionCardToneClass.neutral,
+    // Same flat iOS green / red answer cards as the quiz screens.
+    (tone === 'correct' || tone === 'wrong') && `lms-answer-card is-${tone}`
   );
 }
 
@@ -350,30 +325,16 @@ function ReviewStatusChip({ status }) {
   );
 }
 
-function ReviewOptionLabels({ labels }) {
-  if (!labels.length) return null;
-  return (
-    <div className={reviewUi.optionLabels}>
-      {labels.map((label) => (
-        <span className={reviewChipClass(label.tone)} key={`${label.tone}-${label.text}`}>
-          {label.text}
-        </span>
-      ))}
-    </div>
-  );
-}
-
 function ReviewSbaOption({ option, question, displayLabel }) {
   const isCorrect = isCorrectOption(option);
   const isSelected = (question.answerState.selectedIds || []).map(Number).includes(Number(option.id));
-  const unanswered = question.answerStatus === 'unanswered';
-  const tone = isSelected && !isCorrect ? 'wrong' : isCorrect ? 'correct' : unanswered ? 'unanswered' : 'neutral';
-  const labels = [];
-
-  if (isSelected) labels.push({ text: 'Your Answer', tone: isCorrect ? 'correct' : 'wrong' });
-  if (isCorrect) labels.push({ text: 'Correct', tone: 'correct' });
-  if (isSelected && !isCorrect) labels.push({ text: 'Wrong', tone: 'wrong' });
-  if (unanswered && isCorrect) labels.push({ text: 'Unanswered', tone: 'unanswered' });
+  const tone = isSelected && !isCorrect ? 'wrong' : isCorrect ? 'correct' : 'neutral';
+  // 10.124: the "why" sits inside its answer card, like practice after Show answer.
+  const reason = !isCorrect ? getOptionIncorrectReason(option) : '';
+  // 10.125: no "Your Answer / Correct / Wrong" chips — the row colour says it
+  // (green = right answer, red = your wrong pick), as in practice. Words kept
+  // for screen readers.
+  const srText = [isSelected ? 'Your answer' : null, isCorrect ? 'Correct answer' : null].filter(Boolean).join(', ');
 
   return (
     <article className={reviewOptionCardClass(tone)}>
@@ -384,8 +345,9 @@ function ReviewSbaOption({ option, question, displayLabel }) {
           </span>
           <MedicalText as="p" className={reviewUi.optionText} text={option.optionText} />
         </div>
-        <ReviewOptionLabels labels={labels} />
+        {srText ? <span className="sr-only">{srText}</span> : null}
       </div>
+      {reason ? <MedicalText as="p" className="qx-option-reason" text={reason} /> : null}
     </article>
   );
 }
@@ -395,24 +357,35 @@ function ReviewTrueFalseOption({ option, question, displayLabel }) {
   const correctValue = isCorrectOption(option) ? 1 : 0;
   const answered = studentValue !== null;
   const isCorrect = answered && studentValue === correctValue;
-  const tone = !answered ? 'unanswered' : isCorrect ? 'correct' : 'wrong';
+  // 10.125: same card as practice — not answered stays plain.
+  const tone = !answered ? 'neutral' : isCorrect ? 'correct' : 'wrong';
+  const reason = getOptionIncorrectReason(option);
+  const tfButtonClass = (value) => cx(
+    'qx-tf-btn',
+    correctValue === value && 'qx-tf-correct',
+    studentValue === value && correctValue !== value && 'qx-tf-wrong',
+  );
 
   return (
-    <article className={reviewOptionCardClass(tone)}>
+    <article className={cx(reviewOptionCardClass(tone), 'qx-tf-card')}>
       <div className={reviewUi.optionTopline}>
         <div className={reviewUi.optionLead}>
           <span className={reviewOptionIconClass(tone)} aria-hidden="true">
-            {!answered ? displayLabel : isCorrect ? '✓' : '×'}
+            {displayLabel}
           </span>
           <MedicalText as="p" className={reviewUi.optionText} text={option.optionText} />
         </div>
-        <ReviewOptionLabels
-          labels={[
-            { text: `Your Answer: ${formatBooleanAnswer(studentValue)}`, tone: answered ? (isCorrect ? 'correct' : 'wrong') : 'unanswered' },
-            { text: `Correct: ${formatBooleanAnswer(correctValue)}`, tone: 'correct' },
-          ]}
-        />
       </div>
+      {/* 10.125: True / False buttons (green = right, red = your wrong pick)
+          instead of "Your Answer: … / Correct: …" chips, as in practice. */}
+      <div className={reviewUi.tfActions}>
+        <button className={tfButtonClass(1)} type="button" disabled aria-pressed={studentValue === 1}>True</button>
+        <button className={tfButtonClass(0)} type="button" disabled aria-pressed={studentValue === 0}>False</button>
+      </div>
+      <span className="sr-only">
+        Your answer: {formatBooleanAnswer(studentValue)}. Correct: {formatBooleanAnswer(correctValue)}.
+      </span>
+      {reason ? <MedicalText as="p" className="qx-option-reason" text={reason} /> : null}
     </article>
   );
 }
@@ -455,14 +428,15 @@ function hasReviewExplanation(question) {
 function ReviewStudySupport({ question }) {
   const recapPayload = getQuestionRecapPayload(question);
   const recap = normalizeQuickTheoryRecap(recapPayload);
-  const hasRecap = hasQuestionRecapPayload(question);
+  // 10.127: show the recap only when it has content, as in practice. Before,
+  // an empty recap key showed a greyed-out, disabled "Quick theory recap" button.
   const hasStudyCard = hasQuickTheoryRecapContent(recap);
 
-  if (!hasRecap && !hasStudyCard) return null;
+  if (!hasStudyCard) return null;
 
   return (
     <div className="lms-study-support-stack grid gap-3">
-      {hasRecap ? (
+      {hasStudyCard ? (
         <div className={reviewUi.recapAction}>
           <TheoryRecapPopupTrigger
             recap={recap}
@@ -494,70 +468,33 @@ function ReviewStudySupport({ question }) {
 }
 
 function ReviewExplanation({ question }) {
-  const isTrueFalse = question?.questionType === 'true_false' || question?.question_type === 'true_false';
+  // 10.124: the "why other answers" list is gone — each reason now sits inside
+  // its own answer card (grey card, like practice). Only the explanation here.
   const explanationBlocks = formatExplanationBlocks(getQuestionExplanationText(question));
-  const incorrectReasons = (question.options || [])
-    .map((option, index) => ({
-      ...option,
-      displayLabel: DISPLAY_OPTION_LABELS[index] || option.optionLabel || String(index + 1),
-    }))
-    .filter((option) => (isTrueFalse || !isCorrectOption(option)) && getOptionIncorrectReason(option))
-    .map((option) => ({
-      label: option.displayLabel,
-      text: option.optionText,
-      reason: getOptionIncorrectReason(option),
-    }));
   const explanationImage = getQuestionExplanationImage(question);
-  if (explanationBlocks.length === 0 && incorrectReasons.length === 0 && !explanationImage) return null;
-  const explanationTitle = explanationBlocks.length
-    ? 'Explanation'
-    : incorrectReasons.length
-      ? 'Why other options are incorrect'
-      : 'Explanation';
+  if (explanationBlocks.length === 0 && !explanationImage) return null;
 
   return (
     <div className="grid gap-3">
-      {explanationBlocks.length || explanationImage ? (
-        <section className={reviewUi.explanation} aria-label="Answer explanation">
-          <div className={reviewUi.explanationHeader}>
-            <h3>Explanation</h3>
-          </div>
-          <div className={reviewUi.explanationGrid}>
-            {explanationImage ? (
-              <div className={reviewUi.explanationImage}>
-                <img src={explanationImage} alt="Explanation figure" loading="lazy" />
-              </div>
-            ) : null}
-            {explanationBlocks.length ? (
-              <div className={reviewUi.explanationCopy}>
-                {explanationBlocks.map((block, index) => (
-                  <MedicalText as="p" key={`${index}-${block.slice(0, 16)}`} text={block} />
-                ))}
-              </div>
-            ) : null}
-          </div>
-        </section>
-      ) : null}
-      {incorrectReasons.length ? (
-        <section className={reviewUi.incorrectExplanation} aria-label="Why other answers are incorrect">
-          <div className={reviewUi.explanationHeader}>
-            <h3>{explanationBlocks.length ? 'Why other answers are incorrect' : explanationTitle}</h3>
-          </div>
-          <div className={reviewUi.explanationGrid}>
-            <div className={reviewUi.incorrectList}>
-              {incorrectReasons.map((item) => (
-                <div className={reviewUi.incorrectItem} key={item.label}>
-                  <span className={reviewUi.incorrectBadge}>{item.label}</span>
-                  <div className={reviewUi.incorrectCopy}>
-                    <MedicalText as="strong" text={item.text} />
-                    <MedicalText as="p" text={item.reason} />
-                  </div>
-                </div>
+      <section className={reviewUi.explanation} aria-label="Answer explanation">
+        <div className={reviewUi.explanationHeader}>
+          <h3>Explanation</h3>
+        </div>
+        <div className={reviewUi.explanationGrid}>
+          {explanationImage ? (
+            <div className={reviewUi.explanationImage}>
+              <img src={explanationImage} alt="Explanation figure" loading="lazy" />
+            </div>
+          ) : null}
+          {explanationBlocks.length ? (
+            <div className={reviewUi.explanationCopy}>
+              {explanationBlocks.map((block, index) => (
+                <MedicalText as="p" key={`${index}-${block.slice(0, 16)}`} text={block} />
               ))}
             </div>
-          </div>
-        </section>
-      ) : null}
+          ) : null}
+        </div>
+      </section>
     </div>
   );
 }
@@ -594,21 +531,29 @@ function ReviewExplanationEmpty() {
 
 export function ReviewWorkspace({
   questions,
-  summary = null,
+  summary: _summary = null, // 10.112: no longer shown (side card = numbers only)
   navigatorVariant = 'cards',
   exitLabel = 'Done',
   onExit = null,
   focusQuestionOnly = false,
+  // Phone layout (like the app): the question list is hidden and opens as a
+  // bottom sheet from the counter in the page's top bar.
+  navOpen = false,
+  onNavOpenChange = null,
+  onActiveIndexChange = null,
 }) {
   const [activeIndex, setActiveIndex] = useState(0);
+  useEffect(() => { onActiveIndexChange?.(activeIndex); }, [activeIndex, onActiveIndexChange]);
+  useEffect(() => {
+    if (!navOpen || typeof window === 'undefined') return undefined;
+    const onKey = (event) => { if (event.key === 'Escape') onNavOpenChange?.(false); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [navOpen, onNavOpenChange]);
   const mainRef = useRef(null);
   const questionCardRef = useRef(null);
   const safeQuestions = Array.isArray(questions) ? questions : [];
   const activeQuestion = safeQuestions[activeIndex] || null;
-  const reviewAnsweredCount = summary
-    ? Number(summary.answered ?? (Number(summary.total || 0) - Number(summary.unanswered || 0)))
-    : safeQuestions.filter((question) => question.answerStatus !== 'unanswered').length;
-  const reviewProgressPercent = safeQuestions.length ? Math.round(((activeIndex + 1) / safeQuestions.length) * 100) : 0;
 
   useEffect(() => {
     setActiveIndex((current) => {
@@ -645,7 +590,7 @@ export function ReviewWorkspace({
           aria-label="Previous question"
           title="Previous"
         >
-          &lt;
+          <QuizChevron dir="left" />
         </button>
         {activeIndex >= safeQuestions.length - 1 ? (
           <button className={reviewPrimaryButtonClass}
@@ -660,66 +605,57 @@ export function ReviewWorkspace({
             type="button"
             onClick={() => setActiveIndex((value) => Math.min(value + 1, safeQuestions.length - 1))}
           >
-            Next question &gt;
+            Next question <QuizChevron dir="right" />
           </button>
         )}
       </div>
     </nav>
   );
 
+  const closeNav = () => onNavOpenChange?.(false);
+  const reviewSheet = navOpen && typeof document !== 'undefined' ? createPortal(
+    <div className="lms-practice-nav-portal">
+      <button type="button" className="lms-practice-nav-backdrop" aria-label="Close question list" onClick={closeNav} />
+      <section className={cx(reviewUi.overviewCard, 'lms-practice-nav-portal__sheet lms-practice-question-key')} aria-label="Question list">
+        <div className={reviewUi.bubbleNav}>
+          {safeQuestions.map((question, index) => (
+            <button
+              className={cx(
+                reviewUi.bubble,
+                index === activeIndex && reviewUi.bubbleActive,
+                index !== activeIndex && question.answerStatus === 'correct' && reviewUi.bubbleCorrect,
+                index !== activeIndex && question.answerStatus === 'wrong' && reviewUi.bubbleWrong,
+                index !== activeIndex && question.answerStatus === 'unanswered' && reviewUi.bubbleUnanswered
+              )}
+              key={question.id}
+              type="button"
+              onClick={() => { setActiveIndex(index); closeNav(); }}
+              title={`Question ${index + 1} • ${getQuestionStatusLabel(question.answerStatus)}`}
+              aria-current={index === activeIndex ? 'step' : undefined}
+              aria-label={getReviewQuestionNavLabel(index, question, index === activeIndex)}
+            >
+              {index + 1}
+            </button>
+          ))}
+        </div>
+        <div className={reviewUi.bubbleLegend}>
+          <span><i className="border-brand-primary/30 bg-brand-primary/30" />Current</span>
+          <span><i className="border-brand-success/30 bg-brand-success/30" />Correct</span>
+          <span><i className="border-brand-error/30 bg-brand-error/30" />Wrong</span>
+          <span><i className="is-idle" />Not answered</span>
+        </div>
+      </section>
+    </div>,
+    document.body,
+  ) : null;
+
   return (
     <>
+    {reviewSheet}
     <section className={shellClass}>
       {!focusQuestionOnly ? (
-      <aside className={reviewUi.sidebar}>
+      <aside className={cx(reviewUi.sidebar, onNavOpenChange && 'lms-practice-nav-sheet')}>
         <section className={reviewUi.overviewCard} aria-label="Review overview">
-        {summary ? (
-          <div className={reviewUi.summaryGrid}>
-            <div className={reviewUi.summaryTile}>
-              <strong>{summary.total}</strong>
-              <span>Total</span>
-            </div>
-            <div className={cx(reviewUi.summaryTile, summaryTileToneClass.correct)}>
-              <strong>{reviewAnsweredCount}</strong>
-              <span>Answered</span>
-            </div>
-            <div className={reviewUi.summaryTile}>
-              <strong>{activeIndex + 1}</strong>
-              <span>Current</span>
-            </div>
-            <div className={cx(reviewUi.summaryTile, summaryTileToneClass.unanswered)}>
-              <strong>{reviewProgressPercent}%</strong>
-              <span>Progress</span>
-            </div>
-          </div>
-        ) : null}
-        <div className={cx(reviewUi.overviewSection, !summary && 'border-t-0 pt-0')} aria-label="Review progress">
-          <div className={reviewUi.navHead}>
-            <h3>Progress</h3>
-            <span>{reviewProgressPercent}% viewed</span>
-          </div>
-          <div
-            className="h-2 overflow-hidden rounded-full bg-surface-3"
-            role="progressbar"
-            aria-label="Review progress"
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={reviewProgressPercent}
-          >
-            <span
-              className="block h-full w-full origin-left rounded-full bg-[linear-gradient(90deg,var(--brand-primary-start),var(--brand-primary-end))]"
-              style={{ transform: `scaleX(${reviewProgressPercent / 100})` }}
-            />
-          </div>
-          <p className="m-0 text-xs font-semibold leading-relaxed text-ink-soft">
-            Question {activeIndex + 1} of {safeQuestions.length} / {activeQuestion.questionType === 'true_false' ? 'True / False' : 'SBA'}
-          </p>
-        </div>
-        <div className={reviewUi.overviewSection} aria-label="Question navigator">
-          <div className={reviewUi.navHead}>
-            <h3>Question List</h3>
-            <span>{safeQuestions.length} total</span>
-          </div>
           {showBubbleNavigator ? (
             <>
               <div className={reviewUi.bubbleNav}>
@@ -772,7 +708,6 @@ export function ReviewWorkspace({
               ))}
             </div>
           )}
-        </div>
         </section>
       </aside>
       ) : null}
@@ -789,24 +724,16 @@ export function ReviewWorkspace({
             imageZoomable
           />
 
-          <div className={reviewUi.questionHead}>
-            <div className={reviewUi.questionMeta}>
-              <span className={reviewUi.questionNumber}>Question {activeIndex + 1} of {safeQuestions.length}</span>
-              <span className={reviewChipClass('neutral')}>
-                {activeQuestion.questionType === 'true_false' ? 'True / False' : 'SBA'}
-              </span>
-            </div>
-            <ReviewStatusChip status={activeQuestion.answerStatus} />
-          </div>
-
           <ReviewAnswerGrid question={activeQuestion} />
 
+          {/* 10.106: Quick theory recap sits with the explanation, on every
+              screen width. 10.127: it now comes last in the explanation group
+              (Explanation → How to approach → Quick theory recap), as in
+              practice — it sat above the explanation line, next to the answers. */}
           <div className="grid gap-3">
             {hasExplanation ? <ReviewExplanation question={activeQuestion} /> : <ReviewExplanationEmpty />}
             <ReviewApproach question={activeQuestion} />
-            <div className={focusQuestionOnly ? '' : 'min-[1181px]:hidden'}>
-              <ReviewStudySupport question={activeQuestion} />
-            </div>
+            <ReviewStudySupport question={activeQuestion} />
           </div>
 
           {questionNavigation}
@@ -814,11 +741,6 @@ export function ReviewWorkspace({
         </article>
       </section>
 
-      {!focusQuestionOnly ? (
-        <aside className={reviewUi.explanationSide}>
-          <ReviewStudySupport question={activeQuestion} />
-        </aside>
-      ) : null}
     </section>
     </>
   );

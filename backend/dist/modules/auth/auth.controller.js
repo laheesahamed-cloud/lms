@@ -39,7 +39,13 @@ let AuthController = AuthController_1 = class AuthController {
         this.moduleRef = moduleRef;
         this.logger = new common_1.Logger(AuthController_1.name);
     }
+    noteSignIn(result, client) {
+        const userId = Number(result?.user?.id);
+        if (result?.sessionToken || result?.accessToken)
+            this.authService.recordSignIn(userId, client);
+    }
     async withAppStart(result, appClient, lastNoticeId, request) {
+        this.noteSignIn(result, (0, mobile_client_util_1.isMobileAppClient)(appClient) ? 'app' : 'web');
         if (!(0, mobile_client_util_1.isMobileAppClient)(appClient) || !result?.accessToken || !result?.user)
             return result;
         const { featureAccess: _f, ...user } = result.user;
@@ -102,6 +108,7 @@ let AuthController = AuthController_1 = class AuthController {
         let result;
         try {
             result = await this.authService.loginWithGoogleCode(googleCodeLoginDto, { origin, requestedWith });
+            this.noteSignIn(result, 'web');
         }
         catch (err) {
             if (err instanceof common_1.HttpException)
@@ -170,6 +177,7 @@ let AuthController = AuthController_1 = class AuthController {
                 identityToken: String(payload.id_token || ''),
                 fullName: fullName || undefined,
             });
+            this.noteSignIn(result, 'web');
             this.setSessionCookie(response, request, result.sessionToken, result.sessionTtlDays);
             return this.redirectTo(response, successUrl);
         }

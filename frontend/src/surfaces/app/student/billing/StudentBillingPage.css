@@ -1,0 +1,209 @@
+/* Pending invoice row (2026-12-05): tap the row to open, X removes. */
+.billing-invoice-row { position: relative; display: flex; align-items: center; gap: 10px; padding: 10px 44px 10px 14px; border: 1px solid var(--line-soft); border-radius: 14px; background: var(--surface-card); }
+.billing-invoice-row.is-tappable { cursor: pointer; transition: background .15s ease; }
+.billing-invoice-row.is-tappable:active { background: color-mix(in srgb, var(--surface-card) 92%, var(--app-primary) 8%); }
+.billing-invoice-row:focus-visible { outline: 2px solid color-mix(in srgb, var(--app-primary) 35%, transparent); outline-offset: 2px; }
+.billing-invoice-row__x { position: absolute; top: 8px; right: 8px; display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%; background: rgba(118, 118, 128, 0.12); color: #8e8e93; cursor: pointer; }
+.dashboard-page .billing-invoice-row .billing-invoice-row__x { width: 28px !important; height: 28px !important; min-width: 28px !important; min-height: 28px !important; padding: 0 !important; border-radius: 50% !important; box-shadow: none !important; }
+.billing-invoice-row__x svg { width: 14px; height: 14px; }
+.billing-invoice-row__x:hover { background: color-mix(in srgb, var(--app-error) 12%, transparent); color: var(--app-error); }
+.billing-invoice-row__x:disabled { opacity: .5; cursor: default; }
+@media (hover: hover) and (pointer: fine) {
+  .billing-invoice-row.is-tappable:hover { background: color-mix(in srgb, var(--surface-card) 94%, var(--app-primary) 6%); }
+}
+.billing-invoice-row__body { min-width: 0; flex: 1; }
+.billing-invoice-row__line { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.billing-invoice-row__line strong { overflow: hidden; font-size: 14px; font-weight: 600; color: var(--ink-strong, #1c1c1e); text-overflow: ellipsis; white-space: nowrap; }
+.billing-invoice-row__amount { flex: none; font-size: 14px; font-weight: 700; color: var(--ink-strong, #1c1c1e); white-space: nowrap; }
+.billing-invoice-row__meta { display: block; margin-top: 2px; overflow: hidden; font-size: 12px; color: #8e8e93; text-overflow: ellipsis; white-space: nowrap; }
+:root[data-theme="dark"] .billing-invoice-row__meta { color: #8294ae; }
+.billing-invoice-row__x { top: 50% !important; transform: translateY(-50%); }
+
+/* Short rows for Current plan, Upgrade requests and history (2026-12-05). */
+.billing-section-title { margin: 0 0 10px !important; }
+.billing-rows { display: grid; gap: 8px; }
+.billing-row { display: grid; gap: 3px; padding: 10px 14px; border: 1px solid var(--line-soft); border-radius: 14px; background: var(--surface-card); }
+/* Current plan sits straight on its section card — no card inside a card. */
+.billing-row.billing-row--current { padding: 0; border: 0; border-radius: 0; background: transparent; }
+.billing-row--current .billing-row__line > strong { font-size: 16px; }
+.billing-row__line { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.billing-row__line > strong { min-width: 0; overflow: hidden; font-size: 14px; font-weight: 600; line-height: 1.3; color: var(--ink-strong, #1c1c1e); text-overflow: ellipsis; white-space: nowrap; }
+.billing-row__line--meta { align-items: center; margin-top: 4px; }
+.billing-row__meta { display: block; overflow: hidden; font-size: 12px; line-height: 1.35; color: #8e8e93; text-overflow: ellipsis; white-space: nowrap; }
+.billing-row__meta.is-warn { color: #ff9500; font-weight: 600; }
+.billing-row__meta.is-bad { color: var(--app-error); font-weight: 600; }
+:root[data-theme="dark"] .billing-row__meta { color: #8294ae; }
+.billing-row__free { flex: none; font-size: 14px; font-weight: 700; color: var(--app-success); }
+.billing-row__bar { height: 4px; margin-top: 6px; overflow: hidden; border-radius: 999px; background: rgba(118, 118, 128, 0.14); }
+.billing-row__bar span { display: block; height: 100%; border-radius: inherit; background: var(--app-primary); transform-origin: left; }
+
+.billing-price { display: grid; flex: none; justify-items: end; line-height: 1.2; white-space: nowrap; }
+.billing-price > span { font-size: 14px; font-weight: 700; color: var(--ink-strong, #1c1c1e); }
+.billing-price > s { font-size: 11.5px; font-weight: 500; color: #8e8e93; }
+
+.billing-status { font-weight: 600; color: #8e8e93; }
+.billing-status.is-pending { color: #ff9500; }
+.billing-status.is-approved, .billing-status.is-active, .billing-status.is-completed { color: var(--app-success); }
+.billing-status.is-rejected, .billing-status.is-expired, .billing-status.is-cancelled { color: var(--app-error); }
+
+/* Plan cards (2026-12-05): identical rows so every card lines up. */
+.plan-card { display: grid; grid-template-rows: auto auto auto 1fr auto; gap: 0; height: 100%; padding: 16px; border: 1px solid var(--line-soft); border-radius: 18px; background: var(--surface-card); }
+.plan-card.is-popular { border: 2px solid var(--app-primary); padding: 15px; }
+.plan-card.is-current { border-color: color-mix(in srgb, var(--app-success) 55%, transparent); }
+.plan-card__top { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 22px; }
+.plan-card__badge { padding: 3px 9px; border-radius: 999px; background: color-mix(in srgb, var(--app-primary) 10%, transparent); font-size: 11px; font-weight: 600; line-height: 1.3; color: var(--app-primary); white-space: nowrap; }
+.plan-card__badge.is-empty { visibility: hidden; }
+.plan-card.is-current .plan-card__badge { background: color-mix(in srgb, var(--app-success) 14%, transparent); color: var(--app-success-text); }
+.plan-card__off { font-size: 12px; font-weight: 700; color: var(--app-success); white-space: nowrap; }
+.plan-card__name { margin: 12px 0 0; overflow: hidden; font-size: 16px; font-weight: 700; line-height: 1.25; color: var(--ink-strong, #1c1c1e); text-overflow: ellipsis; white-space: nowrap; }
+.plan-card__length { display: block; min-height: 17px; margin-top: 2px; font-size: 12.5px; color: #8e8e93; }
+.plan-card__price { display: grid; align-content: end; gap: 2px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line-soft); }
+.plan-card__price strong { font-size: 22px; font-weight: 800; line-height: 1.1; color: var(--ink-strong, #1c1c1e); white-space: nowrap; }
+.plan-card__price s { min-height: 16px; font-size: 12px; color: #8e8e93; }
+.plan-card__price s.is-empty { visibility: hidden; }
+.plan-card__action { margin-top: 12px; }
+.dashboard-page .plan-card .plan-card__button { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 40px; padding: 0 12px; border: 1px solid var(--line-soft); border-radius: 12px; background: var(--surface-card); font-size: 14px; font-weight: 600; color: var(--app-primary); cursor: pointer; box-shadow: none; }
+.dashboard-page .plan-card .plan-card__button.is-primary { border-color: var(--app-primary); background: var(--app-primary); color: #fff; }
+.dashboard-page .plan-card .plan-card__button.is-static { cursor: default; color: #8e8e93; background: rgba(118, 118, 128, 0.08); border-color: transparent; }
+.dashboard-page .plan-card .plan-card__button:disabled { opacity: .55; cursor: default; }
+:root[data-theme="dark"] .plan-card__off { color: var(--app-success); }
+:root[data-theme="dark"] .plan-card__badge { background: color-mix(in srgb, var(--app-primary) 18%, transparent); color: #64b0ff; }
+
+/* Page grouping (2026-12-05): one centred column; rows are plain lines with
+   thin dividers inside each card (no boxes inside boxes). */
+.billing-layout { display: grid; gap: 16px; width: 100%; max-width: 920px; margin: 0 auto; }
+.billing-group { margin: 0 !important; }
+.billing-subtitle { margin: 14px 0 2px; font-size: 12px; font-weight: 600; letter-spacing: .02em; color: #8e8e93; }
+.billing-section-title + .billing-subtitle { margin-top: 0; }
+.billing-list { display: grid; }
+.billing-list > .billing-row,
+.billing-list > .billing-invoice-row { padding: 11px 0; border: 0; border-radius: 0; background: transparent; }
+.billing-list > .billing-invoice-row { padding-right: 40px; }
+.billing-list > * + * { border-top: 1px solid var(--line-soft) !important; }
+.billing-list > .billing-invoice-row .billing-invoice-row__x { right: 0; }
+
+
+/* Fold sections (2026-12-05): one tappable line on phones. */
+.dashboard-page .billing-fold .billing-fold__head { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 28px; padding: 0; border: 0; background: none; box-shadow: none; text-align: left; cursor: pointer; }
+.billing-fold__title { flex: 1; font-size: 18px; font-weight: 700; color: var(--ink-strong, #1c1c1e); }
+.billing-fold__count { min-width: 22px; padding: 1px 8px; border-radius: 999px; background: rgba(118, 118, 128, 0.12); font-size: 12px; font-weight: 600; text-align: center; color: #636366; }
+.billing-fold__chev { flex: none; width: 18px; height: 18px; color: #8e8e93; transition: transform .2s ease; }
+.billing-fold.is-open .billing-fold__chev { transform: rotate(180deg); }
+.billing-fold__body { margin-top: 8px; }
+.billing-fold__body > .billing-subtitle:first-child { margin-top: 4px; }
+
+/* Row fixes (2026-12-05): even dividers, X centred, details wrap instead of cutting off. */
+.billing-list > .billing-invoice-row { padding: 12px 40px 12px 0; }
+.billing-list > .billing-invoice-row .billing-invoice-row__x { top: 50% !important; right: 0; transform: translateY(-50%); }
+.billing-list .billing-row__meta,
+.billing-list .billing-invoice-row__meta { white-space: normal; overflow: visible; }
+.billing-list .billing-invoice-row__line strong,
+.billing-list .billing-row__line > strong { font-size: 15px; }
+.billing-list > .billing-invoice-row.is-tappable:active { background: transparent; opacity: .7; }
+
+/* Current plan, grouped (2026-12-05). */
+.current-plan { display: grid; gap: 14px; }
+.current-plan__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.current-plan__name { display: block; font-size: 18px; font-weight: 700; line-height: 1.25; color: var(--ink-strong, #1c1c1e); }
+.current-plan__length { display: block; margin-top: 2px; font-size: 13px; color: #8e8e93; }
+.current-plan__head .billing-price > span { font-size: 18px; }
+.current-plan__facts { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 0.8fr) minmax(0, 1.35fr); padding: 10px 0; border-top: 1px solid var(--line-soft); border-bottom: 1px solid var(--line-soft); }
+.current-plan__facts > div { display: grid; gap: 2px; min-width: 0; padding: 0 10px; }
+.current-plan__facts > div:first-child { padding-left: 0; }
+.current-plan__facts > div + div { border-left: 1px solid var(--line-soft); }
+.current-plan__facts span { font-size: 11.5px; color: #8e8e93; }
+.current-plan__facts strong { overflow: hidden; font-size: 14px; font-weight: 700; color: var(--ink-strong, #1c1c1e); text-overflow: ellipsis; white-space: nowrap; }
+.current-plan__facts strong.is-good { color: var(--app-success); }
+.current-plan__facts strong.is-warn { color: #ff9500; }
+.current-plan__facts strong.is-bad { color: var(--app-error); }
+.current-plan__bar { margin-top: -4px; }
+.current-plan__note { margin: 0; font-size: 13px; color: #8e8e93; }
+.current-plan__renew { width: 100%; }
+:root[data-theme="dark"] .current-plan__facts span,
+:root[data-theme="dark"] .current-plan__length { color: #8294ae; }
+
+/* Hierarchy (2026-12-05): small label, big plan name, quieter facts. */
+.dashboard-page h2.current-plan__label { margin: 0 0 6px; font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: #8e8e93; }
+.current-plan__name { font-size: 22px !important; font-weight: 800 !important; letter-spacing: -.01em; }
+.current-plan__head .billing-price > span { font-size: 17px !important; font-weight: 700; }
+.current-plan__facts strong { font-size: 13.5px; font-weight: 600; }
+
+/* Most Popular card (2026-12-05): brand gradient border, faint blue fill, soft glow */
+.plan-card.is-popular {
+  border: 1.5px solid transparent;
+  padding: 15.5px;
+  background:
+    linear-gradient(180deg, rgba(37, 99, 235, 0.07), rgba(99, 102, 241, 0.03)) padding-box,
+    linear-gradient(var(--surface-card, #fff), var(--surface-card, #fff)) padding-box,
+    var(--brand-gradient-primary, linear-gradient(135deg, #2563eb, #38bdf8 60%, #6366f1)) border-box;
+  box-shadow: 0 8px 24px rgba(37, 99, 235, 0.16);
+}
+:root[data-theme="dark"] .plan-card.is-popular {
+  background:
+    linear-gradient(180deg, rgba(96, 165, 250, 0.12), rgba(167, 139, 250, 0.05)) padding-box,
+    linear-gradient(var(--surface-card, #16181f), var(--surface-card, #16181f)) padding-box,
+    var(--brand-gradient-primary, linear-gradient(135deg, #60a5fa, #38bdf8 58%, #a78bfa)) border-box;
+  box-shadow: 0 8px 28px rgba(96, 165, 250, 0.18);
+}
+.plan-card.is-popular .plan-card__badge { color: #2563eb; }
+:root[data-theme="dark"] .plan-card.is-popular .plan-card__badge { color: #60a5fa; }
+
+/* Waiting for approval = orange (2026-12-05) */
+.billing-waiting { font-weight: 600; color: #ff9500; }
+:root[data-theme="dark"] .billing-waiting { color: #ff9f0a; }
+.dashboard-page .plan-card__button.is-waiting,
+.dashboard-page .plan-card__button.is-waiting:disabled { color: #ff9500 !important; opacity: 1 !important; }
+:root[data-theme="dark"] .dashboard-page .plan-card__button.is-waiting { color: #ff9f0a !important; }
+
+/* 10.100: current plan = two lines: plan · length, then days left · until date. */
+.current-plan__left { margin: 6px 0 0; font-size: 14px; font-weight: 500; color: var(--ink-soft, #5d6475); }
+.current-plan__left b { font-weight: 700; color: var(--ink-strong, #0f172a); }
+.current-plan__left.is-warn b { color: var(--app-warning); }
+.current-plan__left.is-bad { font-weight: 600; color: var(--app-error); }
+.current-plan__row { display: flex; align-items: center; gap: 14px; }
+.current-plan__icon {
+  display: grid; place-items: center; flex: none; width: 46px; height: 46px; border-radius: 14px;
+  background: var(--app-primary-soft); color: var(--app-primary);
+}
+.current-plan__row .current-plan__left { margin-top: 3px; }
+
+
+/* 10.101: soft blue shade on the current plan card (owner: "add a color shade"). */
+:root:not(#_):not(#__):not(#___):not(#____) .student-app-shell .lms-card.billing-group.billing-current {
+  background: color-mix(in srgb, var(--app-primary) 8%, var(--surface-card, #fff)) !important;
+  border-color: color-mix(in srgb, var(--app-primary) 22%, transparent) !important;
+}
+
+/* 10.102: dark mode, lighter and flatter. No drop shadows or glows (they
+   cost paint while scrolling the plan rail and look muddy on dark), no
+   `transition: all`. Inner cards sit one step up the dark ladder
+   (#16181f → #1c1f27) instead of the same colour with a border. */
+:root:not(#_):not(#__):not(#___)[data-theme="dark"] .student-app-shell .billing-layout .plan-card {
+  transition: border-color .15s ease, background-color .15s ease !important;
+  background: #1c1f27 !important;
+  border: 1px solid transparent !important;
+  box-shadow: none !important;
+  padding: 16px !important;
+}
+:root:not(#_):not(#__):not(#___)[data-theme="dark"] .student-app-shell .billing-layout .plan-card.is-popular {
+  background: color-mix(in srgb, var(--app-primary) 10%, #1c1f27) !important;
+  border: 1px solid color-mix(in srgb, var(--app-primary) 55%, transparent) !important;
+}
+:root:not(#_):not(#__):not(#___)[data-theme="dark"] .student-app-shell .billing-layout .plan-card.is-current {
+  border: 1px solid color-mix(in srgb, var(--app-success) 45%, transparent) !important;
+}
+:root:not(#_):not(#__):not(#___)[data-theme="dark"] .student-app-shell .billing-layout .plan-card__price {
+  border-color: rgba(255, 255, 255, 0.07) !important;
+}
+:root:not(#_):not(#__):not(#___)[data-theme="dark"] .student-app-shell .billing-layout .plan-card .plan-card__button {
+  background: rgba(255, 255, 255, 0.05) !important;
+  border-color: transparent !important;
+}
+:root:not(#_):not(#__):not(#___)[data-theme="dark"] .student-app-shell .billing-layout .plan-card .plan-card__button.is-primary {
+  background: var(--app-primary) !important;
+}
+:root:not(#_):not(#__):not(#___):not(#____):not(#_____)[data-theme="dark"] .student-app-shell .billing-layout .lms-card.billing-group.billing-current {
+  background: color-mix(in srgb, var(--app-primary) 10%, #1a1b23) !important;
+  border-color: transparent !important;
+  box-shadow: 0 14px 34px -26px rgba(0, 0, 0, 0.54) !important;
+}
