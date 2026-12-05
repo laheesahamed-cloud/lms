@@ -935,6 +935,9 @@ function StudyLevelSummary({ name, progress }) {
 export function StudentDashboardPage() {
   const navigate = useNavigate();
   const user = useAuthStore((state) => state.user);
+  // Free plan or no plan: show the Plans card. Paid students never hold a Free row too.
+  const onFreePlan = user?.role === 'student'
+    && (!user?.hasActiveSubscription || /^free$/i.test(String(user?.currentPlanName || '').trim()));
   const [dashboard, setDashboard] = useState(() => normalizeDashboardState(readStudentDashboardCache() || defaultDashboardState));
   const [studentQuizzes, setStudentQuizzes] = useState(() => readStudentQuizzesCache() || []);
   const [examResults, setExamResults] = useState(() => readStudentResultsCache() || []);
@@ -1274,6 +1277,24 @@ export function StudentDashboardPage() {
           </h2>
           <p>{goalsLeft <= 0 ? 'Daily goal complete — nice work!' : `You're ${goalsLeft} goal${goalsLeft === 1 ? '' : 's'} from your daily goal.`}</p>
         </div>
+
+        {/* Plans card (2026-12-05): only for students on the free plan or no plan,
+            decided from the signed-in user the page already holds — no request. */}
+        {onFreePlan ? (
+          <section className="study-card study-plans-card" aria-label="Plans">
+            <span className="study-plans-card__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" width="20" height="20">
+                <rect x="5" y="11" width="14" height="9.5" rx="2.2" stroke="currentColor" strokeWidth="1.7" />
+                <path d="M8.5 11V7.8a3.5 3.5 0 0 1 6.8-1.2" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+              </svg>
+            </span>
+            <div className="study-plans-card__copy">
+              <strong>Get every Q-bank, lesson and flashcard</strong>
+              <p>You're on the free plan. Pick a plan to open everything.</p>
+            </div>
+            <StudyButton tone="primary" onPointerDown={() => preloadStudyRoute(appRoute('/subscriptions'))} onTouchStart={() => preloadStudyRoute(appRoute('/subscriptions'))} onFocus={() => preloadStudyRoute(appRoute('/subscriptions'))} onClick={() => onNavigate(appRoute('/subscriptions'))}>View plans</StudyButton>
+          </section>
+        ) : null}
 
         <div className="study-hero-grid">
           <section className="study-continue-card" aria-label="Continue studying">

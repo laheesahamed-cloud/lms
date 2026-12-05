@@ -84,6 +84,13 @@ export declare class UsersService {
             status: "active" | "inactive";
             createdAt: string | null;
         };
+        profile: {
+            universityCountry: string;
+            university: string;
+            lastLoginAt: any;
+            lastLoginClient: string;
+            appDevices: ("ios" | "android")[];
+        };
         progress: {
             trackedLessons: number;
             completedLessons: number;

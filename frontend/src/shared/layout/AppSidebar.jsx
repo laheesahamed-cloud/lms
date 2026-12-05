@@ -254,6 +254,9 @@ const studentLinks = [
   ...(LAUNCH_FLAGS.drugs ? [{ to: '/drugs', label: 'Drugs', icon: 'Drugs' }] : []),
   ...(LAUNCH_FLAGS.ecg ? [{ to: '/ecg', label: 'ECG', icon: 'Ecg' }] : []),
   ...(LAUNCH_FLAGS.auscultation ? [{ to: '/auscultation', label: 'Auscultation', icon: 'Auscultation' }] : []),
+  // Plans (2026-12-05): students couldn't find Subscriptions (only in the profile menu).
+  { section: 'Account' },
+  { to: '/subscriptions', label: 'Plans',         icon: 'Billing'    },
 ];
 
 const END_EXACT = new Set([

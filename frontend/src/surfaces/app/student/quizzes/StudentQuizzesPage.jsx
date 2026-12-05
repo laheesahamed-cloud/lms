@@ -886,7 +886,20 @@ export function StudentQuizzesPage({ pageMode = 'practice' }) {
           >
             {/* 10.23 W7: a locked set is "Continue in the app" — decided from the
                 list the browser holds, no request. */}
-            <AppOnlyGate contentLabel={isExamPage ? 'exam' : 'practice set'} title="Continue in the app" />
+            <AppOnlyGate
+              contentLabel={isExamPage ? 'exam' : 'practice set'}
+              title={`This ${isExamPage ? 'exam' : 'set'} is part of a plan`}
+              message="Buy a plan here, or keep going in the Xyndrome app."
+              action={(
+                <button
+                  type="button"
+                  className="app-gate-plans"
+                  onClick={() => { setAccessPromptQuiz(null); navigate('/subscriptions'); }}
+                >
+                  View plans
+                </button>
+              )}
+            />
             <div className="mt-3 grid">
               <button
                 type="button"

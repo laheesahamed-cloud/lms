@@ -195,7 +195,7 @@ export declare class SettingsService {
         cancelUrl: string;
         notifyUrl: string;
         autoActivatePaidSubscriptions: boolean;
-        appCheckoutMode: "native" | "web";
+        appCheckoutMode: "web" | "native";
         hasAppMerchantSecret: boolean;
         maskedAppMerchantSecret: string;
         ok: boolean;
@@ -207,7 +207,7 @@ export declare class SettingsService {
         enabled: boolean;
         host: string;
         port: number;
-        security: "starttls" | "ssl";
+        security: "ssl" | "starttls";
         username: string;
         fromName: string;
         fromEmail: string;
@@ -231,7 +231,7 @@ export declare class SettingsService {
         };
         note: string;
         enabled: boolean;
-        placement: "landing" | "login" | "app" | "all";
+        placement: "all" | "app" | "login" | "landing";
         title: string;
         body: string;
         buttonLabel: string;
@@ -305,7 +305,7 @@ export declare class SettingsService {
         cancelUrl: string;
         notifyUrl: string;
         autoActivatePaidSubscriptions: boolean;
-        appCheckoutMode: "native" | "web";
+        appCheckoutMode: "web" | "native";
         hasAppMerchantSecret: boolean;
         maskedAppMerchantSecret: string;
     }>;
@@ -344,7 +344,7 @@ export declare class SettingsService {
         cancelUrl: string;
         notifyUrl: string;
         autoActivatePaidSubscriptions: boolean;
-        appCheckoutMode: "native" | "web";
+        appCheckoutMode: "web" | "native";
         hasAppMerchantSecret: boolean;
         maskedAppMerchantSecret: string;
     };
@@ -389,7 +389,7 @@ export declare class SettingsService {
         cancelUrl: string;
         notifyUrl: string;
         autoActivatePaidSubscriptions: boolean;
-        appCheckoutMode: "native" | "web";
+        appCheckoutMode: "web" | "native";
         hasAppMerchantSecret: boolean;
         maskedAppMerchantSecret: string;
         ok: boolean;
@@ -401,7 +401,7 @@ export declare class SettingsService {
         enabled: boolean;
         host: string;
         port: number;
-        security: "starttls" | "ssl";
+        security: "ssl" | "starttls";
         username: string;
         fromName: string;
         fromEmail: string;
@@ -433,7 +433,7 @@ export declare class SettingsService {
         };
         note: string;
         enabled: boolean;
-        placement: "landing" | "login" | "app" | "all";
+        placement: "all" | "app" | "login" | "landing";
         title: string;
         body: string;
         buttonLabel: string;

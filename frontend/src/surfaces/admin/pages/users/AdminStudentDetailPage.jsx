@@ -10,6 +10,30 @@ function Stat({ label, value }) {
   return <div className={ui.metricCard}><span className="text-xs font-bold text-ink-soft">{label}</span><strong className="mt-1 block text-2xl text-ink-strong">{value}</strong></div>;
 }
 
+// 2026-12-05: profile facts the student gave (country, university) and where
+// they last signed in. Loaded only on this page, in the same detail request.
+function signInText(profile) {
+  if (!profile?.lastLoginAt) return 'Not recorded yet';
+  const where = profile.lastLoginClient === 'app' ? 'App' : profile.lastLoginClient === 'web' ? 'Website' : '';
+  const when = new Date(String(profile.lastLoginAt).replace(' ', 'T'));
+  const whenText = Number.isNaN(when.getTime()) ? '' : when.toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  return [where, whenText].filter(Boolean).join(' · ');
+}
+
+function appDevicesText(devices) {
+  if (!devices?.length) return 'None';
+  return devices.map((d) => (d === 'ios' ? 'iPhone / iPad' : 'Android')).join(', ');
+}
+
+function Fact({ label, value }) {
+  return (
+    <div className="grid gap-0.5 py-2.5">
+      <span className="text-xs font-semibold uppercase tracking-wide text-ink-soft">{label}</span>
+      <strong className="text-sm font-semibold text-ink-strong">{value}</strong>
+    </div>
+  );
+}
+
 export function AdminStudentDetailPage() {
   const { userId } = useParams();
   const [data, setData] = useState(null);
@@ -37,6 +61,15 @@ export function AdminStudentDetailPage() {
                 <Stat label="Completed lessons" value={`${data.progress.completedLessons}/${data.progress.trackedLessons}`} />
                 <Stat label="Average progress" value={`${data.progress.averageProgress}%`} />
                 <Stat label="Recent results" value={data.attempts.length} />
+              </div>
+            </section>
+            <section className={ui.panelCard}>
+              <div className={ui.panelTop}><div><h2>Profile</h2><p>What the student entered and how they sign in.</p></div></div>
+              <div className="grid grid-cols-1 gap-x-6 sm:grid-cols-2">
+                <Fact label="University country" value={data.profile?.universityCountry || 'Not given'} />
+                <Fact label="University" value={data.profile?.university || 'Not given'} />
+                <Fact label="Last sign-in" value={signInText(data.profile)} />
+                <Fact label="App installed on" value={appDevicesText(data.profile?.appDevices)} />
               </div>
             </section>
             <section className={ui.dashboardGrid}>

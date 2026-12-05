@@ -110,7 +110,7 @@ export declare class LessonsService {
         videoUrl: string;
         pdfUrl: string;
         isFree: number;
-        status: "inactive" | "active";
+        status: "active" | "inactive";
         createdAt: string | null;
         updatedAt: string | null;
         courseTitle: string;
@@ -131,7 +131,7 @@ export declare class LessonsService {
         lessonTitle: string;
         pdfUrl: string;
         isFree: number;
-        status: "inactive" | "active";
+        status: "active" | "inactive";
         createdAt: string | null;
         updatedAt: string | null;
         courseTitle: string;
@@ -149,7 +149,7 @@ export declare class LessonsService {
         videoUrl: string;
         pdfUrl: string;
         isFree: number;
-        status: "inactive" | "active";
+        status: "active" | "inactive";
         createdAt: string | null;
         updatedAt: string | null;
         courseTitle: string;
@@ -172,19 +172,19 @@ export declare class LessonsService {
     markDraft(id: number, actor?: ContentActorInput): Promise<{
         ok: boolean;
         id: number;
-        status: "inactive" | "active";
+        status: "active" | "inactive";
         workflowState: ContentWorkflowState;
     }>;
     submitForReview(id: number, actor?: ContentActorInput): Promise<{
         ok: boolean;
         id: number;
-        status: "inactive" | "active";
+        status: "active" | "inactive";
         workflowState: ContentWorkflowState;
     }>;
     publish(id: number, actor?: ContentActorInput): Promise<{
         ok: boolean;
         id: number;
-        status: "inactive" | "active";
+        status: "active" | "inactive";
         workflowState: ContentWorkflowState;
     }>;
     rollback(id: number, versionNumber: number, actor?: ContentActorInput): Promise<void>;
@@ -386,7 +386,7 @@ export declare class LessonsService {
         videoUrl: string;
         pdfUrl: string;
         isFree: boolean;
-        status: "inactive" | "active";
+        status: "active" | "inactive";
         isPublic: boolean;
         courseTitle: string | null;
         examType: string | null;
@@ -495,7 +495,7 @@ export declare class LessonsService {
         ok: boolean;
         createdCount: number;
         provider: {
-            key: "gemini" | "openai" | "claude" | "openrouter";
+            key: "openai" | "gemini" | "claude" | "openrouter";
             label: string;
             model: string;
         };
@@ -584,7 +584,7 @@ export declare class LessonsService {
         videoUrl: string;
         pdfUrl: string;
         isFree: boolean;
-        status: "inactive" | "active";
+        status: "active" | "inactive";
         isPublic: boolean;
         courseTitle: string | null;
         examType: string | null;
@@ -631,7 +631,7 @@ export declare class LessonsService {
         videoUrl: string;
         pdfUrl: string;
         isFree: boolean;
-        status: "inactive" | "active";
+        status: "active" | "inactive";
         isPublic: boolean;
         courseTitle: string | null;
         examType: string | null;

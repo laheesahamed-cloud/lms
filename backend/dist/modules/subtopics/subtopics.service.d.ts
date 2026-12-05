@@ -15,7 +15,7 @@ export declare class SubtopicsService {
         id: number;
         topicId: number;
         subtopicName: string;
-        status: "inactive" | "active";
+        status: "active" | "inactive";
         sortOrder: number;
         createdAt: string | null;
     }[]>;
@@ -35,19 +35,19 @@ export declare class SubtopicsService {
     markDraft(id: number, actor?: ContentActorInput): Promise<{
         ok: boolean;
         id: number;
-        status: "inactive" | "active";
+        status: "active" | "inactive";
         workflowState: ContentWorkflowState;
     }>;
     submitForReview(id: number, actor?: ContentActorInput): Promise<{
         ok: boolean;
         id: number;
-        status: "inactive" | "active";
+        status: "active" | "inactive";
         workflowState: ContentWorkflowState;
     }>;
     publish(id: number, actor?: ContentActorInput): Promise<{
         ok: boolean;
         id: number;
-        status: "inactive" | "active";
+        status: "active" | "inactive";
         workflowState: ContentWorkflowState;
     }>;
     rollback(id: number, versionNumber: number, actor?: ContentActorInput): Promise<void>;

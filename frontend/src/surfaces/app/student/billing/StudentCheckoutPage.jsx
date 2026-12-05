@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import {
   fetchMySubscription,
@@ -15,6 +16,7 @@ import { cx, ui } from '../../../../shared/styles/tailwindClasses.js';
 import { FeedbackNotice } from '../../../../shared/ui/FeedbackNotice.jsx';
 import { SuccessBurst } from '../../../../shared/ui/SuccessBurst.jsx';
 import { hasUnsafeFileNameCharacters } from '../../../../shared/utils/fileValidation.js';
+import './StudentCheckoutPage.css';
 
 function getPlanDurationLabel(plan) {
   const days = Number(plan?.durationDays || 0);
@@ -95,8 +97,10 @@ function readProofFile(file) {
   });
 }
 
+// "LKR 7,490.00" — same comma format as the Subscriptions page (2026-12-05).
 function formatCheckoutAmount(currency, amount) {
-  return `${currency || 'LKR'} ${Number(amount || 0).toFixed(2)}`;
+  const value = Number(amount || 0);
+  return `${currency || 'LKR'} ${value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
 export function StudentCheckoutPage() {
@@ -132,6 +136,12 @@ export function StudentCheckoutPage() {
   const [approvalSubmitting, setApprovalSubmitting] = useState(false);
   const [paymentReference, setPaymentReference] = useState('');
   const [proofFile, setProofFile] = useState(null);
+  const [couponOpen, setCouponOpen] = useState(false);
+  // Slip upload feedback (2026-12-05): null = idle, 0–100 = uploading.
+  const [uploadProgress, setUploadProgress] = useState(null);
+  const [uploadDone, setUploadDone] = useState(false);
+  // Centred "sent for approval" popup after a slip upload (2026-12-05).
+  const [approvalPopup, setApprovalPopup] = useState(null);
   const invoiceAutoCreatePlanRef = useRef('');
   const [form, setForm] = useState({
     billingName: user?.fullName || '',
@@ -186,9 +196,6 @@ export function StudentCheckoutPage() {
     )) || null;
   }, [billing.requests, planId]);
   const pendingProofUploaded = Boolean(pendingManualRequest?.paymentProofDataUrl);
-  const pendingCartMessage = pendingManualRequest?.invoiceId && !pendingProofUploaded
-    ? `This package is already in your payment cart. Invoice #${pendingManualRequest.invoiceId} is ready. Upload your bank slip to continue.`
-    : '';
   const checkoutCurrency = appliedCoupon?.currency || plan?.currency || 'LKR';
   const originalAmount = Number(appliedCoupon?.originalAmount ?? plan?.effectivePrice ?? 0);
   const discountAmount = Number(appliedCoupon?.discountAmount || 0);
@@ -365,7 +372,7 @@ export function StudentCheckoutPage() {
     if (!plan) return;
     if (!ensureCouponReady()) return;
     if (couponRequiresApproval) {
-      setError('This coupon covers the full amount. Request admin approval instead of starting Card / PayHere checkout.');
+      setError('This coupon covers the full amount. Request admin approval instead of starting card checkout.');
       return;
     }
     setSubmitting(true);
@@ -405,6 +412,8 @@ export function StudentCheckoutPage() {
       if (!invoice?.invoiceId) {
         throw new Error('Unable to create invoice before uploading proof');
       }
+      setUploadDone(false);
+      setUploadProgress(0);
       const proofDataUrl = await readProofFile(proofFile);
       const result = await requestManualPayment({
         ...buildCheckoutPayload(),
@@ -412,336 +421,316 @@ export function StudentCheckoutPage() {
         proofFileName: proofFile.name,
         proofMimeType: proofFile.type,
         proofDataUrl,
-      });
+      }, { onUploadProgress: setUploadProgress });
       setManualInvoice(result);
-      const successMessage = result?.couponCode
-        ? `Payment proof uploaded. Invoice #${result.invoiceId || 'created'} is waiting for admin approval. Coupon ${result.couponCode} applied; bank transfer amount is ${result.currency || plan.currency} ${result.amount}.`
-        : `Payment proof uploaded. Invoice #${result?.invoiceId || 'created'} is waiting for admin approval.`;
-      setSuccess(successMessage);
-      setProofFile(null);
+      // Show "Slip uploaded" in place, then a centred popup explaining approval.
+      setUploadProgress(100);
+      setUploadDone(true);
       setPaymentReference('');
       setCouponCode('');
-      await load();
-      navigate('/subscriptions', { state: { paymentNotice: successMessage } });
+      setApprovalPopup({ invoiceId: result?.invoiceId || invoice.invoiceId });
+      load();
     } catch (submitError) {
+      setUploadProgress(null);
+      setUploadDone(false);
       setError(getErrorMessage(submitError, 'Unable to upload bank transfer proof'));
     } finally {
       setManualSubmitting(false);
     }
   }
 
+  // Layout (2026-12-05): one column — plan and price, "Choose the payment method",
+  // then only the steps for the chosen method. Payment logic is unchanged.
+  const savedAmount = discountAmount > 0
+    ? discountAmount
+    : (plan?.offerEnabled ? Math.max(0, Number(plan.regularPrice || 0) - Number(plan.effectivePrice || 0)) : 0);
+  const strikeAmount = discountAmount > 0 ? originalAmount : (savedAmount > 0 ? Number(plan?.regularPrice || 0) : 0);
+  const showCoupon = couponOpen || hasAppliedCoupon || Boolean(couponCode) || Boolean(couponError);
+  const busy = submitting || manualSubmitting || approvalSubmitting;
+  const durationText = plan ? getPlanDurationLabel(plan).replace(/ of access$/, '') : '';
+  // "Quick Revision - 7 Days" → "Quick Revision"; the length shows on its own line.
+  const shortPlanName = plan ? (String(plan.name || '').split(/\s+[-–]\s+/)[0] || plan.name) : '';
+
   return (
     <main className="dashboard-page study-hub-page student-checkout-page">
       <section className="study-hub-shell">
         <AppHeader
           title="Checkout"
-          subtitle="Plan Access"
+          breadcrumbPlacement="below"
+          breadcrumbInteractive={false}
+          breadcrumbUppercaseCurrent
           back
           backTo="/app/subscriptions"
         />
 
-        {error ? <FeedbackNotice tone="error">{error}</FeedbackNotice> : null}
-        {paymentCartNotice || pendingCartMessage ? (
-          <FeedbackNotice tone="warning">{paymentCartNotice || pendingCartMessage}</FeedbackNotice>
-        ) : null}
-        {pendingProofUploaded ? (
-          <FeedbackNotice tone="success">Payment proof already uploaded. Waiting for admin approval.</FeedbackNotice>
-        ) : null}
-        {success ? (
-          <div className="flex flex-col items-center gap-3 py-2">
-            <SuccessBurst />
-            <FeedbackNotice tone="success">{success}</FeedbackNotice>
-          </div>
-        ) : null}
-        {loading ? <div className={ui.emptyBox}>Loading checkout...</div> : null}
-        {!loading && !plan ? (
-          <div className={ui.emptyBox}>This plan is not available. Please choose another subscription plan.</div>
-        ) : null}
+        <div className="checkout-flow">
+          {error ? <FeedbackNotice tone="error">{error}</FeedbackNotice> : null}
+          {/* The open invoice now shows in step 2, so the old "already in your
+              payment cart" pop-up is gone; only a notice passed in by the
+              previous page still shows. */}
+          {paymentCartNotice ? <FeedbackNotice tone="info">{paymentCartNotice}</FeedbackNotice> : null}
+          {pendingProofUploaded && !uploadDone ? (
+            <FeedbackNotice tone="success">Payment proof already uploaded. Waiting for admin approval.</FeedbackNotice>
+          ) : null}
+          {success ? (
+            <div className="flex flex-col items-center gap-3 py-2">
+              <SuccessBurst />
+              <FeedbackNotice tone="success">{success}</FeedbackNotice>
+            </div>
+          ) : null}
+          {loading ? <div className={ui.emptyBox}>Loading checkout...</div> : null}
+          {!loading && !plan ? (
+            <div className={ui.emptyBox}>This plan is not available. Please choose another subscription plan.</div>
+          ) : null}
 
-        {!loading && plan ? (
-          <div className="grid grid-cols-[minmax(0,0.9fr)_minmax(320px,1.1fr)] gap-5 max-[900px]:grid-cols-1">
-            <section className={cx(ui.panelCard, 'grid gap-4')}>
-              <div>
-                <span className={ui.eyebrow}>Order summary</span>
-                <h2 className="m-0 mt-2 text-2xl font-extrabold text-ink-strong">{plan.name}</h2>
-                <p className="m-0 mt-2 text-[13px] leading-relaxed text-ink-soft">{plan.description}</p>
-              </div>
-              <div className="grid gap-3">
-                <div>
-                  <strong className="text-3xl font-black text-brand-primary">{formatCheckoutAmount(checkoutCurrency, payableAmount)}</strong>
-                  {discountAmount > 0 ? (
-                    <span className="ml-2 text-sm font-semibold text-ink-muted line-through">{formatCheckoutAmount(checkoutCurrency, originalAmount)}</span>
-                  ) : plan.offerEnabled && Number(plan.regularPrice || 0) > Number(plan.effectivePrice || 0) ? (
-                    <span className="ml-2 text-sm font-semibold text-ink-muted line-through">{formatCheckoutAmount(plan.currency, plan.regularPrice)}</span>
-                  ) : null}
+          {!loading && plan ? (
+            <>
+              <section className="checkout-card checkout-summary is-strip" aria-label="Order summary">
+                {/* One strip (2026-12-05): the student already chose this plan, so just
+                    name · length, price and a way back. */}
+                <div className="checkout-strip-grid">
+                  <span className="checkout-strip__label">Plan</span>
+                  <span className="checkout-strip__label is-right">To pay</span>
+                  <strong className="checkout-strip-grid__name">{shortPlanName}</strong>
+                  <strong className="checkout-strip-grid__price">{formatCheckoutAmount(checkoutCurrency, payableAmount)}</strong>
+                  <span className="checkout-strip-grid__length">
+                    {durationText}{accessScope !== 'all' ? `${durationText ? ' · ' : ''}${accessScopeLabel}` : ''}
+                  </span>
+                  {savedAmount > 0 ? <s className="checkout-strip-grid__strike">{formatCheckoutAmount(checkoutCurrency, strikeAmount)}</s> : <span />}
+                  <button type="button" className="checkout-strip__change" onClick={goBackToPlans}>Change</button>
                 </div>
+                {customSelectionNote ? <p className="checkout-note">{customSelectionNote}</p> : null}
 
-                <div className="grid gap-2 rounded-xl border border-line-soft bg-surface-2 p-3.5">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className={ui.eyebrow}>Coupon</span>
-                    {hasAppliedCoupon ? (
-                      <span className="rounded-full bg-brand-primary/10 px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.1em] text-brand-primary">
-                        {appliedCoupon.couponCode} applied
-                      </span>
-                    ) : null}
-                  </div>
-                  <form className="grid gap-2" onSubmit={handleApplyCoupon}>
-                    <div className={ui.formLabel}>
-                      <span>Coupon code</span>
-                      <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2 max-[520px]:grid-cols-1">
-                        <input
-                          className={ui.input}
-                          value={couponCode}
-                          onChange={handleCouponChange}
-                          placeholder="Enter coupon code"
-                          autoComplete="off"
-                          disabled={couponApplying || submitting || manualSubmitting || approvalSubmitting}
-                        />
-                        <button
-                          className={ui.secondaryAction}
-                          type="submit"
-                          disabled={couponApplying || !couponCode.trim() || submitting || manualSubmitting || approvalSubmitting}
-                        >
-                          {couponApplying ? 'Applying...' : 'Apply'}
-                        </button>
-                      </div>
-                    </div>
-                    {couponError ? <FeedbackNotice tone="error">{couponError}</FeedbackNotice> : null}
-                  </form>
-                  {hasAppliedCoupon ? (
-                    <div className="grid gap-1 text-[12.5px] font-semibold text-ink-soft">
-                      <span>Original: {formatCheckoutAmount(checkoutCurrency, originalAmount)}</span>
-                      <span>Discount: -{formatCheckoutAmount(checkoutCurrency, discountAmount)}</span>
-                      <strong className="text-ink-strong">Amount due: {formatCheckoutAmount(checkoutCurrency, payableAmount)}</strong>
-                      {couponRequiresApproval ? (
-                        <span className="text-amber-700">This coupon covers the full amount. Admin approval is needed before access activates.</span>
-                      ) : null}
-                      <button className="justify-self-start text-[12px] font-extrabold text-brand-primary underline-offset-4 hover:underline" type="button" onClick={handleRemoveCoupon} disabled={submitting || manualSubmitting || approvalSubmitting}>
-                        Remove coupon
+                {showCoupon ? (
+                  <form className="checkout-coupon" onSubmit={handleApplyCoupon}>
+                    <div className="checkout-coupon__row">
+                      <input
+                        className={ui.input}
+                        value={couponCode}
+                        onChange={handleCouponChange}
+                        placeholder="Coupon code"
+                        aria-label="Coupon code"
+                        autoComplete="off"
+                        disabled={couponApplying || busy}
+                      />
+                      <button className={ui.secondaryAction} type="submit" disabled={couponApplying || !couponCode.trim() || busy}>
+                        {couponApplying ? 'Applying...' : 'Apply'}
                       </button>
                     </div>
-                  ) : null}
-                </div>
-              </div>
-              <div className="grid gap-3 border-t border-line-soft pt-4">
-                <div>
-                  <span className={ui.eyebrow}>Plan details</span>
-                  <p className="m-0 mt-2 text-[13px] font-semibold leading-relaxed text-ink-soft">
-                    {accessScopeLabel} for {plan.name}. Access begins after payment confirmation.
-                  </p>
-                </div>
-
-                <dl className="m-0 grid divide-y divide-line-soft text-[13px] leading-relaxed text-ink-soft">
-                  <div className="grid grid-cols-[120px_minmax(0,1fr)] gap-3 py-2 max-[520px]:grid-cols-1 max-[520px]:gap-1">
-                    <dt className="font-bold text-ink-muted">Access</dt>
-                    <dd className="m-0 font-bold text-ink-strong">{getPlanDurationLabel(plan)}</dd>
+                    {couponError ? <FeedbackNotice tone="error">{couponError}</FeedbackNotice> : null}
+                    {hasAppliedCoupon ? (
+                      <div className="checkout-coupon__applied">
+                        <span><b>{appliedCoupon.couponCode}</b> applied · −{formatCheckoutAmount(checkoutCurrency, discountAmount)}</span>
+                        <button type="button" onClick={handleRemoveCoupon} disabled={busy}>Remove</button>
+                      </div>
+                    ) : null}
+                    {couponRequiresApproval ? (
+                      <p className="checkout-note">This coupon covers the full amount. An admin approves it before access starts.</p>
+                    ) : null}
+                  </form>
+                ) : (
+                  <div className="checkout-strip__links">
+                    <button type="button" className="checkout-link" onClick={() => setCouponOpen(true)}>Have a coupon code?</button>
                   </div>
-                  <div className="grid grid-cols-[120px_minmax(0,1fr)] gap-3 py-2 max-[520px]:grid-cols-1 max-[520px]:gap-1">
-                    <dt className="font-bold text-ink-muted">Coverage</dt>
-                    <dd className="m-0 font-bold text-ink-strong">{accessScopeLabel}</dd>
-                  </div>
-                  <div className="grid grid-cols-[120px_minmax(0,1fr)] gap-3 py-2 max-[520px]:grid-cols-1 max-[520px]:gap-1">
-                    <dt className="font-bold text-ink-muted">Activation</dt>
-                    <dd className="m-0 font-bold text-ink-strong">After payment confirmation</dd>
-                  </div>
-                </dl>
-
-                {customSelectionNote ? <FeedbackNotice tone="success">{customSelectionNote}</FeedbackNotice> : null}
-              </div>
-              {paymentMode === 'manual' ? (
-                <div className="grid gap-2 rounded-xl border border-line-soft bg-surface-2 p-3.5">
-                  <span className={ui.eyebrow}>Bank details</span>
-                  <p className="m-0 whitespace-pre-line text-[13px] leading-relaxed text-ink-medium">
-                    {bankTransferDetails || 'Bank transfer details are not configured yet. Add them in Admin Settings > Payment before students transfer payment.'}
-                  </p>
-                </div>
-              ) : null}
-              {pendingManualRequest?.invoiceId ? (
-                <FeedbackNotice tone={pendingProofUploaded ? 'success' : 'warning'}>
-                  {pendingProofUploaded
-                    ? `Invoice #${pendingManualRequest.invoiceId} is waiting for admin approval.`
-                    : `Invoice #${pendingManualRequest.invoiceId} is already created. Upload your bank slip to complete payment.`}
-                </FeedbackNotice>
-              ) : null}
-            </section>
-
-            <div className="grid gap-5">
-              <section className={ui.panelCard}>
-                <div className={ui.panelTop}>
-                  <div>
-                    <h2>Payment method</h2>
-                    <p>Choose how you want to pay for this package.</p>
-                  </div>
-                </div>
-                <div className="grid grid-cols-2 gap-3 max-[640px]:grid-cols-1">
-                  <button
-                    type="button"
-                    className={paymentMode === 'card' ? ui.primaryAction : ui.secondaryAction}
-                    disabled={couponRequiresApproval || !cardAvailable}
-                    onClick={() => setPaymentMode('card')}
-                  >
-                    Card / PayHere
-                  </button>
-                  <button
-                    type="button"
-                    className={paymentMode === 'manual' ? ui.primaryAction : ui.secondaryAction}
-                    disabled={pendingProofUploaded || couponRequiresApproval}
-                    onClick={() => {
-                      setPaymentMode('manual');
-                      if (!manualInvoice && !manualInvoiceLoading) {
-                        createManualInvoice();
-                      }
-                    }}
-                  >
-                    {pendingProofUploaded ? 'Waiting for approval' : pendingManualRequest?.invoiceId ? 'View invoice' : 'Bank transfer'}
-                  </button>
-                </div>
-                {bankOnly ? (
-                  <FeedbackNotice tone="warning">
-                    Card payments are unavailable right now. Please use bank transfer.
-                  </FeedbackNotice>
-                ) : null}
-                {couponRequiresApproval ? (
-                  <FeedbackNotice tone="warning">
-                    This coupon brings the amount due to {formatCheckoutAmount(checkoutCurrency, payableAmount)}. Request admin approval instead of choosing a payment method.
-                  </FeedbackNotice>
-                ) : null}
+                )}
               </section>
 
               {couponRequiresApproval ? (
-                <section className={ui.panelCard}>
-                  <div className={ui.panelTop}>
-                    <div>
-                      <h2>Coupon approval</h2>
-                      <p>No payment is needed for this coupon. An admin will review and activate access.</p>
-                    </div>
-                  </div>
-                  <div className={ui.buttonRow}>
+                <section className="checkout-card">
+                  <h3 className="checkout-section-title">No payment needed</h3>
+                  <p className="checkout-muted">An admin will check the coupon and start your plan.</p>
+                  <div className="checkout-actions">
                     <button className={ui.primaryAction} type="button" onClick={handleCouponApprovalRequest} disabled={approvalSubmitting}>
                       {approvalSubmitting ? 'Sending request...' : 'Request admin approval'}
                     </button>
-                    <button className={ui.secondaryAction} type="button" onClick={goBackToPlans} disabled={approvalSubmitting}>
-                      Change plan
+                    <button className={ui.secondaryAction} type="button" onClick={goBackToPlans} disabled={approvalSubmitting}>Change plan</button>
+                  </div>
+                </section>
+              ) : (
+                <>
+                  <h3 className="checkout-question">Choose the payment method</h3>
+                  <div className="checkout-methods" role="group" aria-label="Payment method">
+                    <button
+                      type="button"
+                      className={cx('checkout-method', paymentMode === 'card' && 'is-active')}
+                      aria-pressed={paymentMode === 'card'}
+                      disabled={!cardAvailable}
+                      onClick={() => setPaymentMode('card')}
+                    >
+                      Card
+                    </button>
+                    <button
+                      type="button"
+                      className={cx('checkout-method', paymentMode === 'manual' && 'is-active')}
+                      aria-pressed={paymentMode === 'manual'}
+                      disabled={pendingProofUploaded}
+                      onClick={() => {
+                        setPaymentMode('manual');
+                        if (!manualInvoice && !manualInvoiceLoading) createManualInvoice();
+                      }}
+                    >
+                      {pendingProofUploaded ? 'Waiting for approval' : 'Bank transfer'}
                     </button>
                   </div>
-                </section>
-              ) : null}
+                  {bankOnly ? <p className="checkout-muted checkout-methods__note">Card payments aren't available right now.</p> : null}
 
-              {paymentMode === 'card' && cardAvailable && !couponRequiresApproval ? (
-                <section className={ui.panelCard}>
-                  <div className={ui.panelTop}>
-                    <div>
-                      <h2>Billing information</h2>
-                      <p>These details are sent with your PayHere order.</p>
-                    </div>
-                  </div>
-                  <form className={ui.stackForm} onSubmit={handleSubmit}>
-                    <div className={ui.formGrid}>
-                      <label className={ui.formLabel}>
-                        Full name
-                        <input className={ui.input} name="billingName" value={form.billingName} onChange={handleChange} required autoComplete="name" />
-                      </label>
-                      <label className={ui.formLabel}>
-                        Email
-                        <input className={ui.input} name="billingEmail" type="email" value={form.billingEmail} onChange={handleChange} required autoComplete="email" />
-                      </label>
-                      <label className={ui.formLabel}>
-                        Phone
-                        <input className={ui.input} name="phone" type="tel" value={form.phone} onChange={handleChange} required placeholder="0771234567" autoComplete="tel" />
-                      </label>
-                      <label className={ui.formLabel}>
-                        City
-                        <input className={ui.input} name="city" value={form.city} onChange={handleChange} autoComplete="address-level2" />
-                      </label>
-                    </div>
-                    <label className={ui.formLabel}>
-                      Address
-                      <input className={ui.input} name="address" value={form.address} onChange={handleChange} placeholder="Optional" autoComplete="street-address" />
-                    </label>
-                    <label className={ui.formLabel}>
-                      Country
-                      <input className={ui.input} name="country" value={form.country} onChange={handleChange} autoComplete="country-name" />
-                    </label>
-                    <div className={ui.buttonRow}>
-                      <button className={ui.primaryAction} type="submit" disabled={submitting || couponRequiresApproval || !billing.payment?.enabled || !billing.payment?.configured}>
-                        {submitting ? 'Creating order...' : 'Continue to PayHere'}
-                      </button>
-                      <button className={ui.secondaryAction} type="button" onClick={goBackToPlans} disabled={submitting}>
-                        Change plan
-                      </button>
-                    </div>
-                  </form>
-                </section>
-              ) : null}
+                  {paymentMode === 'card' && cardAvailable ? (
+                    <section className="checkout-card">
+                      <h3 className="checkout-section-title">Your details</h3>
+                      <p className="checkout-muted">Used for your payment receipt.</p>
+                      <form className={cx(ui.stackForm, 'mt-3')} onSubmit={handleSubmit}>
+                        <div className={ui.formGrid}>
+                          <label className={ui.formLabel}>
+                            Full name
+                            <input className={ui.input} name="billingName" value={form.billingName} onChange={handleChange} required autoComplete="name" />
+                          </label>
+                          <label className={ui.formLabel}>
+                            Email
+                            <input className={ui.input} name="billingEmail" type="email" value={form.billingEmail} onChange={handleChange} required autoComplete="email" />
+                          </label>
+                          <label className={ui.formLabel}>
+                            Phone
+                            <input className={ui.input} name="phone" type="tel" value={form.phone} onChange={handleChange} required placeholder="0771234567" autoComplete="tel" />
+                          </label>
+                          <label className={ui.formLabel}>
+                            City
+                            <input className={ui.input} name="city" value={form.city} onChange={handleChange} autoComplete="address-level2" />
+                          </label>
+                        </div>
+                        <label className={ui.formLabel}>
+                          Address
+                          <input className={ui.input} name="address" value={form.address} onChange={handleChange} placeholder="Optional" autoComplete="street-address" />
+                        </label>
+                        <label className={ui.formLabel}>
+                          Country
+                          <input className={ui.input} name="country" value={form.country} onChange={handleChange} autoComplete="country-name" />
+                        </label>
+                        <div className="checkout-actions">
+                          <button className={ui.primaryAction} type="submit" disabled={submitting || !billing.payment?.enabled || !billing.payment?.configured}>
+                            {submitting ? 'Opening payment...' : `Pay ${formatCheckoutAmount(checkoutCurrency, payableAmount)}`}
+                          </button>
+                        </div>
+                      </form>
+                    </section>
+                  ) : null}
 
-              {paymentMode === 'manual' && !couponRequiresApproval ? (
-                <section className={ui.panelCard}>
-                  <div className={ui.panelTop}>
-                    <div>
-                      <h2>Bank transfer</h2>
-                      <p>Upload the slip for admin approval.</p>
-                    </div>
-                  </div>
-                  <form className={ui.stackForm} onSubmit={handleManualSubmit}>
-                    {manualInvoiceLoading ? (
-                      <FeedbackNotice tone="warning">Creating your invoice...</FeedbackNotice>
-                    ) : manualInvoice?.invoiceId ? (
-                      <div className="grid gap-1 rounded-xl border border-brand-primary/25 bg-brand-primary/8 p-3.5">
-                        <span className={ui.eyebrow}>Invoice</span>
-                        <strong className="text-lg text-ink-strong">#{manualInvoice.invoiceId}</strong>
-                        <p className="m-0 text-[12.5px] leading-relaxed text-ink-soft">
-                          Transfer {formatCheckoutAmount(manualInvoice.currency || checkoutCurrency, manualInvoiceAmount)} and use this invoice number when uploading your bank slip.
-                        </p>
-                        {appliedCouponCode ? (
-                          <p className="m-0 text-[12.5px] font-bold text-brand-primary">
-                            Coupon {appliedCouponCode} applied. Discount: {formatCheckoutAmount(checkoutCurrency, discountAmount)}.
-                          </p>
-                        ) : null}
+                  {paymentMode === 'manual' ? (
+                    <section className="checkout-card">
+                      <div className="checkout-bank-head">
+                        <h3 className="checkout-section-title">Bank transfer</h3>
+                        <span>3 steps</span>
                       </div>
-                    ) : null}
-                    <FeedbackNotice tone="warning">
-                      Your package will activate only after the admin verifies this payment proof.
-                    </FeedbackNotice>
-                    <label className={ui.formLabel}>
-                      Reference or transaction ID
-                      <input className={ui.input} value={paymentReference} onChange={(event) => setPaymentReference(event.target.value)} placeholder="Optional bank reference" autoComplete="off" />
-                    </label>
-                    <label className={ui.formLabel}>
-                      Upload slip or screenshot
-                      <input
-                        className={ui.input}
-                        type="file"
-                        accept="image/png,image/jpeg,image/webp,application/pdf"
-                        onChange={(event) => {
-                          const nextFile = event.target.files?.[0] || null;
-                          const proofError = validatePaymentProofFile(nextFile);
-                          if (proofError && nextFile) {
-                            setError(proofError);
-                            setProofFile(null);
-                            event.target.value = '';
-                            return;
-                          }
-                          setError('');
-                          setProofFile(nextFile);
-                        }}
-                      />
-                    </label>
-                    {proofFile ? <div className={ui.tableSubtext}>{proofFile.name}</div> : null}
-                    <div className={ui.buttonRow}>
-                      <button className={ui.primaryAction} type="submit" disabled={pendingProofUploaded || manualSubmitting || submitting || manualInvoiceLoading}>
-                        {pendingProofUploaded ? 'Waiting for approval' : manualSubmitting ? 'Uploading proof...' : 'Upload proof for admin approval'}
-                      </button>
-                      <button className={ui.secondaryAction} type="button" onClick={goBackToPlans} disabled={manualSubmitting}>
-                        Change plan
-                      </button>
-                    </div>
-                  </form>
-                </section>
-              ) : null}
-            </div>
-          </div>
-        ) : null}
+                      <form className="checkout-steps" onSubmit={handleManualSubmit}>
+                        <div className="checkout-step">
+                          <span className="checkout-step__num">1</span>
+                          <div className="min-w-0 flex-1">
+                            <p className="checkout-step__title">Transfer {formatCheckoutAmount(manualInvoice?.currency || checkoutCurrency, manualInvoiceAmount)} to</p>
+                            <p className="checkout-bank">
+                              {bankTransferDetails || 'Bank details will be shown here soon. Please contact support to pay by bank transfer.'}
+                            </p>
+                          </div>
+                        </div>
+                        <div className="checkout-step">
+                          <span className="checkout-step__num">2</span>
+                          <div className="min-w-0 flex-1">
+                            {manualInvoiceLoading ? (
+                              <p className="checkout-step__title">Creating your invoice...</p>
+                            ) : manualInvoice?.invoiceId ? (
+                              <>
+                                <p className="checkout-step__title">Write invoice <b>#{manualInvoice.invoiceId}</b> as the reference on the bank slip</p>
+                                <p className="checkout-muted checkout-step__hint">Use the bank's reference box when you transfer, so we can match your payment.</p>
+                              </>
+                            ) : (
+                              <p className="checkout-step__title">Write your invoice number as the reference on the bank slip</p>
+                            )}
+                            <input
+                              className={cx(ui.input, 'checkout-step__input')}
+                              value={paymentReference}
+                              onChange={(event) => setPaymentReference(event.target.value)}
+                              placeholder="Bank transaction ID (optional)"
+                              aria-label="Bank transaction ID"
+                              autoComplete="off"
+                            />
+                          </div>
+                        </div>
+                        <div className="checkout-step">
+                          <span className="checkout-step__num">3</span>
+                          <div className="min-w-0 flex-1">
+                            <p className="checkout-step__title">Upload your slip</p>
+                            <label className={cx('checkout-drop', proofFile && 'has-file', uploadProgress !== null && 'is-uploading', uploadDone && 'is-done')}>
+                              <input
+                                type="file"
+                                className="sr-only"
+                                disabled={manualSubmitting || uploadDone}
+                                accept="image/png,image/jpeg,image/webp,application/pdf"
+                                onChange={(event) => {
+                                  const nextFile = event.target.files?.[0] || null;
+                                  const proofError = validatePaymentProofFile(nextFile);
+                                  if (proofError && nextFile) {
+                                    setError(proofError);
+                                    setProofFile(null);
+                                    event.target.value = '';
+                                    return;
+                                  }
+                                  setError('');
+                                  setProofFile(nextFile);
+                                }}
+                              />
+                              {uploadDone ? (
+                                <>
+                                  <span className="checkout-drop__done">
+                                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                                    Slip uploaded
+                                  </span>
+                                  <small>Waiting for admin approval</small>
+                                </>
+                              ) : uploadProgress !== null ? (
+                                <>
+                                  <span>{proofFile?.name}</span>
+                                  <span className="checkout-drop__bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={uploadProgress}>
+                                    <span style={{ transform: `scaleX(${uploadProgress / 100})` }} />
+                                  </span>
+                                  <small>Uploading {uploadProgress}%</small>
+                                </>
+                              ) : (
+                                <>
+                                  <span>{proofFile ? proofFile.name : 'Tap to upload a slip photo or PDF'}</span>
+                                  <small>{proofFile ? 'Tap to change' : 'PNG, JPG, WEBP or PDF, under 4 MB'}</small>
+                                </>
+                              )}
+                            </label>
+                          </div>
+                        </div>
+                        <div className="checkout-actions">
+                          <button className={ui.primaryAction} type="submit" disabled={uploadDone || pendingProofUploaded || manualSubmitting || submitting || manualInvoiceLoading}>
+                            {uploadDone ? 'Sent' : pendingProofUploaded ? 'Waiting for approval' : manualSubmitting ? (uploadProgress !== null && uploadProgress < 100 ? `Uploading ${uploadProgress}%` : 'Sending...') : 'Send for approval'}
+                          </button>
+                        </div>
+                        <p className="checkout-muted checkout-steps__foot">Your plan starts once an admin checks the slip.</p>
+                      </form>
+                    </section>
+                  ) : null}
+                </>
+              )}
+            </>
+          ) : null}
+        </div>
       </section>
+      {approvalPopup ? createPortal(
+        <div className="checkout-approval-backdrop" role="presentation">
+          <div className="checkout-approval" role="dialog" aria-modal="true" aria-labelledby="checkout-approval-title">
+            <span className="checkout-approval__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
+            </span>
+            <h2 id="checkout-approval-title">Thank you!</h2>
+            <p>Your slip is uploaded. Your plan opens once it's checked.</p>
+            <p className="checkout-approval__time">Takes a few minutes to a few hours, within a day</p>
+            {approvalPopup.invoiceId ? <p className="checkout-approval__meta">Invoice #{approvalPopup.invoiceId}</p> : null}
+            <button type="button" className="checkout-approval__ok" onClick={() => navigate('/subscriptions')}>OK</button>
+          </div>
+        </div>,
+        document.body,
+      ) : null}
     </main>
   );
 }

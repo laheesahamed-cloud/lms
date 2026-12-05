@@ -18,6 +18,7 @@ export declare class AuthController {
     private readonly moduleRef;
     private readonly logger;
     constructor(authService: AuthService, configService: ConfigService, moduleRef: ModuleRef);
+    private noteSignIn;
     private withAppStart;
     login(loginDto: LoginDto, nativeHeader: string | undefined, appClient: string | undefined, lastNoticeId: string | undefined, request: any, response: any): Promise<any>;
     register(registerDto: RegisterDto, nativeHeader: string | undefined, request: any, response: any): Promise<any>;
@@ -53,7 +54,7 @@ export declare class AuthController {
             id: number;
             fullName: string;
             email: string;
-            role: "student" | "admin" | "content_editor" | "reviewer" | "tutor" | "finance" | "support" | "staff";
+            role: "admin" | "content_editor" | "reviewer" | "tutor" | "finance" | "support" | "staff" | "student";
             permissions: ("admin.access" | "content.manage" | "content.review" | "students.manage" | "questions.manage" | "quizzes.manage" | "subscriptions.manage" | "plans.manage" | "settings.manage" | "ai.manage" | "notifications.manage" | "reports.view")[];
             status: "active" | "inactive";
             avatarKey: string;
@@ -72,7 +73,7 @@ export declare class AuthController {
             id: number;
             fullName: string;
             email: string;
-            role: "student" | "admin" | "content_editor" | "reviewer" | "tutor" | "finance" | "support" | "staff";
+            role: "admin" | "content_editor" | "reviewer" | "tutor" | "finance" | "support" | "staff" | "student";
             permissions: ("admin.access" | "content.manage" | "content.review" | "students.manage" | "questions.manage" | "quizzes.manage" | "subscriptions.manage" | "plans.manage" | "settings.manage" | "ai.manage" | "notifications.manage" | "reports.view")[];
             status: "active" | "inactive";
             avatarKey: string;
@@ -120,7 +121,7 @@ export declare class AuthController {
             id: number;
             fullName: string;
             email: string;
-            role: "student" | "admin" | "content_editor" | "reviewer" | "tutor" | "finance" | "support" | "staff";
+            role: "admin" | "content_editor" | "reviewer" | "tutor" | "finance" | "support" | "staff" | "student";
             permissions: ("admin.access" | "content.manage" | "content.review" | "students.manage" | "questions.manage" | "quizzes.manage" | "subscriptions.manage" | "plans.manage" | "settings.manage" | "ai.manage" | "notifications.manage" | "reports.view")[];
             status: "active" | "inactive";
             avatarKey: string;
@@ -146,7 +147,7 @@ export declare class AuthController {
             id: number;
             fullName: string;
             email: string;
-            role: "student" | "admin" | "content_editor" | "reviewer" | "tutor" | "finance" | "support" | "staff";
+            role: "admin" | "content_editor" | "reviewer" | "tutor" | "finance" | "support" | "staff" | "student";
             permissions: ("admin.access" | "content.manage" | "content.review" | "students.manage" | "questions.manage" | "quizzes.manage" | "subscriptions.manage" | "plans.manage" | "settings.manage" | "ai.manage" | "notifications.manage" | "reports.view")[];
             status: "active" | "inactive";
             avatarKey: string;

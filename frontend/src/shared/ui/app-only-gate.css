@@ -15,3 +15,7 @@
 .app-gate-badge-big { font-size: 17px; font-weight: 700; letter-spacing: -.01em; }
 .app-gate-soon { margin: 12px 0 0; font-size: 12.5px; color: var(--ink-muted, #64748b); }
 :root[data-theme="dark"] .app-gate-badge, .dark .app-gate-badge { background: #fff; color: #0b0b0d; }
+.app-gate-action { margin-top: 16px; }
+.app-gate-plans { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 22px; border: 0; border-radius: 12px; background: #007aff; color: #fff; font-size: 15px; font-weight: 600; cursor: pointer; }
+.app-gate-plans:hover { background: #0066d6; }
+:root[data-theme="dark"] .app-gate-plans, .dark .app-gate-plans { background: #0a84ff; }

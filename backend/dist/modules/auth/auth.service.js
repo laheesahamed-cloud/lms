@@ -341,6 +341,12 @@ let AuthService = AuthService_1 = class AuthService {
             redirectPath: this.getRedirectPath(user.role, user.status),
         };
     }
+    recordSignIn(userId, client) {
+        if (!Number.isFinite(userId) || userId <= 0)
+            return;
+        this.db.execute('UPDATE users SET last_login_at = NOW(), last_login_client = ? WHERE id = ?', [client, userId])
+            .catch((error) => this.logger.warn(`Sign-in note skipped: ${error?.message || error}`));
+    }
     async logout(authorization) {
         const token = (0, auth_token_util_1.extractBearerToken)(authorization);
         if (token && (0, access_token_1.looksLikeAccessToken)(token)) {

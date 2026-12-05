@@ -5,7 +5,8 @@ import './app-only-gate.css';
 // Premium study happens in the Xyndrome app; the website keeps free samples,
 // payments and the account (OPTIMIZE 10.21). Decided in the browser from the
 // free list it already holds — no request is made for premium content.
-export function AppOnlyGate({ title = 'Continue in the app', message, contentLabel = 'content' }) {
+// `action` (optional): a button shown above the store badges, e.g. "View plans".
+export function AppOnlyGate({ title = 'Continue in the app', message, contentLabel = 'content', action = null }) {
   const body = message || `This ${contentLabel} works in the Xyndrome app. Open it there to keep going, with everything in one place.`;
 
   return (
@@ -18,6 +19,7 @@ export function AppOnlyGate({ title = 'Continue in the app', message, contentLab
       </div>
       <h2 className="app-gate-title">{title}</h2>
       <p className="app-gate-body">{body}</p>
+      {action ? <div className="app-gate-action">{action}</div> : null}
       <div className="app-gate-badges">
         <StoreBadge href={APP_STORE_URL} kind="apple" small="Download on the" big="App Store" />
         <StoreBadge href={PLAY_STORE_URL} kind="android" small="Get it on" big="Google Play" />

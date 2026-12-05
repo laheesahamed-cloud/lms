@@ -3,18 +3,13 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { cancelPendingSubscriptionInvoice, fetchMySubscription, readMySubscriptionCache, requestSubscription } from '../../../../shared/api/subscriptions.api.js';
 import { getErrorMessage } from '../../../../shared/api/client.js';
 import { AppHeader } from '../../../../shared/layout/AppHeader.jsx';
-import { cx, statusPill, ui } from '../../../../shared/styles/tailwindClasses.js';
+import { cx, ui } from '../../../../shared/styles/tailwindClasses.js';
 import { FeedbackNotice } from '../../../../shared/ui/FeedbackNotice.jsx';
-import { formatPaymentStatus } from '../../../../shared/utils/paymentStatus.js';
+import './StudentBillingPage.css';
 
 // "17,490.00" with thousands commas (2026-11-20; was "17490.00").
 function money(value) {
   return Number(value || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-}
-
-function daysText(count) {
-  const n = Math.max(0, Number(count || 0));
-  return `${n} ${n === 1 ? 'day' : 'days'}`;
 }
 
 function featureMessageForKey(featureKey) {
@@ -88,14 +83,6 @@ function formatBillingAmount(currency, amount) {
   return `${currency || 'LKR'} ${money(amount || 0)}`;
 }
 
-function paymentMethodLabel(method) {
-  const normalized = String(method || '').trim().toLowerCase();
-  if (normalized === 'payhere') return 'Card / PayHere';
-  if (normalized === 'bank_transfer') return 'Bank transfer';
-  if (normalized === 'coupon') return 'Coupon approval';
-  return method || '';
-}
-
 function isFreePlanSubscription(subscription) {
   const status = String(subscription?.paymentStatus || '').trim().toLowerCase();
   const planName = String(subscription?.planName || '').trim().toLowerCase();
@@ -104,19 +91,6 @@ function isFreePlanSubscription(subscription) {
     || status === 'free'
     || status === 'waived'
     || (planName === 'free' && Number(subscription?.planEffectivePrice || 0) <= 0);
-}
-
-function formatRequestDateTime(value) {
-  if (!value) return '-';
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return String(value).slice(0, 16);
-  return new Intl.DateTimeFormat(undefined, {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  }).format(date);
 }
 
 function requestTone(status) {
@@ -148,31 +122,6 @@ function requestTone(status) {
   };
 }
 
-const billingUi = {
-  planCard:
-    'grid gap-4 rounded-xl border-line-soft bg-surface-card p-4 shadow-sm max-[520px]:gap-3 max-[520px]:rounded-lg max-[520px]:p-3.5',
-  cardBadges:
-    'flex min-h-7 flex-wrap items-center gap-2 max-[520px]:gap-1.5 [&_span]:max-[520px]:min-h-[24px] [&_span]:max-[520px]:px-2 [&_span]:max-[520px]:text-[11px]',
-  planTitle:
-    'm-0 text-lg font-extrabold leading-tight text-ink-strong max-[520px]:text-[16px]',
-  planDescription:
-    'm-0 mt-1 line-clamp-2 text-[13px] leading-relaxed text-ink-soft max-[520px]:text-[12.5px]',
-  planPriceBlock:
-    'grid gap-1 border-y border-line-soft py-4 max-[520px]:py-3',
-  planPrice:
-    'text-2xl font-extrabold leading-none text-ink-strong max-[520px]:text-[22px]',
-  planFeatureList:
-    'grid gap-2 text-[13px] font-semibold text-ink-medium max-[520px]:gap-1.5 max-[520px]:text-[12.5px]',
-  planCarousel:
-    'grid grid-cols-4 gap-4 max-[1180px]:grid-cols-2 max-[640px]:-mx-4 max-[640px]:flex max-[640px]:snap-x max-[640px]:snap-mandatory max-[640px]:overflow-x-auto max-[640px]:overscroll-x-contain max-[640px]:scroll-smooth max-[640px]:px-4 max-[640px]:pb-3 max-[640px]:[-webkit-overflow-scrolling:touch] max-[520px]:-mx-3.5 max-[520px]:gap-3 max-[520px]:px-3.5',
-  planCarouselItem:
-    'min-w-0 [&>article]:h-full max-[640px]:w-[76%] max-[640px]:min-w-[240px] max-[640px]:shrink-0 max-[640px]:snap-start',
-  historyDesktop:
-    'max-[760px]:hidden',
-  historyMobile:
-    'hidden gap-3 max-[760px]:grid',
-};
-
 function normalizeBillingData(data) {
   return {
     currentSubscription: data?.currentSubscription || null,
@@ -183,6 +132,80 @@ function normalizeBillingData(data) {
   };
 }
 
+
+// A section that folds to one tappable line on phones (2026-12-05). Open by
+// default on wider screens; the student taps the line to show or hide it.
+function BillingFold({ title, count, children }) {
+  const [open, setOpen] = useState(() => (
+    typeof window === 'undefined' || !window.matchMedia ? true : !window.matchMedia('(max-width: 640px)').matches
+  ));
+  return (
+    <section className={cx(ui.panelCard, 'billing-group billing-fold max-[520px]:p-3.5', open && 'is-open')}>
+      <button type="button" className="billing-fold__head" aria-expanded={open} onClick={() => setOpen((value) => !value)}>
+        <span className="billing-fold__title">{title}</span>
+        {count ? <span className="billing-fold__count">{count}</span> : null}
+        <svg className="billing-fold__chev" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M6 9l6 6 6-6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </button>
+      {open ? <div className="billing-fold__body">{children}</div> : null}
+    </section>
+  );
+}
+
+const billingUi = {
+  planCarousel:
+    'grid grid-cols-4 gap-4 max-[1180px]:grid-cols-2 max-[640px]:-mx-4 max-[640px]:flex max-[640px]:snap-x max-[640px]:snap-mandatory max-[640px]:overflow-x-auto max-[640px]:overscroll-x-contain max-[640px]:scroll-smooth max-[640px]:px-4 max-[640px]:pb-3 max-[640px]:[-webkit-overflow-scrolling:touch] max-[520px]:-mx-3.5 max-[520px]:gap-3 max-[520px]:px-3.5',
+  planCarouselItem:
+    'min-w-0 [&>article]:h-full max-[640px]:w-[76%] max-[640px]:min-w-[240px] max-[640px]:shrink-0 max-[640px]:snap-start',
+};
+
+// "7 days", "1 month", "3 months", "1 year" from the plan's day count.
+function planLengthText(days) {
+  const value = Number(days || 0);
+  if (!value) return '';
+  if (value >= 360 && value % 365 <= 5) { const years = Math.round(value / 365); return `${years} year${years === 1 ? '' : 's'}`; }
+  if (value % 30 === 0) { const months = value / 30; return `${months} month${months === 1 ? '' : 's'}`; }
+  return `${value} day${value === 1 ? '' : 's'}`;
+}
+
+// Paid price with the old price struck through under it, when it was cheaper.
+function PriceStack({ currency, paid, original }) {
+  const paidValue = Number(paid || 0);
+  const originalValue = Number(original || 0);
+  return (
+    <span className="billing-price">
+      <span>{formatBillingAmount(currency, paidValue)}</span>
+      {originalValue > paidValue ? <s>{formatBillingAmount(currency, originalValue)}</s> : null}
+    </span>
+  );
+}
+
+// Before any offer or coupon: the plan's regular price, or paid + coupon discount.
+function requestOriginalAmount(request) {
+  const paid = Number(request?.paymentAmount ?? request?.planEffectivePrice ?? 0);
+  const withCoupon = paid + Number(request?.discountAmount || 0);
+  const regular = request?.planOfferEnabled ? Number(request?.planRegularPrice || 0) : 0;
+  return Math.max(withCoupon, regular);
+}
+
+// "Complete Prep - 3 Month" → ["Complete Prep", "3 Month"] for short rows.
+function splitPlanName(name) {
+  const [base, ...rest] = String(name || '').split(/\s+[-–]\s+/);
+  return [base || String(name || ''), rest.join(' - ')];
+}
+
+function shortDate(value) {
+  if (!value) return '';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return String(value).slice(0, 10);
+  return new Intl.DateTimeFormat(undefined, { year: 'numeric', month: 'short', day: 'numeric' }).format(date);
+}
+
+function titleWord(value) {
+  const text = String(value || '').replace(/_/g, ' ').trim();
+  return text ? text.charAt(0).toUpperCase() + text.slice(1) : '';
+}
 
 export function StudentBillingPage() {
   const location = useLocation();
@@ -264,6 +287,10 @@ export function StudentBillingPage() {
       && (request?.paymentMethod === 'bank_transfer' || request?.paymentMethod === 'payhere')
     ))
   ), [requests]);
+  // 2026-12-05: "Pending invoices" = still needs a slip; slips already sent sit
+  // in their own "Waiting for approval" group.
+  const unpaidInvoiceRequests = useMemo(() => pendingInvoiceRequests.filter((request) => !request.paymentProofDataUrl), [pendingInvoiceRequests]);
+  const awaitingApprovalRequests = useMemo(() => pendingInvoiceRequests.filter((request) => request.paymentProofDataUrl), [pendingInvoiceRequests]);
   const pendingInvoiceByPlanId = useMemo(() => new Map(
     pendingInvoiceRequests.map((request) => [Number(request.planId), request])
   ), [pendingInvoiceRequests]);
@@ -378,73 +405,54 @@ export function StudentBillingPage() {
     const canOpenCheckout = !options.requestOnly && !isCurrent && Number(plan.effectivePrice || 0) > 0;
     const pendingInvoice = pendingInvoiceByPlanId.get(Number(plan.id));
     const pendingInvoiceProofUploaded = Boolean(pendingInvoice?.paymentProofDataUrl);
-    const featureLabels = (Array.isArray(plan.enabledFeatures) ? plan.enabledFeatures : [])
-      .map((feature) => feature?.featureName)
-      .filter(Boolean)
-      .slice(0, 3);
+
+    // Same five rows on every card (2026-12-05): badge · name · length · price · button.
+    const shortName = String(plan.name || '').split(/\s+[-–]\s+/)[0] || plan.name;
+    const badgeText = isCurrent ? 'Current plan' : primaryBadge;
+    const buttonLabel = pendingInvoiceProofUploaded ? 'Waiting for approval'
+      : pendingInvoice ? 'Continue payment'
+      : payingPlanId === plan.id ? 'Opening...'
+      : isExpiredPlan ? 'Renew' : 'Choose plan';
 
     return (
-      <article className={cx(
-        ui.compactPanelCard,
-        billingUi.planCard,
-        isRecommended && 'border-brand-primary/35',
-        isCurrent && 'border-brand-success/35'
-      )} key={plan.id}>
-        <div className="grid gap-3">
-          <div className={billingUi.cardBadges}>
-            {isCurrent ? <span className={statusPill('active')}>Current</span> : null}
-            {primaryBadge ? <span className={ui.tablePill}>{primaryBadge}</span> : null}
-            {hasOffer ? <span className={ui.tablePill}>{savingsPercent ? `${savingsPercent}% off` : 'Offer'}</span> : null}
-          </div>
-          <div>
-            <h3 className={billingUi.planTitle}>{plan.name}</h3>
-            <p className={billingUi.planDescription}>{plan.description || 'Subscription plan description.'}</p>
-          </div>
+      <article
+        className={cx('plan-card', isRecommended && !isCurrent && 'is-popular', isCurrent && 'is-current')}
+        key={plan.id}
+      >
+        <div className="plan-card__top">
+          <span className={cx('plan-card__badge', !badgeText && 'is-empty')}>{badgeText || ' '}</span>
+          {hasOffer ? <span className="plan-card__off">{savingsPercent ? `${savingsPercent}% off` : 'Offer'}</span> : null}
         </div>
-
-        <div className={billingUi.planPriceBlock}>
-          <div className="flex flex-wrap items-baseline gap-2">
-            <strong className={billingUi.planPrice}>{formatPlanPrice(plan)}</strong>
-            <span className="text-xs font-bold text-ink-muted">{isFreePlan ? 'Unlimited access' : `/ ${plan.durationDays} days`}</span>
-          </div>
-          {hasOffer ? (
-            <span className="text-xs font-semibold text-ink-muted">
-              Regular <span className="line-through">{plan.currency} {money(plan.regularPrice)}</span>
-            </span>
-          ) : null}
-          {isCurrent && !isFreePlan && planEndDate ? <span className="text-xs font-semibold text-ink-muted">Access until {planEndDate}</span> : null}
+        <h3 className="plan-card__name">{shortName}</h3>
+        <span className="plan-card__length">
+          {isFreePlan ? 'No expiry' : isCurrent && planEndDate ? `Until ${planEndDate}` : planLengthText(plan.durationDays)}
+        </span>
+        <div className="plan-card__price">
+          <strong>{formatPlanPrice(plan)}</strong>
+          <s className={hasOffer ? '' : 'is-empty'}>{hasOffer ? `${plan.currency} ${money(plan.regularPrice)}` : ' '}</s>
         </div>
-
-        <div className={billingUi.planFeatureList}>
-          {(featureLabels.length ? featureLabels : [plan.slug?.includes('quick-revision') ? 'MCQ practice' : 'Lessons and practice']).map((label) => (
-            <span className="flex items-center gap-2" key={label}>
-              <span className="grid size-4 shrink-0 place-items-center rounded-full bg-brand-primary/10 text-[11px] font-black text-brand-primary">✓</span>
-              <span className="min-w-0 truncate">{label}</span>
-            </span>
-          ))}
-        </div>
-
-        <div className="mt-auto grid gap-2">
+        <div className="plan-card__action">
           {canOpenCheckout ? (
             <button
               type="button"
-              className={pendingInvoice ? ui.secondaryAction : ui.primaryAction}
-              disabled={payingPlanId === plan.id}
+              className={cx('plan-card__button', !pendingInvoice && isRecommended && 'is-primary', pendingInvoiceProofUploaded && 'is-waiting')}
+              disabled={payingPlanId === plan.id || pendingInvoiceProofUploaded}
               onClick={() => handleCheckoutPlan(plan, options.checkoutState || {})}
             >
-              {pendingInvoiceProofUploaded ? 'Waiting for approval' : pendingInvoice ? 'Continue payment' : payingPlanId === plan.id ? 'Opening checkout...' : isExpiredPlan ? 'Renew' : 'Choose plan'}
+              {buttonLabel}
             </button>
-          ) : null}
-          {options.requestOnly ? (
+          ) : options.requestOnly ? (
             <button
               type="button"
-              className={pendingPlanIds.has(Number(plan.id)) ? ui.secondaryAction : ui.primaryAction}
+              className="plan-card__button"
               disabled={pendingPlanIds.has(Number(plan.id)) || requestingPlanId === plan.id || payingPlanId === plan.id}
               onClick={() => handleRequestPlan(plan, options.requestMessage || '', options.checkoutState || {})}
             >
               {pendingPlanIds.has(Number(plan.id)) ? 'Request pending' : requestingPlanId === plan.id ? 'Sending...' : options.requestLabel || 'Ask admin'}
             </button>
-          ) : null}
+          ) : (
+            <span className="plan-card__button is-static">{isCurrent ? 'Your plan' : 'Included'}</span>
+          )}
         </div>
       </article>
     );
@@ -465,189 +473,78 @@ export function StudentBillingPage() {
         {upgradeMessage ? <FeedbackNotice tone="error">{upgradeMessage}</FeedbackNotice> : null}
         {purchaseSelectionNote ? <FeedbackNotice tone="success">{purchaseSelectionNote}</FeedbackNotice> : null}
         {paymentNotice ? <FeedbackNotice tone="success">{paymentNotice}</FeedbackNotice> : null}
-        {pendingInvoiceRequests.length ? (
-          <section className={cx(ui.panelCard, 'border-[color-mix(in_srgb,var(--app-warning)_28%,transparent)] bg-[var(--app-warning-soft)] max-[520px]:p-3.5')}>
-            <div className={ui.panelTop}>
-              <div>
-                <h2 className={ui.panelTitle}>Pending invoice</h2>
-                <p className={ui.panelText}>Complete your bank transfer or wait for admin approval. A new invoice will not be created for the same package.</p>
-              </div>
-            </div>
-            <div className="grid gap-2">
-              {pendingInvoiceRequests.map((request) => {
-                const proofUploaded = Boolean(request.paymentProofDataUrl);
-                return (
-                  <article className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line-soft bg-surface-card px-4 py-3 shadow-xs" key={request.id}>
-                    <div className="min-w-0">
-                      <strong className="block text-sm text-ink-strong">{request.planName}</strong>
-                      <span className="mt-1 block text-[12px] font-semibold text-ink-soft">
-                        Invoice #{request.invoiceId} • {formatBillingAmount(request.paymentCurrency || request.planCurrency, request.paymentAmount || request.planEffectivePrice || 0)}
-                      </span>
-                      {request.couponCode ? (
-                        <span className="mt-1 block text-[12px] font-semibold text-brand-primary">
-                          Coupon {request.couponCode} applied
-                          {Number(request.discountAmount || 0) > 0 ? ` • Saved ${formatBillingAmount(request.paymentCurrency || request.planCurrency, request.discountAmount)}` : ''}
-                        </span>
-                      ) : null}
-                      <span className="mt-1 block text-[12px] font-semibold text-ink-soft">
-                        {proofUploaded ? 'Payment proof uploaded. Waiting for admin approval.' : 'Upload your bank slip to complete this payment.'}
-                      </span>
-                    </div>
-                    {/* One row at every width: on a phone the two buttons share the full width
-                        side by side instead of wrapping onto two lines. */}
-                    <div className="flex w-full flex-nowrap items-center gap-2 min-[521px]:w-auto [&>button]:min-w-0 [&>button]:flex-1 [&>button]:whitespace-nowrap">
-                      <button
-                        type="button"
-                        className={proofUploaded ? ui.secondaryAction : ui.primaryAction}
-                        disabled={proofUploaded}
-                        onClick={() => navigate(`/subscriptions/checkout/${request.planId}`)}
-                      >
-                        {proofUploaded ? 'Waiting for approval' : 'View invoice'}
-                      </button>
-                      {!proofUploaded ? (
-                        <button
-                          type="button"
-                          className={ui.secondaryAction}
-                          disabled={cancellingInvoiceId === request.id}
-                          onClick={() => handleRemovePendingInvoice(request)}
-                        >
-                          {cancellingInvoiceId === request.id ? 'Removing...' : 'Remove'}
-                        </button>
-                      ) : null}
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
-          </section>
-        ) : null}
-
-        <section className={cx(ui.panelCard, 'max-[520px]:p-3.5')}>
-          <div className={ui.panelTop}>
-            <div>
-              <h2 className={ui.panelTitle}>Current subscription</h2>
-              <p className={ui.panelText}>{currentIsFreePlan ? 'Your Free Plan access is active without payment or expiry details.' : 'Your active plan, billing window, and currently enabled study features.'}</p>
-            </div>
-          </div>
-
+        <div className="billing-layout">
+        {/* Current plan, short (2026-12-05): name + price, then days left and end date. */}
+        <section className={cx(ui.panelCard, 'billing-group max-[520px]:p-3.5')}>
+          <h2 className="current-plan__label">Current plan</h2>
           {loading ? <div className={ui.emptyBox}>Loading subscription info...</div> : null}
-          {!loading && !current ? (
-            <div className={ui.emptyBox}>No subscription has been assigned to your account yet.</div>
-          ) : null}
+          {!loading && !current ? <p className="billing-row__meta">No plan yet.</p> : null}
           {!loading && current ? (
-            <article className="grid gap-5 max-[520px]:gap-4">
-              <div className="grid gap-5 max-[520px]:gap-4">
-                <div className="flex flex-wrap items-start justify-between gap-4 max-[520px]:gap-3">
-                  <div className="min-w-0">
-                    <h3 className="mb-1 text-2xl font-extrabold leading-tight text-ink-strong max-[520px]:text-[20px]">{current.planName}</h3>
-                    <p className="m-0 text-[13px] font-semibold text-ink-soft">
-                      {currentIsFreePlan ? 'Your LMS Free Plan is active' : 'Your current LMS subscription package'}
-                    </p>
-                  </div>
-                  {currentIsFreePlan ? (
-                    <div className="min-w-[190px] text-right max-[640px]:w-full max-[640px]:text-left">
-                      <span className="block text-[11px] font-extrabold uppercase tracking-[0.1em] text-brand-success">Free Plan</span>
-                      <strong className="mt-1 block text-2xl font-extrabold text-brand-success">Unlimited days</strong>
-                    </div>
-                  ) : (
-                    <div className="min-w-[190px] text-right max-[640px]:w-full max-[640px]:text-left">
-                      <span className="block text-[11px] font-extrabold uppercase tracking-[0.1em] text-ink-muted">Paid amount</span>
-                      <strong className="mt-1 block text-2xl font-extrabold text-brand-primary">
-                        {current.planCurrency} {money(current.planEffectivePrice)}
-                      </strong>
-                      {current.planOfferEnabled && current.planOfferPrice !== null ? (
-                        <span className="mt-1 block text-xs font-semibold text-ink-muted">
-                          Regular <span className="line-through">{current.planCurrency} {money(current.planRegularPrice)}</span>
-                        </span>
-                      ) : null}
-                    </div>
-                  )}
+            // Grouped (2026-12-05): plan + price · facts row · progress.
+            <div className="current-plan">
+              <div className="current-plan__head">
+                <div className="min-w-0">
+                  <strong className="current-plan__name">{splitPlanName(current.planName)[0]}</strong>
+                  <span className="current-plan__length">{splitPlanName(current.planName)[1] || (currentIsFreePlan ? 'Free plan' : '')}</span>
                 </div>
-
                 {currentIsFreePlan ? (
-                  <div>
-                    <strong className="block text-[14px] text-ink-strong">Free Plan access stays active.</strong>
-                    <span className="mt-1 block text-[12px] font-semibold text-ink-soft">No payment, renewal, or countdown is needed for this plan.</span>
-                  </div>
+                  <span className="billing-row__free">Free</span>
                 ) : (
-                  <div className="grid gap-2">
-                    <div className="flex items-end justify-between gap-3 max-[420px]:items-start">
-                      <div>
-                        <span className="block text-[11px] font-extrabold uppercase tracking-[0.1em] text-ink-muted">Access remaining</span>
-                        <strong className="mt-1 block text-lg text-ink-strong">
-                          {current.computedStatus === 'expired' ? 'Expired' : `${daysText(currentDaysRemaining)} left`}
-                        </strong>
-                      </div>
-                      <span className="text-xs font-bold text-ink-muted">{currentProgressPercent}%</span>
-                    </div>
-                    <div className="h-2 overflow-hidden rounded-full bg-surface-2">
-                      <span
-                        className="block h-full w-full origin-left rounded-full bg-[linear-gradient(90deg,var(--brand-primary-start),var(--brand-primary-end))]"
-                        style={{ transform: `scaleX(${currentProgressPercent / 100})` }}
-                      />
-                    </div>
-                  </div>
+                  <PriceStack
+                    currency={current.planCurrency}
+                    paid={current.planEffectivePrice}
+                    original={current.planOfferEnabled && current.planOfferPrice !== null ? current.planRegularPrice : 0}
+                  />
                 )}
               </div>
 
-              {!currentIsFreePlan ? (
-                <div className="grid grid-cols-3 gap-4 border-t border-line-soft pt-5 max-[760px]:grid-cols-1 max-[520px]:grid-cols-2 max-[520px]:gap-3 max-[520px]:pt-4">
-                  <div className="hidden max-[520px]:grid max-[520px]:grid-cols-2 max-[520px]:gap-3 max-[520px]:col-span-2">
-                    <div className="min-w-0 border-r border-line-soft pr-3">
-                      <span className="block text-[11px] font-extrabold uppercase tracking-[0.1em] text-ink-muted">Start date</span>
-                      <strong className="mt-1 block truncate text-[13px] text-ink-strong">{current.startDate || '-'}</strong>
+              {currentIsFreePlan ? (
+                <p className="current-plan__note">No expiry. Pick a plan below to open everything.</p>
+              ) : (
+                <>
+                  <div className="current-plan__facts">
+                    <div>
+                      <span>Status</span>
+                      <strong className={current.computedStatus === 'expired' ? 'is-bad' : current.isExpiringSoon ? 'is-warn' : 'is-good'}>
+                        {current.computedStatus === 'expired' ? 'Expired' : current.isExpiringSoon ? 'Ending soon' : 'Active'}
+                      </strong>
                     </div>
-                    <div className="min-w-0 pl-1">
-                      <span className="block text-[11px] font-extrabold uppercase tracking-[0.1em] text-ink-muted">End date</span>
-                      <strong className="mt-1 block truncate text-[13px] text-ink-strong">{current.endDate || '-'}</strong>
+                    <div>
+                      <span>Days left</span>
+                      <strong>{current.computedStatus === 'expired' ? '0' : Number(currentDaysRemaining || 0).toLocaleString('en-US')}</strong>
+                    </div>
+                    <div>
+                      <span>{current.computedStatus === 'expired' ? 'Ended' : 'Ends'}</span>
+                      <strong>{shortDate(current.endDate) || '-'}</strong>
                     </div>
                   </div>
-                  <div className="max-[520px]:hidden">
-                    <span className="block text-[11px] font-extrabold uppercase tracking-[0.1em] text-ink-muted">Start date</span>
-                    <strong className="mt-1 block text-sm text-ink-strong">{current.startDate || '-'}</strong>
-                  </div>
-                  <div className="max-[520px]:hidden">
-                    <span className="block text-[11px] font-extrabold uppercase tracking-[0.1em] text-ink-muted">End date</span>
-                    <strong className="mt-1 block text-sm text-ink-strong">{current.endDate || '-'}</strong>
-                  </div>
-                  <div className="max-[520px]:hidden">
-                    <span className="block text-[11px] font-extrabold uppercase tracking-[0.1em] text-ink-muted">Remaining</span>
-                    <strong className="mt-1 block text-sm text-ink-strong">
-                      {current.computedStatus === 'expired' ? 'Expired' : daysText(current.daysRemaining)}
-                    </strong>
-                  </div>
-                </div>
-              ) : null}
-
-              {!currentIsFreePlan && current.computedStatus === 'expired' ? (
-                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-brand-error/20 pt-3 text-[13px] font-bold text-brand-error">
-                  <span>This subscription has expired.</span>
-                  {expiredPlan ? (
-                    <button
-                      type="button"
-                      className={ui.primaryAction}
-                      disabled={payingPlanId === expiredPlan.id}
-                      onClick={() => handleCheckoutPlan(expiredPlan)}
-                    >
-                      {payingPlanId === expiredPlan.id ? 'Opening checkout...' : 'Renew'}
-                    </button>
-                  ) : null}
-                </div>
-              ) : !currentIsFreePlan && current.isExpiringSoon ? (
-                <div className="border-t border-[color-mix(in_srgb,var(--app-warning)_22%,transparent)] pt-3 text-[13px] font-bold text-[var(--app-warning)] max-[520px]:hidden">
-                  Expires in {daysText(currentDaysRemaining)}. Request renewal early.
-                </div>
-              ) : null}
-
-            </article>
+                  {current.computedStatus === 'expired' ? (
+                    expiredPlan ? (
+                      <button
+                        type="button"
+                        className={cx(ui.primaryAction, 'current-plan__renew')}
+                        disabled={payingPlanId === expiredPlan.id}
+                        onClick={() => handleCheckoutPlan(expiredPlan)}
+                      >
+                        {payingPlanId === expiredPlan.id ? 'Opening...' : 'Renew plan'}
+                      </button>
+                    ) : null
+                  ) : (
+                    <div className="billing-row__bar current-plan__bar" aria-label={`${currentProgressPercent}% of the plan left`}>
+                      <span style={{ transform: `scaleX(${currentProgressPercent / 100})` }} />
+                    </div>
+                  )}
+                </>
+              )}
+            </div>
           ) : null}
         </section>
 
-        <section className={cx(ui.panelCard, 'max-[520px]:p-3.5')}>
+        <section className={cx(ui.panelCard, 'billing-group max-[520px]:p-3.5')}>
           <div className={ui.panelTop}>
             <div>
               <h2 className={ui.panelTitle}>Recommended plans</h2>
-              <p className={ui.panelText}>Pick by study timeline. Complete Prep is the best fit for most ERPM students.</p>
+              <p className={ui.panelText}>Pick by how long you need to study. Complete Prep suits most students.</p>
             </div>
           </div>
 
@@ -669,129 +566,130 @@ export function StudentBillingPage() {
           ) : null}
         </section>
 
-        <section className={cx(ui.panelCard, 'max-[520px]:p-3.5')}>
-          <div className={ui.panelTop}>
-            <div>
-              <h2 className={ui.panelTitle}>Upgrade requests</h2>
-              <p className={ui.panelText}>Requests you have sent for plan upgrades or renewals.</p>
-            </div>
-          </div>
-
-          {!loading && requests.length === 0 ? <div className={ui.emptyBox}>No upgrade requests yet.</div> : null}
-          {requests.length ? (
-            <div className="grid gap-3">
-              {requests.map((request) => {
-                const tone = requestTone(request.status);
+        {[
+          { key: 'unpaid', title: `Pending invoice${unpaidInvoiceRequests.length === 1 ? '' : 's'}`, list: unpaidInvoiceRequests },
+          { key: 'waiting', title: 'Waiting for approval', list: awaitingApprovalRequests },
+        ].map((group) => (group.list.length ? (
+          <BillingFold key={group.key} title={group.title} count={group.list.length}>
+            <div className="billing-list">
+              {group.list.map((request) => {
+                const proofUploaded = Boolean(request.paymentProofDataUrl);
                 return (
-                <article className={cx('rounded-lg border p-4 shadow-xs max-[520px]:p-3.5', tone.card)} key={request.id}>
-                  <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div className="grid min-w-0 gap-2">
-                      <div>
-                        <strong className="text-ink-strong">{request.planName}</strong>
+                  // Tap the row to open the invoice; X removes it (asks first). 2026-12-05:
+                  // no "View invoice" / "Remove" buttons.
+                  <article
+                    className={cx('billing-invoice-row', !proofUploaded && 'is-tappable')}
+                    key={request.id}
+                    role={proofUploaded ? undefined : 'button'}
+                    tabIndex={proofUploaded ? undefined : 0}
+                    aria-label={proofUploaded ? undefined : `Open invoice #${request.invoiceId} for ${request.planName}`}
+                    onClick={proofUploaded ? undefined : () => navigate(`/subscriptions/checkout/${request.planId}`)}
+                    onKeyDown={proofUploaded ? undefined : (event) => {
+                      if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault();
+                        navigate(`/subscriptions/checkout/${request.planId}`);
+                      }
+                    }}
+                  >
+                    {/* Two short lines: short plan name + price, then length · invoice · status. */}
+                    <div className="billing-invoice-row__body">
+                      <div className="billing-invoice-row__line">
+                        <strong>{splitPlanName(request.planName)[0]}</strong>
+                        <PriceStack
+                          currency={request.paymentCurrency || request.planCurrency}
+                          paid={request.paymentAmount || request.planEffectivePrice || 0}
+                          original={requestOriginalAmount(request)}
+                        />
                       </div>
-                      <div className="grid gap-1 text-[12px] font-semibold text-ink-soft">
-                        <span>Requested: {formatRequestDateTime(request.requestedAt)}</span>
-                        {request.invoiceId ? <span>Invoice: #{request.invoiceId}</span> : null}
-                        {request.paymentMethod ? (
-                          <span>{paymentMethodLabel(request.paymentMethod)}</span>
-                        ) : null}
-                        {request.paymentAmount !== null && request.paymentAmount !== undefined ? (
-                          <span>
-                            Amount: {formatBillingAmount(request.paymentCurrency || request.planCurrency, request.paymentAmount)}
-                          </span>
-                        ) : null}
-                        {request.couponCode ? (
-                          <span>
-                            Coupon: {request.couponCode}
-                            {Number(request.discountAmount || 0) > 0 ? ` (${formatBillingAmount(request.paymentCurrency || request.planCurrency, request.discountAmount)} off)` : ''}
-                          </span>
-                        ) : null}
-                      </div>
+                      <span className="billing-invoice-row__meta">
+                        {[splitPlanName(request.planName)[1], `#${request.invoiceId}`, request.couponCode].filter(Boolean).join(' · ')}
+                        {' · '}
+                        <span className={proofUploaded ? 'billing-waiting' : undefined}>{proofUploaded ? 'Slip uploaded' : 'Tap to upload slip'}</span>
+                      </span>
                     </div>
-                    <span className={cx('rounded-full px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.1em]', tone.badge)}>
-                      {tone.title}
-                    </span>
-                  </div>
-                </article>
-              );
+                    {proofUploaded ? null : (
+                      <>
+                        <button
+                          type="button"
+                          className="billing-invoice-row__x"
+                          aria-label={`Remove invoice #${request.invoiceId}`}
+                          disabled={cancellingInvoiceId === request.id}
+                          onClick={(event) => { event.stopPropagation(); handleRemovePendingInvoice(request); }}
+                          onKeyDown={(event) => event.stopPropagation()}
+                        >
+                          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                            <path d="M7 7l10 10M17 7L7 17" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+                          </svg>
+                        </button>
+                      </>
+                    )}
+                  </article>
+                );
               })}
             </div>
-          ) : null}
-        </section>
+          </BillingFold>
+        ) : null))}
 
-        {loading || billableHistory.length ? (
-          <section className={cx(ui.panelCard, 'max-[520px]:p-3.5')}>
-            <div className={ui.panelTop}>
-              <div>
-                <h2 className={ui.panelTitle}>Subscription history</h2>
-                <p className={ui.panelText}>Your recent paid package assignments, renewals, and status changes.</p>
-              </div>
+        {/* Activity: requests and history grouped in one card (2026-12-05). */}
+        {requests.length || (!loading && billableHistory.length) ? (
+          <BillingFold title="Activity" count={requests.length + (loading ? 0 : billableHistory.length)}>
+            {requests.length ? (
+              <>
+                <h3 className="billing-subtitle">Requests</h3>
+            <div className="billing-list">
+              {requests.map((request) => {
+                const tone = requestTone(request.status);
+                const currency = request.paymentCurrency || request.planCurrency;
+                const [baseName, length] = splitPlanName(request.planName);
+                return (
+                  <div className="billing-row is-plain" key={request.id}>
+                    <div className="billing-row__line">
+                      <strong>{baseName}</strong>
+                      {request.paymentAmount !== null && request.paymentAmount !== undefined ? (
+                        <PriceStack currency={currency} paid={request.paymentAmount} original={requestOriginalAmount(request)} />
+                      ) : null}
+                    </div>
+                    <span className="billing-row__meta">
+                      <b className={cx('billing-status', `is-${String(request.status || '').toLowerCase()}`)}>{titleWord(String(tone.title || '').toLowerCase())}</b>
+                      {[length, request.invoiceId ? `#${request.invoiceId}` : '', request.couponCode, shortDate(request.requestedAt)].filter(Boolean).map((part) => ` · ${part}`).join('')}
+                    </span>
+                  </div>
+                );
+              })}
             </div>
-
-            <div className={cx(ui.tableShell, billingUi.historyDesktop)}>
-              <table className={ui.modernTable}>
-                <thead>
-                  <tr>
-                    <th className={ui.tableHeadCell}>Plan</th>
-                    <th className={ui.tableHeadCell}>Dates</th>
-                    <th className={ui.tableHeadCell}>Status</th>
-                    <th className={ui.tableHeadCell}>Payment</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {loading ? (
-                    <tr>
-                      <td colSpan="4" className={ui.tableEmpty}>Loading history...</td>
-                    </tr>
-                  ) : null}
-                  {!loading && billableHistory.map((subscription) => (
-                    <tr key={subscription.id}>
-                      <td className={ui.tableCell}>
-                        <strong>{subscription.planName}</strong>
-                        <div className={ui.tableSubtext}>
-                          {subscription.planCurrency} {money(subscription.planEffectivePrice)}
-                        </div>
-                      </td>
-                      <td className={ui.tableCell}>
-                        <strong>{subscription.startDate}</strong>
-                        <div className={ui.tableSubtext}>Ends {subscription.endDate}</div>
-                      </td>
-                      <td className={ui.tableCell}><span className={statusPill(subscription.status)}>{subscription.status}</span></td>
-                      <td className={ui.tableCell}><span className={statusPill(subscription.paymentStatus)}>{formatPaymentStatus(subscription.paymentStatus)}</span></td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-
-            {loading ? <div className={cx(ui.tableEmpty, billingUi.historyMobile)}>Loading history...</div> : null}
-            {!loading && billableHistory.length ? (
-              <div className={billingUi.historyMobile}>
-                {billableHistory.map((subscription) => (
-                  <article className="grid gap-3 rounded-xl !border-transparent bg-surface-card p-3.5 shadow-xs" key={`mobile-history-${subscription.id}`}>
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="min-w-0">
-                        <strong className="block text-[14px] leading-tight text-ink-strong">{subscription.planName}</strong>
-                        <span className="mt-1 block text-[12px] font-bold text-ink-muted">
-                          {subscription.planCurrency} {money(subscription.planEffectivePrice)}
-                        </span>
-                      </div>
-                      <span className={statusPill(subscription.status)}>{subscription.status}</span>
-                    </div>
-                    <div className="grid gap-1 rounded-lg border border-line-soft bg-surface-1 px-3 py-2 text-[12px] font-semibold text-ink-soft">
-                      <span><strong className="text-ink-strong">Start:</strong> {subscription.startDate}</span>
-                      <span><strong className="text-ink-strong">Ends:</strong> {subscription.endDate}</span>
-                    </div>
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-[11px] font-extrabold uppercase tracking-[0.08em] text-ink-muted">Payment</span>
-                      <span className={statusPill(subscription.paymentStatus)}>{formatPaymentStatus(subscription.paymentStatus)}</span>
-                    </div>
-                  </article>
-                ))}
-              </div>
+              </>
             ) : null}
-          </section>
+            {!loading && billableHistory.length ? (
+              <>
+                <h3 className="billing-subtitle">History</h3>
+            <div className="billing-list">
+              {billableHistory.map((subscription) => {
+                const [baseName, length] = splitPlanName(subscription.planName);
+                return (
+                  <div className="billing-row is-plain" key={subscription.id}>
+                    <div className="billing-row__line">
+                      <strong>{baseName}</strong>
+                      <PriceStack
+                        currency={subscription.planCurrency}
+                        paid={subscription.planEffectivePrice}
+                        original={subscription.planOfferEnabled ? subscription.planRegularPrice : 0}
+                      />
+                    </div>
+                    <span className="billing-row__meta">
+                      <b className={cx('billing-status', `is-${String(subscription.computedStatus || subscription.status || '').toLowerCase()}`)}>
+                        {titleWord(subscription.computedStatus || subscription.status)}
+                      </b>
+                      {[length, `${subscription.startDate || '-'} → ${subscription.endDate || '-'}`].filter(Boolean).map((part) => ` · ${part}`).join('')}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+              </>
+            ) : null}
+          </BillingFold>
         ) : null}
+        </div>
       </section>
     </main>
   );

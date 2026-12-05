@@ -182,6 +182,7 @@ export declare class AuthService {
         };
         redirectPath: string;
     }>;
+    recordSignIn(userId: number, client: 'app' | 'web'): void;
     logout(authorization?: string): Promise<{
         ok: boolean;
     }>;

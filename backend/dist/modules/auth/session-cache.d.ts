@@ -7,4 +7,5 @@ export declare function getCachedResolved<T>(tokenHash: string): {
 } | null;
 export declare function setCachedResolved(tokenHash: string, value: unknown, scope: unknown): void;
 export declare function forgetSessionToken(tokenHash: string): void;
+export declare function forgetUserCache(userId: number): void;
 export declare function forgetUserSessions(userId: number): void;

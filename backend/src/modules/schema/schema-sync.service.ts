@@ -21,7 +21,7 @@ import { rebuildAdminCountersOn } from '../../common/utils/admin-counters';
 // CHANGE THIS VALUE whenever a step is added to or changed in
 // ensureCriticalTables(), or the new step will never run on a database that
 // already recorded the old value.
-export const CRITICAL_SCHEMA_VERSION = '2026-11-29.1';
+export const CRITICAL_SCHEMA_VERSION = '2026-12-05.1';
 
 export const PAYER_EMAIL_TABLES = [
   'user_subscriptions',
@@ -823,6 +823,12 @@ export class SchemaSyncService implements OnModuleInit {
         if (old.length) await conn.query('ALTER TABLE users CHANGE COLUMN country university_country VARCHAR(64) NULL');
         await this.ensureColumn(conn, 'users', 'university_country', 'VARCHAR(64) NULL');
         await this.ensureColumn(conn, 'users', 'university', 'VARCHAR(160) NULL');
+      });
+      // 2026-12-05: last sign-in time and where from ('app' or 'web'), shown on
+      // the admin student page. Written once per sign-in, never read in lists.
+      await step('users last sign-in', async () => {
+        await this.ensureColumn(conn, 'users', 'last_login_at', 'DATETIME NULL');
+        await this.ensureColumn(conn, 'users', 'last_login_client', 'VARCHAR(16) NULL');
       });
       // OPTIMIZE 10.37: flashcard progress is phone-only; the old per-card
       // review table (frozen since 10.23) is dropped. Backup first.

@@ -523,6 +523,17 @@ export class AuthService {
     };
   }
 
+  /**
+   * 2026-12-05: note when and where (app or web) a user last signed in, for the
+   * admin student page. One UPDATE by primary key per sign-in; never awaited by
+   * the sign-in reply and never allowed to fail it.
+   */
+  recordSignIn(userId: number, client: 'app' | 'web') {
+    if (!Number.isFinite(userId) || userId <= 0) return;
+    this.db.execute('UPDATE users SET last_login_at = NOW(), last_login_client = ? WHERE id = ?', [client, userId])
+      .catch((error: any) => this.logger.warn(`Sign-in note skipped: ${error?.message || error}`));
+  }
+
   async logout(authorization?: string) {
     const token = extractBearerToken(authorization);
     if (token && looksLikeAccessToken(token)) {

@@ -25,7 +25,7 @@ const quiz_counts_1 = require("../../common/utils/quiz-counts");
 const question_content_1 = require("../../common/utils/question-content");
 const subscription_catalog_1 = require("../plans/subscription-catalog");
 const admin_counters_1 = require("../../common/utils/admin-counters");
-exports.CRITICAL_SCHEMA_VERSION = '2026-11-29.1';
+exports.CRITICAL_SCHEMA_VERSION = '2026-12-05.1';
 exports.PAYER_EMAIL_TABLES = [
     'user_subscriptions',
     'subscription_requests',
@@ -641,6 +641,10 @@ let SchemaSyncService = SchemaSyncService_1 = class SchemaSyncService {
                     await conn.query('ALTER TABLE users CHANGE COLUMN country university_country VARCHAR(64) NULL');
                 await this.ensureColumn(conn, 'users', 'university_country', 'VARCHAR(64) NULL');
                 await this.ensureColumn(conn, 'users', 'university', 'VARCHAR(160) NULL');
+            });
+            await step('users last sign-in', async () => {
+                await this.ensureColumn(conn, 'users', 'last_login_at', 'DATETIME NULL');
+                await this.ensureColumn(conn, 'users', 'last_login_client', 'VARCHAR(16) NULL');
             });
             await step('drop flashcard reviews table', async () => {
                 await conn.query('DROP TABLE IF EXISTS lesson_flashcard_reviews');
