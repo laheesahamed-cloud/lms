@@ -69,7 +69,7 @@ export declare class CoursesController {
     } | {
         ok: boolean;
         lessonId: number;
-        status: "completed" | "not_started" | "in_progress";
+        status: "not_started" | "in_progress" | "completed";
         progressPercent: number;
         actionLabel: string;
     }>;
@@ -105,19 +105,19 @@ export declare class CoursesController {
         ok: boolean;
         id: number;
         status: "active" | "inactive";
-        workflowState: "published" | "draft" | "in_review" | "archived";
+        workflowState: "draft" | "in_review" | "published" | "archived";
     }>;
     submitForReview(authorization: string | undefined, id: number): Promise<{
         ok: boolean;
         id: number;
         status: "active" | "inactive";
-        workflowState: "published" | "draft" | "in_review" | "archived";
+        workflowState: "draft" | "in_review" | "published" | "archived";
     }>;
     publish(authorization: string | undefined, id: number): Promise<{
         ok: boolean;
         id: number;
         status: "active" | "inactive";
-        workflowState: "published" | "draft" | "in_review" | "archived";
+        workflowState: "draft" | "in_review" | "published" | "archived";
     }>;
     rollback(authorization: string | undefined, id: number, versionNumber: number): Promise<void>;
 }

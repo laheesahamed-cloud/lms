@@ -70,11 +70,11 @@ export declare class WorkspaceController {
         description: string;
         dueDate: string;
         status: string;
-        category: "lesson" | "flashcards" | "quiz" | "exam" | "review" | "general";
+        category: "lesson" | "general" | "quiz" | "exam" | "flashcards" | "review";
         itemType: string | null;
         itemId: number | null;
         rule: Record<string, unknown> | null;
-        priority: "medium" | "low" | "high";
+        priority: "medium" | "high" | "low";
         estimatedMinutes: number | null;
         createdAt: string | null;
         updatedAt: string | null;

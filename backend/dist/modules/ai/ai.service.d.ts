@@ -61,7 +61,7 @@ export declare class AiService {
             lesson: string;
             category: "ai" | "past_paper" | "mock";
             questionType: "sba" | "true_false";
-            difficulty: "easy" | "medium" | "hard";
+            difficulty: "medium" | "easy" | "hard";
             numberOfQuestions: number;
             instruction: string;
         };
@@ -74,7 +74,7 @@ export declare class AiService {
             topic: string;
             lesson: string;
             category: "ai" | "past_paper" | "mock";
-            difficulty: "easy" | "medium" | "hard";
+            difficulty: "medium" | "easy" | "hard";
             explanation: string;
             question_text: string;
         } | {
@@ -88,7 +88,7 @@ export declare class AiService {
             topic: string;
             lesson: string;
             category: "ai" | "past_paper" | "mock";
-            difficulty: "easy" | "medium" | "hard";
+            difficulty: "medium" | "easy" | "hard";
             explanation: string;
             question_text: string;
         })[];

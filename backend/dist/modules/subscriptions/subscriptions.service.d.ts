@@ -173,9 +173,9 @@ export declare class SubscriptionsService {
         planId: number;
         assignedBy: number | null;
         notes: string;
-        status: "active" | "pending" | "expired" | "cancelled";
-        computedStatus: "active" | "pending" | "expired" | "cancelled";
-        paymentStatus: "paid" | "manual" | "free_plan" | "unpaid";
+        status: "expired" | "active" | "pending" | "cancelled";
+        computedStatus: "expired" | "active" | "pending" | "cancelled";
+        paymentStatus: "manual" | "free_plan" | "paid" | "unpaid";
         isFreePlan: boolean;
         isUnlimitedAccess: boolean;
         amountPaid: number | null;
@@ -183,7 +183,7 @@ export declare class SubscriptionsService {
         paymentReference: string;
         paymentDate: string | null;
         receiptUrl: string;
-        accessScope: "lessons" | "courses" | "all";
+        accessScope: "all" | "courses" | "lessons";
         courseIds: number[];
         lessonIds: number[];
         startDate: string;
@@ -284,7 +284,7 @@ export declare class SubscriptionsService {
         id: number;
         userId: number;
         planId: number;
-        status: "pending" | "rejected" | "approved" | "cancelled";
+        status: "pending" | "approved" | "rejected" | "cancelled";
         message: string;
         adminNote: string;
         requestedAt: string | null;
@@ -302,7 +302,7 @@ export declare class SubscriptionsService {
         paymentProofName: string;
         paymentProofMime: string;
         paymentProofDataUrl: string;
-        accessScope: "lessons" | "courses" | "all";
+        accessScope: "all" | "courses" | "lessons";
         courseIds: number[];
         lessonIds: number[];
         invoiceId: string;
@@ -325,8 +325,8 @@ export declare class SubscriptionsService {
     } | {
         currentSubscription: {
             planName: string;
-            status: "active" | "pending" | "expired" | "cancelled";
-            computedStatus: "active" | "pending" | "expired" | "cancelled";
+            status: "expired" | "active" | "pending" | "cancelled";
+            computedStatus: "expired" | "active" | "pending" | "cancelled";
             isFreePlan: boolean;
             isUnlimitedAccess: boolean;
             startDate: string;
@@ -342,9 +342,9 @@ export declare class SubscriptionsService {
             planId: number;
             assignedBy: number | null;
             notes: string;
-            status: "active" | "pending" | "expired" | "cancelled";
-            computedStatus: "active" | "pending" | "expired" | "cancelled";
-            paymentStatus: "paid" | "manual" | "free_plan" | "unpaid";
+            status: "expired" | "active" | "pending" | "cancelled";
+            computedStatus: "expired" | "active" | "pending" | "cancelled";
+            paymentStatus: "manual" | "free_plan" | "paid" | "unpaid";
             isFreePlan: boolean;
             isUnlimitedAccess: boolean;
             amountPaid: number | null;
@@ -352,7 +352,7 @@ export declare class SubscriptionsService {
             paymentReference: string;
             paymentDate: string | null;
             receiptUrl: string;
-            accessScope: "lessons" | "courses" | "all";
+            accessScope: "all" | "courses" | "lessons";
             courseIds: number[];
             lessonIds: number[];
             startDate: string;
@@ -393,9 +393,9 @@ export declare class SubscriptionsService {
             planId: number;
             assignedBy: number | null;
             notes: string;
-            status: "active" | "pending" | "expired" | "cancelled";
-            computedStatus: "active" | "pending" | "expired" | "cancelled";
-            paymentStatus: "paid" | "manual" | "free_plan" | "unpaid";
+            status: "expired" | "active" | "pending" | "cancelled";
+            computedStatus: "expired" | "active" | "pending" | "cancelled";
+            paymentStatus: "manual" | "free_plan" | "paid" | "unpaid";
             isFreePlan: boolean;
             isUnlimitedAccess: boolean;
             amountPaid: number | null;
@@ -403,7 +403,7 @@ export declare class SubscriptionsService {
             paymentReference: string;
             paymentDate: string | null;
             receiptUrl: string;
-            accessScope: "lessons" | "courses" | "all";
+            accessScope: "all" | "courses" | "lessons";
             courseIds: number[];
             lessonIds: number[];
             startDate: string;
@@ -488,7 +488,7 @@ export declare class SubscriptionsService {
             id: number;
             userId: number;
             planId: number;
-            status: "pending" | "rejected" | "approved" | "cancelled";
+            status: "pending" | "approved" | "rejected" | "cancelled";
             message: string;
             adminNote: string;
             requestedAt: string | null;
@@ -506,7 +506,7 @@ export declare class SubscriptionsService {
             paymentProofName: string;
             paymentProofMime: string;
             paymentProofDataUrl: string;
-            accessScope: "lessons" | "courses" | "all";
+            accessScope: "all" | "courses" | "lessons";
             courseIds: number[];
             lessonIds: number[];
             invoiceId: string;
@@ -771,9 +771,9 @@ export declare class SubscriptionsService {
             planId: number;
             assignedBy: number | null;
             notes: string;
-            status: "active" | "pending" | "expired" | "cancelled";
-            computedStatus: "active" | "pending" | "expired" | "cancelled";
-            paymentStatus: "paid" | "manual" | "free_plan" | "unpaid";
+            status: "expired" | "active" | "pending" | "cancelled";
+            computedStatus: "expired" | "active" | "pending" | "cancelled";
+            paymentStatus: "manual" | "free_plan" | "paid" | "unpaid";
             isFreePlan: boolean;
             isUnlimitedAccess: boolean;
             amountPaid: number | null;
@@ -781,7 +781,7 @@ export declare class SubscriptionsService {
             paymentReference: string;
             paymentDate: string | null;
             receiptUrl: string;
-            accessScope: "lessons" | "courses" | "all";
+            accessScope: "all" | "courses" | "lessons";
             courseIds: number[];
             lessonIds: number[];
             startDate: string;
@@ -822,9 +822,9 @@ export declare class SubscriptionsService {
             planId: number;
             assignedBy: number | null;
             notes: string;
-            status: "active" | "pending" | "expired" | "cancelled";
-            computedStatus: "active" | "pending" | "expired" | "cancelled";
-            paymentStatus: "paid" | "manual" | "free_plan" | "unpaid";
+            status: "expired" | "active" | "pending" | "cancelled";
+            computedStatus: "expired" | "active" | "pending" | "cancelled";
+            paymentStatus: "manual" | "free_plan" | "paid" | "unpaid";
             isFreePlan: boolean;
             isUnlimitedAccess: boolean;
             amountPaid: number | null;
@@ -832,7 +832,7 @@ export declare class SubscriptionsService {
             paymentReference: string;
             paymentDate: string | null;
             receiptUrl: string;
-            accessScope: "lessons" | "courses" | "all";
+            accessScope: "all" | "courses" | "lessons";
             courseIds: number[];
             lessonIds: number[];
             startDate: string;
@@ -917,7 +917,7 @@ export declare class SubscriptionsService {
             id: number;
             userId: number;
             planId: number;
-            status: "pending" | "rejected" | "approved" | "cancelled";
+            status: "pending" | "approved" | "rejected" | "cancelled";
             message: string;
             adminNote: string;
             requestedAt: string | null;
@@ -935,7 +935,7 @@ export declare class SubscriptionsService {
             paymentProofName: string;
             paymentProofMime: string;
             paymentProofDataUrl: string;
-            accessScope: "lessons" | "courses" | "all";
+            accessScope: "all" | "courses" | "lessons";
             courseIds: number[];
             lessonIds: number[];
             invoiceId: string;
