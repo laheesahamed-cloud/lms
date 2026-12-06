@@ -4479,6 +4479,29 @@ Admin release check (all 20 admin pages, 699 px and desktop):
 | 2026-12-06 | 10.131: Results top = ring + one plain line (stat tiles and chart head removed, hero 244→182px on phones); analytics caption → numbers gap 20→4px. |
 | 2026-12-06 | 10.132: Results history = one simple aligned list at every width (title · score over coloured status · chevron); table, dates, pills and graph removed (history 700→463px). |
 | 2026-12-06 | 10.133: Results ring card = 64px ring + "Average score" + one grey line; no glow, eyebrow or "avg"; hero 205→100px at 1280. |
+| 2026-12-06 | 10.134: student side nav = flat card (white / #1a1b23, r22, no border/shadow/glass); links 500, current page 600 app blue on one tinted row; labels 12/600. Rules in @layer utilities to beat layered !important. |
+| 2026-12-06 | 10.135: dark Study Hub cards flat; streak day strip without box, soft dots, today orange ring + letter, done days orange (both themes). |
+| 2026-12-06 | 10.136: side nav footer shows the profile picture; top-bar buttons + avatar = 38px round, no outline/shadow; search + notifications icon only, search moved left. |
+| 2026-12-06 | 10.137: Flashcards counts, deck list, Stats = flat cards; grey-track tab switch; no tinted course rows. |
+| 2026-12-06 | 10.138: "Unlocked" (padlock rule) first by default — Lessons chip, Q-Bank shelf card split by subject; Unlocked card/chip in every course while anything is locked ("None yet" + note when empty); All subjects = centred popup. |
+| 2026-12-06 | 10.139: Lesson reader pictures capped like the Flutter page — max 680 px wide / 70vh, centred; phones unchanged. |
+| 2026-12-06 | 10.140: Laptop (≥1024) one-column lessons: a picture sits beside the text card above it; tables/other cards full; phones/tablets unchanged. |
+| 2026-12-06 | 10.141: Laptop pairs: picture sticks beside its text (no empty space); pairing on every lesson layout; paper overflow-clip. |
+| 2026-12-06 | 10.142: Lesson cover lifts on first paint (844 ms → 392 ms); reader = the app's paper, cards, chips, text, joined pictures; laptop pairs picture+picture/flow and puts a card's picture beside its text. |
+| 2026-12-06 | 10.143: Laptop: picture floats right inside its text card, rest of the text continues full width under it; no sticky anywhere. |
+| 2026-12-06 | 10.144: Reader cards borderless and blended, picture frames gone; laptop: lone pictures go into the text card before/after, else half width. |
+| 2026-12-06 | 10.145: Site-wide CSS no longer overrides the lesson reader in light/dark (weights, table headers, slate fills, text ink, callout, mnemonic) — app values. |
+| 2026-12-06 | 10.146: Pictures go into a text card from 720 px (also past a table/flow/note); parent lines in Patrick Hand like the app; body weight 400; no glows. |
+| 2026-12-06 | 10.147: Lesson page = the paper (warm + dots edge to edge); no blue-grey band / square paper edge around the reader. |
+| 2026-12-06 | 10.148: Laptop: a table's own picture sits beside the table (top aligned), not under it; headers break between words only. |
+| 2026-12-06 | 10.149: A floated picture starts level with the heading chip (chip moved inside the float body); card ends with the picture row. |
+| 2026-12-06 | 10.150: Reader spacing = app: 16 px between cards (was 2 px, gap-0.5 won), 9 px between points (5 under a sub-point). |
+| 2026-12-06 | 10.151: Web video popup = app player (/api/embed/youtube, same-origin, our controls, fits the screen), header shows the lesson name; backend allows our own sites to frame it. |
+| 2026-12-06 | 10.152: Player bottom bar has its own play/pause, always in step with the big centre button (web popup + app, same page). |
+| 2026-12-06 | 10.153: Player big button is up exactly while YouTube's own paused circle is (covers it even when the bar hides); fades with the bar while playing. |
+| 2026-12-06 | 10.154: Player big button stays 2 s after play starts (YouTube's circle lingers ~2 s), so YouTube's never shows alone. |
+| 2026-12-06 | 10.155: Hold 3.5 s (first play too, buffering doesn't reset it); player creates itself when YouTube's API forgets to call back — ready in 0.6–1.1 s, no 10 s fallback. |
+| 2026-12-06 | 10.155 follow-up: player big-button hold after play 3.5 s → 4 s. |
 | 2026-12-05 | 10.66 proposed: sales check from the server only (no app build): `last_open_day`/`open_days`/`first_plans_day` on the summary row, written by start-up (once a day) and the plans screen (once ever); admin "Sales check" card on demand. "Hit a lock" waits for the next build. |
 | 2026-11-20 | 10.60 built locally: Fix counts quick mode (only rows changed since the last check: 1 · 9 · 61) and full recount 8,620 → 3,468 (no version raise / rebuilds, stamp bump opt-in); admin release fixes (ECG/Auscultation/OSCE top bar, Hub active subs = paid rule, Drugs names, Structure chips, Questions page counts). |
 | 2026-11-20 | 10.59 built locally: release-check fixes (homepage menu colour = link rule moved to @layer theme, bar over light sections, coming-soon copy; idle pause no longer blanks pages; Profile, Flashcards, Results, Subscription text; tab titles; scroll reset instant); Study Hub 79 → 7 rows (planner names from the structure in memory). |
@@ -6371,3 +6394,581 @@ No overflow.
 
 **After.** Hero h100 at 360 light and at 1280 dark. The ring, the title block and the card are centred on the same line (50 / 50 / 50). No overflow.
 
+### 10.134 Side nav = flat card like the content — ✅ BUILT locally 2026-12-06 (not committed)
+
+**Decisions.** Owner: "side nav need any ui fix?" and then "yes, fix it".
+- The student side nav (≥901px) is the same flat card as the content: white in light, #1a1b23 in dark, r22, no outline, shadow or glass.
+- Links are 500. The current page is 600 in the app blue (#007aff light, #4da3ff dark) on one tinted row.
+- There is no gradient, icon tile or side bar.
+- Section labels are 12/600 grey (#8e8e93) with small letter spacing.
+
+**Before.** 1280:
+- Light: the panel was white at 88% opacity with a 1px blue-grey border (rgba 226,235,246), a 0 18px 46px shadow and r24.
+- Dark: the panel was the page colour #0a0a0f with a light border, so it did not read as a card next to #1a1b23 cards.
+- Links were 14/700 #64748b. The current page was 800 #2563eb on a blue→cyan gradient, plus a separate tinted icon tile.
+- Labels were 11/800, uppercase, letter-spacing 1.98px.
+
+**Changes.**
+- `student-cards.css` 10.134: the rules sit inside `@layer utilities`.
+  - The old frame (`90-compat/05-shell-tables.css`, ≥901) and Tailwind's `!bg` icon tile (`AppSidebar.jsx` `iconActive`) are layered `!important` rules, and those beat any unlayered `!important`. That is why the first try changed the colours but not the border, shadow or icon tile.
+  - Scoped to `aside.lms-sidebar--student-model`, so the admin sidebar is unchanged.
+- No JSX change.
+
+**After.**
+
+| Width | Theme | Panel | Links | Current page |
+|---|---|---|---|---|
+| 1280 | light | #ffffff, border 0, r22, no shadow, no blur | #3a3a3c 500, icons same colour | rgba(0,122,255,.1) row, #007aff 600, icon tile none |
+| 1280 / 1024 | dark | #1a1b23, border 0, r22, no shadow | #c7c7cc 500 | rgba(10,132,255,.16) row, #4da3ff 600 |
+
+Labels are 12px/600, letter-spacing 0.48px, #8e8e93. No overflow. Not checked: collapsed (icon-only) mode.
+
+### 10.135 Streak card in dark: flat card, clean day dots — ✅ BUILT locally 2026-12-06 (not committed)
+
+**Decisions.** Owner: "streak card in dark?".
+- Study Hub cards in dark are flat like Results: #1a1b23, with no wash and no shadow. This covers the streak, question and level cards.
+- The day strip has no box of its own.
+- Day dots: empty days are soft grey, done days orange, and today has an orange ring with an orange letter.
+- Done days were never styled in light either, so they are filled orange (#ff9500) there too.
+
+**Before.** 1280 dark:
+- The card was #1a1b23 under a 135° grey wash, with a 0 14px 34px shadow.
+- The strip was a near-black box (rgba 11,18,27,.98) inside the card, and each day had an orange 4% tint.
+- Dots were dark circles with a grey 1.5px ring.
+- Today's letter was #b45309 on near-black, which is hard to read.
+- `is-active` (done) days had no style.
+
+**Changes.** `student-cards.css` 10.135: dark `.study-hub-shell > :is(.study-card, .study-level-summary)` are flat. In the streak card:
+- `.study-heatmap` is transparent, with no padding on the sides;
+- cells are transparent;
+- dots are rgba(255,255,255,.08) with no border; done dots #ff9f0a; today has a 1.5px #ff9f0a ring;
+- labels are #8e8e93, and today's label is #ff9f0a / 600;
+- the icon has no shadow;
+- light: done dots are #ff9500.
+
+**After.**
+- 1280 dark: card #1a1b23, img none, shadow none, h184. All 3 Study Hub cards are flat.
+- 390 dark: 7 dots evenly spaced (35 → 319 of 372). No overflow.
+
+### 10.136 Side nav + top bar: profile picture, round buttons — ✅ BUILT locally 2026-12-06 (not committed)
+
+**Decisions.** Owner, in a row of messages: "JL — add the avatar in the nav bar", "make the avatar round in the top also", "looks big, fix the search and notification button also".
+- The side nav footer shows the same picture as the top bar, not initials on a gradient.
+- Every top-bar button (menu, notifications, search, profile) is a 38px circle in the card colour (white / #1a1b23), with no outline, shadow or glass.
+- Every profile picture is round.
+
+**Before.**
+- Footer: "JL" initials on the gradient tile.
+- Top bar: 44px rounded squares (r14). They had a 1px outline and a shadow, and in dark a bluish rgba(31,42,56,.76) fill. The profile picture was a rounded square with a blue shadow ring.
+
+**Changes.**
+- `AppSidebar.jsx`: the footer renders `<ProfileAvatar size="lg" className="!size-9 !rounded-full …">`. `getInitials` was removed.
+- `student-cards.css`: the footer tile is transparent. A `@layer utilities` block holds the round rules (radius 999) and the top-bar rules: 38×38, border 0, no shadow or blur, card fill, icons 17px, avatar 38px with no ring.
+
+**After.**
+- 1280 light and dark: all 4 buttons are 38×38, r999, border 0, no shadow. Fill is #fff / #1a1b23, and the avatar is transparent with the picture filling the circle.
+- Footer picture: 36px round.
+- 390 dark: 3 buttons at 38×38. The menu button is hidden on phones, as before. No overflow.
+
+**Follow-ups, same day.** Owner: "remove the background for both" and "move the search left".
+- Search and notifications are icon only (transparent).
+- Order is now search → notifications → profile: `AppHeader.jsx`, both student top-bar variants.
+- The menu button keeps its card-coloured circle.
+- 1280 light: x 1124 / 1170 / 1216, all 38px, bg transparent. No overflow.
+
+### 10.137 Flashcards page = flat cards — ✅ BUILT locally 2026-12-06 (not committed)
+
+**Decisions.** Owner: "flashcard page maybe".
+- The counts, deck list and Stats button are flat cards: white / #1a1b23, with no outline or shadow. The deck list is r22.
+- The tab switch is a soft grey track with a raised tab: white in light, #636366 in dark.
+- Course rows have no tinted band, only thin separators.
+
+**Before.**
+- Light: the boxes were white at 92% with a 1px outline. The deck list was #fbfcff with an outline and shadow, and the tab track had an outline.
+- Dark: the boxes were #16181f with a light 1px outline. The tab track was near-black with an outline, and the course rows had a bluish-black band.
+
+**Changes.** `student-cards.css` 10.137, covering `.xfc-sumstat`, `.xfc-deck-list`, `.xfc-action`, `.xfc-tabs`, `.xfc-tab.is-active`, `.xfc-deck-row(--course)`.
+
+**After.** At 1280 and 390, light and dark: the counts, list and Stats are #fff / #1a1b23 with border 0 and no shadow. The tabs are rgba(118,118,128,.12 / .24), and the active tab is #fff with a small shadow, or #636366. Course rows are transparent. No overflow.
+
+
+### 10.138 "Unlocked" first on Lessons and Q-Bank — ✅ BUILT locally 2026-12-06 (not committed)
+
+**Decisions.** Owner: "add free chip … cay unlocked not free … defaultly unlocked will be selected … for q bank show a unlocked card like neuro cardio … show unlocked assessment also for full course".
+- "Unlocked" means what the student can open now, using the same rule as the padlock, not the `isFree` flag:
+  - lessons: `showLock ?? accessLocked`;
+  - sets: `accessLocked`, or the mode not allowed.
+- **Lessons:** an "Unlocked" chip after "All subjects", selected by default when a course mixes open and locked lessons. This reverses 10.21's no-free-filter choice.
+- **Q-Bank:** an "Unlocked" card leads the subject shelf, like Neurology or Cardiology, and is selected by default. Its list is split by subject.
+  - It shows only when a scope mixes open and locked sets. When every set is open, it would just repeat the shelf.
+  - **Full course** always shows it while any paper is locked. With none open, it reads "None yet" and is not selected by default. Tapping it shows "No practice (exam) papers are unlocked for you yet".
+  - The "All subjects / All series" count leaves it out.
+
+**Before.**
+- Lessons opened on "All subjects", with 324 rows (290 locked) for Medicine at 390.
+- Q-Bank had no way to list only the sets a student could open.
+
+**Changes.**
+- `AiNotesListPage.jsx` CourseDetail: `isOpenNote`, `FREE_CHIP` labelled "Unlocked", default state.
+- `StudentQuizzesPage.jsx` QuizCourseView:
+  - `UNLOCKED_CARD`, `isOpenQuiz`, `groupsOf`;
+  - the empty state (`emptyUnlocked`);
+  - `is-done` only when the total is above 0;
+  - the default card skips an empty one;
+  - the chip row is removed.
+
+**After.** Test student, Medicine:
+- **Lessons:** "Unlocked" is active on load and shows 34 rows, 0 locked.
+- **Q-Bank Subjects:** "Unlocked 2/5 done" leads the shelf and is selected, with a NEUROLOGY group of 5 rows, 0 locked. "All subjects 6".
+- **Q-Bank Full course:** 11 series, 129 papers, 0 open. "Unlocked · None yet" leads the shelf, and tapping it shows the empty message.
+- Gynaecology and Obstetrics (all locked): no chip or card in Subjects.
+- Checked in dark at 390 with no overflow.
+- Network: no new requests. The filtering is client-side over data already loaded, so requests, queries and rows are unchanged.
+
+**Follow-up 1 (same day).** Owner: "gyna and obs also add a unlocked".
+- The Q-Bank Unlocked card now shows in every scope whenever any set is locked, even if none is open. When it is empty it reads "None yet" and is not selected by default.
+  - Tapping an empty card shows "No practice sets are unlocked for you yet". It says "papers" in Full course and "exam" on the exam page.
+- The Lessons "Unlocked" chip follows the same rule. With nothing open, it is not selected by default, and tapping it shows a flat note: "No lessons are unlocked for you yet" (`.student-lessons-unlocked-empty`, in `student-cards.css`).
+- Checked:
+  - O&G Q-Bank: Subjects and Full course both lead with "Unlocked · None yet", and the page opens on Gynaecology or ObsGyn assessments.
+  - Psychiatry Lessons, which has no open lessons: the note shows on a white card.
+
+**Follow-up 2 (same day).** Owner: "all subjects will show like a popup in center".
+- The "All subjects / All series" card now opens a centred popup instead of the grid under the shelf. It is a portal on `body`, styled in `qbank-course.css` as `.qbc-all-backdrop` and `.qbc-all-dialog`.
+  - The dialog is white / #1a1b23 with r22, a title, and a round × button. Items sit on #f2f2f7 / #24252f.
+  - It opens with a short fade and pop, and has no animation under reduced motion.
+- Picking an item, tapping the backdrop, or pressing Esc closes it. The page behind is locked from scrolling while it is open.
+- Checked:
+  - Light at 705×724: 526×313, exactly centred.
+  - Dark at 390×844: 337×508 at (27,168), centred.
+  - Picking Cardiology closes the popup and lists Cardiology. Esc and the backdrop both close it, and the scroll lock is released.
+
+### 10.139 Lesson pictures no bigger than the app draws them — ✅ BUILT locally 2026-12-06 (not committed)
+
+**Decisions.** Owner: "check how flutter app uses use the same … images are looks so big so fix them … not list, canvas".
+- Flutter (`lesson_canvas_page.dart`) sets the lesson page to 96% of a phone's short edge and 85% of a tablet's (`_pageWidthFraction`), about 680 px on an iPad. `_noteImage` fills that card at the picture's own shape.
+- The web reader now draws a picture no larger than that:
+  - at most 680 px wide and at most 70% of the window tall;
+  - the shape is kept, and the picture is centred in its card.
+- Phones are unchanged: the picture still fills the card.
+- Editing (Personalize / admin) keeps the old drag-height sizing.
+
+**Before.** Lesson 975 (Stable angina) at 1280×800: every picture was 1038×779, taller than the window.
+
+**Changes.** `NoteCanvas.jsx` `responsiveImageStyle`, in reader mode:
+- `width: auto` when the picture's shape is known (else 100%);
+- `max-width: min(100%, 680px)`;
+- `max-height: 70vh`;
+- `margin-inline: auto`.
+
+It covers all three picture paths: image card, image + explanation, and a picture inside a text card.
+
+**After.**
+- At 1280×800: 680×510, centred (179 px each side in the 1038 card), and the whole picture fits on screen.
+- At 390: 342×257, filling its 342 card as before, with no overflow.
+- No new requests. This is CSS only, so requests, queries and rows are unchanged.
+
+### 10.140 Laptop: picture beside its text card — ✅ BUILT locally 2026-12-06 (not committed)
+
+**Decisions.** Owner: "if the big screen like laptop make the cards and image parallel".
+- This applies when reading a one-column lesson on a screen 1024 px or wider.
+- A picture (an image card or an image + explanation card) that comes right after a text card sits BESIDE that text card, each taking half the width.
+- Everything else stays full width:
+  - tables, flows and branches;
+  - a picture after a table or after another picture (still capped at 680 px from 10.139);
+  - text cards with no picture.
+- Under 1024 px, and in editing, the page stays one column like the app.
+
+**Before.** Lesson 975 at 1280: everything was stacked in one column, and each picture sat under its text.
+
+**Changes.** `NoteCanvas.jsx`:
+- `pairReader`, `pairedIndexes`, `usePairGrid`, `spanFor`;
+- in pair mode the grid becomes 2 columns, without `sectionGridOne`, with a 14 px column gap;
+- `gridAutoFlow: 'row'` instead of `'dense'`, so a picture cannot back-fill next to the wrong card. The first try used dense and put picture 6 beside section 2.
+- `useMemo` added to the React import.
+
+**After.**
+- At 1280: sections 2|3, 5|6, 10|11 and 13|14 are paired side by side, each 513 wide with the same top. Picture 9, which comes after a table, stays full width.
+- At 900: one column (796 wide), with no overflow.
+- No new requests.
+
+### 10.141 Paired picture sticks; pairing on every lesson — ✅ BUILT locally 2026-12-06 (not committed)
+
+**Decisions.** Owner: "make the image sticky so no empty space" and "make it as globally so work together".
+- In a laptop pair, the picture's cell is as tall as its text card. The picture sticks 76 px from the top (under the reader bar) while the text scrolls past, then leaves with it, so there is no empty block under it.
+- Pairing now applies to every saved lesson layout (1, 2 or 3 columns), not only one-column lessons. On a laptop, every lesson reads the same way: full cards, plus text and picture side by side.
+- Phones and tablets (under 1024 px) and editing are unchanged.
+
+**Before (10.140).** At 1280, picture 3 was 385 tall beside text card 2 at 877, leaving about 490 px of empty space. Sticky could not work because the lesson paper was `overflow: hidden`, which makes it a scroll box.
+
+**Changes.** `NoteCanvas.jsx`:
+- `MasonryItem` gets `plain` (an ordinary auto-row cell, with no masonry measuring) and `stickyFill` (the cell stretches, and the picture is wrapped in `.ncv-sticky-picture` with `position: sticky; top: 76px`).
+- The pair grid uses `gridAutoRows: auto` with `rowGap: 12`.
+- `pairReader` no longer requires `layout === '1col'`.
+- The paper changes from `overflow-hidden` to `overflow-clip`: same rounded clipping, but no scroll box.
+
+**After.** At 1280 on lesson 975:
+- Picture cells 3 and 6 are 877 and 841 tall, matching their text cards.
+- Scrolling to y=700 and y=1000: the picture top stays at 76 while the cell top goes to −16 and then −288.
+- No scroll-box ancestors.
+- At 390: one column, no sticky wrapper, no overflow.
+- No new requests.
+
+### 10.142 Lesson page: no 2-second cover; reads like the app — ✅ BUILT locally 2026-12-06 (not committed)
+
+**Decisions.** Owner: "fix it like why it loads so much and match exactly the flutter's theme and things". Answers: loading = "lags"; on a laptop, pair a picture with a picture too; match card colours and corners, page background, headings and text, and image frame.
+
+**Before (measured, lesson 62 at 1280, local dev).**
+- Lesson data arrived ~350 ms after the tap, and the cards were drawn 106–160 ms after that. The "Loading lessons" cover still stayed on top until **844 ms**, and up to **2.3 s** when the lesson data was replaced. The cover waited 2 frames + 160 ms, faded for 420 ms, and restarted on every new `note` object.
+- Scrolling was not the problem: 60 fps, p95 17.6 ms, no long tasks, both with and without the sticky picture and backdrop blur.
+- Requests: 1 lesson request plus lazy pictures (~70–110 KB each).
+- Look:
+  - grey page, a peach frame around a grey dotted paper;
+  - cards white at 76% with a radial tint;
+  - a round topic icon in each card's corner;
+  - heading chip at 17 px, not uppercase: a shared student rule (`main h3.m-0` → 17 px) was hitting the lesson chips by accident;
+  - text in slate.
+
+**Changes.**
+- `AiNotesPage.jsx`:
+  - The cover lifts on the first painted frame once a note exists, keyed on `hasNote` rather than the note object, with a 180 ms fade.
+  - The page background is the app's paper colour (#FCFAF3 / #161619).
+  - Reading drops the second frame around the paper (transparent, no border, radius or padding).
+- `NoteCanvas.jsx`:
+  - The app's colour maths: `readerChipInk` (lightness × 0.55, or 40% toward white in dark) and `readerCardBackground` (#FFFEF8 with corner tints at 4.5% and 6% of the accent at 45% saturation; dark is transparent with 16% and 20% tints).
+  - Highlights at 34% / 26% with warm ink (#3A342A / #FDF6E3).
+  - The topic icon moves inside the chip (`ReaderChipIcon`); the corner icon is hidden when reading.
+  - Title block: summary line and a short caramel underline.
+  - Reading always uses plain auto rows 16 px apart.
+  - A picture-only card joins the full-width card above it (`data-join-top` / `data-join-bottom`).
+  - On a laptop:
+    - a picture pairs with the card before it whether that is text, a flow, a branch or another picture (tables stay full width);
+    - a text card's own picture sits on the right of its text and sticks (`sideImage`, `.ncv-side-picture`, 46%).
+- New `note-canvas-reader.css` (`.ncv-reader` only):
+  - paper #FCFAF3 with an 18 px dot grid (#ECE8DB), no frame;
+  - caramel title wash; title uppercase 25.8 px w800;
+  - cards r14 with a #F1EEE4 hairline and a whisper shadow (dark: rgba(255,255,255,.06) hairline, transparent fill, which beats the site-wide dark `bg-white/*` slate rule);
+  - card padding 15;
+  - chip 13.4 px w800 uppercase, letter-spacing .56, r8, padding 5/10, with its icon;
+  - text 17.5 px / 1.55 in #2E2E33 / #DCE6FF;
+  - bold #1D4ED8 / #B8CBFF;
+  - `overflow: clip` on cards so the side picture can stick.
+  - All sizes are the app's sizes × 1.12, its text scale.
+
+**After.**
+- Open (lesson 62, same polling method as before): cards at 135 ms, cover gone at **392 ms** (was 844 ms). No new requests.
+- At 1280:
+  - flow 3 is paired with its picture (514 + 514);
+  - the "Normal sequence" card is 805 tall with its picture beside the text (was 1190);
+  - the Tanner table stays full width.
+- Paper, page and cards measured: #FCFAF3 page and paper, card border #F1EEE4 r14, chip 13.4 px uppercase with its icon, text 17.5 px #2E2E33, title 25.8 px uppercase.
+- Dark: page and paper #161619; cards transparent with tints and a .06 hairline; chip ink lightened.
+- At 390 on lesson 975: one column, picture 3 joined under card 2 (no gap, square corners), no overflow.
+- Not changed: editing and Personalize keep their look.
+
+### 10.143 Laptop: picture floats in its text card (no sticky) — ✅ BUILT locally 2026-12-06 (not committed)
+
+**Decisions.** Owner: "remove the sticky one, make it like 2 rows, image breaks the leftover from the text card and continues in 1 row".
+- Nothing sticks any more.
+- On a laptop (1024 px and wider), the picture sits at the right INSIDE the text card, at 46% width. The points beside it share that row, and everything after it runs full width under the picture: the rest of the points, the mnemonic and the tables.
+- This applies to:
+  - a card's own picture;
+  - a plain picture card that comes right after a text card with no picture of its own. That picture moves into the text card instead of being a separate half-width card.
+- Other pairs (flow + picture, picture + picture, text + image-explained) stay side by side, top-aligned, and not sticky.
+- Under 1024 px and in editing, nothing changes.
+
+**Before (10.142).** Lesson 975 at 1280: picture 3 was a separate 514-wide card beside text card 2 (877 tall), sticking while the text scrolled.
+
+**Changes.** `NoteCanvas.jsx`:
+- `floatInto` / `floatedAway` (which picture moves into which card); the moved picture's own cell is not rendered.
+- `SectionCard` gets `floatPicture`; its `floatIt` layout puts the picture first, floated, then the text.
+- `SectionInlineImage` takes `floated` instead of `sticky`.
+- `stickyFill` is off everywhere.
+
+`note-canvas-reader.css`: `.ncv-float-body` uses flow-root with the list as a plain block, and `.ncv-float-picture` floats right at 46% with a 20 px gap. The 10.141/10.142 sticky rules are removed.
+
+**After.**
+- Lesson 975 at 1280: pictures 3, 6, 11 and 14 are floated into cards 2, 5, 10 and 13. Each picture is 479×362 and each card is 1072 wide. Card 2 is now 753 tall (was 877). In "Management", the "Secondary prevention" points, the mnemonic and the drug table run full width under the picture.
+- Lesson 62 at 1280: card 4's own picture is floated (card 709 tall, was 805). Flow 3 + picture stay side by side, not sticky.
+- At 900: no floats, one column, no overflow.
+- No sticky wrappers anywhere. No new requests.
+
+### 10.144 Lesson reader: no borders, blended cards, no single big pictures — ✅ BUILT locally 2026-12-06 (not committed)
+
+**Decisions.** Owner: "remove the borders and blend it" and "don't keep any single big images, add them nearby and fix those as well".
+- Cards have no outline or shadow; they sit on the paper as soft warm patches with their corner tints only.
+- Pictures lose their frame (border, white fill and padding).
+- On a laptop (1024 px and wider):
+  - a plain picture card goes into the text card BEFORE it, or else the one AFTER it, floated right (10.143);
+  - a picture that still stands alone, and a table's own picture, show at half width, centred.
+- Phones and tablets: unchanged.
+
+**Before.**
+- Cards had a #F1EEE4 (or dark .06) hairline and a whisper shadow, and pictures had a framed box.
+- Lesson 975 at 1280: picture 9 (after the differential table) and picture 11 (whose text card already held one) were full-width 680 px pictures on their own.
+- Lesson 62: the Tanner table's picture was 1040 wide.
+
+**Changes.**
+- `note-canvas-reader.css`: card `border: 0` and `box-shadow: none` (light and dark); the picture frame is cleared; and for ≥1024 px a 50% cap on non-paired picture cards and on a card's own non-floated picture.
+- `NoteCanvas.jsx`:
+  - `floatInto` tries the card before, then the card after, and stores `{ picture, from }`;
+  - `floatedAway` uses `from`;
+  - the pair logic skips a card that already took a picture;
+  - `MasonryItem` gets `data-paired`;
+  - `imageSection` gets the class `ncv-picture-card`.
+
+**After.**
+- Lesson 975 at 1280: no stand-alone pictures. Pictures 3, 6, 9, 11 and 14 are floated (479 wide) in cards 2, 5, 10, 12 and 13. Card borders measure 0 px with no shadow, in light and dark.
+- Lesson 62 at 1280: the Tanner picture is 536×402, centred under the table. The flow + picture pair is unchanged, and card 4's own picture is floated.
+- No new requests.
+
+### 10.145 Lesson reader: site-wide CSS no longer overrides the reader (light + dark) — ✅ BUILT locally 2026-12-06 (not committed)
+
+**Decisions.** Owner: "in dark and light some other css are dominating, remove them and fix them". Every site-wide rule that reached into `.ncv-reader` is beaten inside the reader only, using the app's values (lesson_canvas_page.dart `_callout`, `_mnemonic`, `_tableBlock`, `_bullet`). Pages other than the lesson reader are unchanged.
+
+**Before (lesson 975, rules found by matching every element in the reader).**
+- Light:
+  - `main :is(strong,b,th,.font-extrabold…)` forced weight 700 (100 elements);
+  - the `.study-eyebrow` group turned the 14 table headers into 11.5 px grey (rgb 93,100,117), weight 600;
+  - the 44 px button minimum applied to picture buttons.
+- Dark:
+  - `:where(.text-slate-700, …)` repainted 314 elements (points, 146 highlights, 67 cells, callouts) in slate ink;
+  - `:where(th)` gave a navy fill (rgba 15,27,46,.82);
+  - `bg-white/*` gave a slate fill to 24 table rows, 5 picture wraps, 2 table wrappers and the callout;
+  - the mnemonic was tilted, with a deep-brown fill and a glow.
+
+**Changes.**
+- `note-canvas-reader.css` 10.145 block (selector prefix `:root:not(#_)×4 .ncv-reader`, `!important`):
+  - weights 800 / 900 / 600 restored;
+  - text in cards #2E2E33 / #DCE6FF, highlights #3A342A / #FDF6E3, bold #1D4ED8 / #B8CBFF;
+  - table headers in accent ink on an accent wash, 11.5 px, weight 800, uppercase; rows and wrappers see-through; cells 14.5 px, line height 1.4;
+  - callout #FFFBEB / white 5%, r11, padding 10;
+  - mnemonic #FFFBEB / #1C1A10 with a #D97706 35% / 30% edge, no tilt or glow, amber label;
+  - picture wraps see-through in dark; picture buttons have no 44 px minimum.
+- The 10.144 "no picture frame" rule now skips the callout (`:not([class*="bg-amber-50"])`); it had been stripping the callout's fill and padding.
+- `NoteCanvas.jsx`: the four table-header cells carry `--ncv-th-ink` (`readerChipInk`) and `--ncv-th-bg`, so the CSS can use the card's own accent.
+
+**After.**
+- Dark:
+  - header: accent ink at weight 800 on rgba(accent, .16), where it was navy at weight 600;
+  - cells: #DCE6FF on a clear background;
+  - callout: white 5% at r11;
+  - mnemonic: #1C1A10, no tilt;
+  - highlights #FDF6E3, bold #B8CBFF.
+- Light: header rgb(74,62,96) at weight 800; callout and mnemonic #FFFBEB.
+- No requests or queries added (CSS and render only).
+
+### 10.146 Lesson reader: no lone pictures from 720 px, app fonts, no glows — ✅ BUILT locally 2026-12-06 (not committed)
+
+**Decisions.**
+- Owner: "since it's sitting [alone], put it up". A picture sitting alone moves up into a text card:
+  - from 720 px, not only from 1024 px, because the owner's window is about 800 px wide;
+  - when the card above is a table, flow or note, it looks one more card up before it tries the card below.
+- Owner: "too much glows, no fonts like the app one".
+  - Lines ending in ':' (including `**Label**:`) are the app's parent lines: Patrick Hand at weight 600 in `_readableAccent`, 12 px above. They replace the web's blue uppercase sub-headers.
+  - Body text uses the app's weight 400.
+  - Bullet dots have no glow.
+- The side-by-side pair grid stays at 1024 px and above.
+
+**Before (lesson 975 at 820 px).** The float was off below 1024, so pictures 3, 6, 9, 11 and 14 stood alone at full width. "Management: Stable Angina:" and similar lines were 13 px blue uppercase headers. Body weight was 450. In dark mode, the dots had a `0 0 6px` glow and the mnemonic had a 14 px glow.
+
+**Changes.**
+- `NoteCanvas.jsx`:
+  - `floatReader` (≥720) drives `floatInto` and `sideImage`;
+  - `floatInto` also tries `i−2` when `i−1` is not a picture;
+  - `CheckableBullet` no longer uses a sub-part header: these lines are parent lines with `data-parent`, margin 12 and `readerParentInk` (light lightness ×0.5, max .48; dark +.14, max .92).
+- `note-canvas-reader.css`:
+  - the half-width rule applies from 720 px;
+  - a 10.146 block sets weight 400, Patrick Hand parent lines (bold inside them inherits) and no dot shadow.
+
+**After.**
+- Lesson 975 at 820 px: no lone pictures; pictures float (330 px) in cards 2, 4, 5, 7 and 9.
+- 13 parent lines in Patrick Hand; body weight 400.
+- Scanning every element in the reader for box-shadow, text-shadow and filter finds nothing in light or dark.
+- No requests added.
+
+### 10.147 Lesson reader: one sheet, no double frame — ✅ BUILT locally 2026-12-06 (not committed)
+
+**Decisions.** Owner: "the canvas has two borders, sharp and curved". The page behind the lesson becomes the paper, with the same warm colour and dot grid running edge to edge. The sheet itself is see-through, so the paper has no edge. The title block keeps its rounded caramel wash, as the app does.
+
+**Before (lesson 975, 1071 px).** `main.lms-ai-note-page` was #E0E7F0: a shell rule beat the page's own inline colour. So the square paper (#FCFAF3, starting at x 40) sat inside a 16 px blue-grey band (from x 24), under the header too.
+
+**Changes.** The `note-canvas-reader.css` 10.147 block:
+- `main.lms-ai-note-page:has(.ncv-reader)` gets #FCFAF3 / #161619 plus the 18 px dot grid;
+- `.ncv-reader` gets a transparent background with no image.
+
+**After.**
+- Main is rgb(252,250,243). No element between the reader and main has a fill, border or shadow.
+- Dark: #161619 edge to edge; cards are corner tints only.
+- No requests added.
+
+### 10.148 Lesson reader: a table's picture sits beside the table — ✅ BUILT locally 2026-12-06 (not committed)
+
+**Decisions.**
+- Owner: "now the image is down again". On a laptop (1024 px and up), a table card's own picture sits beside its table: the table on the left, the picture on the right at 40%, both aligned to the top. It no longer sits under the table at half width (10.144).
+- Below 1024 px, the picture stays under the table.
+- Table headers break only between words.
+
+**Before (lesson 62, 1117 px).** The "Tanner staging" card was 647 px tall. The table was full width, with the 499×374 picture centred under it. The "Stage" header wrapped as "STA/GE".
+
+**Changes.**
+- `NoteCanvas.jsx`: `TableSectionCard` takes `sideImage` (passed `pairReader`). In the reader with a picture, the table wrap and the picture share a `.ncv-table-side` box, and the picture is not rendered above or below.
+- `note-canvas-reader.css`: `.ncv-table-side` is a 2-column grid (`1fr 40%`, top aligned). The picture inside it has no 50% cap. Table headers use `overflow-wrap/word-break: normal`.
+
+**After.**
+- Lesson 62: the card is 395 px tall (it was 647). The table is 549 px wide, with the 372×279 picture beside it at the same top.
+- "Stage" fits on one line (28 px tall).
+- No requests added.
+
+### 10.149 Lesson reader: a floated picture starts level with the heading chip — ✅ BUILT locally 2026-12-06 (not committed)
+
+**Decisions.** Owner: "if it starts like this, the card matches the image row". When a picture floats in a text card, the heading chip goes inside the same box as the picture and the text. So:
+- the picture's top lines up with the chip;
+- when the text is shorter than the picture, the card ends with the picture row.
+
+This applies from 720 px up (wherever the float applies). Cards without a picture are unchanged.
+
+**Before (lesson 976, 1117 px).** The picture started below the chip row (about 39 px lower: chip height plus the 12 px gap), so it ran 39 px further down the card than it needed to.
+
+**Changes.**
+- `NoteCanvas.jsx` `SectionCard`: the heading markup is `headingNode`. `floatTop` (float on, has points, has its own or a borrowed picture) leaves the heading out of its usual place and puts it inside `.ncv-float-body.ncv-float-top` after the picture.
+- `note-canvas-reader.css` 10.149:
+  - the float-top body gets padding 15;
+  - the heading inside it gets padding 0 and 12 px below;
+  - the picture margin is 0 0 4 20.
+
+**After.**
+- Lesson 976: in all 4 picture cards the chip and the picture both start 15 px from the card top. The card ends 19 px under the picture (4 px margin plus 15 px padding). Each card is 368 px tall.
+- No requests added.
+
+### 10.150 Lesson reader: the app's spacing between cards and points — ✅ BUILT locally 2026-12-06 (not committed)
+
+**Decisions.** Owner: "check the app has a rule keeping a space between cards". The app's spacing rules (lesson_canvas_page.dart):
+- `_NoteContent`: 16 px under every card, 0 when a bare picture joins the card above, 14 px under the title block;
+- `_SectionCard`: 9 px under each point, 5 px under a sub-point, 12 px from the chip to the first point.
+
+The reader copies these. The pair grid's column gap is also 16.
+
+**Before (lesson 976, 1117 px).** Cards were **2 px** apart: the grid's `gap-0.5` class won, because the reader's `rowGap: 16` never reached the element's inline style. Points were 5 px apart.
+
+**Changes.** `note-canvas-reader.css` 10.150:
+- `.grid:has(> .ncv-item)` gets row and column gap 16;
+- `ul` gap 0; `li` margin-bottom 9 (5 for a sub-point, 0 for the last one);
+- the old float-body `li + li` 5 px is removed.
+
+The join-top rule (−16 px) still closes the gap to 0 for bare pictures.
+
+**After.**
+- Lesson 976: every gap between cards is 16 px, and every gap between points is 9 px.
+- No requests added.
+
+### 10.151 Website lesson video popup = the app's player — ✅ BUILT locally 2026-12-06 (not committed; needs a backend deploy)
+
+**Decisions.**
+- Owner: "player is so bad". The website popup now uses the app's player and the app's sheet:
+  - YouTube plays in our own player page (`/api/embed/youtube`): our controls, a shield over the picture, and no YouTube title, avatar, share or "Watch on YouTube";
+  - the "Protected lesson player…" notice is gone;
+  - the popup is sized so the whole 16:9 player always fits on screen.
+- Owner: "show the topic name instead of Watch lesson video". The popup header shows the lesson's name.
+- The backend page may now be framed by our own web origins only (FRONTEND_URL / FRONTEND_URLS, plus localhost outside production). Nobody else can frame it.
+
+**Before (lesson 61, 1117×724).**
+- The popup was the raw YouTube embed, showing YouTube's title, uploader avatar, link button and "Watch on YouTube", plus a notice row.
+- The panel was taller than the screen, so the bottom of the video was cut off.
+- The backend player page sent `X-Frame-Options: DENY`.
+
+**Changes.**
+- `backend/src/modules/embed/embed.controller.ts` (and dist):
+  - CSP `frame-ancestors 'self' <frontend origins> [localhost:* in dev]`; the X-Frame-Options header is removed;
+  - optional `?t=<seconds>` (1–5 digits) becomes the `start` value of `playerVars`, for resume.
+- `frontend/src/shared/utils/videoEmbed.js`: the YouTube result carries `videoId`.
+- `AiNotesPage.jsx` `WatchVideoModal`:
+  - app sheet: #FBFCFF / #0F121F, r20, 17 px lesson title with an 11 px line under it, × icon, hairline, 16 px padding, r12 16:9 player;
+  - width `min(960px, 100%, (100dvh − 128px) × 16/9 + 32px)`;
+  - YouTube goes to `youtubePlayerPageSrc()`. It must be **same-origin**: framed from another origin, the YouTube API never reports ready and the page falls back to the plain embed after 10 s. Live uses `/api` on the same host; dev uses Vite's `/api` proxy.
+
+**After.**
+- Lesson 61: the panel is 960×622 at top 51, so it fits in 724.
+- Our page reports `ready`, with our controls: ±10 s, seek, time and full screen.
+- Header: "Menstrual cycle physiology".
+- Live needs the backend deploy (committed dist plus restart) and the frontend build.
+
+### 10.152 Lesson player: play/pause in the bottom bar, in step with the big button — ✅ BUILT locally 2026-12-06 (not committed; needs a backend deploy)
+
+**Decisions.**
+- Owner chose "Play/pause in bar". The player's bottom bar gets its own play/pause as its first button. It always shows the same state as the big centre button:
+  - playing → both show pause;
+  - paused or ended → both show play.
+- The player page is shared, so the phone app's player gets the button too (no app build needed: the app loads this page from the server).
+
+**Before.** The bar was ⟲10 · seek · 10⟳ · time · full screen. Play/pause existed only as the big centre button, which hides while playing.
+
+**Changes.** `backend/src/modules/embed/embed.controller.ts` (and dist):
+- `<button id="pp" class="skip">` at the start of `#bar`, with 22 px icons;
+- `onReady` sets it to play;
+- `onState` sets it to pause or play on PLAYING, PAUSED and ENDED. This follows playback immediately and is not held back by the loading spinner;
+- clicking it calls the same `toggle()` and `show()` as the big button.
+
+**After.**
+- Play from the bar: bar and big button both "Pause", YouTube state 1.
+- Pause from the bar: both "Play", state 2.
+- Play again: both "Pause", state 1.
+- Bar order: ▶ ⟲10 · seek · 10⟳ · 0:15 / 5:34 · full screen.
+- Tried 2026-12-06 and reverted on the owner's choice: hiding the big centre button. YouTube draws its own faint play circle in the middle when paused (inside its frame, so it can't be removed). The big button is what covers it. Kept: both buttons, always in step.
+
+### 10.153 Lesson player: the big button shows and hides in step with YouTube's own circle — ✅ BUILT locally 2026-12-06 (not committed; needs a backend deploy)
+
+**Decisions.** Owner: "sync the button disappearing with YouTube's button".
+- YouTube paints its own faint play circle in the middle whenever the video is paused, ended or cued. It is inside YouTube's frame, so we can't remove it.
+- Our big centre button is now up for exactly that time, covering YouTube's circle, even when the bar has hidden.
+- While playing, YouTube shows no circle, and the big button fades with the bar as before.
+- The bar's play/pause (10.152) stays.
+
+**Before.** The big button sat inside the controls layer, so it faded with the bar. Tapping the picture while paused (or the bar's auto-hide) took it away and left YouTube's circle showing on its own.
+
+**Changes.** `backend/src/modules/embed/embed.controller.ts` (and dist):
+- `onState` adds the `paused` class on PAUSED, ENDED and CUED, and removes it on PLAYING;
+- CSS: `#stage.ready.paused:not(.ui)` keeps `#ui` visible but hides `#bar` (no taps), and keeps `#big` visible and tappable.
+
+**After (measured as big button / bar visibility).**
+| State | Big button | Bar |
+|---|---|---|
+| Playing, controls idle | 0 | 0 |
+| Paused, controls up | 1 | 1 |
+| Paused, controls hidden | 1 | 0 |
+| Playing, controls up | 1 | 1 |
+
+### 10.154 Lesson player: the big button stays 2 s after play starts — ✅ BUILT locally 2026-12-06 (not committed; needs a backend deploy)
+
+**Decisions.** Owner: "after the black button disappears, only after 2 seconds YouTube's button disappears, so keep it 2 s more".
+- YouTube's paused circle lingers about 2 s after playback starts, so our big button now stays up 2 s after PLAYING, covering it.
+- Pausing again within those 2 s cancels the timer; the button simply stays.
+
+**Before (10.153).** On PLAYING the `paused` class came off at once. When the controls were hidden, our button vanished and YouTube's circle showed alone for about 2 s.
+
+**Changes.** `embed.controller.ts` (and dist):
+- a `pausedOff` timer. PLAYING removes `paused` after 2000 ms; PAUSED, ENDED and CUED clear the timer and add `paused` straight away.
+
+**After (play, then hide the controls at once).**
+- Big button visible at 1.0 s (1), gone at 2.5 s (0).
+- Pause: visible again within 0.6 s (1).
+
+### 10.155 Lesson player: big button held 3.5 s after play; player always starts (no 10 s fallback) — ✅ BUILT locally 2026-12-06 (not committed; needs a backend deploy)
+
+**Decisions.**
+- Owner: "add 1.5 s more" and "YouTube's circle disappears about 1.5 s after ours". The hold after play starts is now **3.5 s**. It applies to the first play as well, and buffering in the middle of play does not restart or cancel it.
+- While testing, found why the player sometimes "didn't start". YouTube's library finished loading without calling `onYouTubeIframeAPIReady`, so the player was never created, and after 10 s the page fell back to YouTube's plain embed (title, avatar, "Watch on YouTube"). The page now creates the player itself as soon as the library is loaded, and only once.
+
+**Before.**
+- Hold 2 s (10.154). Every state change (including BUFFERING) cleared the timer, so it was cancelled or restarted. A fresh load never got the `paused` class (YouTube sends UNSTARTED, not CUED), so the first play had no hold at all.
+- Start-up: two fresh loads in a row fell back. One earlier check took about 6 s.
+
+**Changes.** `embed.controller.ts` (and dist):
+- the `created` flag guards `onYouTubeIframeAPIReady`, and an `apiPoll` (every 150 ms) calls it when `YT.loaded && YT.Player` exist;
+- `onReady` adds `paused`;
+- PLAYING starts the 3500 ms timer only if `paused` is set and no timer is running; only PAUSED, ENDED and CUED clear it.
+
+**After.**
+- Start-up: 5 fresh loads in the popup frame were ready in 1010, 1097, 620, 603 and 841 ms. No fallbacks.
+- Hold, with the controls hidden at once: first play — visible at 3 s, gone at 4 s; paused — visible; second play — visible at 3 s, gone at 4 s.
+- Owner then: "add 0.5 more" → the hold is **4 s** (`4000`). Measured: visible at 3.7 s, gone at 4.5 s.

@@ -5,6 +5,7 @@ import { useAuthStore } from '../stores/authStore.js';
 import { preloadRouteByPath } from '../../app/routePreloading.js';
 import { isStaffUser, roleRouteMode, userHasPermissions } from '../auth/roleAccess.js';
 import { XyndromeLogoMark } from '../brand/XyndromeBrand.jsx';
+import { ProfileAvatar } from '../ui/ProfileAvatar.jsx';
 import { cx } from '../styles/tailwindClasses.js';
 import { nativeSelection } from '../utils/nativeHaptics.js';
 import { LAUNCH_FLAGS } from '../config/launchFlags.js';
@@ -299,16 +300,6 @@ function pathMatchesNavPath(pathname, navPath) {
   const targetPath = getRouteComparablePath(navPath);
 
   return currentPath === targetPath || currentPath.startsWith(`${targetPath}/`);
-}
-
-function getInitials(user) {
-  const name = user?.fullName || user?.email || 'Student';
-  return name
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((part) => part.slice(0, 1).toUpperCase())
-    .join('') || 'S';
 }
 
 const sidebarUi = {
@@ -652,7 +643,11 @@ export function AppSidebar({
 
       {isStudent && (
         <div className="lms-sidebar-student-footer">
-          <div className="lms-sidebar-student-avatar" aria-hidden="true">{getInitials(user)}</div>
+          {/* 10.136: the same picture as the top bar (owner: "JL — add the
+              avatar in the nav bar"), not two initials on a gradient. */}
+          <div className="lms-sidebar-student-avatar" aria-hidden="true">
+            <ProfileAvatar user={user} size="lg" className="!size-9 !rounded-full !border-0 !shadow-none !ring-0" />
+          </div>
           <div className="lms-sidebar-student-copy">
             <strong>{studentName}</strong>
             <span>Medical Student</span>

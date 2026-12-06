@@ -355,6 +355,8 @@ function groupBySubject(quizzes, scope) {
   return [...map.entries()].map(([label, items]) => ({ key: `${scope}:${label}`, label, quizzes: items }));
 }
 
+const UNLOCKED_CARD = '__unlocked__';
+
 const COURSE_SCOPES = [
   { key: 'subject', label: 'Subjects' },
   { key: 'full-course', label: 'Full course' },
@@ -385,7 +387,16 @@ function QuizCourseView({ courseName, quizzes, onBack, bookmarkedIds, onBookmark
   const [scope, setScope] = useState(null);
   const [selectedKey, setSelectedKey] = useState(null);
   const [showAll, setShowAll] = useState(false);
+  // 10.138: an "Unlocked" card first in the row, like Neurology / Cardiology
+  // (owner: "add free chip" → "say unlocked" → "for Q-Bank show an Unlocked
+  // card"). It holds the sets this student can open in this mode (same
+  // padlock rule as the rows) and is chosen by default. Only when the scope
+  // mixes open and locked sets.
   const shelfRef = useRef(null);
+  const isOpenQuiz = useCallback(
+    (quiz) => !(quiz.accessLocked || (isExamPage ? quiz.canExamMode === false : quiz.canPracticeMode === false)),
+    [isExamPage],
+  );
 
   const byScope = useMemo(() => {
     const out = { subject: [], 'full-course': [], lesson: [] };
@@ -395,9 +406,15 @@ function QuizCourseView({ courseName, quizzes, onBack, bookmarkedIds, onBookmark
   const available = COURSE_SCOPES.filter((s) => byScope[s.key].length > 0);
   const current = available.some((s) => s.key === scope) ? scope : (available[0]?.key || 'subject');
 
-  const cards = useMemo(() => (
-    current === 'full-course' ? buildSeries(byScope['full-course']) : groupBySubject(byScope[current], current)
-  ), [byScope, current]);
+  const cards = useMemo(() => {
+    const list = byScope[current];
+    const base = current === 'full-course' ? buildSeries(list) : groupBySubject(list, current);
+    const open = list.filter(isOpenQuiz);
+    // Everything open: the card would repeat the whole shelf. Nothing open:
+    // it still shows (empty, "None yet") so every course has it.
+    if (open.length === list.length) return base;
+    return [{ key: UNLOCKED_CARD, label: 'Unlocked', quizzes: open, isUnlocked: true }, ...base];
+  }, [byScope, current, isOpenQuiz]);
 
   const withProgress = cards.map((card) => {
     const done = card.quizzes.filter(isQuizDone).length;
@@ -405,14 +422,21 @@ function QuizCourseView({ courseName, quizzes, onBack, bookmarkedIds, onBookmark
   });
   // Nothing chosen yet: where the student left off (in progress, else the first not started).
   const fallback = withProgress.find((c) => c.done > 0 && c.done < c.total)
-    || withProgress.find((c) => c.done === 0)
+    || withProgress.find((c) => c.done === 0 && c.total > 0)
     || withProgress[0];
-  const selected = withProgress.find((c) => c.key === selectedKey) || fallback;
+  const selected = withProgress.find((c) => c.key === selectedKey)
+    || withProgress.find((c) => c.key === UNLOCKED_CARD && c.total > 0)
+    || fallback;
+  const emptyUnlocked = Boolean(selected?.isUnlocked && !selected.total);
+  // The Unlocked card spans subjects: its list is split by subject, not topic.
+  const groupsOf = (card) => (card.isUnlocked
+    ? groupBySubject(card.quizzes, current).map((g) => ({ label: g.label, quizzes: g.quizzes }))
+    : groupQuizzesByTopic(card));
   // Continue points at the first unfinished set in the order the list below
   // shows it (grouped by topic for a subject), not the catalogue's order.
   const shownOrder = !selected ? [] : current === 'full-course'
     ? selected.quizzes
-    : groupQuizzesByTopic(selected).flatMap((topic) => topic.quizzes);
+    : groupsOf(selected).flatMap((topic) => topic.quizzes);
   const next = shownOrder.find((q) => !isQuizDone(q));
 
   useEffect(() => {
@@ -420,6 +444,21 @@ function QuizCourseView({ courseName, quizzes, onBack, bookmarkedIds, onBookmark
     const node = shelfRef.current?.querySelector('[data-selected="true"]');
     node?.scrollIntoView?.({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
   }, [selected?.key, current]);
+
+  // 10.138: "All subjects" opens as a popup in the centre (owner: "all
+  // subjects will show like a popup in center"). Esc closes; the page behind
+  // does not scroll while it is open.
+  useEffect(() => {
+    if (!showAll || typeof document === 'undefined') return undefined;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKey = (event) => { if (event.key === 'Escape') setShowAll(false); };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [showAll]);
 
   function changeScope(key) {
     setScope(key);
@@ -483,34 +522,59 @@ function QuizCourseView({ courseName, quizzes, onBack, bookmarkedIds, onBookmark
               key={card.key}
               type="button"
               data-selected={card.key === selected?.key}
-              className={cx('qbc-card', card.key === selected?.key && 'is-active', card.done >= card.total && 'is-done')}
+              className={cx('qbc-card', card.isUnlocked && 'qbc-card--unlocked', card.key === selected?.key && 'is-active', card.total > 0 && card.done >= card.total && 'is-done')}
               onClick={() => choose(card.key)}
             >
               <ProgressRing done={card.done} total={card.total} />
               <strong>{card.label}</strong>
-              <small>{card.done}/{card.total} done</small>
+              <small>{card.total ? `${card.done}/${card.total} done` : 'None yet'}</small>
             </button>
           ))}
           <button type="button" className={cx('qbc-card qbc-card--all', showAll && 'is-active')} onClick={() => setShowAll((v) => !v)}>
             <span className="qbc-card__grid" aria-hidden="true"><i /><i /><i /><i /></span>
             <strong>{allLabel}</strong>
-            <small>{withProgress.length}</small>
+            <small>{withProgress.filter((c) => !c.isUnlocked).length}</small>
           </button>
         </div>
       ) : null}
 
-      {showAll ? (
-        <div className="qbc-all">
-          {withProgress.map((card) => (
-            <button key={card.key} type="button" className={cx('qbc-all__item', card.key === selected?.key && 'is-active')} onClick={() => choose(card.key)}>
-              <ProgressRing done={card.done} total={card.total} size={34} />
-              <span><strong>{card.label}</strong><small>{card.done}/{card.total} done</small></span>
-            </button>
-          ))}
+      {showAll && typeof document !== 'undefined' ? createPortal((
+        <div className="qbc-all-backdrop" onClick={() => setShowAll(false)}>
+          <div
+            className="qbc-all-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="qbc-all-title"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="qbc-all-dialog__head">
+              <h2 id="qbc-all-title">{allLabel}</h2>
+              <button type="button" className="qbc-all-dialog__close" aria-label="Close" onClick={() => setShowAll(false)}>
+                <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
+              </button>
+            </div>
+            <div className="qbc-all">
+              {withProgress.map((card) => (
+                <button key={card.key} type="button" className={cx('qbc-all__item', card.key === selected?.key && 'is-active')} onClick={() => choose(card.key)}>
+                  <ProgressRing done={card.done} total={card.total} size={34} />
+                  <span><strong>{card.label}</strong><small>{card.total ? `${card.done}/${card.total} done` : 'None yet'}</small></span>
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      ), document.body) : null}
+
+      {emptyUnlocked ? (
+        <div className="qbc-continue qbc-continue--empty">
+          <div>
+            <span>Unlocked</span>
+            <strong>No {isExamPage ? 'exam' : 'practice'} {current === 'full-course' ? 'papers' : 'sets'} are unlocked for you yet</strong>
+          </div>
         </div>
       ) : null}
 
-      {selected ? (
+      {selected && !emptyUnlocked ? (
         <>
           <div className="qbc-continue">
             <div>
@@ -543,7 +607,7 @@ function QuizCourseView({ courseName, quizzes, onBack, bookmarkedIds, onBookmark
                       pageMode={pageMode}
                     />
                   ))
-                  : groupQuizzesByTopic(selected).map((topic, topicIndex) => (
+                  : groupsOf(selected).map((topic, topicIndex) => (
                     <Fragment key={`${topic.label || 'general'}-${topicIndex}`}>
                       {topic.label ? (
                         <div className="student-lessons-topic-divider"><span>{topic.label}</span></div>

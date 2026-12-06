@@ -63,14 +63,14 @@ export function getVideoEmbed(url, options = {}) {
     const host = u.hostname.replace(/^www\./, '');
     if (host === 'youtu.be') {
       const id = u.pathname.split('/').filter(Boolean)[0];
-      if (id) return { type:'iframe', src:withParams(`https://www.youtube.com/embed/${id}`, youtubeParams), provider:'youtube' };
+      if (id) return { type:'iframe', src:withParams(`https://www.youtube.com/embed/${id}`, youtubeParams), provider:'youtube', videoId:id };
     }
     if (host.includes('youtube.com')) {
       const watchId = u.searchParams.get('v');
       const path = u.pathname.split('/').filter(Boolean);
       const embeddedId = ['embed', 'shorts', 'live'].includes(path[0]) ? path[1] : null;
       const id = watchId || embeddedId;
-      if (id) return { type:'iframe', src:withParams(`https://www.youtube.com/embed/${id}`, youtubeParams), provider:'youtube' };
+      if (id) return { type:'iframe', src:withParams(`https://www.youtube.com/embed/${id}`, youtubeParams), provider:'youtube', videoId:id };
     }
     if (host.includes('vimeo.com')) {
       const id = u.pathname.split('/').filter(Boolean).find(part => /^\d+$/.test(part));

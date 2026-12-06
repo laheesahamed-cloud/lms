@@ -1,5 +1,6 @@
-import { forwardRef, memo, useState, useRef, useEffect } from 'react';
+import { forwardRef, memo, useState, useRef, useEffect, useMemo } from 'react';
 import './note-canvas.css';
+import './note-canvas-reader.css';
 import { createPortal } from 'react-dom';
 import { useThemeStore } from '../../../../shared/stores/themeStore.js';
 import { cx, ui } from '../../../../shared/styles/tailwindClasses.js';
@@ -53,7 +54,7 @@ const noteCanvasUi = {
     'mt-2.5 border-t border-transparent pt-2 [&_[data-ncv-rich-editable]]:text-[13px] [&_[data-ncv-rich-editable]]:font-extrabold [&_[data-ncv-rich-editable]]:uppercase [&_[data-ncv-rich-editable]]:tracking-[0.04em]',
   wrapOuter: 'relative',
   canvas:
-    "relative mx-auto w-full max-w-[1120px] overflow-hidden rounded-[22px] border border-[#e3e3e7] bg-[#f2f2f4] bg-[radial-gradient(circle,rgba(60,60,67,0.05)_1.2px,transparent_1.2px)] bg-[length:22px_22px] text-[#3b465f] shadow-[0_1px_3px_rgba(0,0,0,0.05)] dark:border-white/10 dark:bg-[#111827] dark:bg-[radial-gradient(circle,rgba(255,255,255,0.082)_1.2px,transparent_1.2px)] dark:text-[#dce6ff] dark:shadow-[0_0_0_1px_rgba(255,255,255,0.08)] max-[640px]:max-w-none max-[640px]:rounded-none max-[640px]:border-0 max-[640px]:shadow-none max-[640px]:dark:shadow-none print:max-w-full print:rounded-none print:shadow-none",
+    "relative mx-auto w-full max-w-[1120px] overflow-clip rounded-[22px] border border-[#e3e3e7] bg-[#f2f2f4] bg-[radial-gradient(circle,rgba(60,60,67,0.05)_1.2px,transparent_1.2px)] bg-[length:22px_22px] text-[#3b465f] shadow-[0_1px_3px_rgba(0,0,0,0.05)] dark:border-white/10 dark:bg-[#111827] dark:bg-[radial-gradient(circle,rgba(255,255,255,0.082)_1.2px,transparent_1.2px)] dark:text-[#dce6ff] dark:shadow-[0_0_0_1px_rgba(255,255,255,0.08)] max-[640px]:max-w-none max-[640px]:rounded-none max-[640px]:border-0 max-[640px]:shadow-none max-[640px]:dark:shadow-none print:max-w-full print:rounded-none print:shadow-none",
   editable: '!overflow-visible',
   overviewWrap: 'relative z-[4] flex justify-center',
   overviewBadge:
@@ -83,7 +84,7 @@ const noteCanvasUi = {
   sectionGrid: 'grid min-w-0 grid-cols-2 gap-0.5 px-5 py-2 max-[640px]:grid-cols-1 max-[520px]:px-2',
   sectionGridOne: '!grid-cols-1 [&>*]:col-span-1',
   section:
-    'group/canvas-card relative min-w-0 break-inside-avoid overflow-hidden rounded-[14px] border border-[#e3e3e7]/65 bg-[#fffdf8]/45 transition-colors duration-200 hover:border-[#e2d4bd]/80 hover:bg-[#fffdf8]/70 dark:border-white/[0.10] dark:bg-white/[0.04] dark:hover:bg-white/[0.065]',
+    'ncv-card group/canvas-card relative min-w-0 break-inside-avoid overflow-hidden rounded-[14px] border border-[#e3e3e7]/65 bg-[#fffdf8]/45 transition-colors duration-200 hover:border-[#e2d4bd]/80 hover:bg-[#fffdf8]/70 dark:border-white/[0.10] dark:bg-white/[0.04] dark:hover:bg-white/[0.065]',
   cardMedicalIcon:
     'pointer-events-none absolute right-2.5 top-2.5 z-[4] flex size-7 items-center justify-center rounded-full border bg-white/42 opacity-65 shadow-[0_4px_12px_rgba(15,23,42,0.08)] dark:bg-slate-950/20 max-[520px]:right-2 max-[520px]:top-2 max-[520px]:size-6 [&_svg]:size-[16px] max-[520px]:[&_svg]:size-[14px]',
   // While editing, the section-actions toolbar (↑↓, color, delete…) occupies
@@ -91,7 +92,7 @@ const noteCanvasUi = {
   // it too (e.g. right after generating, reviewing in edit mode) without it
   // colliding with those controls on hover.
   cardMedicalIconEditable: '!right-auto !left-2.5 max-[520px]:!left-2',
-  imageSection: '',
+  imageSection: 'ncv-picture-card',
   imageFull: 'col-span-full',
   imageExplained: 'overflow-visible',
   sectionActions:
@@ -333,11 +334,12 @@ function getHighlightPalette(colors, accentColor) {
 function highlightMarkStyle(color, theme) {
   const isDark = theme === 'dark';
   return {
-    backgroundColor: colorWithAlpha(color, isDark ? '56' : '3A'),
-    color: isDark ? '#f8fbff' : '#334155',
+    // 10.142: the app's highlighter (lesson_canvas_page.dart _inlineText).
+    backgroundColor: colorWithAlpha(color, isDark ? '42' : '57'),
+    color: isDark ? '#FDF6E3' : '#3A342A',
     boxShadow: 'none',
     textDecoration: 'none',
-    textShadow: isDark ? '0 1px 0 rgba(0,0,0,0.24)' : 'none',
+    textShadow: 'none',
   };
 }
 
@@ -589,6 +591,7 @@ function MedicalIconSvg({ type = 0 }) {
 
 function MedicalMiniIcon({ index = 0, heading = '', color = '#60A5FA', theme, editable = false }) {
   const family = guessTopicFamily(heading);
+  if (!editable) return null;
   return (
     <span
       className={cx(noteCanvasUi.cardMedicalIcon, editable && noteCanvasUi.cardMedicalIconEditable)}
@@ -621,7 +624,28 @@ function imageAspectRatio(source) {
   return imageWidth > 0 && imageHeight > 0 ? `${imageWidth} / ${imageHeight}` : undefined;
 }
 
+// 10.139: reading a lesson, a picture is drawn no larger than the Flutter app
+// draws it. Flutter's lesson page is 96% of a phone / 85% of a tablet's short
+// edge (≈ 680 px on an iPad), and the picture fills that card at its own
+// shape. On a wide screen the web card is ~1040 px, so a picture filled it
+// and stood taller than the window. Cap the width at 680 px and the height
+// at 70% of the window, keep the shape, centre it. Editing keeps the old
+// sizing (the admin drags the height).
+const READER_IMAGE_MAX_W = 680;
 function responsiveImageStyle(source, requestedHeight, editable, imageFit, borderRadius) {
+  if (!editable) {
+    const hasShape = Boolean(imageAspectRatio(source));
+    return {
+      display: 'block',
+      width: hasShape ? 'auto' : '100%',
+      height: 'auto',
+      maxWidth: `min(100%, ${READER_IMAGE_MAX_W}px)`,
+      maxHeight: '70vh',
+      marginInline: 'auto',
+      objectFit: 'contain',
+      borderRadius,
+    };
+  }
   return {
     display: 'block',
     width: '100%',
@@ -1184,7 +1208,8 @@ function CheckableBullet({ bulletKey, text, isSub, isParent, isSubPartHeader, sh
   return (
     <li
       className={cx(noteCanvasUi.bullet, isSub && noteCanvasUi.subBullet)}
-      style={{ cursor: 'pointer', userSelect: 'none', marginTop: isParent ? 8 : undefined }}
+      data-parent={isParent ? 'true' : undefined}
+      style={{ cursor: 'pointer', userSelect: 'none', marginTop: isParent ? 12 : undefined }}
       onClick={() => onToggle(bulletKey)}
       title={done ? 'Click to unmark' : 'Click to mark as studied'}
     >
@@ -1198,7 +1223,7 @@ function CheckableBullet({ bulletKey, text, isSub, isParent, isSubPartHeader, sh
               transition: 'background 0.2s, box-shadow 0.2s',
             }}
           />}
-      <span style={{ minWidth: 0, overflowWrap: 'anywhere', textDecoration: done ? 'line-through' : 'none', opacity: done ? 0.42 : 1, color: isParent ? accentColor : undefined, fontWeight: isParent ? 600 : undefined, fontFamily: isParent ? "'Patrick Hand', cursive" : undefined, transition: 'opacity 0.2s, text-decoration 0.1s' }}>
+      <span style={{ minWidth: 0, overflowWrap: 'anywhere', textDecoration: done ? 'line-through' : 'none', opacity: done ? 0.42 : 1, color: isParent ? readerParentInk(accentColor, theme) : undefined, fontWeight: isParent ? 600 : undefined, fontFamily: isParent ? "'Patrick Hand', cursive" : undefined, transition: 'opacity 0.2s, text-decoration 0.1s' }}>
         <RichText text={text} accentColor={accentColor} highlightColors={highlightColors} highlightIndex={highlightIndex}/>
       </span>
       {done && <span style={{ marginLeft: 5, fontSize: 11, color: '#10b981', flexShrink: 0, lineHeight: 1 }}>✓</span>}
@@ -1239,8 +1264,11 @@ function CheckableBulletList({ bullets, accentColor, highlightColors, sectionKey
           // management:") — rendered as a divider + header, not a bullet.
           // A plain "Blood tests:" list intro (no bold) stays a normal
           // bullet with just extra top spacing, as before.
-          const isSubPartHeader = !isSub && /^\*\*[^*]+\*\*:?\s*$/.test(b.trim());
-          const isParent = !isSub && !isSubPartHeader && b.trimEnd().endsWith(':');
+          // 10.146: the app has no separate sub-part header — a "**Label**:"
+          // line is a parent line like any other line ending in ':'
+          // (Patrick Hand, readable accent), so the reader does the same.
+          const isSubPartHeader = false;
+          const isParent = !isSub && b.trimEnd().endsWith(':');
           const text  = isSub ? b.replace(/^→\s*/, '') : b;
           const key   = `${sectionKey}-${i}`;
           return (
@@ -1352,7 +1380,56 @@ function BulletEditor({ bullets = [], accentColor, onChange, theme }) {
   );
 }
 
-function canvasCardBackground(accentColor, theme) {
+// 10.142 — the app's colour maths (lesson_canvas_page.dart), so a lesson
+// reads the same on the website as in the app.
+function hexToHsl(hex) {
+  const h = String(hex || '').replace('#', '');
+  if (!/^[0-9a-f]{6}$/i.test(h)) return null;
+  const r = parseInt(h.slice(0, 2), 16) / 255, g = parseInt(h.slice(2, 4), 16) / 255, b = parseInt(h.slice(4, 6), 16) / 255;
+  const max = Math.max(r, g, b), min = Math.min(r, g, b), l = (max + min) / 2;
+  if (max === min) return [0, 0, l];
+  const d = max - min, sat = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+  const hue = max === r ? (g - b) / d + (g < b ? 6 : 0) : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return [hue * 60, sat, l];
+}
+function hslCss([hue, sat, l], alpha = 1) {
+  return `hsla(${hue.toFixed(1)}, ${(sat * 100).toFixed(1)}%, ${(l * 100).toFixed(1)}%, ${alpha})`;
+}
+// The app's _readableAccent: parent lines ("Causes:") in the accent, darker
+// in light mode (lightness × 0.5, max 0.48), lighter in dark (+0.14, max 0.92).
+function readerParentInk(accentColor, theme) {
+  const hsl = hexToHsl(accentColor);
+  if (!hsl) return accentColor;
+  const l = theme === 'dark' ? Math.min(0.92, hsl[2] + 0.14) : Math.min(0.48, hsl[2] * 0.5);
+  return hslCss([hsl[0], hsl[1], l]);
+}
+// Chip / label ink: _darken (lightness × 0.55) in light, lerp 40% to white in dark.
+function readerChipInk(accentColor, theme) {
+  const hsl = hexToHsl(accentColor);
+  if (!hsl) return accentColor;
+  if (theme === 'dark') return `color-mix(in srgb, ${accentColor} 60%, #ffffff)`;
+  return hslCss([hsl[0], hsl[1], Math.min(1, hsl[2] * 0.55)]);
+}
+// _SectionCard: warm white card with faint accent tints in the top-left and
+// bottom-right corners (accent at 45% saturation); dark = transparent + tints.
+function readerCardBackground(accentColor, theme) {
+  const hsl = hexToHsl(accentColor) || [220, 0.3, 0.5];
+  const glow = [hsl[0], Math.min(1, hsl[1] * 0.45), hsl[2]];
+  if (theme === 'dark') {
+    return `linear-gradient(135deg, ${hslCss(glow, 0.16)} 0%, transparent 34%, transparent 66%, ${hslCss(glow, 0.20)} 100%)`;
+  }
+  const fill = '#FFFEF8';
+  return `linear-gradient(135deg, color-mix(in srgb, ${hslCss(glow)} 4.5%, ${fill}) 0%, ${fill} 34%, ${fill} 66%, color-mix(in srgb, ${hslCss(glow)} 6%, ${fill}) 100%)`;
+}
+// The topic icon the app shows inside the heading chip.
+function ReaderChipIcon({ heading }) {
+  const family = guessTopicFamily(heading);
+  if (!family) return null;
+  return <span className="ncv-chip-icon" aria-hidden="true"><TopicFamilyIconSvg family={family} /></span>;
+}
+
+function canvasCardBackground(accentColor, theme, reader = false) {
+  if (reader) return readerCardBackground(accentColor, theme);
   const surface = theme === 'dark' ? 'rgba(17,24,39,0.82)' : 'rgba(255,255,255,0.76)';
   const topFade = theme === 'dark' ? '28' : '10';
   const cornerFade = theme === 'dark' ? '36' : '14';
@@ -1711,7 +1788,7 @@ function ImageSectionCard({ section, index, totalSections, editable, onSectionCh
       data-canvas-card
       className={cx(noteCanvasUi.section, noteCanvasUi.imageSection, isFullWidth && noteCanvasUi.imageFull)}
       style={{
-        background: canvasCardBackground('#2563eb', theme),
+        background: canvasCardBackground('#2563eb', theme, !editable),
       }}
     >
       <MedicalMiniIcon index={index} heading={section.caption} color="#60A5FA" theme={theme} editable={editable} />
@@ -1829,7 +1906,7 @@ function ImageExplainedSectionCard({ section, index, totalSections, editable, on
       className={cx(noteCanvasUi.section, noteCanvasUi.imageSection, noteCanvasUi.imageExplained, isFullWidth && noteCanvasUi.imageFull)}
       data-canvas-card
       style={{
-        background: canvasCardBackground(accentColor, theme),
+        background: canvasCardBackground(accentColor, theme, !editable),
       }}
     >
 
@@ -1957,7 +2034,7 @@ const IMG_POSITIONS = [
   { key:'right',  label:'Right', icon:'→' },
 ];
 
-function SectionInlineImage({ image, editable, onChange, onAddRequest, onOpenImage, inline, theme }) {
+function SectionInlineImage({ image, editable, onChange, onAddRequest, onOpenImage, inline, floated = false, theme }) {
   const resizeDrag = useRef(null);
 
   function onResizeDown(e) {
@@ -1987,7 +2064,7 @@ function SectionInlineImage({ image, editable, onChange, onAddRequest, onOpenIma
 
   return (
     <div
-      className={cx(noteCanvasUi.sectionImageWrap, inline && noteCanvasUi.sectionImageWrapInline)}
+      className={cx(noteCanvasUi.sectionImageWrap, inline && noteCanvasUi.sectionImageWrapInline, floated && 'ncv-float-picture')}
     >
       <div style={{ position:'relative', overflow:'hidden', borderRadius:imageRadius }}>
         <button
@@ -2051,13 +2128,16 @@ function SectionInlineImage({ image, editable, onChange, onAddRequest, onOpenIma
   );
 }
 
-function MasonryItem({ children, span = 'half', columns = 2, editable = false, dragEnabled = false, index, draggingIndex, onDragStart, onDragOver, onDrop, onDragEnd }) {
+// 10.141: `plain` = an ordinary grid cell (paired laptop layout, auto rows):
+// no masonry measuring. `stickyFill` = the picture of a pair: its cell stretches
+// to the text card's height and the picture sticks while the text scrolls by.
+function MasonryItem({ children, span = 'half', columns = 2, editable = false, dragEnabled = false, index, draggingIndex, onDragStart, onDragOver, onDrop, onDragEnd, plain = false, stickyFill = false, joinTop = false, joinBottom = false, paired = false }) {
   const ref = useRef(null);
-  const [rowSpan, setRowSpan] = useState(null);
+  const [rowSpan, setRowSpan] = useState(plain ? 1 : null);
 
   useEffect(() => {
     const el = ref.current;
-    if (!el || typeof ResizeObserver === 'undefined') return undefined;
+    if (plain || !el || typeof ResizeObserver === 'undefined') return undefined;
 
     const update = () => {
       const height = el.getBoundingClientRect().height;
@@ -2074,7 +2154,7 @@ function MasonryItem({ children, span = 'half', columns = 2, editable = false, d
     const observer = new ResizeObserver(update);
     observer.observe(el);
     return () => observer.disconnect();
-  }, [children]);
+  }, [children, plain]);
 
   const normalizedSpan = span === 'single' ? 'half' : span;
   const colSpan = normalizedSpan === 'full'
@@ -2088,6 +2168,9 @@ function MasonryItem({ children, span = 'half', columns = 2, editable = false, d
       ref={ref}
       className="ncv-item"
       data-section-index={index}
+      data-join-top={joinTop ? 'true' : undefined}
+      data-paired={paired ? 'true' : undefined}
+      data-join-bottom={joinBottom ? 'true' : undefined}
       draggable={dragEnabled}
       onDragStart={dragEnabled ? e => onDragStart?.(e, index) : undefined}
       onDragOver={dragEnabled ? e => onDragOver?.(e, index) : undefined}
@@ -2096,8 +2179,8 @@ function MasonryItem({ children, span = 'half', columns = 2, editable = false, d
       title={dragEnabled ? 'Drag card to move it' : undefined}
       style={{
         gridColumn: colSpan,
-        gridRowEnd: `span ${rowSpan ?? 1}`,
-        alignSelf: 'start',
+        gridRowEnd: plain ? 'auto' : `span ${rowSpan ?? 1}`,
+        alignSelf: stickyFill ? 'stretch' : 'start',
         minWidth: 0,
         cursor: dragEnabled ? 'grab' : undefined,
         opacity: rowSpan === null ? 0 : draggingIndex === index ? 0.45 : 1,
@@ -2105,7 +2188,7 @@ function MasonryItem({ children, span = 'half', columns = 2, editable = false, d
         touchAction: editable && !dragEnabled ? 'manipulation' : undefined,
       }}
     >
-      {children}
+      {stickyFill ? <div className="ncv-sticky-picture" style={{ position: 'sticky', top: 76 }}>{children}</div> : children}
     </div>
   );
 }
@@ -2155,7 +2238,7 @@ function EmbeddedTable({ table, accentColor, editable, onChange, theme }) {
               <tr style={{ borderBottom: `1.5px solid ${accentColor}${themedAlpha(theme, '44', '70')}` }}>
                 {headers.map((h, ci) => (
                   <th key={ci} className={noteCanvasUi.th}
-                    style={{ color: accentColor, background: accentColor + themedAlpha(theme, '14', '28'), borderRight: ci < headers.length - 1 ? `1px solid ${accentColor}${themedAlpha(theme, '2a', '48')}` : 'none' }}>
+                    style={{ color: accentColor, background: accentColor + themedAlpha(theme, '14', '28'), '--ncv-th-ink': readerChipInk(accentColor, theme), '--ncv-th-bg': accentColor + themedAlpha(theme, '14', '28'), borderRight: ci < headers.length - 1 ? `1px solid ${accentColor}${themedAlpha(theme, '2a', '48')}` : 'none' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 3 }}>
                       <EField value={h} onChange={v => updateHeader(ci, v)}
                         placeholder={`Col ${ci + 1}`} style={{ fontSize: 11, fontWeight: 800, width: '100%' }}/>
@@ -2198,7 +2281,7 @@ function EmbeddedTable({ table, accentColor, editable, onChange, theme }) {
             <tr style={{ borderBottom: `1.5px solid ${accentColor}${themedAlpha(theme, '44', '70')}` }}>
               {headers.map((h, ci) => (
                 <th key={ci} className={noteCanvasUi.th}
-                  style={{ color: accentColor, background: accentColor + themedAlpha(theme, '14', '28'), borderRight: ci < headers.length - 1 ? `1px solid ${accentColor}${themedAlpha(theme, '2a', '48')}` : 'none' }}><RichText text={h} accentColor={accentColor}/></th>
+                  style={{ color: accentColor, background: accentColor + themedAlpha(theme, '14', '28'), '--ncv-th-ink': readerChipInk(accentColor, theme), '--ncv-th-bg': accentColor + themedAlpha(theme, '14', '28'), borderRight: ci < headers.length - 1 ? `1px solid ${accentColor}${themedAlpha(theme, '2a', '48')}` : 'none' }}><RichText text={h} accentColor={accentColor}/></th>
               ))}
             </tr>
           </thead>
@@ -2253,7 +2336,7 @@ function NoteBoxCard({ section, editable, onSectionChange, onMoveUp, onMoveDown,
   );
 }
 
-function SectionCard({ section, colorIndex, totalSections, colors, highlightColors, editable, onSectionChange, onMoveUp, onMoveDown, onDelete, onAddImageRequest, onOpenImage, theme, pageIndex, pageCount, onMoveToPage }) {
+function SectionCard({ section, colorIndex, totalSections, colors, highlightColors, editable, onSectionChange, onMoveUp, onMoveDown, onDelete, onAddImageRequest, onOpenImage, theme, pageIndex, pageCount, onMoveToPage, sideImage = false, floatPicture = null }) {
   const [colorOpen, setColorOpen] = useState(false);
   const resizeDrag = useRef(null);
   const baseColor    = colors[colorIndex % colors.length] || '#A7D8FF';
@@ -2291,6 +2374,33 @@ function SectionCard({ section, colorIndex, totalSections, colors, highlightColo
     && !String(section.sticky_note || '').trim() && !section.sectionImage
     && !(section.embedded_flow || []).length && !(section.embedded_table?.headers || []).length;
 
+  // 10.149: with a floated picture the heading goes INSIDE the float body,
+  // so the picture starts level with the chip and the card is as tall as the
+  // picture row.
+  const floatTop = sideImage && !editable && (section.bullets || []).length > 0 && (Boolean(section.sectionImage?.src) || Boolean(floatPicture?.src));
+  const headingNode = (
+      <div className={noteCanvasUi.sectionHeading}>
+        {editable
+          ? <EField value={section.heading} onChange={v => onSectionChange('heading', v)}
+              placeholder="Section heading" className={noteCanvasUi.headingText}
+              style={{
+                color: headingColor || accentColor,
+                background: accentColor + '18',
+                border: `1px solid ${accentColor}38`,
+              }}/>
+          : <h3
+              className={noteCanvasUi.headingText}
+              style={{
+                color: headingColor || readerChipInk(accentColor, theme),
+                background: accentColor + '18',
+                border: `1px solid ${accentColor}38`,
+              }}
+            >
+              <ReaderChipIcon heading={section.heading} />
+              {section.heading}
+            </h3>}
+      </div>
+  );
   return (
     <div
       data-canvas-card
@@ -2300,7 +2410,7 @@ function SectionCard({ section, colorIndex, totalSections, colors, highlightColo
         minHeight: 0, display: 'flex', justifyContent: 'center', textAlign: 'center',
       } : {
         minHeight: cardHeight || undefined,
-        background: canvasCardBackground(accentColor, theme),
+        background: canvasCardBackground(accentColor, theme, !editable),
       }}
     >
       {!headingOnly && <MedicalMiniIcon index={colorIndex + 1} heading={section.heading} color={accentColor} theme={theme} editable={editable} />}
@@ -2347,31 +2457,17 @@ function SectionCard({ section, colorIndex, totalSections, colors, highlightColo
         </div>
       )}
 
-      <div className={noteCanvasUi.sectionHeading}>
-        {editable
-          ? <EField value={section.heading} onChange={v => onSectionChange('heading', v)}
-              placeholder="Section heading" className={noteCanvasUi.headingText}
-              style={{
-                color: headingColor || accentColor,
-                background: accentColor + '18',
-                border: `1px solid ${accentColor}38`,
-              }}/>
-          : <h3
-              className={noteCanvasUi.headingText}
-              style={{
-                color: headingColor || accentColor,
-                background: accentColor + '18',
-                border: `1px solid ${accentColor}38`,
-              }}
-            >
-              {section.heading}
-            </h3>}
-      </div>
+      {!floatTop && headingNode}
 
       {(() => {
-        const imgPos  = section.sectionImage?.position || 'bottom';
         const hasImg  = !!section.sectionImage?.src;
-        const isLR    = hasImg && (imgPos === 'left' || imgPos === 'right');
+        // 10.142: on a laptop, a card's own picture sits beside its text
+        // (right side, sticky) instead of under it — same idea as 10.140.
+        // 10.143: no sticky column — the picture floats right, the text wraps
+        // beside it and the rest continues full width below.
+        const floatIt = sideImage && !editable && (section.bullets || []).length > 0 && (hasImg || Boolean(floatPicture?.src));
+        const imgPos  = section.sectionImage?.position || 'bottom';
+        const isLR    = !floatIt && hasImg && (imgPos === 'left' || imgPos === 'right');
 
         const imgEl = (
           <SectionInlineImage
@@ -2381,6 +2477,7 @@ function SectionCard({ section, colorIndex, totalSections, colors, highlightColo
             onAddRequest={onAddImageRequest}
             onOpenImage={onOpenImage}
             inline={isLR}
+            floated={floatIt}
             theme={theme}
           />
         );
@@ -2475,6 +2572,18 @@ function SectionCard({ section, colorIndex, totalSections, colors, highlightColo
           </div>
         );
 
+        if (floatIt) {
+          const floatEl = hasImg ? imgEl : (
+            <SectionInlineImage image={floatPicture} editable={false} onChange={() => {}} onOpenImage={onOpenImage} floated theme={theme} />
+          );
+          return (
+            <div className={cx(noteCanvasUi.sectionBody, 'ncv-float-body', 'ncv-float-top')}>
+              {floatEl}
+              {headingNode}
+              {textEl}
+            </div>
+          );
+        }
         if (isLR) {
           return (
             <div className={cx(noteCanvasUi.sectionBody, imgPos === 'left' ? noteCanvasUi.sectionBodyLeft : noteCanvasUi.sectionBodyRight)}>
@@ -2527,7 +2636,7 @@ function SupplementaryBullets({ section, accentColor, editable, onSectionChange,
 /* ══════════════════════════════════════════════════════════════
    TABLE SECTION CARD
 ══════════════════════════════════════════════════════════════ */
-function TableSectionCard({ section, colorIndex, colors, editable, onSectionChange, onMoveUp, onMoveDown, onDelete, onAddImageRequest, onOpenImage, theme, pageIndex, pageCount, onMoveToPage }) {
+function TableSectionCard({ sideImage = false, section, colorIndex, colors, editable, onSectionChange, onMoveUp, onMoveDown, onDelete, onAddImageRequest, onOpenImage, theme, pageIndex, pageCount, onMoveToPage }) {
   const baseColor   = colors[colorIndex % colors.length] || '#A7D8FF';
   const accentColor = section.accentColor || baseColor;
   const span        = section.span === 'single' ? 'full' : section.span || 'full';
@@ -2559,11 +2668,14 @@ function TableSectionCard({ section, colorIndex, colors, editable, onSectionChan
     onSectionChange({ headers: headers.filter((_, i) => i !== ci), rows: rows.map(r => r.filter((_, i) => i !== ci)) });
   }
 
+  // 10.148: on a laptop the table's own picture sits beside the table (top
+  // aligned), not under it.
+  const tableSide = sideImage && !editable && Boolean(section.sectionImage?.src);
   return (
     <div
       data-canvas-card
       className={noteCanvasUi.section}
-      style={{ background: canvasCardBackground(accentColor, theme) }}
+      style={{ background: canvasCardBackground(accentColor, theme, !editable) }}
     >
       <MedicalMiniIcon index={colorIndex + 1} heading={section.heading} color={accentColor} theme={theme} editable={editable} />
       {editable && (
@@ -2594,12 +2706,13 @@ function TableSectionCard({ section, colorIndex, colors, editable, onSectionChan
               placeholder="Table heading" className={noteCanvasUi.headingText}
               style={{ color: accentColor, background: accentColor + '18', border: `1px solid ${accentColor}38` }}/>
           : <h3 className={noteCanvasUi.headingText}
-              style={{ color: accentColor, background: accentColor + '18', border: `1px solid ${accentColor}38` }}>
+              style={{ color: readerChipInk(accentColor, theme), background: accentColor + '18', border: `1px solid ${accentColor}38` }}>
+              <ReaderChipIcon heading={section.heading} />
               {section.heading}
             </h3>}
       </div>
 
-      {section.sectionImage?.src && section.sectionImage?.position === 'top' && (
+      {!tableSide && section.sectionImage?.src && section.sectionImage?.position === 'top' && (
         <SectionInlineImage
           image={section.sectionImage}
           editable={editable}
@@ -2610,6 +2723,7 @@ function TableSectionCard({ section, colorIndex, colors, editable, onSectionChan
         />
       )}
 
+      <div className={tableSide ? 'ncv-table-side' : undefined}>
       <div className={noteCanvasUi.tableWrap}>
         {editable ? (
           <>
@@ -2618,7 +2732,7 @@ function TableSectionCard({ section, colorIndex, colors, editable, onSectionChan
                 <tr style={{ borderBottom: `1.5px solid ${accentColor}${themedAlpha(theme, '44', '70')}` }}>
                   {headers.map((h, ci) => (
                     <th key={ci} className={noteCanvasUi.th}
-                      style={{ color: accentColor, background: accentColor + themedAlpha(theme, '14', '28'), borderRight: ci < headers.length - 1 ? `1px solid ${accentColor}${themedAlpha(theme, '2a', '48')}` : 'none' }}>
+                      style={{ color: accentColor, background: accentColor + themedAlpha(theme, '14', '28'), '--ncv-th-ink': readerChipInk(accentColor, theme), '--ncv-th-bg': accentColor + themedAlpha(theme, '14', '28'), borderRight: ci < headers.length - 1 ? `1px solid ${accentColor}${themedAlpha(theme, '2a', '48')}` : 'none' }}>
                       <div style={{ display:'flex', alignItems:'center', gap:3 }}>
                         <EField value={h} onChange={v => updateHeader(ci, v)}
                           placeholder={`Col ${ci + 1}`} style={{ fontSize:11, fontWeight:800, width:'100%' }}/>
@@ -2661,7 +2775,7 @@ function TableSectionCard({ section, colorIndex, colors, editable, onSectionChan
               <tr style={{ borderBottom: `1.5px solid ${accentColor}${themedAlpha(theme, '44', '70')}` }}>
                 {headers.map((h, ci) => (
                   <th key={ci} className={noteCanvasUi.th}
-                    style={{ color: accentColor, background: accentColor + themedAlpha(theme, '14', '28'), borderRight: ci < headers.length - 1 ? `1px solid ${accentColor}${themedAlpha(theme, '2a', '48')}` : 'none' }}><RichText text={h} accentColor={accentColor}/></th>
+                    style={{ color: accentColor, background: accentColor + themedAlpha(theme, '14', '28'), '--ncv-th-ink': readerChipInk(accentColor, theme), '--ncv-th-bg': accentColor + themedAlpha(theme, '14', '28'), borderRight: ci < headers.length - 1 ? `1px solid ${accentColor}${themedAlpha(theme, '2a', '48')}` : 'none' }}><RichText text={h} accentColor={accentColor}/></th>
                 ))}
               </tr>
             </thead>
@@ -2677,7 +2791,17 @@ function TableSectionCard({ section, colorIndex, colors, editable, onSectionChan
           </table>
         )}
       </div>
-      {section.sectionImage?.src && section.sectionImage?.position !== 'top' && (
+      {tableSide && (
+        <SectionInlineImage
+          image={section.sectionImage}
+          editable={false}
+          onChange={() => {}}
+          onOpenImage={onOpenImage}
+          theme={theme}
+        />
+      )}
+      </div>
+      {!tableSide && section.sectionImage?.src && section.sectionImage?.position !== 'top' && (
         <SectionInlineImage
           image={section.sectionImage}
           editable={editable}
@@ -2707,7 +2831,7 @@ function FlowSectionCard({ section, colorIndex, colors, editable, onSectionChang
   const deleteStep = (idx) => onSectionChange('steps', steps.filter((_, i) => i !== idx));
 
   return (
-    <div data-canvas-card className={noteCanvasUi.section} style={{ background: canvasCardBackground(accentColor, theme) }}>
+    <div data-canvas-card className={noteCanvasUi.section} style={{ background: canvasCardBackground(accentColor, theme, !editable) }}>
       <MedicalMiniIcon index={colorIndex + 1} heading={section.heading} color={accentColor} theme={theme} editable={editable} />
       {editable && (
         <div className={noteCanvasUi.sectionActions}>
@@ -2733,7 +2857,8 @@ function FlowSectionCard({ section, colorIndex, colors, editable, onSectionChang
               placeholder="Flow heading" className={noteCanvasUi.headingText}
               style={{ color: accentColor, background: accentColor + '18', border: `1px solid ${accentColor}38` }}/>
           : <h3 className={noteCanvasUi.headingText}
-              style={{ color: accentColor, background: accentColor + '18', border: `1px solid ${accentColor}38` }}>
+              style={{ color: readerChipInk(accentColor, theme), background: accentColor + '18', border: `1px solid ${accentColor}38` }}>
+              <ReaderChipIcon heading={section.heading} />
               {section.heading}
             </h3>}
       </div>
@@ -2783,7 +2908,7 @@ function BranchSectionCard({ section, colorIndex, colors, editable, onSectionCha
   const deleteBranch = (idx) => onSectionChange('branches', branches.filter((_, i) => i !== idx));
 
   return (
-    <div data-canvas-card className={noteCanvasUi.section} style={{ background: canvasCardBackground(accentColor, theme) }}>
+    <div data-canvas-card className={noteCanvasUi.section} style={{ background: canvasCardBackground(accentColor, theme, !editable) }}>
       <MedicalMiniIcon index={colorIndex + 1} heading={section.heading} color={accentColor} theme={theme} editable={editable} />
       {editable && (
         <div className={noteCanvasUi.sectionActions}>
@@ -2807,7 +2932,8 @@ function BranchSectionCard({ section, colorIndex, colors, editable, onSectionCha
               placeholder="Classification heading" className={noteCanvasUi.headingText}
               style={{ color: accentColor, background: accentColor + '18', border: `1px solid ${accentColor}38` }}/>
           : <h3 className={noteCanvasUi.headingText}
-              style={{ color: accentColor, background: accentColor + '18', border: `1px solid ${accentColor}38` }}>
+              style={{ color: readerChipInk(accentColor, theme), background: accentColor + '18', border: `1px solid ${accentColor}38` }}>
+              <ReaderChipIcon heading={section.heading} />
               {section.heading}
             </h3>}
       </div>
@@ -3005,7 +3131,67 @@ export const NoteCanvas = memo(forwardRef(function NoteCanvas({ data, editable =
   const firstTextSectionIndex = sections.findIndex(section => section.type !== 'image' && section.type !== 'image-explained');
   const viewportWidth = useViewportWidth();
   const isMobileCanvas = viewportWidth <= 700;
-  const columnCount = isMobileCanvas ? 1 : layout === '1col' ? 1 : layout === '3col' ? 3 : 2;
+  // 10.140: on a laptop-size screen, a one-column lesson puts each picture
+  // BESIDE the text card just above it (owner: "if the big screen like laptop
+  // make the cards and image parallel"). Reading only; phones and tablets stay
+  // one column like the app. Everything that is not such a pair stays full.
+  // Global (owner: "make it globally so work together"): every saved layout.
+  const pairReader = !editable && viewportWidth >= 1024;
+  // 10.146 ("since it's sitting alone, put it up"): pictures float into a
+  // text card from 720px (tablets, narrow laptop windows), not only ≥1024.
+  const floatReader = !editable && viewportWidth >= 720;
+  // 10.143 (owner: "remove the sticky one … image breaks the leftover from the
+  // text card and continues in 1 row"): a plain picture right after a text
+  // card goes INSIDE that card, floated right — the text runs beside it, and
+  // what is left continues full width under it. Only when that card has no
+  // picture of its own.
+  const floatInto = useMemo(() => {
+    const out = new Map();
+    if (!floatReader) return out;
+    const isPlainText = (s) => s && (!s.type || s.type === 'text') && (s.bullets || []).length > 0 && !s.sectionImage?.src;
+    const isPictureSection = (s) => (s?.type === 'image' || s?.type === 'image-explained');
+    // 10.144 ("don't keep any single big images, add them nearby"): a picture
+    // goes into the text card before it, or else the one after it.
+    // 10.146: if the card before is a table / flow / note (no room to float),
+    // look one card further up for a free text card before trying below.
+    const free = (j) => j >= 0 && j < sections.length && isPlainText(sections[j]) && !out.has(j);
+    sections.forEach((s, i) => {
+      if (s?.type !== 'image' || !s.src) return;
+      if (free(i - 1)) { out.set(i - 1, { picture: s, from: i }); return; }
+      if (i > 1 && !isPictureSection(sections[i - 1]) && free(i - 2)) { out.set(i - 2, { picture: s, from: i }); return; }
+      if (free(i + 1)) { out.set(i + 1, { picture: s, from: i }); }
+    });
+    return out;
+  }, [floatReader, sections]);
+  const floatedAway = useMemo(() => new Set([...floatInto.values()].map((v) => v.from)), [floatInto]);
+  const pairedIndexes = useMemo(() => {
+    const out = new Set();
+    if (!pairReader) return out;
+    const isPicture = (s) => (s?.type === 'image' || s?.type === 'image-explained') && Boolean(s?.src);
+    const isText = (s) => s && !['image', 'image-explained', 'table'].includes(s.type);
+    sections.forEach((s, i) => {
+      if (floatInto.has(i) || floatedAway.has(i) || floatInto.has(i - 1)) return;
+      if (floatedAway.has(i - 1)) return;
+      // A picture pairs with the card before it: a text card, or another
+      // picture (two pictures in a row sit side by side too).
+      const prev = sections[i - 1];
+      if (i > 0 && isPicture(s) && (isText(prev) || isPicture(prev)) && !out.has(i - 1)) {
+        out.add(i - 1);
+        out.add(i);
+      }
+    });
+    return out;
+  }, [pairReader, sections, floatInto, floatedAway]);
+  const usePairGrid = pairReader && pairedIndexes.size > 0;
+  // 10.142: reading always uses plain auto rows (the cards are one column or
+  // side-by-side pairs), 16 px apart like the app. A picture-only card that
+  // follows a full-width card joins it, as in the app (_SectionCard.bareImage).
+  const readerGrid = !editable;
+  const isBareImage = (s) => s?.type === 'image' && Boolean(s?.src) && !String(s?.heading || '').trim();
+  const joinTopAt = (i) => readerGrid && i > 0 && isBareImage(sections[i])
+    && !pairedIndexes.has(i) && !pairedIndexes.has(i - 1);
+  const spanFor = (i, fallback) => (usePairGrid ? (pairedIndexes.has(i) ? 'half' : 'full') : fallback);
+  const columnCount = isMobileCanvas ? 1 : usePairGrid ? 2 : layout === '1col' ? 1 : layout === '3col' ? 3 : 2;
 
   const [selectedSticker, setSelectedSticker] = useState(null);
   const [compressing,     setCompressing]     = useState(false);
@@ -3378,7 +3564,7 @@ export const NoteCanvas = memo(forwardRef(function NoteCanvas({ data, editable =
 
       <div
         ref={setRefs}
-        className={cx(noteCanvasUi.canvas, 'lms-ai-canvas-surface', editable && noteCanvasUi.editable, focusMode && 'focus-canvas')}
+        className={cx(noteCanvasUi.canvas, 'lms-ai-canvas-surface', editable && noteCanvasUi.editable, !editable && 'ncv-reader', focusMode && 'focus-canvas')}
         data-lms-note-canvas="true"
         style={canvasStyle}
         onClick={handleCanvasClick}
@@ -3404,7 +3590,7 @@ export const NoteCanvas = memo(forwardRef(function NoteCanvas({ data, editable =
                 {editable
                   ? <EField value={data.title} onChange={v => patch({ title:v })} placeholder="Lesson title…" className={noteCanvasUi.title}/>
                   : (
-                    <h1 className={cx(noteCanvasUi.title, noteCanvasUi.titleReadOnly)}>
+                    <h1 className={cx(noteCanvasUi.title, noteCanvasUi.titleReadOnly, 'ncv-reader-title')}>
                       <span>{data.title}</span>
                     </h1>
                   )}
@@ -3418,6 +3604,9 @@ export const NoteCanvas = memo(forwardRef(function NoteCanvas({ data, editable =
                     />
                   : null}
               </div>
+              {/* 10.142: the app's title block — summary line, then a short underline. */}
+              {!editable && String(data.subtitle || '').trim() ? <p className="ncv-reader-subtitle">{data.subtitle}</p> : null}
+              {!editable ? <span className="ncv-reader-underline" aria-hidden="true" /> : null}
             </div>
 
             {editable && canvasTags.length > 0 && (
@@ -3435,22 +3624,32 @@ export const NoteCanvas = memo(forwardRef(function NoteCanvas({ data, editable =
 
         {sections.length > 0 && (
           <div
-            className={cx(noteCanvasUi.sectionGrid, layout === '1col' && noteCanvasUi.sectionGridOne)}
+            className={cx(noteCanvasUi.sectionGrid, layout === '1col' && !usePairGrid && noteCanvasUi.sectionGridOne)}
             style={{
               gridTemplateColumns: `repeat(${columnCount}, minmax(0, 1fr))`,
               gap: isMobileCanvas ? 10 : undefined,
-              gridAutoRows: '8px',
-              gridAutoFlow: 'dense',
+              columnGap: usePairGrid ? 14 : undefined,
+              // Paired: plain auto rows (full cards and side-by-side pairs only).
+              gridAutoRows: readerGrid ? 'auto' : '8px',
+              rowGap: readerGrid ? 16 : undefined,
+              // Paired: no back-filling, so a picture stays beside its own text.
+              gridAutoFlow: readerGrid ? 'row' : 'dense',
               alignItems: 'start',
             }}
           >
             {sections.map((section, i) => {
+              if (floatedAway.has(i)) return null;
               if (section.type === 'image') {
                 return (
                   <MasonryItem
                     key={i}
-                    span={section.span || 'half'}
+                    span={spanFor(i, section.span || 'half')}
                     columns={columnCount}
+                    plain={readerGrid}
+                    paired={pairedIndexes.has(i)}
+                    joinTop={joinTopAt(i)}
+                    joinBottom={joinTopAt(i + 1)}
+                    stickyFill={false}
                     editable={editable}
                     dragEnabled={false}
                     index={i}
@@ -3483,8 +3682,13 @@ export const NoteCanvas = memo(forwardRef(function NoteCanvas({ data, editable =
                 return (
                   <MasonryItem
                     key={i}
-                    span={section.span || 'full'}
+                    span={spanFor(i, section.span || 'full')}
                     columns={columnCount}
+                    plain={readerGrid}
+                    paired={pairedIndexes.has(i)}
+                    joinTop={joinTopAt(i)}
+                    joinBottom={joinTopAt(i + 1)}
+                    stickyFill={false}
                     editable={editable}
                     dragEnabled={false}
                     index={i}
@@ -3517,8 +3721,13 @@ export const NoteCanvas = memo(forwardRef(function NoteCanvas({ data, editable =
                 return (
                   <MasonryItem
                     key={i}
-                    span={section.span || 'full'}
+                    span={spanFor(i, section.span || 'full')}
                     columns={columnCount}
+                    plain={readerGrid}
+                    paired={pairedIndexes.has(i)}
+                    joinTop={joinTopAt(i)}
+                    joinBottom={joinTopAt(i + 1)}
+                    stickyFill={false}
                     editable={editable}
                     dragEnabled={false}
                     index={i}
@@ -3529,6 +3738,7 @@ export const NoteCanvas = memo(forwardRef(function NoteCanvas({ data, editable =
                     onDragEnd={() => setDraggingIndex(null)}
                   >
                     <TableSectionCard
+                      sideImage={pairReader}
                       section={section}
                       colorIndex={i}
                       colors={colors}
@@ -3551,8 +3761,13 @@ export const NoteCanvas = memo(forwardRef(function NoteCanvas({ data, editable =
                 return (
                   <MasonryItem
                     key={i}
-                    span={section.span || 'full'}
+                    span={spanFor(i, section.span || 'full')}
                     columns={columnCount}
+                    plain={readerGrid}
+                    paired={pairedIndexes.has(i)}
+                    joinTop={joinTopAt(i)}
+                    joinBottom={joinTopAt(i + 1)}
+                    stickyFill={false}
                     editable={editable}
                     dragEnabled={false}
                     index={i}
@@ -3583,8 +3798,13 @@ export const NoteCanvas = memo(forwardRef(function NoteCanvas({ data, editable =
                 return (
                   <MasonryItem
                     key={i}
-                    span={section.span || 'full'}
+                    span={spanFor(i, section.span || 'full')}
                     columns={columnCount}
+                    plain={readerGrid}
+                    paired={pairedIndexes.has(i)}
+                    joinTop={joinTopAt(i)}
+                    joinBottom={joinTopAt(i + 1)}
+                    stickyFill={false}
                     editable={editable}
                     dragEnabled={false}
                     index={i}
@@ -3615,8 +3835,13 @@ export const NoteCanvas = memo(forwardRef(function NoteCanvas({ data, editable =
                 return (
                   <MasonryItem
                     key={i}
-                    span={section.span || 'half'}
+                    span={spanFor(i, section.span || 'half')}
                     columns={columnCount}
+                    plain={readerGrid}
+                    paired={pairedIndexes.has(i)}
+                    joinTop={joinTopAt(i)}
+                    joinBottom={joinTopAt(i + 1)}
+                    stickyFill={false}
                     editable={editable}
                     dragEnabled={false}
                     index={i}
@@ -3644,8 +3869,13 @@ export const NoteCanvas = memo(forwardRef(function NoteCanvas({ data, editable =
               return (
                 <MasonryItem
                   key={i}
-                  span={!editable && i === firstTextSectionIndex ? 'full' : section.span || 'half'}
+                  span={spanFor(i, !editable && i === firstTextSectionIndex ? 'full' : section.span || 'half')}
                   columns={columnCount}
+                    plain={readerGrid}
+                    paired={pairedIndexes.has(i)}
+                    joinTop={joinTopAt(i)}
+                    joinBottom={joinTopAt(i + 1)}
+                    stickyFill={false}
                   editable={editable}
                   dragEnabled={false}
                   index={i}
@@ -3656,6 +3886,8 @@ export const NoteCanvas = memo(forwardRef(function NoteCanvas({ data, editable =
                   onDragEnd={() => setDraggingIndex(null)}
                 >
                   <SectionCard
+                    sideImage={floatReader}
+                    floatPicture={floatInto.get(i)?.picture || null}
                     section={section}
                     colorIndex={i}
                     totalSections={sections.length}

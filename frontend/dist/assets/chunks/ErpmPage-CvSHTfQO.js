@@ -1,1 +1,0 @@
-import{i as e,n as t}from"./erpmContent-CPgEGggQ.js";import{h as n}from"./vendor-react-Do69OWOt.js";var r=n();function i(){return(0,r.jsx)(e,{page:t})}export{i as ErpmPage,i as default};

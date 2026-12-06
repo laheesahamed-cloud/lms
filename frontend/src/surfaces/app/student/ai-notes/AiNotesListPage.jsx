@@ -242,19 +242,27 @@ const FREE_CHIP = '__free__';
 function CourseDetail({ course, onBack, bookmarkedIds, onToggleBookmark, routeBase, isDark, disableOpen }) {
   const navigate = useNavigate();
   const subjects = [...course.subjects.values()];
-  const [activeSubj, setActiveSubj] = useState(null);
+  // 10.138: an "Unlocked" chip (owner: "add free chip for all" → "say
+  // unlocked not free"): keeps the lessons this student can open, by the same
+  // padlock rule as the rows. Shown whenever any lesson is locked, even if
+  // none is open ("gyna and obs also add a unlocked"). (10.21 had turned the
+  // old "Free" chip off.)
+  const isOpenNote = (n) => !(n.showLock ?? n.accessLocked);
+  const allNotes = subjects.flatMap((s) => s.topics.flatMap((t) => t.notes));
+  const openCount = allNotes.filter(isOpenNote).length;
+  const hasFree = openCount < allNotes.length;
+  // Owner: "by default Unlocked is selected" (only when it has lessons).
+  const [activeSubj, setActiveSubj] = useState(() => (hasFree && openCount ? FREE_CHIP : null));
   const [collapsedSubjects, setCollapsedSubjects] = useState(new Set());
   // "Free" is a filter inside the course: the same cards, keeping only the free
   // lessons (and dropping any subject or topic left empty).
-  // 10.21: the website lists only lessons that open here, so no "Free" chip.
-  const hasFree = false;
   const freeOnly = activeSubj === FREE_CHIP;
   const visibleSubjects = freeOnly
     ? subjects
         .map((s) => ({
           ...s,
           topics: s.topics
-            .map((t) => ({ ...t, notes: t.notes.filter((n) => n.isFree) }))
+            .map((t) => ({ ...t, notes: t.notes.filter(isOpenNote) }))
             .filter((t) => t.notes.length),
         }))
         .filter((s) => s.topics.length)
@@ -306,7 +314,7 @@ function CourseDetail({ course, onBack, bookmarkedIds, onToggleBookmark, routeBa
               className={cx('student-lessons-filter-chip', freeOnly && 'is-active')}
               onClick={() => setActiveSubj(freeOnly ? null : FREE_CHIP)}
             >
-              Free
+              Unlocked
             </button>
           ) : null}
           {subjects.length > 1 ? subjects.map((s, i) => (
@@ -318,6 +326,13 @@ function CourseDetail({ course, onBack, bookmarkedIds, onToggleBookmark, routeBa
               {s.label || 'General'}
             </button>
           )) : null}
+        </div>
+      ) : null}
+
+      {freeOnly && !openCount ? (
+        <div className="student-lessons-unlocked-empty">
+          <span>Unlocked</span>
+          <strong>No lessons are unlocked for you yet</strong>
         </div>
       ) : null}
 

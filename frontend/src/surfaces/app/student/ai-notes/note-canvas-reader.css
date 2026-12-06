@@ -1,0 +1,360 @@
+/* 10.142 — Reading a lesson on the website looks like the app.
+   Values from mobile/lib/features/lessons/lesson_canvas_page.dart
+   (_NoteContent, _SectionCard, _bullet, _inlineText). The app scales text by
+   1.12 (TextScaler) — font sizes below are the app's sizes × 1.12.
+   Only `.ncv-reader` (not editing). The selector prefix outranks the shared
+   student-shell rule that turned every `main h3.m-0` into a 17px title. */
+
+/* ── Paper: warm sheet with a fine dot grid, no frame ─────────────────── */
+:root:not(#_):not(#__):not(#___):not(#____) .ncv-reader {
+  background-color: #FCFAF3 !important;
+  background-image: radial-gradient(circle, #ECE8DB 1.1px, transparent 1.3px) !important;
+  background-size: 18px 18px !important;
+  background-position: 1px 1px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  color: #2E2E33 !important;
+}
+:root:not(#_):not(#__):not(#___):not(#____)[data-theme="dark"] .ncv-reader {
+  background-color: #161619 !important;
+  background-image: radial-gradient(circle, rgba(255, 255, 255, 0.05) 1.1px, transparent 1.3px) !important;
+  color: #DCE6FF !important;
+}
+
+/* ── Title block: caramel wash, uppercase title, summary, short underline ─ */
+:root:not(#_):not(#__):not(#___):not(#____) .ncv-reader > div:has(> div > div > div > .ncv-reader-title),
+:root:not(#_):not(#__):not(#___):not(#____) .ncv-reader > div:has(.ncv-reader-title):not(.grid) {
+  border: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border-radius: 16px !important;
+  background: linear-gradient(to bottom, rgba(184, 118, 62, 0.08), rgba(184, 118, 62, 0)) !important;
+  padding: 34px 14px 22px !important;
+  text-align: center;
+}
+:root:not(#_):not(#__):not(#___):not(#____)[data-theme="dark"] .ncv-reader > div:has(.ncv-reader-title):not(.grid) {
+  background: linear-gradient(to bottom, rgba(232, 185, 137, 0.16), rgba(232, 185, 137, 0)) !important;
+}
+:root:not(#_):not(#__):not(#___):not(#____) .ncv-reader .ncv-reader-title {
+  font-family: 'Plus Jakarta Sans', var(--type-font-body), sans-serif !important;
+  font-size: 25.8px !important; /* 23 × 1.12 */
+  font-weight: 800 !important;
+  line-height: 1.22 !important;
+  letter-spacing: 0.34px !important;
+  text-transform: uppercase !important;
+  color: #2E2E33 !important;
+  text-shadow: none !important;
+}
+:root:not(#_):not(#__):not(#___):not(#____)[data-theme="dark"] .ncv-reader .ncv-reader-title { color: #DCE6FF !important; }
+.ncv-reader .ncv-reader-subtitle {
+  margin: 9px 0 0;
+  font-size: 15.7px; /* 14 × 1.12 */
+  line-height: 1.45;
+  color: #6A6A70;
+}
+:root[data-theme="dark"] .ncv-reader .ncv-reader-subtitle { color: #9AA4BF; }
+.ncv-reader .ncv-reader-underline {
+  display: block;
+  width: 46px;
+  height: 3px;
+  margin: 13px auto 0;
+  border-radius: 2px;
+  background: linear-gradient(90deg, rgba(184, 118, 62, 0), #B8763E, rgba(184, 118, 62, 0));
+}
+:root[data-theme="dark"] .ncv-reader .ncv-reader-underline {
+  background: linear-gradient(90deg, rgba(232, 185, 137, 0), #E8B989, rgba(232, 185, 137, 0));
+}
+
+/* ── Cards: r14, hairline warm outline, whisper shadow (dark: no shadow) ── */
+:root:not(#_):not(#__):not(#___):not(#____) .ncv-reader .ncv-card {
+  border-radius: 14px !important;
+  border: 1px solid #F1EEE4 !important;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.022) !important;
+}
+:root:not(#_):not(#__):not(#___):not(#____)[data-theme="dark"] .ncv-reader .ncv-card {
+  border-color: rgba(255, 255, 255, 0.06) !important;
+  box-shadow: none !important;
+  /* The app's dark card is see-through (only the corner tints); a site-wide
+     dark rule painted every bg-white/* element slate. */
+  background-color: transparent !important;
+}
+/* A heading-only card (title of a split table) stays bare, as before. */
+:root:not(#_):not(#__):not(#___):not(#____) .ncv-reader .ncv-card[style*="border: none"] {
+  border: 0 !important;
+  box-shadow: none !important;
+}
+/* Padding 15 all round; chip, then 12 to the first bullet. */
+:root:not(#_):not(#__):not(#___):not(#____) .ncv-reader .ncv-card > div:has(> h3) {
+  padding: 15px 15px 0 !important;
+}
+:root:not(#_):not(#__):not(#___):not(#____) .ncv-reader .ncv-card > div:has(> h3) + div {
+  padding: 12px 15px 15px !important;
+}
+
+/* ── Heading chip: small uppercase label with its topic icon ──────────── */
+:root:not(#_):not(#__):not(#___):not(#____) .ncv-reader .ncv-card h3 {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  padding: 5px 10px !important;
+  border-radius: 8px !important;
+  font-family: 'Plus Jakarta Sans', var(--type-font-body), sans-serif !important;
+  font-size: 13.4px !important; /* 12 × 1.12 */
+  font-weight: 800 !important;
+  line-height: 1.25 !important;
+  letter-spacing: 0.56px !important;
+  text-transform: uppercase !important;
+  text-wrap: pretty !important;
+}
+.ncv-reader .ncv-chip-icon { display: inline-flex; flex: none; }
+.ncv-reader .ncv-chip-icon svg { width: 14.5px; height: 14.5px; }
+
+/* ── Text: the app's ink, 14 × 1.12 × 1.12, line height 1.55 ──────────── */
+:root:not(#_):not(#__):not(#___):not(#____) .ncv-reader .ncv-card li {
+  font-family: 'Plus Jakarta Sans', var(--type-font-body), sans-serif;
+  font-size: 17.5px !important;
+  line-height: 1.55 !important;
+  color: #2E2E33 !important;
+}
+:root:not(#_):not(#__):not(#___):not(#____)[data-theme="dark"] .ncv-reader .ncv-card li { color: #DCE6FF !important; }
+:root:not(#_):not(#__):not(#___):not(#____) .ncv-reader .ncv-card li > span:first-child[class*="size-[7px]"] {
+  margin-top: 10px !important;
+}
+:root:not(#_):not(#__):not(#___):not(#____) .ncv-reader .ncv-card li strong {
+  font-weight: 800 !important;
+  color: #1D4ED8 !important;
+}
+:root:not(#_):not(#__):not(#___):not(#____)[data-theme="dark"] .ncv-reader .ncv-card li strong { color: #B8CBFF !important; }
+:root:not(#_):not(#__):not(#___):not(#____) .ncv-reader .ncv-card li mark { font-weight: 600 !important; }
+
+/* ── A picture-only card joins the full-width card above it ───────────── */
+.ncv-reader .ncv-item[data-join-top="true"] { margin-top: -16px; }
+:root:not(#_):not(#__):not(#___):not(#____) .ncv-reader .ncv-item[data-join-top="true"] .ncv-card {
+  border-top-left-radius: 0 !important;
+  border-top-right-radius: 0 !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+:root:not(#_):not(#__):not(#___):not(#____) .ncv-reader .ncv-item[data-join-bottom="true"] .ncv-card {
+  border-bottom-left-radius: 0 !important;
+  border-bottom-right-radius: 0 !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+/* ── Laptop: the picture floats right inside its text card (10.143). The
+   points beside it share the row; the rest run full width under it. Each
+   bullet row is its own box, so a row sits wholly beside or under the
+   picture. No sticky. */
+:root:not(#_):not(#__):not(#___):not(#____) .ncv-reader .ncv-card { overflow: clip !important; }
+.ncv-reader .ncv-float-body { display: flow-root; }
+.ncv-reader .ncv-float-body ul { display: block !important; }
+.ncv-reader .ncv-float-body ul > li + li { margin-top: 5px; }
+.ncv-reader .ncv-float-picture {
+  float: right;
+  width: 46%;
+  margin: 4px 0 12px 20px !important;
+}
+
+/* ── 10.144 (owner: "remove the borders and blend it"): no outlines or
+   shadows on cards, and no frame around pictures — the cards sit on the paper
+   as soft warm patches with their corner tints only. */
+:root:not(#_):not(#__):not(#___):not(#____) .ncv-reader .ncv-card,
+:root:not(#_):not(#__):not(#___):not(#____)[data-theme="dark"] .ncv-reader .ncv-card {
+  border: 0 !important;
+  box-shadow: none !important;
+}
+:root:not(#_):not(#__):not(#___):not(#____) .ncv-reader .ncv-card [class*="rounded-lg"][class*="border-black"]:not([class*="bg-amber-50"]),
+:root:not(#_):not(#__):not(#___):not(#____) .ncv-reader .ncv-float-picture {
+  border: 0 !important;
+  background: transparent !important;
+  padding: 0 !important;
+  box-shadow: none !important;
+}
+:root:not(#_):not(#__):not(#___):not(#____) .ncv-reader .ncv-card button[title="Open image"] {
+  background: transparent !important;
+}
+
+/* ── 10.144: no single big picture on a laptop. A picture that could not go
+   into a text card (and is not side by side with another card), and a
+   table's own picture, show at half the width, centred. */
+@media (min-width: 720px) {
+  .ncv-reader .ncv-item:not([data-paired="true"]) .ncv-picture-card button[title="Open image"],
+  .ncv-reader .ncv-card [class*="rounded-lg"][class*="border-black"]:not([class*="bg-amber-50"]):not(.ncv-float-picture) {
+    max-width: 50%;
+    margin-inline: auto !important;
+  }
+}
+
+/* ── 10.145 (owner: "some other css are dominating"): site-wide rules that
+   reached into the reader, beaten here with the app's own values.
+   - main strong/b/.font-extrabold → 700 (every bold point and chip)
+   - .study-eyebrow group → table headers 11.5px grey, weight 600
+   - dark :where(th) → navy fill; dark text-slate-700/ink → slate text on
+     points, highlights, cells and callouts
+   - dark bg-white/* → slate fill on table rows, picture wraps, callouts */
+:root:not(#_):not(#__):not(#___):not(#____) .ncv-reader :is(strong, b, .font-extrabold) { font-weight: 800 !important; }
+:root:not(#_):not(#__):not(#___):not(#____) .ncv-reader .font-black { font-weight: 900 !important; }
+:root:not(#_):not(#__):not(#___):not(#____) .ncv-reader .font-semibold { font-weight: 600 !important; }
+
+/* Text ink everywhere in a card: points, cells, callouts, paragraphs. */
+:root:not(#_):not(#__):not(#___):not(#____) .ncv-reader .ncv-card :is(p, td, li, [class*="text-slate-"], [class*="text-ink-"]):not(h3):not(strong):not(mark) {
+  color: #2E2E33 !important;
+}
+:root:not(#_):not(#__):not(#___):not(#____)[data-theme="dark"] .ncv-reader .ncv-card :is(p, td, li, [class*="text-slate-"], [class*="text-ink-"]):not(h3):not(strong):not(mark) {
+  color: #DCE6FF !important;
+}
+:root:not(#_):not(#__):not(#___):not(#____) .ncv-reader .ncv-card mark { color: #3A342A !important; }
+:root:not(#_):not(#__):not(#___):not(#____)[data-theme="dark"] .ncv-reader .ncv-card mark { color: #FDF6E3 !important; }
+:root:not(#_):not(#__):not(#___):not(#____) .ncv-reader .ncv-card strong { color: #1D4ED8 !important; }
+:root:not(#_):not(#__):not(#___):not(#____)[data-theme="dark"] .ncv-reader .ncv-card strong { color: #B8CBFF !important; }
+
+/* Tables: the app's header (accent ink, uppercase 800, small) on a light
+   accent wash; rows and wrappers see-through; cells 13 × 1.12. */
+:root:not(#_):not(#__):not(#___):not(#____) .ncv-reader .ncv-card th {
+  color: var(--ncv-th-ink, inherit) !important;
+  background: var(--ncv-th-bg, transparent) !important;
+  font-family: 'Plus Jakarta Sans', var(--type-font-body), sans-serif !important;
+  font-size: 11.5px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.2px !important;
+  text-transform: uppercase !important;
+  line-height: 1.3 !important;
+}
+:root:not(#_):not(#__):not(#___):not(#____) .ncv-reader .ncv-card th * { color: inherit !important; }
+:root:not(#_):not(#__):not(#___):not(#____) .ncv-reader .ncv-card :is(table, thead, tbody, tr) { background: transparent !important; }
+:root:not(#_):not(#__):not(#___):not(#____) .ncv-reader .ncv-card td {
+  background: transparent !important;
+  font-size: 14.5px !important;
+  line-height: 1.4 !important;
+}
+
+/* Callout (⚡ / exam trap): the app's cream box, accent edge, r11. */
+:root:not(#_):not(#__):not(#___):not(#____) .ncv-reader .ncv-card [class*="bg-amber-50"] {
+  background: #FFFBEB !important;
+  border-radius: 11px !important;
+  padding: 10px !important;
+  font-size: 14.5px !important;
+  line-height: 1.42 !important;
+}
+:root:not(#_):not(#__):not(#___):not(#____)[data-theme="dark"] .ncv-reader .ncv-card [class*="bg-amber-50"] {
+  background: rgba(255, 255, 255, 0.05) !important;
+}
+
+/* Mnemonic: cream / deep amber, amber edge, label in amber, no tilt. */
+:root:not(#_):not(#__):not(#___):not(#____) .ncv-reader .ncv-card [class*="rotate-[-0.6deg]"] {
+  transform: none !important;
+  rotate: none !important;
+  background: #FFFBEB !important;
+  border: 1px solid rgba(217, 119, 6, 0.35) !important;
+  border-radius: 10px !important;
+  padding: 10px 10px 8px !important;
+  box-shadow: none !important;
+}
+:root:not(#_):not(#__):not(#___):not(#____)[data-theme="dark"] .ncv-reader .ncv-card [class*="rotate-[-0.6deg]"] {
+  background: #1C1A10 !important;
+  border-color: rgba(217, 119, 6, 0.30) !important;
+}
+:root:not(#_):not(#__):not(#___):not(#____) .ncv-reader .ncv-card [class*="rotate-[-0.6deg]"] > div:first-child {
+  font-size: 11px !important;
+  letter-spacing: 1.1px !important;
+  color: #D97706 !important;
+}
+:root:not(#_):not(#__):not(#___):not(#____)[data-theme="dark"] .ncv-reader .ncv-card [class*="rotate-[-0.6deg]"] > div:first-child { color: #FFE57A !important; }
+:root:not(#_):not(#__):not(#___):not(#____) .ncv-reader .ncv-card [class*="rotate-[-0.6deg]"] > div + div {
+  font-size: 14.5px !important;
+  line-height: 1.5 !important;
+  color: #2E2E33 !important;
+}
+:root:not(#_):not(#__):not(#___):not(#____)[data-theme="dark"] .ncv-reader .ncv-card [class*="rotate-[-0.6deg]"] > div + div { color: #DCE6FF !important; }
+
+/* Picture wraps and pills: no slate fill in dark. */
+:root:not(#_):not(#__):not(#___):not(#____)[data-theme="dark"] .ncv-reader .ncv-card :is([class*="rounded-lg"][class*="border-black"]:not([class*="bg-amber-50"]), .ncv-float-picture, button[title="Open image"]) {
+  background: transparent !important;
+}
+/* Picture buttons keep their own size (site rule forced 44px minimum). */
+:root:not(#_):not(#__):not(#___):not(#____) .ncv-reader button[title="Open image"] { min-height: 0 !important; min-width: 0 !important; }
+
+/* ── 10.146 (owner: "too much glows, no fonts like the app"):
+   - body text at the app's weight 400 (the site used 450)
+   - parent lines ("Causes:", "**Management**:") in Patrick Hand 600, as the
+     app's _bullet does — no uppercase blue sub-headings
+   - no glow on bullet dots (the site's dark dot shadow) */
+:root:not(#_):not(#__):not(#___):not(#____) .ncv-reader .ncv-card :is(li, td, p) { font-weight: 400 !important; }
+:root:not(#_):not(#__):not(#___):not(#____) .ncv-reader .ncv-card li[data-parent="true"] > span:nth-child(2) {
+  font-family: 'Patrick Hand', cursive !important;
+  font-weight: 600 !important;
+}
+:root:not(#_):not(#__):not(#___):not(#____) .ncv-reader .ncv-card li[data-parent="true"] > span:nth-child(2) strong {
+  color: inherit !important;
+  font-weight: 600 !important;
+}
+:root:not(#_):not(#__):not(#___):not(#____) .ncv-reader .ncv-card li > span[class*="size-[7px]"] { box-shadow: none !important; }
+
+/* ── 10.147 (owner: "the canvas has two borders, sharp and curved"): the
+   lesson page behind the paper was the site's blue-grey (#E0E7F0, a shell
+   rule beat the page's own colour), so the square paper sat in a grey frame.
+   Now the page IS the paper: the same warm colour and dot grid run edge to
+   edge, and the sheet itself is see-through, so there is no edge at all. */
+:root:not(#_):not(#__):not(#___):not(#____) main.lms-ai-note-page:has(.ncv-reader) {
+  background-color: #FCFAF3 !important;
+  background-image: radial-gradient(circle, #ECE8DB 1.1px, transparent 1.3px) !important;
+  background-size: 18px 18px !important;
+  background-attachment: local !important;
+}
+:root:not(#_):not(#__):not(#___):not(#____)[data-theme="dark"] main.lms-ai-note-page:has(.ncv-reader) {
+  background-color: #161619 !important;
+  background-image: radial-gradient(circle, rgba(255, 255, 255, 0.05) 1.1px, transparent 1.3px) !important;
+}
+:root:not(#_):not(#__):not(#___):not(#____) .ncv-reader,
+:root:not(#_):not(#__):not(#___):not(#____)[data-theme="dark"] .ncv-reader {
+  background-color: transparent !important;
+  background-image: none !important;
+}
+
+/* ── 10.148 (owner: "now the image is down again"): a table's own picture
+   sits beside the table on a laptop (table left, picture right, top
+   aligned) instead of under it. */
+.ncv-reader .ncv-table-side {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 40%;
+  align-items: start;
+  gap: 4px;
+}
+:root:not(#_):not(#__):not(#___):not(#____) .ncv-reader .ncv-table-side > [class*="rounded-lg"][class*="border-black"] {
+  max-width: none !important;
+  margin: 4px 15px 12px 0 !important;
+}
+/* Table headers break between words only ("STAGE", not "STA/GE"). */
+:root:not(#_):not(#__):not(#___):not(#____) .ncv-reader .ncv-card th { overflow-wrap: normal !important; word-break: normal !important; hyphens: none !important; }
+
+/* ── 10.149 (owner: "if it starts like this, the card matches the image
+   row"): with a floated picture, the chip sits inside the float body, so the
+   picture starts level with the chip (15 px from the card top) and the card
+   ends with the picture row when the text is shorter. */
+:root:not(#_):not(#__):not(#___):not(#____) .ncv-reader .ncv-card > .ncv-float-top {
+  padding: 15px !important;
+}
+:root:not(#_):not(#__):not(#___):not(#____) .ncv-reader .ncv-float-top > div:has(> h3) {
+  padding: 0 !important;
+  margin: 0 0 12px !important;
+}
+:root:not(#_):not(#__):not(#___):not(#____) .ncv-reader .ncv-float-top > .ncv-float-picture {
+  margin: 0 0 4px 20px !important;
+}
+
+/* ── 10.150 (owner: "check the app has a rule keeping a space between
+   cards"): the app's _NoteContent puts 16 px under every card (0 when a bare
+   picture joins it) and _SectionCard 9 px under each point (5 under a
+   sub-point). The web grid's gap-0.5 class (2 px) beat the inline 16. */
+:root:not(#_):not(#__):not(#___):not(#____) .ncv-reader .grid:has(> .ncv-item) {
+  row-gap: 16px !important;
+  column-gap: 16px !important;
+}
+:root:not(#_):not(#__):not(#___):not(#____) .ncv-reader .ncv-card ul { gap: 0 !important; }
+:root:not(#_):not(#__):not(#___):not(#____) .ncv-reader .ncv-card ul > li { margin-bottom: 9px !important; }
+:root:not(#_):not(#__):not(#___):not(#____) .ncv-reader .ncv-card ul > li[class*="pl-[18px]"] { margin-bottom: 5px !important; }
+:root:not(#_):not(#__):not(#___):not(#____) .ncv-reader .ncv-card ul > li:last-child { margin-bottom: 0 !important; }
+.ncv-reader .ncv-float-body ul > li + li { margin-top: 0; }

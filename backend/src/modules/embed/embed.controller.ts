@@ -43,7 +43,7 @@ export class EmbedController {
   private static readonly YOUTUBE_ID = /^[A-Za-z0-9_-]{11}$/;
 
   @Get('youtube')
-  youtube(@Query('v') id: string, @Res() res: Response) {
+  youtube(@Query('v') id: string, @Query('t') t: string, @Res() res: Response) {
     if (!EmbedController.YOUTUBE_ID.test(String(id || ''))) {
       throw new BadRequestException('Invalid video id');
     }
@@ -53,7 +53,10 @@ export class EmbedController {
     // it alone is how an injection arrives later.
     const safeId = String(id).replace(/[^A-Za-z0-9_-]/g, '');
 
-    const script = this.script(safeId);
+    // 10.151: resume point in whole seconds (the website remembers where the
+    // student stopped). Anything else is ignored.
+    const start = /^\d{1,5}$/.test(String(t || '')) ? Number(t) : 0;
+    const script = this.script(safeId, start);
     // The inline script is allowed by its own hash rather than by
     // 'unsafe-inline', so the policy permits exactly this script and nothing
     // an injection could add. Computed from the text we are about to send, so
@@ -92,6 +95,9 @@ export class EmbedController {
         'frame-src https://www.youtube.com https://www.youtube-nocookie.com',
         "base-uri 'none'",
         "form-action 'none'",
+        // 10.151: the student website shows this same player in its video
+        // popup, so our own site may frame it — nobody else.
+        `frame-ancestors ${this.frameAncestors()}`,
       ].join('; '),
     );
     res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -99,7 +105,22 @@ export class EmbedController {
     // stale copy of a media route has already cost this project a debugging
     // session once (the auscultation clip that would not play).
     res.setHeader('Cache-Control', 'no-store');
-    res.setHeader('X-Frame-Options', 'DENY');
+    // frame-ancestors above decides who may frame the page; the older
+    // all-or-nothing header would block our own website too.
+    res.removeHeader('X-Frame-Options');
+  }
+
+  /** Our own web origins (FRONTEND_URL / FRONTEND_URLS), plus local dev hosts
+   *  outside production. Only scheme://host[:port] values are kept. */
+  private frameAncestors() {
+    const list = [process.env.FRONTEND_URL, ...(process.env.FRONTEND_URLS || '').split(',')]
+      .map((v) => String(v || '').trim())
+      .map((v) => { try { return new URL(v).origin; } catch { return ''; } })
+      .filter((v) => /^https?:\/\/[A-Za-z0-9.-]+(:\d+)?$/.test(v));
+    if (process.env.NODE_ENV !== 'production') {
+      list.push('http://localhost:*', 'http://127.0.0.1:*');
+    }
+    return ["'self'", ...new Set(list)].join(' ');
   }
 
   /**
@@ -120,19 +141,25 @@ export class EmbedController {
    * Honest limits: this defeats casual sharing, which is what it is for. It is
    * not DRM. Anyone who can reach the network traffic can still find the id.
    */
-  private script(videoId: string) {
+  private script(videoId: string, start = 0) {
     return `
 var player, ready = false, timer = null, hideAt = null, seeking = false;
-var busyAt = null, wantPlay = false;
+var busyAt = null, wantPlay = false, pausedOff = null;
 var SKIP = 10, IDLE = 3000;
 function el(id) { return document.getElementById(id); }
 
+var created = false;
 function onYouTubeIframeAPIReady() {
+  // 10.155: called by YouTube's API, or by the poll at the bottom when the API
+  // finished loading without calling it (seen intermittently — the player was
+  // then never made and the page fell back after 10 s). Only once.
+  if (created) return;
+  created = true;
   player = new YT.Player('player', {
     videoId: '${videoId}',
     playerVars: {
       controls: 0, disablekb: 1, rel: 0, fs: 0, playsinline: 1,
-      iv_load_policy: 3, modestbranding: 1
+      iv_load_policy: 3, modestbranding: 1${start > 0 ? `, start: ${start}` : ''}
     },
     events: { onReady: onReady, onStateChange: onState }
   });
@@ -145,6 +172,10 @@ function onReady() {
   // Now the button is real, so it can look like one.
   el('coverplay').innerHTML = COVER;
   el('big').innerHTML = PLAY;
+  el('pp').innerHTML = PLAY;
+  // Not playing yet = paused, so the first play also holds the big button
+  // while YouTube's circle fades (10.155).
+  el('stage').classList.add('paused');
   // Someone tapped while the API was still loading. Honour it rather than
   // making them tap again — from their side the first tap did nothing, which
   // is exactly the complaint.
@@ -176,10 +207,35 @@ function onState(e) {
   // and end screen — both carry a share button and a link out. The cover hides
   // those two moments; in between, the picture is all there is to see.
   if (playing) el('stage').classList.add('started');
+  // 10.153 (owner: "sync the button disappearing with YouTube's button"):
+  // YouTube paints its own play circle in the middle whenever the video is
+  // paused or ended. Our big button must be up for exactly that time, so it
+  // always covers YouTube's — never one without the other.
+  // 10.154/10.155: YouTube's circle lingers after playback starts, so ours
+  // stays up 4 s longer (owner: 2 s, then +1.5 s, then +0.5 s; cancelled if the video
+  // pauses again first).
+  // Buffering mid-play must not cancel or restart the countdown.
+  if (playing) {
+    if (!pausedOff && el('stage').classList.contains('paused')) {
+      pausedOff = setTimeout(function () {
+        pausedOff = null;
+        el('stage').classList.remove('paused');
+      }, 4000);
+    }
+  } else if (e.data === YT.PlayerState.PAUSED || e.data === YT.PlayerState.ENDED
+        || e.data === YT.PlayerState.CUED) {
+    if (pausedOff) { clearTimeout(pausedOff); pausedOff = null; }
+    el('stage').classList.add('paused');
+  }
   if (e.data === YT.PlayerState.ENDED) el('stage').classList.remove('started');
 
   // Same reason: a mid-load UNSTARTED must not paint the play icon over the
   // spinner that is still doing its job.
+  // 10.152: the bar button follows playback at once, spinner or not.
+  if (playing || e.data === YT.PlayerState.PAUSED || e.data === YT.PlayerState.ENDED) {
+    el('pp').innerHTML = playing ? PAUSE : PLAY;
+    el('pp').setAttribute('aria-label', playing ? 'Pause' : 'Play');
+  }
   if (!el('stage').classList.contains('busy') && busyAt === null) {
     el('big').innerHTML = playing ? PAUSE : PLAY;
     el('big').setAttribute('aria-label', playing ? 'Pause' : 'Play');
@@ -342,6 +398,7 @@ function wire() {
   el('shield').addEventListener('contextmenu', function (e) { e.preventDefault(); });
 
   el('big').addEventListener('click', function () { toggle(); show(); });
+  el('pp').addEventListener('click', function () { toggle(); show(); });
   el('back').addEventListener('click', function () { skip(-SKIP); });
   el('fwd').addEventListener('click', function () { skip(SKIP); });
   el('full').innerHTML = FULL;
@@ -375,6 +432,14 @@ function wire() {
   }, 10000);
 }
 wire();
+// 10.155: don't rely on YouTube calling onYouTubeIframeAPIReady.
+var apiPoll = setInterval(function () {
+  if (created) { clearInterval(apiPoll); return; }
+  if (window.YT && YT.loaded && typeof YT.Player === 'function') {
+    clearInterval(apiPoll);
+    onYouTubeIframeAPIReady();
+  }
+}, 150);
 `;
   }
 
@@ -412,6 +477,10 @@ wire();
       + '#ui{position:absolute;inset:0;z-index:3;pointer-events:none;'
       + 'opacity:0;transition:opacity .18s}'
       + '#stage.ready.ui #ui{opacity:1}'
+      // While paused the big button stays up even if the bar hides (10.153).
+      + '#stage.ready.paused:not(.ui) #ui{opacity:1}'
+      + '#stage.ready.paused:not(.ui) #bar{opacity:0;pointer-events:none}'
+      + '#stage.ready.paused:not(.ui) #ui #big{opacity:1;pointer-events:auto}'
       + '#ui button,#ui input{pointer-events:auto}'
       + '#stage:not(.ui) #ui button,#stage:not(.ui) #ui input{pointer-events:none}'
       + '#big{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);'
@@ -429,6 +498,9 @@ wire();
       + 'font:500 12px/1 -apple-system,system-ui,sans-serif;color:#fff}'
       + '.skip{flex:0 0 auto;gap:2px;font-size:11px;font-weight:700;opacity:.92}'
       + '.skip svg{width:19px;height:19px}'
+      // 10.152: the bar's own play/pause, always showing the same state as the
+      // big button.
+      + '#pp svg{width:22px;height:22px}'
       + '#seek{flex:1;-webkit-appearance:none;appearance:none;height:3px;'
       + 'border-radius:2px;background:rgba(255,255,255,.3);cursor:pointer}'
       + '#seek::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;'
@@ -448,6 +520,7 @@ wire();
       + '<button id="big" type="button" aria-label="Play">'
       + '<span class="spin" role="status" aria-label="Loading"></span></button>'
       + '<div id="bar">'
+      + '<button id="pp" class="skip" type="button" aria-label="Play"></button>'
       + '<button id="back" class="skip" type="button" aria-label="Back 10 seconds">'
       + BACK_ICON + '<span>10</span></button>'
       + '<input id="seek" type="range" min="0" max="1000" value="0" step="1" aria-label="Seek">'

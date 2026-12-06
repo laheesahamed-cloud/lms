@@ -1221,6 +1221,11 @@ export function AppHeader({ title, subtitle, actions = null, className = '', bre
           <h2 key={effectiveTitle} className="study-topbar__compact-title" aria-hidden={showLargeTitle ? 'true' : undefined}>{effectiveTitle}</h2>
 
           <div className="study-topbar-actions study-topbar__actions">
+            {/* 10.136: search first, left of notifications (owner: "move the search left"). */}
+            <button type="button" className="study-icon-button" aria-label="Search lessons and exams" onClick={openSearch}>
+              <SearchIcon />
+            </button>
+
             <div className={cx(topbarUi.menuWrap, notificationsOpen && 'is-notification-menu-open')} ref={notificationRef}>
               <button
                 ref={notificationButtonRef}
@@ -1242,10 +1247,6 @@ export function AppHeader({ title, subtitle, actions = null, className = '', bre
                 {unreadNotifications.length ? <span className={topbarUi.countBadge}>{unreadNotifications.length}</span> : null}
               </button>
             </div>
-
-            <button type="button" className="study-icon-button" aria-label="Search lessons and exams" onClick={openSearch}>
-              <SearchIcon />
-            </button>
 
             <div className={cx(topbarUi.menuWrap, profileVisible && 'is-profile-menu-open')} ref={profileRef}>
               <button
@@ -1321,6 +1322,11 @@ export function AppHeader({ title, subtitle, actions = null, className = '', bre
           </div>
 
           <div className="study-topbar-actions">
+            {/* 10.136: search first, left of notifications. */}
+            <button type="button" className="study-icon-button" aria-label="Search lessons and exams" onClick={openSearch}>
+              <SearchIcon />
+            </button>
+
             <div className={cx(topbarUi.menuWrap, notificationsOpen && 'is-notification-menu-open')} ref={notificationRef}>
               <button
                 ref={notificationButtonRef}
@@ -1342,10 +1348,6 @@ export function AppHeader({ title, subtitle, actions = null, className = '', bre
                 {unreadNotifications.length ? <span className={topbarUi.countBadge}>{unreadNotifications.length}</span> : null}
               </button>
             </div>
-
-            <button type="button" className="study-icon-button" aria-label="Search lessons and exams" onClick={openSearch}>
-              <SearchIcon />
-            </button>
 
             <div className={cx(topbarUi.menuWrap, profileVisible && 'is-profile-menu-open')} ref={profileRef}>
               <button

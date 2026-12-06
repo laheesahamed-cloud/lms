@@ -29,12 +29,13 @@ const EXIT_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true">'
 const COVER_ICON = '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">'
     + '<path fill="currentColor" d="M8 5.5v13l11-6.5z"/></svg>';
 let EmbedController = EmbedController_1 = class EmbedController {
-    youtube(id, res) {
+    youtube(id, t, res) {
         if (!EmbedController_1.YOUTUBE_ID.test(String(id || ''))) {
             throw new common_1.BadRequestException('Invalid video id');
         }
         const safeId = String(id).replace(/[^A-Za-z0-9_-]/g, '');
-        const script = this.script(safeId);
+        const start = /^\d{1,5}$/.test(String(t || '')) ? Number(t) : 0;
+        const script = this.script(safeId, start);
         const hash = (0, crypto_1.createHash)('sha256').update(script, 'utf8').digest('base64');
         this.harden(res, `'sha256-${hash}'`);
         res.end(this.page(script));
@@ -49,24 +50,46 @@ let EmbedController = EmbedController_1 = class EmbedController {
             'frame-src https://www.youtube.com https://www.youtube-nocookie.com',
             "base-uri 'none'",
             "form-action 'none'",
+            `frame-ancestors ${this.frameAncestors()}`,
         ].join('; '));
         res.setHeader('X-Content-Type-Options', 'nosniff');
         res.setHeader('Cache-Control', 'no-store');
-        res.setHeader('X-Frame-Options', 'DENY');
+        res.removeHeader('X-Frame-Options');
     }
-    script(videoId) {
+    frameAncestors() {
+        const list = [process.env.FRONTEND_URL, ...(process.env.FRONTEND_URLS || '').split(',')]
+            .map((v) => String(v || '').trim())
+            .map((v) => { try {
+            return new URL(v).origin;
+        }
+        catch {
+            return '';
+        } })
+            .filter((v) => /^https?:\/\/[A-Za-z0-9.-]+(:\d+)?$/.test(v));
+        if (process.env.NODE_ENV !== 'production') {
+            list.push('http://localhost:*', 'http://127.0.0.1:*');
+        }
+        return ["'self'", ...new Set(list)].join(' ');
+    }
+    script(videoId, start = 0) {
         return `
 var player, ready = false, timer = null, hideAt = null, seeking = false;
-var busyAt = null, wantPlay = false;
+var busyAt = null, wantPlay = false, pausedOff = null;
 var SKIP = 10, IDLE = 3000;
 function el(id) { return document.getElementById(id); }
 
+var created = false;
 function onYouTubeIframeAPIReady() {
+  // 10.155: called by YouTube's API, or by the poll at the bottom when the API
+  // finished loading without calling it (seen intermittently — the player was
+  // then never made and the page fell back after 10 s). Only once.
+  if (created) return;
+  created = true;
   player = new YT.Player('player', {
     videoId: '${videoId}',
     playerVars: {
       controls: 0, disablekb: 1, rel: 0, fs: 0, playsinline: 1,
-      iv_load_policy: 3, modestbranding: 1
+      iv_load_policy: 3, modestbranding: 1${start > 0 ? `, start: ${start}` : ''}
     },
     events: { onReady: onReady, onStateChange: onState }
   });
@@ -79,6 +102,10 @@ function onReady() {
   // Now the button is real, so it can look like one.
   el('coverplay').innerHTML = COVER;
   el('big').innerHTML = PLAY;
+  el('pp').innerHTML = PLAY;
+  // Not playing yet = paused, so the first play also holds the big button
+  // while YouTube's circle fades (10.155).
+  el('stage').classList.add('paused');
   // Someone tapped while the API was still loading. Honour it rather than
   // making them tap again — from their side the first tap did nothing, which
   // is exactly the complaint.
@@ -110,10 +137,35 @@ function onState(e) {
   // and end screen — both carry a share button and a link out. The cover hides
   // those two moments; in between, the picture is all there is to see.
   if (playing) el('stage').classList.add('started');
+  // 10.153 (owner: "sync the button disappearing with YouTube's button"):
+  // YouTube paints its own play circle in the middle whenever the video is
+  // paused or ended. Our big button must be up for exactly that time, so it
+  // always covers YouTube's — never one without the other.
+  // 10.154/10.155: YouTube's circle lingers after playback starts, so ours
+  // stays up 4 s longer (owner: 2 s, then +1.5 s, then +0.5 s; cancelled if the video
+  // pauses again first).
+  // Buffering mid-play must not cancel or restart the countdown.
+  if (playing) {
+    if (!pausedOff && el('stage').classList.contains('paused')) {
+      pausedOff = setTimeout(function () {
+        pausedOff = null;
+        el('stage').classList.remove('paused');
+      }, 4000);
+    }
+  } else if (e.data === YT.PlayerState.PAUSED || e.data === YT.PlayerState.ENDED
+        || e.data === YT.PlayerState.CUED) {
+    if (pausedOff) { clearTimeout(pausedOff); pausedOff = null; }
+    el('stage').classList.add('paused');
+  }
   if (e.data === YT.PlayerState.ENDED) el('stage').classList.remove('started');
 
   // Same reason: a mid-load UNSTARTED must not paint the play icon over the
   // spinner that is still doing its job.
+  // 10.152: the bar button follows playback at once, spinner or not.
+  if (playing || e.data === YT.PlayerState.PAUSED || e.data === YT.PlayerState.ENDED) {
+    el('pp').innerHTML = playing ? PAUSE : PLAY;
+    el('pp').setAttribute('aria-label', playing ? 'Pause' : 'Play');
+  }
   if (!el('stage').classList.contains('busy') && busyAt === null) {
     el('big').innerHTML = playing ? PAUSE : PLAY;
     el('big').setAttribute('aria-label', playing ? 'Pause' : 'Play');
@@ -276,6 +328,7 @@ function wire() {
   el('shield').addEventListener('contextmenu', function (e) { e.preventDefault(); });
 
   el('big').addEventListener('click', function () { toggle(); show(); });
+  el('pp').addEventListener('click', function () { toggle(); show(); });
   el('back').addEventListener('click', function () { skip(-SKIP); });
   el('fwd').addEventListener('click', function () { skip(SKIP); });
   el('full').innerHTML = FULL;
@@ -309,6 +362,14 @@ function wire() {
   }, 10000);
 }
 wire();
+// 10.155: don't rely on YouTube calling onYouTubeIframeAPIReady.
+var apiPoll = setInterval(function () {
+  if (created) { clearInterval(apiPoll); return; }
+  if (window.YT && YT.loaded && typeof YT.Player === 'function') {
+    clearInterval(apiPoll);
+    onYouTubeIframeAPIReady();
+  }
+}, 150);
 `;
     }
     page(script) {
@@ -330,6 +391,9 @@ wire();
             + '#ui{position:absolute;inset:0;z-index:3;pointer-events:none;'
             + 'opacity:0;transition:opacity .18s}'
             + '#stage.ready.ui #ui{opacity:1}'
+            + '#stage.ready.paused:not(.ui) #ui{opacity:1}'
+            + '#stage.ready.paused:not(.ui) #bar{opacity:0;pointer-events:none}'
+            + '#stage.ready.paused:not(.ui) #ui #big{opacity:1;pointer-events:auto}'
             + '#ui button,#ui input{pointer-events:auto}'
             + '#stage:not(.ui) #ui button,#stage:not(.ui) #ui input{pointer-events:none}'
             + '#big{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);'
@@ -347,6 +411,7 @@ wire();
             + 'font:500 12px/1 -apple-system,system-ui,sans-serif;color:#fff}'
             + '.skip{flex:0 0 auto;gap:2px;font-size:11px;font-weight:700;opacity:.92}'
             + '.skip svg{width:19px;height:19px}'
+            + '#pp svg{width:22px;height:22px}'
             + '#seek{flex:1;-webkit-appearance:none;appearance:none;height:3px;'
             + 'border-radius:2px;background:rgba(255,255,255,.3);cursor:pointer}'
             + '#seek::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;'
@@ -366,6 +431,7 @@ wire();
             + '<button id="big" type="button" aria-label="Play">'
             + '<span class="spin" role="status" aria-label="Loading"></span></button>'
             + '<div id="bar">'
+            + '<button id="pp" class="skip" type="button" aria-label="Play"></button>'
             + '<button id="back" class="skip" type="button" aria-label="Back 10 seconds">'
             + BACK_ICON + '<span>10</span></button>'
             + '<input id="seek" type="range" min="0" max="1000" value="0" step="1" aria-label="Seek">'
@@ -387,9 +453,10 @@ EmbedController.YOUTUBE_ID = /^[A-Za-z0-9_-]{11}$/;
 __decorate([
     (0, common_1.Get)('youtube'),
     __param(0, (0, common_1.Query)('v')),
-    __param(1, (0, common_1.Res)()),
+    __param(1, (0, common_1.Query)('t')),
+    __param(2, (0, common_1.Res)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String, Object]),
+    __metadata("design:paramtypes", [String, String, Object]),
     __metadata("design:returntype", void 0)
 ], EmbedController.prototype, "youtube", null);
 exports.EmbedController = EmbedController = EmbedController_1 = __decorate([

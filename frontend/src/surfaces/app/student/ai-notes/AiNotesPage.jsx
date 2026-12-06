@@ -3,7 +3,7 @@ import './ai-notes-inline.css';
 import { createPortal } from 'react-dom';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { getAiNoteWithFallback, getLessonAiNoteWithFallback } from '../../../../shared/api/aiNotes.api.js';
-import { getErrorMessage, isAppOnlyContentError } from '../../../../shared/api/client.js';
+import { API_BASE_URL, getErrorMessage, isAppOnlyContentError } from '../../../../shared/api/client.js';
 import { AppOnlyGate } from '../../../../shared/ui/AppOnlyGate.jsx';
 
 const APP_ONLY_ERROR = '__app_only__';
@@ -1870,61 +1870,77 @@ function writeVideoResumeSeconds(url, seconds) {
   }
 }
 
-function WatchVideoModal({ open, url, captionUrl = '', onClose, isDark }) {
+// 10.151 — the video popup matches the app's WatchVideoModal: a plain sheet
+// (#FBFCFF / #0F121F, r20), 17 px title + 11 px line, an × icon, a hairline,
+// then the 16:9 player in 16 px of padding with r12 corners. YouTube plays in
+// our own player page (/api/embed/youtube — our controls, no YouTube title,
+// avatar, share or "Watch on YouTube"), the same page the app uses. The popup
+// is sized so the whole player always fits on screen.
+function youtubePlayerPageSrc(videoId, startSeconds) {
+  // The player page must be SAME-ORIGIN with the website: framed from another
+  // origin, YouTube's player never reports ready and the page falls back to
+  // the plain embed (title, avatar, "Watch on YouTube"). Live: the API is
+  // /api on the same host. Dev: the API is another port, so use Vite's /api
+  // proxy instead.
+  let base = String(API_BASE_URL || '/api').replace(/\/+$/, '');
+  try {
+    if (import.meta.env.DEV && new URL(base, window.location.href).origin !== window.location.origin) base = '/api';
+  } catch { base = '/api'; }
+  const t = startSeconds > 2 ? `&t=${Math.floor(startSeconds)}` : '';
+  return `${base}/embed/youtube?v=${encodeURIComponent(videoId)}${t}`;
+}
+
+function WatchVideoModal({ open, url, captionUrl = '', onClose, isDark, title = '' }) {
   if (!open || typeof document === 'undefined') return null;
   const resumeSeconds = readVideoResumeSeconds(url);
   const embed = getVideoEmbed(url, { startSeconds: resumeSeconds });
-  const panelBg = isDark ? 'rgba(15,18,31,.98)' : '#fbfcff';
-  const line = isDark ? 'rgba(255,255,255,.10)' : '#e5e7eb';
-  const muted = isDark ? 'rgba(226,232,240,.62)' : '#64748b';
-  const text = isDark ? '#f8fafc' : '#334155';
+  const ownPlayer = embed?.provider === 'youtube' && embed?.videoId;
+  const panelBg = isDark ? '#0F121F' : '#FBFCFF';
+  const line = isDark ? 'rgba(255,255,255,.08)' : '#E7E9F0';
+  const soft = isDark ? 'rgba(226,232,240,.55)' : '#7A8194';
+  const strong = isDark ? '#F4F6FB' : '#1F2433';
   const titleId = 'lesson-video-modal-title';
+  // Header ≈ 64 px + 32 px padding + 32 px page margin: the player's height
+  // is what is left, and its width follows at 16:9.
+  const panelWidth = 'min(960px, 100%, calc((100dvh - 128px) * 16 / 9 + 32px))';
   return createPortal(
     <div
-      className="fixed inset-0 flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-lg"
+      className="fixed inset-0 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
       style={{ zIndex: 99999 }}
       role="dialog"
       aria-modal="true"
       aria-labelledby={titleId}
       onClick={e => { if (e.target === e.currentTarget) onClose(); }}
     >
-      <div className="w-full max-w-4xl overflow-hidden rounded-2xl border shadow-2xl" style={{ background:panelBg, borderColor:line, animation:'lmsVideoDialogIn 220ms cubic-bezier(.16,1,.3,1) both' }}>
-        <div className="flex items-center justify-between gap-3 border-b px-5 py-4" style={{ borderColor:line }}>
-          <div>
-            <div id={titleId} style={{ fontSize:24, fontWeight:800, color:text }}>Watch lesson video</div>
-            <div className="text-xs" style={{ color:muted }}>Video added by your instructor.</div>
+      <div style={{ width: panelWidth, background: panelBg, borderRadius: 20, overflow: 'hidden', boxShadow: '0 24px 60px rgba(0,0,0,.28)', animation: 'lmsVideoDialogIn 220ms cubic-bezier(.16,1,.3,1) both' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '14px 10px 12px 20px', borderBottom: `1px solid ${line}` }}>
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <div id={titleId} style={{ fontSize: 17, fontWeight: 800, color: strong, lineHeight: 1.25, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{String(title || '').trim() || 'Lesson video'}</div>
+            <div style={{ marginTop: 2, fontSize: 11, color: soft }}>Video added by your instructor.</div>
           </div>
-          <button className="inline-flex size-9 items-center justify-center rounded-full border text-sm font-black"
+          <button
             type="button"
             onClick={onClose}
-            style={{ borderColor:line, color:text, background:isDark?'rgba(255,255,255,.05)':'#f8fafc' }}
-            aria-label="Close video popup"
+            aria-label="Close video"
+            style={{ width: 36, height: 36, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', border: 0, borderRadius: 999, background: 'transparent', color: soft, cursor: 'pointer' }}
           >
-            ✕
+            <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" d="M6 6l12 12M18 6L6 18"/></svg>
           </button>
         </div>
-        <div className="space-y-4 p-5">
-          {url && (
-            <div className="rounded-2xl border px-4 py-3 text-xs font-semibold" style={{ borderColor:line, background:isDark?'rgba(255,255,255,.05)':'#f8fafc', color:muted }}>
-              Protected lesson player. Sharing, copying, and opening the source URL are disabled in this workspace.
-            </div>
-          )}
-          <div className="aspect-video overflow-hidden rounded-xl border" style={{ borderColor:line, background:isDark?'rgba(255,255,255,.035)':'#f8fafc' }}>
+        <div style={{ padding: 16 }}>
+          <div style={{ aspectRatio: '16 / 9', borderRadius: 12, overflow: 'hidden', background: '#000' }}>
             {embed?.type === 'iframe' ? (
-              <div className="relative h-full w-full bg-black">
-                <iframe
-                  title="Protected lesson video player"
-                  src={embed.src}
-                  className="h-full w-full"
-                  allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
-                  allowFullScreen
-                  loading="lazy"
-                  referrerPolicy="strict-origin-when-cross-origin"
-                />
-              </div>
+              <iframe
+                title="Lesson video"
+                src={ownPlayer ? youtubePlayerPageSrc(embed.videoId, resumeSeconds) : embed.src}
+                style={{ width: '100%', height: '100%', border: 0, display: 'block' }}
+                allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
+                allowFullScreen
+                referrerPolicy="strict-origin-when-cross-origin"
+              />
             ) : embed?.type === 'video' ? (
               <video
-                className="h-full w-full bg-black object-contain"
+                style={{ width: '100%', height: '100%', objectFit: 'contain', background: '#000', display: 'block' }}
                 controls
                 controlsList="nodownload"
                 disablePictureInPicture
@@ -1944,16 +1960,14 @@ function WatchVideoModal({ open, url, captionUrl = '', onClose, isDark }) {
                   <track default kind="captions" src={captionUrl} srcLang="en" label="English captions" />
                 ) : null}
               </video>
-            ) : embed?.type === 'blocked' ? (
-              <div className="flex h-full flex-col items-center justify-center gap-3 px-6 text-center">
-                <div style={{ fontSize:22, color:text }}>This lesson video cannot be played securely.</div>
-                <div className="max-w-sm text-xs leading-relaxed" style={{ color:muted }}>Ask your instructor to upload an embeddable protected video instead of a public link.</div>
-              </div>
             ) : (
-              <div className="flex h-full flex-col items-center justify-center gap-2 px-6 text-center">
-                <div style={{ fontSize:40 }}>🎬</div>
-                <div style={{ fontSize:20, fontWeight:800, color:text }}>No video available yet</div>
-                <div className="max-w-sm text-xs leading-relaxed" style={{ color:muted }}>Your instructor hasn't added a video for this lesson yet.</div>
+              <div style={{ height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 8, padding: 24, textAlign: 'center', background: isDark ? '#151826' : '#F3F4F8' }}>
+                <div style={{ fontSize: 15, fontWeight: 700, color: strong }}>
+                  {embed?.type === 'blocked' ? 'This video can’t be played here.' : 'No video for this lesson yet.'}
+                </div>
+                <div style={{ fontSize: 12, color: soft }}>
+                  {embed?.type === 'blocked' ? 'Ask your instructor to upload an embeddable video.' : 'Your instructor hasn’t added one yet.'}
+                </div>
               </div>
             )}
           </div>
@@ -2383,7 +2397,7 @@ function LessonLoadingState({ isDark, pageBg, overlay = false, hiding = false })
   const badgeTx = isDark ? '#c7d2fe' : '#4f46e5';
 
   const overlayStyle = overlay
-    ? { position:'fixed', top:0, left:0, right:0, height:'100dvh', zIndex:44, opacity:hiding?0:1, pointerEvents:hiding?'none':'auto', transition:'opacity .4s ease' }
+    ? { position:'fixed', top:0, left:0, right:0, height:'100dvh', zIndex:44, opacity:hiding?0:1, pointerEvents:hiding?'none':'auto', transition:'opacity .18s ease' }
     : {};
 
   return (
@@ -2832,7 +2846,9 @@ export function AiNotesPage({ engineKey='gemini', headerTitle: _headerTitle='Les
     }
   }, [id, lessonId, location.state?.lessonId, note?.id, note?.lessonId]);
 
-  const pageBg = 'var(--sa-bg, var(--surface-0, #0a0a0f))';
+  // 10.142: the page around the lesson is the app's paper colour, so the
+  // sheet runs edge to edge like in the app (_NoteContent paper).
+  const pageBg = isDark ? '#161619' : '#FCFAF3';
   const topBg  = isDark?'rgba(5,7,13,.86)':'rgba(255,255,255,.96)';
   const topBd  = isDark?'rgba(145,170,255,.16)':'#e5e7eb';
   const btnBg  = isDark?'linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.045))':'#f9fafb';
@@ -2878,17 +2894,20 @@ export function AiNotesPage({ engineKey='gemini', headerTitle: _headerTitle='Les
   // painted & settled, so the canvas doesn't appear to assemble/overlay in.
   const [contentReady, setContentReady] = useState(false);
   const [overlayGone, setOverlayGone] = useState(false);
+  // 10.142 ("it lags"): the cards were drawn ~160 ms after the tap, but this
+  // cover waited 2 frames + 160 ms, faded 420 ms, and restarted every time the
+  // `note` object was replaced (a refresh) — on lesson 62 it stayed up until
+  // ~2.3 s. Now: lift it on the first painted frame once there IS a note
+  // (keyed on having one, not on which object), with a short 180 ms fade.
+  const hasNote = Boolean(note);
   useEffect(() => {
-    if (loading || !note) { setContentReady(false); setOverlayGone(false); return; }
-    let r1, r2, t;
-    r1 = requestAnimationFrame(() => {
-      r2 = requestAnimationFrame(() => { t = setTimeout(() => setContentReady(true), 160); });
-    });
-    return () => { cancelAnimationFrame(r1); cancelAnimationFrame(r2); clearTimeout(t); };
-  }, [loading, note]);
+    if (loading || !hasNote) { setContentReady(false); setOverlayGone(false); return; }
+    const r1 = requestAnimationFrame(() => setContentReady(true));
+    return () => cancelAnimationFrame(r1);
+  }, [loading, hasNote]);
   useEffect(() => {
     if (!contentReady) return;
-    const t = setTimeout(() => setOverlayGone(true), 420);
+    const t = setTimeout(() => setOverlayGone(true), 200);
     return () => clearTimeout(t);
   }, [contentReady]);
 
@@ -3083,6 +3102,9 @@ export function AiNotesPage({ engineKey='gemini', headerTitle: _headerTitle='Les
             borderRadius: 18,
             border: isDark ? '1px solid rgba(255,255,255,0.06)' : '1px solid #ecdfc6',
             padding: 14,
+            // 10.142: reading = the app's sheet. No second frame around the
+            // paper; the lesson paper itself carries the colour and dots.
+            ...(!canEdit ? { background: 'transparent', backgroundImage: 'none', border: 0, borderRadius: 0, padding: 0 } : null),
           }}>
             {nativeWritingEnabled && (
               <PersonalDrawingLayer
@@ -3164,6 +3186,7 @@ export function AiNotesPage({ engineKey='gemini', headerTitle: _headerTitle='Les
         captionUrl={videoCaptionUrl}
         onClose={() => setVideoOpen(false)}
         isDark={isDark}
+        title={location.state?.lessonTitle || note?.lessonTitle || note?.title || _headerTitle}
       />
 
       {toast && (
