@@ -156,8 +156,8 @@
 :root[data-theme="dark"] .dashboard-page .plan-card__button.is-waiting { color: #ff9f0a !important; }
 
 /* 10.100: current plan = two lines: plan · length, then days left · until date. */
-.current-plan__left { margin: 6px 0 0; font-size: 14px; font-weight: 500; color: var(--ink-soft, #5d6475); }
-.current-plan__left b { font-weight: 700; color: var(--ink-strong, #0f172a); }
+.current-plan__left { margin: 6px 0 0; font-size: 14px; font-weight: 500; color: var(--ink-soft, #6c6c70); }
+.current-plan__left b { font-weight: 700; color: var(--ink-strong, #1c1c1e); }
 .current-plan__left.is-warn b { color: var(--app-warning); }
 .current-plan__left.is-bad { font-weight: 600; color: var(--app-error); }
 .current-plan__row { display: flex; align-items: center; gap: 14px; }

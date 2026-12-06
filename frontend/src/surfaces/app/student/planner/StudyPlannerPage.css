@@ -22,7 +22,7 @@
 .planner-list-section {
   border: 1px solid var(--sa-border, rgba(119, 137, 165, 0.18));
   border-radius: var(--radius-md);
-  background: var(--sa-card-bg, var(--sa-surface, #fbfcff));
+  background: var(--sa-card-bg, var(--sa-surface, #ffffff));
   box-shadow: var(--sa-shadow-card, 0 18px 40px -34px rgba(20, 32, 54, 0.35));
 }
 
@@ -107,7 +107,7 @@
   min-width: 0;
   border: 1px solid var(--sa-border, rgba(119, 137, 165, 0.18));
   border-radius: var(--radius-md);
-  background: var(--sa-surface, #fbfcff);
+  background: var(--sa-surface, #ffffff);
   color: var(--sa-ink, #172033);
   font: inherit;
   font-size: 14px;
@@ -132,7 +132,7 @@
 .planner-task-form textarea:focus,
 .planner-action:focus-visible,
 .planner-task-form button:focus-visible {
-  border-color: var(--sa-border-strong, #c8d2e2);
+  border-color: var(--sa-border-strong, #d1d1d6);
   outline: 3px solid color-mix(in srgb, var(--sa-primary, #2563eb) 18%, transparent);
   outline-offset: 2px;
 }
@@ -214,7 +214,7 @@
   min-width: 0;
   border: 1px solid var(--sa-border-soft, rgba(119, 137, 165, 0.13));
   border-radius: var(--radius-md);
-  background: var(--sa-surface, #fbfcff);
+  background: var(--sa-surface, #ffffff);
   padding: 12px;
   transition:
     background 160ms ease,
@@ -225,7 +225,7 @@
 @media (hover: hover) and (pointer: fine) {
   .planner-row:hover {
     border-color: color-mix(in srgb, var(--sa-primary, #2563eb) 24%, var(--sa-border-soft, rgba(119, 137, 165, 0.13)));
-    background: color-mix(in srgb, var(--sa-primary, #2563eb) 4%, var(--sa-surface, #fbfcff));
+    background: color-mix(in srgb, var(--sa-primary, #2563eb) 4%, var(--sa-surface, #ffffff));
   }
 }
 
@@ -350,7 +350,7 @@
 
 .planner-action.is-secondary {
   border-color: var(--sa-border, rgba(119, 137, 165, 0.18));
-  background: var(--sa-surface, #fbfcff);
+  background: var(--sa-surface, #ffffff);
   color: var(--sa-ink, #172033);
   box-shadow: none;
 }
@@ -419,7 +419,7 @@
 
 .planner-task-form__actions button.is-secondary {
   border-color: var(--sa-border, rgba(119, 137, 165, 0.18));
-  background: var(--sa-surface, #fbfcff);
+  background: var(--sa-surface, #ffffff);
   color: var(--sa-ink, #172033);
   box-shadow: none;
 }
@@ -542,7 +542,7 @@
 /* App-adapted planner surface: native idea, xyndrome responsive styling */
 .student-app-shell .study-planner-page.planner-native-page .lms-topbar {
   border-color: var(--sa-border, rgba(119, 137, 165, 0.18)) !important;
-  background: var(--sa-card-bg, var(--sa-surface, #fbfcff)) !important;
+  background: var(--sa-card-bg, var(--sa-surface, #ffffff)) !important;
   box-shadow: var(--sa-shadow-card, 0 18px 40px -34px rgba(20, 32, 54, 0.35)) !important;
 }
 
@@ -584,7 +584,7 @@
   padding: 0 15px;
   border: 1px solid var(--sa-border, rgba(119, 137, 165, 0.18));
   border-radius: 12px;
-  background: var(--sa-card-bg, var(--sa-surface, #fbfcff));
+  background: var(--sa-card-bg, var(--sa-surface, #ffffff));
   color: var(--sa-ink, #172033);
   font: inherit;
   font-size: 14px;
@@ -601,7 +601,7 @@
 @media (hover: hover) and (pointer: fine) {
   .planner-native-round-button:hover {
     border-color: color-mix(in srgb, var(--sa-primary, #2563eb) 28%, var(--sa-border, rgba(119, 137, 165, 0.18)));
-    background: color-mix(in srgb, var(--sa-primary, #2563eb) 7%, var(--sa-card-bg, #fbfcff));
+    background: color-mix(in srgb, var(--sa-primary, #2563eb) 7%, var(--sa-card-bg, #ffffff));
   }
 }
 
@@ -652,7 +652,7 @@
   min-height: 76px;
   border: 1px solid var(--sa-border, rgba(119, 137, 165, 0.18));
   border-radius: var(--radius-md);
-  background: var(--sa-card-bg, var(--sa-surface, #fbfcff));
+  background: var(--sa-card-bg, var(--sa-surface, #ffffff));
   box-shadow: var(--sa-shadow-card, 0 18px 40px -34px rgba(20, 32, 54, 0.35));
 }
 
@@ -744,7 +744,7 @@
 
 .planner-native-segment button.is-active,
 .planner-native-segment button[aria-selected="true"] {
-  background: var(--sa-card-bg, #fbfcff);
+  background: var(--sa-card-bg, #ffffff);
   color: var(--sa-ink, #172033);
   box-shadow: var(--sa-shadow-soft, 0 10px 28px -22px rgba(22, 35, 56, 0.3));
 }
@@ -755,7 +755,7 @@
   gap: 10px;
   border: 1px solid var(--sa-border, rgba(119, 137, 165, 0.18));
   border-radius: var(--radius-md);
-  background: var(--sa-card-bg, var(--sa-surface, #fbfcff));
+  background: var(--sa-card-bg, var(--sa-surface, #ffffff));
   box-shadow: var(--sa-shadow-card, 0 18px 40px -34px rgba(20, 32, 54, 0.35));
   padding: 10px;
 }
@@ -774,7 +774,7 @@
   padding: 0 12px;
   border: 1px solid var(--sa-border, rgba(119, 137, 165, 0.18));
   border-radius: 999px;
-  background: var(--sa-surface, #fbfcff);
+  background: var(--sa-surface, #ffffff);
   color: var(--sa-ink, #172033);
   font: inherit;
   font-size: 13px;
@@ -783,7 +783,7 @@
 }
 
 .planner-filter-toggle:hover {
-  border-color: var(--sa-border-strong, #c8d2e2);
+  border-color: var(--sa-border-strong, #d1d1d6);
 }
 
 .planner-filter-toggle.is-open {
@@ -865,7 +865,7 @@
 .study-planner-page.planner-native-page .planner-list-section {
   border: 1px solid var(--sa-border, rgba(119, 137, 165, 0.18));
   border-radius: var(--radius-md);
-  background: var(--sa-card-bg, var(--sa-surface, #fbfcff));
+  background: var(--sa-card-bg, var(--sa-surface, #ffffff));
   box-shadow: var(--sa-shadow-card, 0 18px 40px -34px rgba(20, 32, 54, 0.35));
   padding: 14px;
 }
@@ -930,13 +930,13 @@
   grid-template-columns: 112px minmax(0, 1fr) minmax(92px, auto);
   border: 1px solid var(--sa-border-soft, rgba(119, 137, 165, 0.13));
   border-radius: var(--radius-md);
-  background: var(--sa-surface, #fbfcff);
+  background: var(--sa-surface, #ffffff);
   padding: 12px;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .study-planner-page.planner-native-page .planner-row:hover {
-    background: color-mix(in srgb, var(--sa-primary, #2563eb) 4%, var(--sa-surface, #fbfcff));
+    background: color-mix(in srgb, var(--sa-primary, #2563eb) 4%, var(--sa-surface, #ffffff));
   }
 }
 
@@ -955,7 +955,7 @@
 .study-planner-page.planner-native-page .planner-task-form select,
 .study-planner-page.planner-native-page .planner-task-form textarea {
   border-color: var(--sa-border, rgba(119, 137, 165, 0.18));
-  background: var(--sa-surface, #fbfcff);
+  background: var(--sa-surface, #ffffff);
   color: var(--sa-ink, #172033);
 }
 
@@ -1073,7 +1073,7 @@
   overflow: auto;
   border: 1px solid var(--sa-border, rgba(119, 137, 165, 0.18));
   border-radius: 12px;
-  background: var(--sa-card-bg, var(--sa-surface, #fbfcff));
+  background: var(--sa-card-bg, var(--sa-surface, #ffffff));
   box-shadow: 0 28px 80px -36px rgba(15, 23, 42, 0.65);
   padding: 16px;
 }
@@ -1087,7 +1087,7 @@
   min-height: 44px;
   border: 1px solid var(--sa-border, rgba(119, 137, 165, 0.18));
   border-radius: var(--radius-md);
-  background: var(--sa-surface, #fbfcff);
+  background: var(--sa-surface, #ffffff);
   color: var(--sa-ink, #172033);
   padding: 0 12px;
   font: inherit;

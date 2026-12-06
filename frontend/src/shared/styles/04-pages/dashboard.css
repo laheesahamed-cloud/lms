@@ -29,7 +29,7 @@
 :root:not([data-theme="dark"]) .student-app-shell .dashboard-page,
 :root:not([data-theme="dark"]) .student-route-page,
 :root:not([data-theme="dark"]) .student-app-shell .student-route-page {
-  --sa-bg: linear-gradient(180deg, #eff3f9 0%, #e7ecf3 45%, #e0e7f0 100%);
+  --sa-bg: #f2f2f7;
   --sa-ink: #0F172A;
   --sa-text-2: #64748B;
   --sa-text-3: #6b7689;

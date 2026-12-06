@@ -96,7 +96,7 @@
 /* Coupon box: one clean stroke, soft ring on focus (no double outline) */
 .dashboard-page .checkout-coupon__row input,
 .dashboard-page .checkout-coupon__row button { height: 46px !important; min-height: 46px !important; border-radius: 12px !important; }
-.dashboard-page .checkout-coupon__row input { border: 1px solid var(--line-strong, rgba(15,23,42,0.18)) !important; outline: none !important; box-shadow: none !important; }
+.dashboard-page .checkout-coupon__row input { border: 1px solid var(--line-strong, rgba(60, 60, 67,0.18)) !important; outline: none !important; box-shadow: none !important; }
 html body .dashboard-page .checkout-coupon__row input:focus,
 html body .dashboard-page .checkout-coupon__row input:focus-visible { border-color: #2563eb !important; outline: none !important; box-shadow: 0 0 0 3px rgba(37,99,235,0.15) !important; }
 
@@ -131,7 +131,7 @@ html body .dashboard-page .checkout-coupon__row input:focus-visible { border-col
 .checkout-bank-head + .checkout-steps .checkout-actions { margin-top: 16px; }
 .checkout-bank-head + .checkout-steps .checkout-steps__foot { margin: 10px 0 0; }
 .dashboard-page .student-checkout-page .checkout-step__input,
-.dashboard-page.student-checkout-page .checkout-step__input { margin-top: 10px; height: 46px !important; min-height: 46px !important; border-radius: 12px !important; border: 1px solid var(--line-strong, rgba(15,23,42,0.18)) !important; outline: none !important; box-shadow: none !important; }
+.dashboard-page.student-checkout-page .checkout-step__input { margin-top: 10px; height: 46px !important; min-height: 46px !important; border-radius: 12px !important; border: 1px solid var(--line-strong, rgba(60, 60, 67,0.18)) !important; outline: none !important; box-shadow: none !important; }
 html body .dashboard-page.student-checkout-page .checkout-step__input:focus,
 html body .dashboard-page.student-checkout-page .checkout-step__input:focus-visible { border-color: #2563eb !important; outline: none !important; box-shadow: 0 0 0 3px rgba(37,99,235,0.15) !important; }
 

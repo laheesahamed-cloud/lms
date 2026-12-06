@@ -664,7 +664,7 @@ export function StudentQuizzesPage({ pageMode = 'practice' }) {
     const body = document.body;
     const metaThemeColor = document.querySelector('meta[name="theme-color"]');
     const root = document.documentElement;
-    const dashboardThemeColors = { light: '#e0e7f0', dark: '#060d22' };
+    const dashboardThemeColors = { light: '#f2f2f7', dark: '#0a0a0f' }; // 10.160: page colour
     const getTheme = () => (root.dataset.theme === 'dark' ? 'dark' : 'light');
     const syncRouteThemeColor = () => {
       metaThemeColor?.setAttribute('content', dashboardThemeColors[getTheme()]);

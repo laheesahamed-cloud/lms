@@ -4506,6 +4506,10 @@ Admin release check (all 20 admin pages, 699 px and desktop):
 | 2026-12-06 | 10.157: YouTube id sent mirrored as `videoKey` (reversed + a↔z A↔Z 0↔9 -↔_); website and new app builds turn it back, player page takes `?k=`; old app builds keep the plain id. Samples ETag carries the file format. |
 | 2026-12-06 | 10.158: Per-lesson "Video only in the app" tick (lessons.video_app_only, boot step, CRITICAL_SCHEMA_VERSION 2026-12-06.1). Ticked = website gets no link/id/key even for a free lesson; app unchanged. Certificate pinning skipped (owner). |
 | 2026-12-06 | 10.159: "Video only in the app" popup = the app banner + App Store / Google Play badges (AppOnlyGate, like a locked Q-Bank set); bigger picture (`.app-gate-dialog--roomy`); Video button full strength. |
+| 2026-12-06 | 10.160: iPhone Safari student pages: old blue-grey #E0E7F0 gradient removed at its sources (theme.css study-hub/quiz rules, --sa-bg in student-app/dashboard, results, AppShell bg), flat page rules also keyed off html.lms-student-page (no :has() needed), student theme-color #F2F2F7/#0A0A0F, boot.js dark-boot only on the landing (was every /lms/frontend/dist page). |
+| 2026-12-06 | 10.161: student web light mode = the Flutter app's exact colours (white cards, Apple labels #1C1C1E/#6C6C70/#8E8E93, separators #E5E5EA); 179 old hard-coded light colours swapped in 13 student CSS files, 34 both-theme rules moved to theme tokens (dark grey text #5D6475 → app dark #94A3B8). |
+| 2026-12-06 | 10.162: student website home: "Study Hub" title removed from the top bar (h1 kept for screen readers, sr-only); search, bell and avatar unchanged; other pages keep their titles. |
+| 2026-12-06 | 10.163: student website Study page filled like the app's Study tab: "Everything you need to learn." line, EXPLORE label, a one-line description on each of the 4 cards (app text); desktop rows no longer spread over the full height. |
 | 2026-12-05 | 10.66 proposed: sales check from the server only (no app build): `last_open_day`/`open_days`/`first_plans_day` on the summary row, written by start-up (once a day) and the plans screen (once ever); admin "Sales check" card on demand. "Hit a lock" waits for the next build. |
 | 2026-11-20 | 10.60 built locally: Fix counts quick mode (only rows changed since the last check: 1 · 9 · 61) and full recount 8,620 → 3,468 (no version raise / rebuilds, stamp bump opt-in); admin release fixes (ECG/Auscultation/OSCE top bar, Hub active subs = paid rule, Drugs names, Structure chips, Questions page counts). |
 | 2026-11-20 | 10.59 built locally: release-check fixes (homepage menu colour = link rule moved to @layer theme, bar over light sections, coming-soon copy; idle pause no longer blanks pages; Profile, Flashcards, Results, Subscription text; tab titles; scroll reset instant); Study Hub 79 → 7 rows (planner names from the structure in memory). |
@@ -7106,3 +7110,88 @@ The join-top rule (−16 px) still closes the gap to 0 for bare pictures.
   - locked Q-Bank set: phone 246×319 (before: drawn about 152×197 inside a 246×197 box); popup from 38 to 686 px, View plans on screen;
   - lesson video at 705 × 724: 302×391 (before: about 223×290 inside 362×290); popup from 29 to 695 px.
 
+
+
+### 10.160 iPhone: old blue-grey under the flat page + Dynamic Island band — ✅ BUILT locally 2026-12-06 (not committed)
+
+**Decisions.** Owner (iPhone screenshots, live Study Hub + "Abnormal labour 1"): "some old css is coming dominating … find and delete that … fix the dynamic island gap". Light page stays #F2F2F7 (= Flutter light `AppColors.page`); owner asked whether a whiter-blue shade is wanted, no answer yet.
+
+**Aims.** Student pages one flat colour from the Dynamic Island to the bottom, even where `:has()` rules do not apply or an old stylesheet is cached; delete the old blue-grey sources.
+
+**Before.**
+- Owner screenshots: status/header #F2F1F6 but page #E1E6EF / #E2E7F1 → a band under the Dynamic Island.
+- Local dev and local production build in the iOS Simulator (Safari 26): flat #F2F2F7, so current code renders right on a current iPhone.
+- Reproduced the owner's look by deleting the `:has(.student-app-shell)` rules in the browser: html/#root/scroll root/shell went back to `linear-gradient(#EFF3F9 → #E7ECF3 → #E0E7F0)` — the old theme.css study-hub/quiz rules.
+- boot.js set `data-lms-dark-boot="on"` for every path starting `/lms/frontend/dist` (all live pages), giving html/body/#root `#05070D !important` underneath; never cleared.
+- theme-color on student routes #E0E7F0 / #060D22.
+
+**Plan / Changes.**
+- `AppShell.jsx`: `html.lms-student-page` toggled for students (removed on unmount); shell Tailwind bg #E0E7F0 → #F2F2F7.
+- `student-cards.css`: the three 10.111/10.113 page rules copied as separate rules keyed off `html.lms-student-page` (same specificity; separate because an unreadable `:has()` drops the whole rule).
+- Old gradients deleted → flat #F2F2F7: `theme.css` (study-hub + quiz-night body/containers ×3, page vars, `--student-route-dashboard-bg`, `--app-bg-solid` in those scopes), `student-app.css` (`--sa-bg`, assessment-screen gradient), `dashboard.css` (`--sa-bg`), `results.css`.
+- `AppFrame.jsx` + `StudentQuizzesPage.jsx`: student theme-color #F2F2F7 / #0A0A0F (others unchanged).
+- `boot.js`: dark-boot only on `/` or `/lms/frontend/dist/` (+`index.html`).
+- Left alone: site-wide defaults for login/admin/landing (`--app-bg-solid` root, launch-responsive fallbacks, themeStore, Capacitor colours).
+
+**After (browser, 393×852, every `:has()` rule deleted to mimic the owner's phone).**
+| Page | html | body | #root | shell | quiz top bar | Prev/Next bar | theme-color |
+|---|---|---|---|---|---|---|---|
+| Study Hub light | #F2F2F7 | #F2F2F7 | #F2F2F7 | #F2F2F7 | — | — | #F2F2F7 |
+| Quiz light | #F2F2F7 | #F2F2F7 | #F2F2F7 | #F2F2F7 | #F2F2F7 | #F2F2F7 | #F2F2F7 |
+| Quiz dark | #0A0A0F | #0A0A0F | #0A0A0F | #0A0A0F | #0A0A0F | #0A0A0F | #0A0A0F |
+Before the fix the same test gave #E0E7F0 + gradient on html/#root/scroll/shell. CSS only, no requests/queries change (Requests 0 · Queries 0 · Rows examined 0 · Rows returned 0).
+
+**Targets.** Final check on the owner's iPhone after deploy (new CSS file hash + new boot.js version, so no stale cache).
+
+
+### 10.161 Student web light mode = the Flutter app's colours — ✅ BUILT locally 2026-12-06 (not committed)
+
+**Decisions.** Owner: "match the app", then "some old css design maybe dominates, find those and delete them as well". Source of truth: `mobile/lib/theme/tokens.dart` `AppColors.light`. Brand blue, accent icons (green/purple/amber), heatmap dots, ECG paper and the billing pages (already Apple colours) unchanged. Dark mode already matched the app; only both-theme rules were fixed.
+
+**Aims.** Light student pages paint only the app's colours: page #F2F2F7, cards #FFFFFF, inset #EAEAEF, text #1C1C1E / #3A3A3C / #6C6C70 / #8E8E93, lines #E5E5EA / #D1D1D6 / #C6C6C8.
+
+**Before (393×852, light; text colour × count).**
+| Page | Cards | Text | Borders |
+|---|---|---|---|
+| Study Hub | #FBFCFF×9, white@0.92×6 | #5D6475×36 #0F172A×34 #54637A×4 #4D5B78×4 | navy@0.08×16 navy@0.1×10 |
+| Courses | #FBFCFF×5 | #0F172A×6 #64748B×6 #0B1220×5 #4D5B78×4 | navy@0.1×6 |
+| Quiz | #FBFCFF×6 | #0F172A×8 #64748B×5 #0B1220×2 | #DDE4EE×13 |
+| Results | #FFFFFF×2 | #4D5B78×4 #0F172A×3 #5D6475 #64748B | navy@0.08 |
+
+**Changes.**
+- `student-cards.css`: one light block keyed off `html.lms-student-page` (10.160) setting `--sa-*`, `--ink-*`, `--line-*`, `--surface-*` and `--lms-app-card-title` (was resolved at :root from the old navy) to the app values on every scope that redefines them (shell, page wrappers, header/quiz bar, bottom nav).
+- 179 hard-coded old light colours swapped (script, light/student rules only, dark rules skipped): navy #0F172A/#0B1220 → #1C1C1E; slate #475569/#4D5B78/#54637A/#5D6475/#64748B → #6C6C70; #94A3B8/#8A96B5 → #8E8E93; blue-grey borders → #E5E5EA/#D1D1D6; navy-tinted lines rgba(15,23,42,a) → rgba(60,60,67,a); card #FBFCFF / white@0.92 → #FFFFFF; #F3F6FC → #EAEAEF. Files: student-cards, student-app, results, dashboard-page, courses, quiz-exam (`--qx-surface` #FFFFFF), bottom-nav, theme.css (student selectors only), qbank-course, StudyPlannerPage, Checkout/Billing borders+text.
+- 34 rules with no theme condition (they paint dark too) now use `var(--ink-strong/medium/soft/muted, <app light>)`, so dark gets the app's dark labels.
+
+**After.**
+| Page | Cards | Text | Borders |
+|---|---|---|---|
+| Study Hub | #FFFFFF×15 | #6C6C70×45 #1C1C1E×36 #2563EB×12 (+accents) | rgba(60,60,67) 0.08/0.1, #E5E5EA×9 |
+| Courses | #FFFFFF×5 | #1C1C1E×11 #6C6C70×10 #2563EB×2 | rgba(60,60,67,0.1), #E5E5EA |
+| Quiz | #FFFFFF×6 | #1C1C1E×10 #6C6C70×5 | #E5E5EA×13 |
+| Results | #FFFFFF×2 | #6C6C70×6 #1C1C1E×4 | rgba(60,60,67,0.08) |
+Dark: page #0A0A0F, cards unchanged; Study Hub grey text #5D6475 → #94A3B8 (app `inkSoft` dark). CSS only: Requests 0 · Queries 0 · Rows examined 0 · Rows returned 0.
+
+**Targets.** Owner check on iPhone (light + dark) after deploy. Not covered: admin, login and landing pages (own design), canvas-drawn lesson ink.
+
+
+### 10.162 No "Study Hub" title on the student website home — ✅ BUILT locally 2026-12-06 (not committed)
+
+**Decisions.** Owner: "remove Study Hub" → chose "the Study Hub title" (not the tab, not the page, not a rename). Website only; browser tab title, sidebar/bottom-nav label and the app are unchanged.
+
+**Before.** Top bar of /dashboard: "Study Hub" h1 on the left, search / bell / avatar on the right (phone and desktop).
+
+**Changes.** `AppHeader.jsx`: `hideWebTitle` (student on /dashboard or /app/dashboard) gives the web top-bar `<h1>` the `sr-only` class: hidden on screen, still read by screen readers.
+
+**After.** 393×852 and 1280×800: no title; h1 is 1×1 sr-only; actions stay at the right (search 254px, bell 300px, avatar 346px on phone). /courses still shows "Courses". UI only: Requests 0 · Queries 0 · Rows examined 0 · Rows returned 0.
+
+
+### 10.163 Study page (website): intro, EXPLORE label, card descriptions — ✅ BUILT locally 2026-12-06 (not committed)
+
+**Decisions.** Owner: "study page looks kinda empty, fix it" → chose "only the 4, with descriptions" (not the app's 8 tools with app-only tiles, not an app banner). Text copied from the app's Study tab (`mobile/lib/features/study/study_hub_page.dart`).
+
+**Before.** /app/study: top bar "Study", then 4 cards (Lessons, Flashcards, Planner, Saved) with titles only. Phone: cards end at ~290px of 852. Desktop (1280×800): the shell grid stretched its rows over the full height (row heights 163/147/141/286px), so the cards sat low with gaps above.
+
+**Changes.** `StudentStudyPage.jsx`: lead line "Everything you need to learn.", section label "Explore", `description` per card (Lessons "Browse by course, subject, then lesson", Flashcards "Spaced repetition for high-yield recall", Planner "Map your rotations and exam countdown", Saved "Your bookmarked quizzes, notes and questions"; hidden Drug Randomizer "Spin a drug and recall its key facts"). `StudentStudyPage.css`: lead/label styles (app sizes 15.5px/500 and 12px/800 tracked caps, ink-soft), description row in each card (13px ink-soft), `align-content: start` on the shell (rows 54/38/31/177px).
+
+**After.** Phone light + dark and desktop checked: intro, label and described cards at the top; desktop no longer has the stretched gaps. UI only: Requests 0 · Queries 0 · Rows examined 0 · Rows returned 0.

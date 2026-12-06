@@ -537,8 +537,10 @@ export function AppFrame() {
     const metaThemeColor = document.querySelector('meta[name="theme-color"]');
     const root = document.documentElement;
     const isStudyHubScreen = user?.role === 'student' && isStudentStudyHubPath(location.pathname);
-    const routeThemeColors = { light: '#e0e7f0', dark: '#060d22' };
-    const appThemeColors = { light: '#e0e7f0', dark: '#060d22' };
+    // 10.160: student pages = the flat page colour (#f2f2f7 / #0a0a0f), so
+    // the browser bar under the Dynamic Island matches the page.
+    const routeThemeColors = { light: '#f2f2f7', dark: '#0a0a0f' };
+    const appThemeColors = user?.role === 'student' ? routeThemeColors : { light: '#e0e7f0', dark: '#060d22' };
     const getTheme = () => (root.dataset.theme === 'dark' ? 'dark' : 'light');
     const syncThemeColor = () => {
       const theme = getTheme();

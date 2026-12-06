@@ -8,6 +8,7 @@
 .student-study-shell {
   flex: 1 1 auto;
   gap: 18px;
+  align-content: start; /* 10.163: rows stack at the top instead of spreading over the full height */
 }
 
 /* Background model copied from the Q-Bank / assessment pages.
@@ -38,12 +39,31 @@
   gap: 12px;
 }
 
+/* 10.163: intro line + section label, as in the app's Study tab. */
+.student-study-lead {
+  margin: -6px 0 4px;
+  color: var(--ink-soft);
+  font-size: 15.5px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.student-study-section-label {
+  margin: 6px 0 0;
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
 .student-study-row {
   display: grid;
   grid-template-columns: 40px minmax(0, 1fr);
-  grid-template-areas: "icon title";
+  grid-template-areas: "icon title" "icon desc";
   align-items: center;
-  gap: 12px;
+  column-gap: 12px;
+  row-gap: 3px;
   padding: 16px;
   border: 1px solid var(--line-soft);
   border-radius: var(--ds-card-radius);
@@ -97,6 +117,7 @@
 
 .student-study-row__icon {
   display: grid;
+  align-self: start;
   grid-area: icon;
   width: 40px;
   height: 40px;
@@ -113,6 +134,14 @@
 
 .student-study-row__copy {
   display: contents;
+}
+
+.student-study-row__copy small {
+  grid-area: desc;
+  color: var(--ink-soft);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.35;
 }
 
 .student-study-row__copy strong {
@@ -136,11 +165,16 @@
      icon sits above the title. */
   .student-study-row {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "icon" "title";
+    grid-template-areas: "icon" "title" "desc";
+    align-content: start;
     justify-items: start;
-    gap: 10px;
+    gap: 4px;
     border-radius: var(--ds-card-radius-compact, var(--ds-card-radius));
     padding: 14px;
+  }
+
+  .student-study-row__icon {
+    margin-bottom: 6px;
   }
 }
 

@@ -35,9 +35,8 @@
 
 :root[data-theme="light"] .student-app-shell .student-results-page,
 .student-app-shell[data-theme="light"] .student-results-page {
-  background:
-    linear-gradient(180deg, #eff3f9 0%, #e7ecf3 46%, #e0e7f0 100%) !important;
-  color: #0F172A !important;
+  background: #f2f2f7 !important;
+  color: #1c1c1e !important;
 }
 
 .student-app-shell .student-results-hero {
@@ -359,8 +358,8 @@
 .student-app-shell[data-theme="light"] .result-sparkline__label,
 :root[data-theme="light"] .student-app-shell .result-chart-stat strong,
 .student-app-shell[data-theme="light"] .result-chart-stat strong {
-  fill: #0f172a;
-  color: #0f172a;
+  fill: #1c1c1e;
+  color: #1c1c1e;
 }
 
 :root[data-theme="light"] .student-app-shell .result-chart-stat small,
@@ -488,7 +487,7 @@
     radial-gradient(circle at 86% 20%, rgba(96, 165, 250, 0.2), transparent 34%),
     radial-gradient(circle at 96% 92%, rgba(124, 58, 237, 0.13), transparent 42%),
     linear-gradient(145deg, rgba(255, 255, 255, 0.96) 0%, rgba(238, 245, 255, 0.94) 100%);
-  color: #0F172A;
+  color: #1c1c1e;
   box-shadow: 0 22px 52px -34px rgba(37, 99, 235, 0.3);
 }
 
@@ -497,7 +496,7 @@
   border-color: transparent;
   background: transparent;
   box-shadow: none;
-  color: #0F172A;
+  color: #1c1c1e;
 }
 
 :root[data-theme="light"] .student-app-shell .student-results-hero__score::before,
@@ -517,8 +516,8 @@
 
 :root[data-theme="light"] .student-app-shell .student-results-performance-top h2,
 .student-app-shell[data-theme="light"] .student-results-performance-top h2 {
-  color: #0F172A;
-  -webkit-text-fill-color: #0F172A;
+  color: #1c1c1e;
+  -webkit-text-fill-color: #1c1c1e;
 }
 
 :root[data-theme="light"] .student-app-shell .student-results-performance-top p,
@@ -526,7 +525,7 @@
 .student-app-shell[data-theme="light"] .student-results-performance-top p,
 .student-app-shell[data-theme="light"] .result-chart-card p {
   color: #5b6a82;
-  -webkit-text-fill-color: #64748B;
+  -webkit-text-fill-color: #6c6c70;
 }
 
 :root[data-theme="light"] .student-app-shell .result-score-ring,
@@ -536,7 +535,7 @@
 
 :root[data-theme="light"] .student-app-shell .result-score-ring text:first-of-type,
 .student-app-shell[data-theme="light"] .result-score-ring text:first-of-type {
-  fill: #0F172A;
+  fill: #1c1c1e;
 }
 
 :root[data-theme="light"] .student-app-shell .result-score-ring text:last-of-type,
@@ -581,14 +580,14 @@
 
 :root[data-theme="light"] .student-app-shell .student-results-performance-stat strong,
 .student-app-shell[data-theme="light"] .student-results-performance-stat strong {
-  color: var(--results-stat-ink, #0F172A);
-  -webkit-text-fill-color: var(--results-stat-ink, #0F172A);
+  color: var(--results-stat-ink, #1c1c1e);
+  -webkit-text-fill-color: var(--results-stat-ink, #1c1c1e);
 }
 
 :root[data-theme="light"] .student-app-shell .student-results-performance-stat small,
 .student-app-shell[data-theme="light"] .student-results-performance-stat small {
-  color: color-mix(in srgb, var(--results-stat-ink, #0F172A) 72%, #66758f);
-  -webkit-text-fill-color: color-mix(in srgb, var(--results-stat-ink, #0F172A) 72%, #66758f);
+  color: color-mix(in srgb, var(--results-stat-ink, #1c1c1e) 72%, #66758f);
+  -webkit-text-fill-color: color-mix(in srgb, var(--results-stat-ink, #1c1c1e) 72%, #66758f);
 }
 
 :root[data-theme="light"] .student-app-shell .result-chart-card,
@@ -713,7 +712,7 @@
 .student-app-shell .student-results-attempt-status--reviewed {
   border-color: rgba(148, 163, 184, 0.28);
   background: rgba(148, 163, 184, 0.10);
-  color: var(--ink-soft, #94a3b8);
+  color: var(--ink-soft, #8e8e93);
 }
 
 .student-app-shell .student-results-attempt-status--failed {

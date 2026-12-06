@@ -28,9 +28,9 @@
   .planner-list-section,
   .profile-hero-card
 ) {
-  background: #fbfcff !important;
+  background: #ffffff !important;
   background-image: none !important;
-  border: 1px solid rgba(15, 23, 42, 0.1) !important;
+  border: 1px solid rgba(60, 60, 67, 0.1) !important;
   border-radius: 22px !important;
   box-shadow: 0 1px 2px rgba(11, 18, 32, 0.035), 0 8px 18px rgba(15, 23, 42, 0.043) !important;
 }
@@ -48,9 +48,9 @@
   .study-analytics-grid > span,
   .profile-status-chip
 ) {
-  background: rgba(255, 255, 255, 0.92) !important;
+  background: #ffffff !important;
   background-image: none !important;
-  border: 1px solid rgba(15, 23, 42, 0.08) !important;
+  border: 1px solid rgba(60, 60, 67, 0.08) !important;
   border-radius: 18px !important;
   box-shadow: none !important;
 }
@@ -68,8 +68,8 @@
 
 /* Tab switchers (Q-Bank, Planner): same surface and border, no glow. */
 :root:not(#_):not(#__):not(#___)[data-theme="light"] .student-app-shell :is(.qbank-mode-switch, .planner-native-segment) {
-  background: #fbfcff !important;
-  border: 1px solid rgba(15, 23, 42, 0.1) !important;
+  background: #ffffff !important;
+  border: 1px solid rgba(60, 60, 67, 0.1) !important;
   box-shadow: none !important;
 }
 
@@ -91,8 +91,8 @@
   font-weight: 600 !important;
   letter-spacing: 0.04em !important;
   text-transform: uppercase !important;
-  color: #5d6475 !important;
-  -webkit-text-fill-color: #5d6475 !important;
+  color: #6c6c70 !important;
+  -webkit-text-fill-color: #6c6c70 !important;
 }
 
 :root:not(#_):not(#__):not(#___)[data-theme="light"] .student-app-shell :is(
@@ -112,8 +112,8 @@
   .study-analytics-card em,
   .study-empty-copy
 ) {
-  color: #5d6475 !important;
-  -webkit-text-fill-color: #5d6475 !important;
+  color: #6c6c70 !important;
+  -webkit-text-fill-color: #6c6c70 !important;
 }
 
 /* ============================================================
@@ -219,7 +219,7 @@
   h2.current-plan__label,
   .plan-card__button.is-static
 ) {
-  color: #5d6475 !important; /* color only: a fill would pass down to the green/orange words inside */
+  color: #6c6c70 !important; /* color only: a fill would pass down to the green/orange words inside */
 }
 
 :root:not(#_):not(#__):not(#___)[data-theme="light"] .student-app-shell :is(.billing-price > s, .plan-card__price s) {
@@ -231,14 +231,14 @@
    wins over color: let the real colour show. */
 :root:not(#_):not(#__):not(#___)[data-theme="light"] .student-app-shell .study-question-text,
 :root:not(#_):not(#__):not(#___)[data-theme="light"] .student-app-shell .study-answer-option strong {
-  color: #0f172a !important;
-  -webkit-text-fill-color: #0f172a !important;
+  color: #1c1c1e !important;
+  -webkit-text-fill-color: #1c1c1e !important;
 }
 
 :root:not(#_):not(#__):not(#___)[data-theme="light"] .student-app-shell .student-results-history th,
 :root:not(#_):not(#__):not(#___)[data-theme="light"] .student-app-shell :is(.student-results-hero, .result-chart-card) p {
-  color: #5d6475 !important;
-  -webkit-text-fill-color: #5d6475 !important;
+  color: #6c6c70 !important;
+  -webkit-text-fill-color: #6c6c70 !important;
 }
 
 /* ============================================================
@@ -416,7 +416,7 @@
   .planner-native-stat span,
   main span.inline-block.font-extrabold
 ) {
-  color: #5d6475 !important;
+  color: #6c6c70 !important;
 }
 
 /* Course cards (Courses, Q-Bank, Lessons): lesson count and percent at meta size. */
@@ -523,8 +523,8 @@
   background: transparent !important;
   box-shadow: none !important;
   padding: 0 !important;
-  color: #5d6475 !important;
-  -webkit-text-fill-color: #5d6475 !important;
+  color: #6c6c70 !important;
+  -webkit-text-fill-color: #6c6c70 !important;
 }
 
 /* Learning analytics: two plain numbers side by side, no boxes. */
@@ -540,12 +540,12 @@
 }
 /* Goal lines: thin solid grey, grey numbers (no green/yellow dashes). */
 :root:not(#_):not(#__):not(#___) .student-app-shell .study-readiness-chart__line {
-  border-top: 1px solid rgba(15, 23, 42, 0.08) !important;
+  border-top: 1px solid rgba(60, 60, 67, 0.08) !important;
   color: #8a90a0 !important;
 }
 :root:not(#_):not(#__):not(#___) .student-app-shell .study-readiness-chart__caption {
-  color: #5d6475 !important;
-  -webkit-text-fill-color: #5d6475 !important;
+  color: var(--ink-soft, #6c6c70) !important;
+  -webkit-text-fill-color: var(--ink-soft, #6c6c70) !important;
   font-size: 12.5px !important;
   margin-top: 8px !important;
 }
@@ -589,8 +589,8 @@
   font-style: normal !important;
   font-size: 13px !important;
   font-weight: 500 !important;
-  color: #5d6475 !important;
-  -webkit-text-fill-color: #5d6475 !important;
+  color: var(--ink-soft, #6c6c70) !important;
+  -webkit-text-fill-color: var(--ink-soft, #6c6c70) !important;
 }
 
 /* ============================================================
@@ -824,8 +824,8 @@
   font-weight: 700 !important;
   line-height: 1.2 !important;
   letter-spacing: -0.01em;
-  color: #0f172a;
-  -webkit-text-fill-color: #0f172a;
+  color: var(--ink-strong, #1c1c1e);
+  -webkit-text-fill-color: var(--ink-strong, #1c1c1e);
 }
 :root[data-theme="dark"]:not(#_):not(#__):not(#___) .student-app-shell .study-continue-title {
   color: #f5f7fb;
@@ -835,8 +835,8 @@
   margin: 0 !important;
   font-size: 13px !important;
   font-weight: 500 !important;
-  color: #5d6475 !important;
-  -webkit-text-fill-color: #5d6475 !important;
+  color: var(--ink-soft, #6c6c70) !important;
+  -webkit-text-fill-color: var(--ink-soft, #6c6c70) !important;
 }
 :root[data-theme="dark"]:not(#_):not(#__):not(#___) .student-app-shell .study-continue-meta {
   color: #a1a7b5 !important;
@@ -1092,7 +1092,8 @@
    behind the cards is the app's page colour #0A0A0F (Flutter AppColors.page).
    Student app only (:has). 10.112: light mode gets the same one-colour
    skeleton, #F2F2F7 (Flutter light AppColors.page), instead of its own 4
-   stacked gradients.
+   stacked gradients. 10.160: copies keyed off html.lms-student-page follow below,
+   so the colour holds where :has() does not apply.
    ============================================================ */
 :root:not([data-theme="dark"]):has(.student-app-shell):not(#_):not(#__):not(#___):not(#____),
 :root:not([data-theme="dark"]):has(.student-app-shell):not(#_):not(#__):not(#___):not(#____) :is(body, #root, .lms-app-scroll-root, .app-shell) {
@@ -1106,6 +1107,24 @@
 }
 :root[data-theme="dark"]:has(.student-app-shell):not(#_):not(#__):not(#___):not(#____),
 :root[data-theme="dark"]:has(.student-app-shell):not(#_):not(#__):not(#___):not(#____) :is(body, #root, .lms-app-scroll-root, .app-shell) {
+  background: #0a0a0f !important;
+  background-image: none !important;
+}
+
+/* 10.160: the same three rules keyed off html.lms-student-page (AppShell),
+   in their own rules — a browser that cannot read :has() drops a whole rule,
+   so these must not share a selector list with the :has() versions. */
+:root.lms-student-page:not([data-theme="dark"]):not(#_):not(#__):not(#___):not(#____),
+:root.lms-student-page:not([data-theme="dark"]):not(#_):not(#__):not(#___):not(#____) :is(body, #root, .lms-app-scroll-root, .app-shell) {
+  background: #f2f2f7 !important;
+  background-image: none !important;
+}
+:root.lms-student-page:not(#_):not(#__):not(#___):not(#____) .student-app-shell :is(.main-content, .portal-content, .portal-content__frame, .lms-route-reveal, .lms-route-page) {
+  background: transparent !important;
+  background-image: none !important;
+}
+:root.lms-student-page[data-theme="dark"]:not(#_):not(#__):not(#___):not(#____),
+:root.lms-student-page[data-theme="dark"]:not(#_):not(#__):not(#___):not(#____) :is(body, #root, .lms-app-scroll-root, .app-shell) {
   background: #0a0a0f !important;
   background-image: none !important;
 }
@@ -1387,8 +1406,8 @@
   background: transparent !important;
   font-size: 13px !important;
   font-weight: 500 !important;
-  color: #5d6475 !important;
-  -webkit-text-fill-color: #5d6475 !important;
+  color: #6c6c70 !important;
+  -webkit-text-fill-color: #6c6c70 !important;
 }
 :root:not(#_):not(#__):not(#___):not(#____)[data-theme="dark"] .student-app-shell .study-analytics-card .study-analytics-status {
   color: #8e8e93 !important;
@@ -1400,8 +1419,8 @@
   font-size: 14px !important;
   font-weight: 500 !important;
   line-height: 1.4 !important;
-  color: #5d6475 !important;
-  -webkit-text-fill-color: #5d6475 !important;
+  color: #6c6c70 !important;
+  -webkit-text-fill-color: #6c6c70 !important;
 }
 :root:not(#_):not(#__):not(#___):not(#____)[data-theme="dark"] .student-app-shell .study-analytics-card p.study-analytics-line {
   color: #8e8e93 !important;
@@ -1432,7 +1451,7 @@
   font-size: 13px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-  color: #5d6475;
+  color: var(--ink-soft, #6c6c70);
 }
 :root:not(#_):not(#__):not(#___):not(#____)[data-theme="dark"] .student-app-shell .result-chart-range {
   color: #8e8e93;
@@ -1468,8 +1487,8 @@
   font-size: 13px !important;
   font-weight: 500 !important;
   line-height: 1.4 !important;
-  color: #5d6475 !important;
-  -webkit-text-fill-color: #5d6475 !important;
+  color: #6c6c70 !important;
+  -webkit-text-fill-color: #6c6c70 !important;
 }
 :root:not(#_):not(#__):not(#___):not(#____)[data-theme="dark"] .student-app-shell .student-results-hero p.student-results-line {
   color: #8e8e93 !important;
@@ -1506,8 +1525,8 @@
   margin-top: 3px !important;
   font-size: 12.5px !important;
   font-weight: 500 !important;
-  color: #5d6475 !important;
-  -webkit-text-fill-color: #5d6475 !important;
+  color: var(--ink-soft, #6c6c70) !important;
+  -webkit-text-fill-color: var(--ink-soft, #6c6c70) !important;
 }
 :root:not(#_):not(#__):not(#___):not(#____)[data-theme="dark"] .student-app-shell .student-results-attempt-card span.student-results-attempt-card__meta {
   color: #8e8e93 !important;
@@ -1526,8 +1545,8 @@
   font-size: 12.5px !important;
   font-weight: 600 !important;
   white-space: nowrap !important;
-  color: #5d6475 !important;
-  -webkit-text-fill-color: #5d6475 !important;
+  color: var(--ink-soft, #6c6c70) !important;
+  -webkit-text-fill-color: var(--ink-soft, #6c6c70) !important;
 }
 :root:not(#_):not(#__):not(#___):not(#____)[data-theme="dark"] .student-app-shell .student-results-attempt-card span.student-results-attempt-card__status {
   color: #8e8e93 !important;
@@ -1844,6 +1863,43 @@
   background: #fff;
 }
 .student-app-shell .student-lessons-unlocked-empty span { font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--color-primary, #2563eb); }
-.student-app-shell .student-lessons-unlocked-empty strong { font-size: 15px; color: var(--ink-strong, #0f172a); }
+.student-app-shell .student-lessons-unlocked-empty strong { font-size: 15px; color: var(--ink-strong, #1c1c1e); }
 :root[data-theme="dark"] .student-app-shell .student-lessons-unlocked-empty { background: #1a1b23; }
 :root[data-theme="dark"] .student-app-shell .student-lessons-unlocked-empty strong { color: #f5f5f7; }
+
+/* ============================================================
+   10.161 — Light mode = the Flutter app's exact colours (owner: "match the
+   app"). mobile/lib/theme/tokens.dart AppColors.light: page #F2F2F7, white
+   cards, Apple labels #1C1C1E / #3A3A3C / #6C6C70 / #8E8E93, separators
+   #E5E5EA / #D1D1D6 / #C6C6C8, inset grey #EAEAEF. The web had bluish
+   stand-ins (#FBFCFF cards, navy #0F172A text, slate greys, blue-grey
+   borders). Set on every scope that redefines the tokens (shell, page
+   wrappers, the portaled header bar), keyed off html.lms-student-page.
+   Brand blue and dark mode are unchanged (dark already matched).
+   ============================================================ */
+:root.lms-student-page:not([data-theme="dark"]):not(#_):not(#__):not(#___):not(#____) :is(.student-app-shell, .dashboard-page, .study-hub-page, .student-route-page, .lms-exam-page, .student-results-page, .lms-header-bar-layer, .lms-quiz-bar-layer, .lms-mobile-bottom-nav) {
+  --sa-surface: #ffffff;
+  --sa-surface-2: #eaeaef;
+  --sa-surface-raised: #ffffff;
+  --sa-surface-rgb: 255, 255, 255;
+  --sa-surface-2-rgb: 234, 234, 239;
+  --sa-ink: #1c1c1e;
+  --sa-text-2: #6c6c70;
+  --sa-text-3: #8e8e93;
+  --sa-border: #e5e5ea;
+  --sa-border-soft: #e5e5ea;
+  --sa-border-strong: #d1d1d6;
+  --sa-border-rgb: 60, 60, 67;
+  --surface-1: #ffffff;
+  --surface-2: #eaeaef;
+  --surface-card: #ffffff;
+  --surface-card-elevated: #ffffff;
+  --ink-strong: #1c1c1e;
+  --ink-medium: #3a3a3c;
+  --ink-soft: #6c6c70;
+  --ink-muted: #8e8e93;
+  --line-soft: #e5e5ea;
+  --line-medium: #d1d1d6;
+  --line-strong: #c6c6c8;
+  --lms-app-card-title: #1c1c1e; /* was resolved at :root from the old navy ink */
+}

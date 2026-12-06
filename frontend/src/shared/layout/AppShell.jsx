@@ -24,7 +24,7 @@ function shouldUseMobileNavigation(platform = detectPlatform()) {
 
 const shellUi = {
   shell:
-    'app app-shell main-layout portal-shell relative isolate block bg-[#e0e7f0] [.theme-transition_&]:!transition-none [.theme-soft-transition_&]:!transition-[background-color,color,border-color] [.theme-soft-transition_&]:!duration-[160ms] [.theme-soft-transition_&]:!ease-[var(--ease-out)] dark:bg-[var(--app-bg-solid)]',
+    'app app-shell main-layout portal-shell relative isolate block bg-[#f2f2f7][.theme-transition_&]:!transition-none [.theme-soft-transition_&]:!transition-[background-color,color,border-color] [.theme-soft-transition_&]:!duration-[160ms] [.theme-soft-transition_&]:!ease-[var(--ease-out)] dark:bg-[var(--app-bg-solid)]',
   shellMobile: '',
   shellQuizFocus: '',
   content:
@@ -242,9 +242,15 @@ export function AppShell({ children, desktopSidebarToggle = false, desktopSideba
     classStates.forEach(([className, enabled]) => {
       document.body.classList.toggle(className, Boolean(enabled));
     });
+    // 10.160: marks the student app on <html> so the one flat page colour
+    // (student-cards.css) applies without :has() — on iPhones where the
+    // :has() rules did not apply, the old blue-grey showed under the
+    // Dynamic Island.
+    document.documentElement.classList.toggle('lms-student-page', user?.role === 'student');
 
     return () => {
       classStates.forEach(([className]) => document.body.classList.remove(className));
+      document.documentElement.classList.remove('lms-student-page');
     };
   }, [isAssessmentShellRoute, isQuizFocusMode, user?.role, isCompactFocusMode, isAiNoteReaderRoute, hideGlobalSidebar, useMobileTopNav]);
 

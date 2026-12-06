@@ -839,7 +839,7 @@
 }
 .student-app-shell .cfl-lesson-num {
   display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%;
-  background: var(--surface-2, rgba(148, 163, 184, .16)); font-size: 13px; font-weight: 700; color: var(--ink-medium, #475569);
+  background: var(--surface-2, rgba(148, 163, 184, .16)); font-size: 13px; font-weight: 700; color: var(--ink-medium, #6c6c70);
 }
 .student-app-shell .cfl-lesson.is-done .cfl-lesson-num { color: var(--app-success-text); }
 .student-app-shell .cfl-lesson-title { font-size: 15.5px; font-weight: 600; line-height: 1.3; color: var(--ink-strong); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }

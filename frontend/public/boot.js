@@ -97,7 +97,10 @@
   // the gap after React removes `.app-booting` but before the lazy landing
   // chunk + dark BootLoader paint. Without this the light --app-bg flashes
   // white. Only the marketing landing is dark; app/auth routes stay light.
-  if (!isNativeShell && (window.location.pathname === '/' || window.location.pathname.startsWith('/lms/frontend/dist'))) {
+  // 10.160: only the landing itself — startsWith('/lms/frontend/dist') matched
+  // every live page (the app lives under that path), so live student pages
+  // carried the dark #05070d boot background behind everything.
+  if (!isNativeShell && /^(?:\/|\/lms\/frontend\/dist\/?(?:index\.html)?)$/.test(window.location.pathname)) {
     root.dataset.lmsDarkBoot = 'on';
   }
 

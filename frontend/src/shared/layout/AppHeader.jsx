@@ -471,6 +471,10 @@ export function AppHeader({ title, subtitle, actions = null, className = '', bre
     : null;
   const effectiveTitle = isShellSurface ? (shellDescriptor?.title ?? title) : title;
   const effectiveSubtitle = isShellSurface ? (shellDescriptor?.subtitle ?? subtitle) : subtitle;
+  // 10.162: no "Study Hub" title on the student website home (owner: "remove
+  // Study Hub"). The <h1> stays for screen readers; search, bell and avatar
+  // keep their place on the right.
+  const hideWebTitle = isStudent && /^\/(?:app\/)?dashboard\/?$/.test(location.pathname);
   const effectiveCompact = isShellSurface ? Boolean(shellDescriptor?.compact) : compact;
   const effectiveBack = isShellSurface ? Boolean(shellDescriptor?.back) : back;
   const effectiveBackTo = isShellSurface ? (shellDescriptor?.backTo ?? null) : backTo;
@@ -1317,7 +1321,7 @@ export function AppHeader({ title, subtitle, actions = null, className = '', bre
             {/* 10.75: no small line under the page title on the student website
                 (owner: remove "Study Library", "Spaced Review"…, like Plans). */}
             {effectiveBreadcrumbPlacement !== 'below' && breadcrumbNode ? breadcrumbNode : null}
-            <h1>{effectiveTitle}</h1>
+            <h1 className={hideWebTitle ? 'sr-only' : undefined}>{effectiveTitle}</h1>
             {effectiveBreadcrumbPlacement === 'below' ? breadcrumbNode : null}
           </div>
 

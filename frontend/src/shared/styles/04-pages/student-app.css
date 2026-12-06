@@ -13,7 +13,7 @@
      ──────────────────────────────────────────────────────────── */
 
   /* Background — flat single tone to match the admin shell (no gradient). */
-  --sa-bg: #e0e7f0;
+  --sa-bg: #f2f2f7;
   --sa-surface:        #fbfcff;
   --sa-surface-2:      #f3f6fc;
   --sa-surface-raised: #fdfeff;
@@ -1168,7 +1168,7 @@ body.lms-profile-menu-open > .lms-profile-menu {
   --profile-menu-ink: #0F172A;
   --profile-menu-muted: #4d5b78;
   overflow: hidden;
-  border: 1px solid rgba(15, 23, 42, 0.10) !important;
+  border: 1px solid rgba(60, 60, 67, 0.10) !important;
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.94), rgba(247, 250, 255, 0.88)),
     linear-gradient(135deg, rgba(37, 99, 235, 0.1), rgba(56, 189, 248, 0.1)) !important;
@@ -1277,7 +1277,7 @@ html body.lms-notification-menu-open > .lms-floating-panel {
   border: 1px solid rgba(255, 255, 255, 0.72);
   padding: 4px;
   background: rgba(255, 255, 255, 0.82);
-  color: #0F172A;
+  color: var(--ink-strong, #1c1c1e);
   box-shadow: 0 16px 34px -18px rgba(14, 21, 56, 0.4);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
@@ -1302,7 +1302,7 @@ html body.lms-notification-menu-open > .lms-floating-panel {
   place-items: center;
   border: 1px solid rgba(255, 255, 255, 0.72);
   background: rgba(255, 255, 255, 0.9);
-  color: #0f172a;
+  color: var(--ink-strong, #1c1c1e);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.72),
     0 16px 34px -18px rgba(14, 21, 56, 0.38);
@@ -2628,20 +2628,20 @@ body.student-assessment-screen :where(
   --student-sidebar-border: rgba(15, 23, 42, 0.10);
   --student-sidebar-hover: rgba(37, 99, 235, 0.08);
   --student-sidebar-active: linear-gradient(135deg, rgba(37, 99, 235, 0.13), rgba(56, 189, 248, 0.12));
-  border-color: rgba(15, 23, 42, 0.10) !important;
+  border-color: rgba(60, 60, 67, 0.10) !important;
   background: rgba(255, 255, 255, 0.88) !important;
-  color: #0F172A !important;
+  color: #1c1c1e !important;
   box-shadow: var(--ds-nav-shadow) !important;
 }
 
 :root[data-theme="light"] body.student-assessment-screen .lms-sidebar--student-model :where(.lms-sidebar-brand-name, .lms-sidebar-student-copy strong) {
-  color: #0F172A !important;
-  -webkit-text-fill-color: #0F172A !important;
+  color: #1c1c1e !important;
+  -webkit-text-fill-color: #1c1c1e !important;
 }
 
 :root[data-theme="light"] body.student-assessment-screen .lms-sidebar--student-model :where(.lms-sidebar-brand-sub, .lms-sidebar-student-copy span, .lms-sidebar-link) {
-  color: #64748B !important;
-  -webkit-text-fill-color: #64748B !important;
+  color: #6c6c70 !important;
+  -webkit-text-fill-color: #6c6c70 !important;
 }
 
 :root:not([data-theme="dark"]) body.student-assessment-screen :where(
@@ -2653,7 +2653,7 @@ body.student-assessment-screen :where(
   .lms-app-scroll-root,
   .lms-route-reveal
 ) {
-  background: linear-gradient(180deg, #eff3f9 0%, #e7ecf3 45%, #e0e7f0 100%) !important;
+  background: #f2f2f7 !important;
 }
 
 :root:not([data-theme="dark"]) body.student-assessment-screen .lms-sidebar--student-model .lms-sidebar-link.nav-active-glow,

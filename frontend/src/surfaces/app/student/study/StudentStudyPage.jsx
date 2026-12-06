@@ -9,6 +9,7 @@ const studyItems = [
     to: '/app/lessons',
     preload: '/lessons',
     label: 'Lessons',
+    description: 'Browse by course, subject, then lesson',
     tone: 'lessons',
     icon: (
       <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -21,6 +22,7 @@ const studyItems = [
     to: '/app/flashcards',
     preload: '/flashcards',
     label: 'Flashcards',
+    description: 'Spaced repetition for high-yield recall',
     tone: 'flashcards',
     icon: (
       <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -33,6 +35,7 @@ const studyItems = [
     to: '/app/planner',
     preload: '/planner',
     label: 'Planner',
+    description: 'Map your rotations and exam countdown',
     tone: 'planner',
     icon: (
       <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -46,6 +49,7 @@ const studyItems = [
     to: '/app/bookmarks',
     preload: '/bookmarks',
     label: 'Saved',
+    description: 'Your bookmarked quizzes, notes and questions',
     tone: 'bookmarks',
     icon: (
       <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -58,6 +62,7 @@ const studyItems = [
     hidden: !LAUNCH_FLAGS.drugs,
     preload: '/drugs',
     label: 'Drug Randomizer',
+    description: 'Spin a drug and recall its key facts',
     tone: 'drugs',
     icon: (
       <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -75,6 +80,11 @@ export function StudentStudyPage() {
       <div className="study-hub-shell student-study-shell">
         <AppHeader title="Study" subtitle="Explore" />
 
+        {/* 10.163: same intro + EXPLORE label + descriptions as the app's
+            Study tab (mobile features/study/study_hub_page.dart). */}
+        <p className="student-study-lead">Everything you need to learn.</p>
+        <h2 className="student-study-section-label">Explore</h2>
+
         <nav className="student-study-card-stack" aria-label="Study shortcuts">
           {studyItems.filter((item) => !item.hidden).map((item) => (
             <NavLink
@@ -88,6 +98,7 @@ export function StudentStudyPage() {
               <span className="student-study-row__icon">{item.icon}</span>
               <span className="student-study-row__copy">
                 <strong>{item.label}</strong>
+                <small>{item.description}</small>
               </span>
             </NavLink>
           ))}

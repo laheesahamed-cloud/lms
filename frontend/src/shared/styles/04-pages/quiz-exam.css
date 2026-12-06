@@ -200,7 +200,7 @@
 /* 10.89: one solid surface for the quiz pages (practice and exam). The exam
    and Study Hub scope makes --surface-card 92% see-through white, which
    showed the grey gradient through the page next to a solid card. */
-body .student-app-shell .lms-quiz-taking-page { --qx-surface: #fbfcff; }
+body .student-app-shell .lms-quiz-taking-page { --qx-surface: #ffffff; } /* 10.161: app white card */
 :root[data-theme="dark"] body .student-app-shell .lms-quiz-taking-page { --qx-surface: #16181f; }
 
 /* 10.89: the ONE phone block for the quiz-taking page. Two more ≤700px
@@ -526,7 +526,7 @@ body .student-app-shell.student-app-shell :where(.lms-exam-page, .practice-revie
 body .student-app-shell.student-app-shell :where(.lms-exam-page, .practice-review-page, .lms-review-page) :where(.lms-answer-card) {
     border-width: 1px !important;
     border-radius: 12px !important;
-    background: color-mix(in srgb, var(--surface-1, #fbfcff) 88%, var(--surface-2, #f8fafc)) !important;
+    background: color-mix(in srgb, var(--surface-1, #ffffff) 88%, var(--surface-2, #f8fafc)) !important;
     box-shadow: none !important;
     padding: 10px 11px !important;
   }
@@ -607,7 +607,7 @@ body .student-app-shell.student-app-shell .lms-quiz-taking-page.lms-quiz-taking-
 body .student-app-shell.student-app-shell :where(.lms-exam-page, .practice-review-page, .lms-review-page) :is(.lms-exam-question-nav, .lms-review-bubble-nav) > button.is-idle {
     border-color: rgba(148, 163, 184, 0.30) !important;
     background: rgba(148, 163, 184, 0.08) !important;
-    color: #64748b !important;
+    color: var(--ink-soft, #6c6c70) !important;
     box-shadow: none !important;
   }
 
@@ -967,7 +967,7 @@ body .student-app-shell.student-app-shell .lms-quiz-taking-page.lms-quiz-taking-
   /* 10.106: the bar is portaled to <body>, outside .lms-quiz-taking-page
      where --qx-surface lives, so it was transparent (Review page content
      slid under the title). Same colours as a fallback. */
-  background: var(--qx-surface, #fbfcff);
+  background: var(--qx-surface, #ffffff);
   border-bottom: 1px solid var(--line-soft);
   /* Promote to its own GPU layer so the compositor never re-rasterises the bar
      mid-scroll (the WKWebView sticky-flicker fix). */
@@ -1073,7 +1073,7 @@ html[data-lms-runtime="native"] .student-app-shell.quiz-focus-mode .app-safe-top
   border: 0;
   border-radius: 10px;
   background: transparent;
-  color: var(--ink-medium, #334155);
+  color: var(--ink-medium, #3a3a3c);
   cursor: pointer;
 }
 .lms-quiz-topbar__back:hover { background: var(--surface-2, rgba(15, 23, 42, 0.05)); }
@@ -1224,7 +1224,7 @@ body .student-app-shell.student-app-shell .lms-reading-answer.lms-reading-answer
 :root[data-theme="dark"] .student-app-shell .qx-reveal-label { color: var(--app-success) !important; }
 .student-app-shell .qx-reveal-list { list-style: none !important; padding: 0 !important; display: grid !important; gap: 10px !important; }
 .student-app-shell .qx-reveal-list > li { display: grid !important; grid-template-columns: 24px minmax(0, 1fr) !important; gap: 10px !important; align-items: start !important; }
-.student-app-shell .qx-letter { display: grid !important; place-items: center !important; width: 24px !important; height: 24px !important; border-radius: 50% !important; background: rgba(15, 23, 42, 0.06) !important; color: #5d6475 !important; font-size: 12px !important; font-weight: 600 !important; text-transform: uppercase !important; }
+.student-app-shell .qx-letter { display: grid !important; place-items: center !important; width: 24px !important; height: 24px !important; border-radius: 50% !important; background: rgba(15, 23, 42, 0.06) !important; color: var(--ink-soft, #6c6c70) !important; font-size: 12px !important; font-weight: 600 !important; text-transform: uppercase !important; }
 :root[data-theme="dark"] .student-app-shell .qx-letter { background: rgba(255, 255, 255, 0.08) !important; color: #a1a7b5 !important; }
 .student-app-shell .qx-reveal-answer .qx-letter { background: var(--app-success) !important; color: #fff !important; }
 :root[data-theme="dark"] .student-app-shell .qx-reveal-answer .qx-letter { background: var(--app-success) !important; color: #fff !important; }
@@ -1242,7 +1242,7 @@ body .student-app-shell.student-app-shell .lms-reading-answer.lms-reading-answer
 .student-app-shell .qx-reveal-reasons > li:first-child { padding-top: 2px !important; border-top: 0 !important; }
 .student-app-shell .qx-reveal-reasons > li:last-child { padding-bottom: 0 !important; }
 .student-app-shell .qx-reveal-reasons strong { font-size: 14px !important; }
-.student-app-shell .qx-reveal-reasons p { margin-top: 2px !important; font-size: 14px !important; line-height: 1.55 !important; color: #5d6475 !important; white-space: pre-line !important; }
+.student-app-shell .qx-reveal-reasons p { margin-top: 2px !important; font-size: 14px !important; line-height: 1.55 !important; color: var(--ink-soft, #6c6c70) !important; white-space: pre-line !important; }
 :root[data-theme="dark"] .student-app-shell .qx-reveal-reasons p { color: #a1a7b5 !important; }
 
 /* 10.89: option row states fill the whole row (owner: "for the correct
@@ -1260,7 +1260,7 @@ body .student-app-shell .lms-quiz-taking-page.lms-quiz-taking-page .lms-answer-c
 
 /* 10.89: the reason an option is wrong, inside that option's row, lined up
    under the option text (24px letter + 8px gap). */
-.student-app-shell :is(.lms-answer-card, .lms-review-options-grid > article) .qx-option-reason { margin: 6px 0 0 32px !important; font-size: 14px !important; font-weight: 400 !important; line-height: 1.5 !important; color: #5d6475 !important; white-space: pre-line !important; }
+.student-app-shell :is(.lms-answer-card, .lms-review-options-grid > article) .qx-option-reason { margin: 6px 0 0 32px !important; font-size: 14px !important; font-weight: 400 !important; line-height: 1.5 !important; color: var(--ink-soft, #6c6c70) !important; white-space: pre-line !important; }
 :root[data-theme="dark"] .student-app-shell :is(.lms-answer-card, .lms-review-options-grid > article) .qx-option-reason { color: #a1a7b5 !important; }
 
 /* 10.89: once the answer is shown the options are locked: no pointer, no
@@ -1339,7 +1339,7 @@ body .student-app-shell .lms-quiz-taking-page.lms-quiz-taking-page .lms-answer-c
    per row as fit, max 420px wide. */
 .lms-practice-nav-portal { align-items: center !important; justify-content: center !important; padding: 16px !important; }
 /* centred popup (owner: "make a centred popup"), not a bottom sheet */
-.lms-practice-nav-portal > section { width: min(420px, calc(100vw - 32px)) !important; max-width: 420px !important; border-radius: 22px !important; border: 1px solid var(--line-soft) !important; background: var(--qx-surface, #fbfcff) !important; box-shadow: 0 24px 56px -24px rgba(15, 23, 42, 0.3) !important; }
+.lms-practice-nav-portal > section { width: min(420px, calc(100vw - 32px)) !important; max-width: 420px !important; border-radius: 22px !important; border: 1px solid var(--line-soft) !important; background: var(--qx-surface, #ffffff) !important; box-shadow: 0 24px 56px -24px rgba(15, 23, 42, 0.3) !important; }
 .lms-practice-nav-portal :is(.lms-review-bubble-nav, .lms-exam-question-nav) {
   grid-template-columns: repeat(auto-fill, 44px) !important;
   justify-content: start !important;
