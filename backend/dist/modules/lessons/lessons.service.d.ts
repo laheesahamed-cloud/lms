@@ -385,6 +385,7 @@ export declare class LessonsService {
         lessonId: number;
         videoUrl: string;
         pdfUrl: string;
+        videoAppOnly: boolean;
         isFree: boolean;
         status: "active" | "inactive";
         isPublic: boolean;
@@ -393,7 +394,7 @@ export declare class LessonsService {
         topicName: string | null;
         subtopicName: string | null;
         lessonPdfUrl: string;
-        lessonProgressStatus: "not_started" | "in_progress" | "completed";
+        lessonProgressStatus: "completed" | "not_started" | "in_progress";
         lessonProgressPercent: number;
         lessonCompletedAt: string | null;
         lessonCompleted: boolean;
@@ -411,6 +412,7 @@ export declare class LessonsService {
         subtopicId?: number | null;
         videoUrl?: string | null;
         isFree?: number | null;
+        videoAppOnly?: number | null;
     }, token: string, engineKey?: CanvasEngineKey): Promise<{
         id: number;
     }>;
@@ -426,7 +428,7 @@ export declare class LessonsService {
         sourceHint: string;
         imageUrl: string;
         imageUrls: string[];
-        imageFit: "contain" | "cover";
+        imageFit: "cover" | "contain";
         status: LessonFlashcardStatus;
         sortOrder: number;
         generatedBy: LessonFlashcardGeneratedBy;
@@ -451,7 +453,7 @@ export declare class LessonsService {
         sourceHint: string;
         imageUrl: string;
         imageUrls: string[];
-        imageFit: "contain" | "cover";
+        imageFit: "cover" | "contain";
         status: LessonFlashcardStatus;
         sortOrder: number;
         generatedBy: LessonFlashcardGeneratedBy;
@@ -477,7 +479,7 @@ export declare class LessonsService {
         sourceHint: string;
         imageUrl: string;
         imageUrls: string[];
-        imageFit: "contain" | "cover";
+        imageFit: "cover" | "contain";
         status: LessonFlashcardStatus;
         sortOrder: number;
         generatedBy: LessonFlashcardGeneratedBy;
@@ -495,7 +497,7 @@ export declare class LessonsService {
         ok: boolean;
         createdCount: number;
         provider: {
-            key: "openai" | "gemini" | "claude" | "openrouter";
+            key: "gemini" | "openai" | "claude" | "openrouter";
             label: string;
             model: string;
         };
@@ -508,7 +510,7 @@ export declare class LessonsService {
             sourceHint: string;
             imageUrl: string;
             imageUrls: string[];
-            imageFit: "contain" | "cover";
+            imageFit: "cover" | "contain";
             status: LessonFlashcardStatus;
             sortOrder: number;
             generatedBy: LessonFlashcardGeneratedBy;
@@ -563,14 +565,16 @@ export declare class LessonsService {
     private forgetCanvasCatalog;
     private getCanvasStudentCatalog;
     canvasStudentList(token: string, engineKey?: CanvasEngineKey, appClient?: string): Promise<{
-        cardCount: number;
-        canAccess: boolean;
-        accessLocked: boolean;
         showLock: boolean;
         appOnly: boolean;
         upgradeLabel: string;
         lockReason: string;
         noteData: unknown;
+        videoUrl: string;
+        videoKey?: string;
+        cardCount: number;
+        canAccess: boolean;
+        accessLocked: boolean;
         id: number;
         title: string;
         lessonTitle: string;
@@ -581,8 +585,8 @@ export declare class LessonsService {
         subtopicId: number | null;
         sortOrder: number;
         lessonId: number;
-        videoUrl: string;
         pdfUrl: string;
+        videoAppOnly: boolean;
         isFree: boolean;
         status: "active" | "inactive";
         isPublic: boolean;
@@ -591,7 +595,7 @@ export declare class LessonsService {
         topicName: string | null;
         subtopicName: string | null;
         lessonPdfUrl: string;
-        lessonProgressStatus: "not_started" | "in_progress" | "completed";
+        lessonProgressStatus: "completed" | "not_started" | "in_progress";
         lessonProgressPercent: number;
         lessonCompletedAt: string | null;
         lessonCompleted: boolean;
@@ -609,15 +613,17 @@ export declare class LessonsService {
             flashcards: unknown[];
         }[];
     }>;
-    canvasStudentFindNote(id: number, token: string, engineKey?: CanvasEngineKey, appClient?: string): Promise<Record<string, unknown> | {
-        cardCount: number;
-        canAccess: boolean;
-        accessLocked: boolean;
+    canvasStudentFindNote(id: number, token: string, engineKey?: CanvasEngineKey, appClient?: string, videoKeyHeader?: string): Promise<Record<string, unknown> | {
         showLock: boolean;
         appOnly: boolean;
         upgradeLabel: string;
         lockReason: string;
         noteData: unknown;
+        videoUrl: string;
+        videoKey?: string;
+        cardCount: number;
+        canAccess: boolean;
+        accessLocked: boolean;
         id: number;
         title: string;
         lessonTitle: string;
@@ -628,8 +634,8 @@ export declare class LessonsService {
         subtopicId: number | null;
         sortOrder: number;
         lessonId: number;
-        videoUrl: string;
         pdfUrl: string;
+        videoAppOnly: boolean;
         isFree: boolean;
         status: "active" | "inactive";
         isPublic: boolean;
@@ -638,7 +644,7 @@ export declare class LessonsService {
         topicName: string | null;
         subtopicName: string | null;
         lessonPdfUrl: string;
-        lessonProgressStatus: "not_started" | "in_progress" | "completed";
+        lessonProgressStatus: "completed" | "not_started" | "in_progress";
         lessonProgressPercent: number;
         lessonCompletedAt: string | null;
         lessonCompleted: boolean;
@@ -665,7 +671,7 @@ export declare class LessonsService {
             sourceHint: string;
             imageUrl: string;
             imageUrls: string[];
-            imageFit: "contain" | "cover";
+            imageFit: "cover" | "contain";
             status: LessonFlashcardStatus;
             sortOrder: number;
             generatedBy: LessonFlashcardGeneratedBy;

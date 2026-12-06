@@ -37,6 +37,7 @@ const mobile_text_layout_1 = require("./mobile-text-layout");
 const push_notifications_service_1 = require("../push-notifications/push-notifications.service");
 const lesson_bits_1 = require("../../common/utils/lesson-bits");
 const admin_counters_1 = require("../../common/utils/admin-counters");
+const video_ref_util_1 = require("../../common/utils/video-ref.util");
 const AI_NOTES_REQUEST_TIMEOUT_MS = 240_000;
 const FLASHCARD_IMAGE_LIMIT = 3;
 const GEMINI_MODELS = ['gemini-3.1-pro-preview', 'gemini-3.1-flash-lite-preview', 'gemini-3-flash-preview'];
@@ -126,6 +127,7 @@ let LessonsService = LessonsService_1 = class LessonsService {
         l.lesson_title,
         NULL AS lesson_content,
         l.video_url,
+        l.video_app_only,
         l.pdf_url,
         l.is_free,
         l.status,
@@ -800,7 +802,7 @@ let LessonsService = LessonsService_1 = class LessonsService {
         return {
             ...lesson,
             lessonContent: canAccess ? lesson.lessonContent : '',
-            videoUrl: canAccess ? lesson.videoUrl : '',
+            videoUrl: canAccess && Number(row.video_app_only) !== 1 ? (0, video_ref_util_1.studentVideoRef)(lesson.videoUrl) : '',
             excerpt: canAccess
                 ? this.toExcerpt(row.lesson_content || '')
                 : 'Premium lesson locked for your current course subscription.',
@@ -892,7 +894,7 @@ let LessonsService = LessonsService_1 = class LessonsService {
     canvasLessonSelect(includeNoteData) {
         return `
       l.id, l.lesson_title, l.engine_key, l.is_free, l.status, l.is_public,
-      l.course_id, l.topic_id, l.subtopic_id, l.sort_order, l.video_url, l.pdf_url,
+      l.course_id, l.topic_id, l.subtopic_id, l.sort_order, l.video_url, l.video_app_only, l.pdf_url,
       l.created_at, l.updated_at,
       ${includeNoteData ? 'l.note_data, l.raw_text,' : 'NULL AS note_data, NULL AS raw_text,'}
       c.course_title, c.exam_type, t.topic_name, s.subtopic_name
@@ -1008,7 +1010,7 @@ let LessonsService = LessonsService_1 = class LessonsService {
         await this.requireAdminToken(token);
         const [rows] = await this.db.execute(`
       SELECT l.id, l.lesson_title, l.engine_key, l.is_free, l.status, l.is_public,
-             l.course_id, l.topic_id, l.subtopic_id, l.sort_order, l.video_url, l.pdf_url,
+             l.course_id, l.topic_id, l.subtopic_id, l.sort_order, l.video_url, l.video_app_only, l.pdf_url,
              l.created_at, l.updated_at, l.note_data, l.raw_text
       FROM lessons l
       WHERE l.id = ? AND l.is_public = 1 AND l.engine_key = ?`, [id, engineKey]);
@@ -1049,6 +1051,10 @@ let LessonsService = LessonsService_1 = class LessonsService {
         if (patch.isFree !== undefined) {
             fields.push('is_free = ?');
             values.push(Number(patch.isFree) === 1 ? 1 : 0);
+        }
+        if (patch.videoAppOnly != null) {
+            fields.push('video_app_only = ?');
+            values.push(Number(patch.videoAppOnly) === 1 ? 1 : 0);
         }
         if (patch.noteData !== undefined) {
             const serialized = JSON.stringify(patch.noteData);
@@ -1941,7 +1947,7 @@ let LessonsService = LessonsService_1 = class LessonsService {
             const full = this.mapCanvasStudentNote(row, profile, true);
             if (full.noteData)
                 full.rawText = null;
-            const { noteData: _n, rawText: _r, ...item } = full;
+            const { noteData: _n, rawText: _r, videoUrl: _v, videoKey: _k, ...item } = full;
             return { item, full };
         });
         const decks = [];
@@ -1952,11 +1958,11 @@ let LessonsService = LessonsService_1 = class LessonsService {
         }
         return { lessons, decks };
     }
-    async canvasStudentFindNote(id, token, engineKey = 'gemini', appClient) {
+    async canvasStudentFindNote(id, token, engineKey = 'gemini', appClient, videoKeyHeader) {
         const student = await this.requireStudentToken(token);
         const accessProfile = await this.getCanvasAccessProfile(student.id, appClient);
         if ((0, mobile_client_util_1.isMobileAppClient)(appClient))
-            return this.appLessonOpen(id, engineKey, accessProfile);
+            return this.appLessonOpen(id, engineKey, accessProfile, (0, video_ref_util_1.readsVideoKey)(videoKeyHeader));
         const [rows] = await this.db.execute(`
       SELECT ${this.canvasLessonSelect(true)},
              IF(ss.lessons_done IS NOT NULL AND LENGTH(ss.lessons_done) > l.id DIV 8
@@ -1990,7 +1996,7 @@ let LessonsService = LessonsService_1 = class LessonsService {
             ? { ...mapped, noteData: (0, mobile_text_layout_1.compactForPhone)((0, mobile_text_layout_1.scrubPlainTextFieldsForPhone)(mapped.noteData)) }
             : mapped;
     }
-    async appLessonOpen(id, engineKey, accessProfile) {
+    async appLessonOpen(id, engineKey, accessProfile, videoKey = false) {
         const [rows] = await this.db.execute(`SELECT id, lesson_title, is_free, course_id, video_url, pdf_url, note_data
          FROM lessons
         WHERE id = ? AND is_public = 1 AND status = 'active' AND engine_key = ?
@@ -2022,8 +2028,13 @@ let LessonsService = LessonsService_1 = class LessonsService {
             reply.noteData = noteData;
         if (canAccess && row.pdf_url)
             reply.pdfUrl = String(row.pdf_url);
-        if (canAccess && row.video_url)
-            reply.videoUrl = String(row.video_url);
+        if (canAccess && row.video_url) {
+            const v = (0, video_ref_util_1.studentVideoFields)(row.video_url, videoKey);
+            if (v.videoKey)
+                reply.videoKey = v.videoKey;
+            else
+                reply.videoUrl = v.videoUrl;
+        }
         if (!canAccess) {
             reply.lockReason = hasStudyMode ? 'Your package only unlocks selected course or lesson content.' : 'Upgrade to access this feature';
             reply.upgradeLabel = hasStudyMode ? 'Not included in your course package' : 'Available in Standard plan';
@@ -2138,6 +2149,7 @@ let LessonsService = LessonsService_1 = class LessonsService {
             courseId: row.course_id ?? null, topicId: row.topic_id ?? null, subtopicId: row.subtopic_id ?? null,
             sortOrder: Number(row.sort_order ?? 0),
             lessonId: row.id, videoUrl: row.video_url || '', pdfUrl: row.pdf_url || '',
+            videoAppOnly: Number(row.video_app_only) === 1,
             isFree: Number(row.is_free) === 1,
             status: row.status ?? 'active', isPublic: Number(row.is_public) === 1,
             courseTitle: row.course_title ?? null, examType: row.exam_type ?? null,
@@ -2161,6 +2173,7 @@ let LessonsService = LessonsService_1 = class LessonsService {
             ...note,
             cardCount: note.approvedFlashcardCount,
             canAccess, accessLocked: !canAccess,
+            ...(canAccess && !note.videoAppOnly ? (0, video_ref_util_1.studentVideoFields)(note.videoUrl, true) : { videoUrl: '' }),
             showLock: !planCovers,
             appOnly,
             upgradeLabel: appOnly ? 'Open in the app' : hasStudyMode ? 'Not included in your course package' : 'Available in Standard plan',

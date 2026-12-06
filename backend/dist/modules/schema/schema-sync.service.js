@@ -25,7 +25,7 @@ const quiz_counts_1 = require("../../common/utils/quiz-counts");
 const question_content_1 = require("../../common/utils/question-content");
 const subscription_catalog_1 = require("../plans/subscription-catalog");
 const admin_counters_1 = require("../../common/utils/admin-counters");
-exports.CRITICAL_SCHEMA_VERSION = '2026-12-05.2';
+exports.CRITICAL_SCHEMA_VERSION = '2026-12-06.1';
 exports.PAYER_EMAIL_TABLES = [
     'user_subscriptions',
     'subscription_requests',
@@ -522,6 +522,7 @@ let SchemaSyncService = SchemaSyncService_1 = class SchemaSyncService {
         }
         try {
             await step('users.permissions', () => this.ensureColumn(conn, 'users', 'permissions', 'TEXT NULL AFTER role'));
+            await step('lessons.video_app_only', () => this.ensureColumn(conn, 'lessons', 'video_app_only', 'TINYINT(1) NOT NULL DEFAULT 0 AFTER video_url'));
             await step('user_subscriptions.access_expires_at', () => this.ensureColumn(conn, 'user_subscriptions', 'access_expires_at', 'DATETIME NULL AFTER end_date'));
             await step('access_expires_at backfill', () => this.backfillAccessExpiresAt(conn));
             for (const table of exports.PAYER_EMAIL_TABLES) {

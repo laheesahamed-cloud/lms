@@ -220,7 +220,7 @@ let LessonsController = class LessonsController {
         return this.lessonsService.canvasAdminFindOne(id, this.bearerToken(auth), this.lessonsService.normalizeEngineKey(engineKey));
     }
     canvasAdminUpdate(auth, id, body, engineKey) {
-        return this.lessonsService.canvasAdminUpdate(id, { title: body.title, rawText: body.rawText, noteData: body.noteData, status: body.status, courseId: body.courseId != null ? Number(body.courseId) : undefined, topicId: body.topicId != null ? Number(body.topicId) : undefined, subtopicId: body.subtopicId != null ? Number(body.subtopicId) : undefined, videoUrl: body.videoUrl, isFree: body.isFree != null ? Number(body.isFree) : undefined }, this.bearerToken(auth), this.lessonsService.normalizeEngineKey(engineKey));
+        return this.lessonsService.canvasAdminUpdate(id, { title: body.title, rawText: body.rawText, noteData: body.noteData, status: body.status, courseId: body.courseId != null ? Number(body.courseId) : undefined, topicId: body.topicId != null ? Number(body.topicId) : undefined, subtopicId: body.subtopicId != null ? Number(body.subtopicId) : undefined, videoUrl: body.videoUrl, isFree: body.isFree != null ? Number(body.isFree) : undefined, videoAppOnly: body.videoAppOnly != null ? (body.videoAppOnly === true || Number(body.videoAppOnly) === 1 ? 1 : 0) : undefined }, this.bearerToken(auth), this.lessonsService.normalizeEngineKey(engineKey));
     }
     canvasAdminRemove(auth, id, engineKey) {
         return this.lessonsService.canvasAdminRemove(id, this.bearerToken(auth), this.lessonsService.normalizeEngineKey(engineKey));
@@ -243,8 +243,8 @@ let LessonsController = class LessonsController {
     canvasStudentList(auth, engineKey, appClient) {
         return this.lessonsService.canvasStudentList(this.bearerToken(auth), this.lessonsService.normalizeEngineKey(engineKey), appClient);
     }
-    canvasStudentFindNote(auth, id, engineKey, appClient) {
-        return this.lessonsService.canvasStudentFindNote(id, this.bearerToken(auth), this.lessonsService.normalizeEngineKey(engineKey), appClient);
+    canvasStudentFindNote(auth, id, engineKey, appClient, videoKey) {
+        return this.lessonsService.canvasStudentFindNote(id, this.bearerToken(auth), this.lessonsService.normalizeEngineKey(engineKey), appClient, videoKey);
     }
     canvasStudentFlashcards(auth, id, engineKey, appClient) {
         return this.lessonsService.canvasStudentFlashcards(id, this.bearerToken(auth), this.lessonsService.normalizeEngineKey(engineKey), appClient);
@@ -669,8 +669,9 @@ __decorate([
     __param(1, (0, common_1.Param)('id', common_1.ParseIntPipe)),
     __param(2, (0, common_1.Query)('engineKey')),
     __param(3, (0, common_1.Headers)('x-app-client')),
+    __param(4, (0, common_1.Headers)('x-video-key')),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String, Number, String, String]),
+    __metadata("design:paramtypes", [String, Number, String, String, String]),
     __metadata("design:returntype", void 0)
 ], LessonsController.prototype, "canvasStudentFindNote", null);
 __decorate([

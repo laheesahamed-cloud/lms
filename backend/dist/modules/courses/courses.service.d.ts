@@ -127,7 +127,7 @@ export declare class CoursesService {
     } | {
         ok: boolean;
         lessonId: number;
-        status: "not_started" | "in_progress" | "completed";
+        status: "completed" | "not_started" | "in_progress";
         progressPercent: number;
         actionLabel: string;
     }>;

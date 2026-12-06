@@ -29,13 +29,15 @@ const EXIT_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true">'
 const COVER_ICON = '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">'
     + '<path fill="currentColor" d="M8 5.5v13l11-6.5z"/></svg>';
 let EmbedController = EmbedController_1 = class EmbedController {
-    youtube(id, t, res) {
+    youtube(v, k, t, res) {
+        const byKey = Boolean(k);
+        const id = byKey ? k : v;
         if (!EmbedController_1.YOUTUBE_ID.test(String(id || ''))) {
             throw new common_1.BadRequestException('Invalid video id');
         }
         const safeId = String(id).replace(/[^A-Za-z0-9_-]/g, '');
         const start = /^\d{1,5}$/.test(String(t || '')) ? Number(t) : 0;
-        const script = this.script(safeId, start);
+        const script = this.script(safeId, start, byKey);
         const hash = (0, crypto_1.createHash)('sha256').update(script, 'utf8').digest('base64');
         this.harden(res, `'sha256-${hash}'`);
         res.end(this.page(script));
@@ -71,8 +73,14 @@ let EmbedController = EmbedController_1 = class EmbedController {
         }
         return ["'self'", ...new Set(list)].join(' ');
     }
-    script(videoId, start = 0) {
+    script(videoRef, start = 0, byKey = false) {
+        const vid = byKey
+            ? `(function (s) { var o = ''; for (var i = s.length - 1; i >= 0; i--) { var c = s.charCodeAt(i);
+  o += c >= 97 && c <= 122 ? String.fromCharCode(219 - c) : c >= 65 && c <= 90 ? String.fromCharCode(155 - c)
+     : c >= 48 && c <= 57 ? String.fromCharCode(105 - c) : c === 45 ? '_' : c === 95 ? '-' : s[i]; } return o; })('${videoRef}')`
+            : `'${videoRef}'`;
         return `
+var VID = ${vid};
 var player, ready = false, timer = null, hideAt = null, seeking = false;
 var busyAt = null, wantPlay = false, pausedOff = null;
 var SKIP = 10, IDLE = 3000;
@@ -86,7 +94,7 @@ function onYouTubeIframeAPIReady() {
   if (created) return;
   created = true;
   player = new YT.Player('player', {
-    videoId: '${videoId}',
+    videoId: VID,
     playerVars: {
       controls: 0, disablekb: 1, rel: 0, fs: 0, playsinline: 1,
       iv_load_policy: 3, modestbranding: 1${start > 0 ? `, start: ${start}` : ''}
@@ -353,7 +361,7 @@ function wire() {
   setTimeout(function () {
     if (ready) return;
     var f = document.createElement('iframe');
-    f.src = 'https://www.youtube.com/embed/${videoId}?playsinline=1&rel=0';
+    f.src = 'https://www.youtube.com/embed/' + VID + '?playsinline=1&rel=0';
     f.allow = 'accelerometer;autoplay;encrypted-media;gyroscope;picture-in-picture';
     f.setAttribute('allowfullscreen', '');
     el('stage').className = 'fallback';
@@ -453,10 +461,11 @@ EmbedController.YOUTUBE_ID = /^[A-Za-z0-9_-]{11}$/;
 __decorate([
     (0, common_1.Get)('youtube'),
     __param(0, (0, common_1.Query)('v')),
-    __param(1, (0, common_1.Query)('t')),
-    __param(2, (0, common_1.Res)()),
+    __param(1, (0, common_1.Query)('k')),
+    __param(2, (0, common_1.Query)('t')),
+    __param(3, (0, common_1.Res)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String, String, Object]),
+    __metadata("design:paramtypes", [String, String, String, Object]),
     __metadata("design:returntype", void 0)
 ], EmbedController.prototype, "youtube", null);
 exports.EmbedController = EmbedController = EmbedController_1 = __decorate([

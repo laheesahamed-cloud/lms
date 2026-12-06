@@ -21,7 +21,7 @@ import { rebuildAdminCountersOn } from '../../common/utils/admin-counters';
 // CHANGE THIS VALUE whenever a step is added to or changed in
 // ensureCriticalTables(), or the new step will never run on a database that
 // already recorded the old value.
-export const CRITICAL_SCHEMA_VERSION = '2026-12-05.2';
+export const CRITICAL_SCHEMA_VERSION = '2026-12-06.1';
 
 export const PAYER_EMAIL_TABLES = [
   'user_subscriptions',
@@ -622,6 +622,10 @@ export class SchemaSyncService implements OnModuleInit {
       // missing column would break all auth — not just the Roles & Access feature.
       await step('users.permissions', () =>
         this.ensureColumn(conn, 'users', 'permissions', 'TEXT NULL AFTER role'));
+      // 10.158: "Video only in the app" tick. Read by every student lesson
+      // open, so it must exist whether or not schema sync runs.
+      await step('lessons.video_app_only', () =>
+        this.ensureColumn(conn, 'lessons', 'video_app_only', 'TINYINT(1) NOT NULL DEFAULT 0 AFTER video_url'));
       // READ BY EVERY ENTITLEMENT CHECK (11 sites across 8 services), so a
       // missing column does not degrade one feature — it 500s every gated
       // request in the app. It must therefore NOT depend on SCHEMA_SYNC, which

@@ -13,7 +13,7 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
 };
 var SamplesService_1;
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.SamplesService = void 0;
+exports.SamplesService = exports.FILE_FORMAT = void 0;
 const common_1 = require("@nestjs/common");
 const promises_1 = require("node:fs/promises");
 const node_path_1 = require("node:path");
@@ -23,7 +23,7 @@ const content_version_1 = require("../../common/utils/content-version");
 const lessons_service_1 = require("../lessons/lessons.service");
 const quiz_attempts_service_1 = require("../quiz-attempts/quiz-attempts.service");
 const course_structure_service_1 = require("../courses/course-structure.service");
-const FILE_FORMAT = 3;
+exports.FILE_FORMAT = 5;
 let SamplesService = SamplesService_1 = class SamplesService {
     constructor(db, lessons, quizzes, structure) {
         this.db = db;
@@ -54,7 +54,7 @@ let SamplesService = SamplesService_1 = class SamplesService {
     async load(version) {
         try {
             const saved = JSON.parse(await (0, promises_1.readFile)(this.file, 'utf8'));
-            if (saved?.format === FILE_FORMAT && Number(saved.v) === version) {
+            if (saved?.format === exports.FILE_FORMAT && Number(saved.v) === version) {
                 this.current = this.fromData(version, saved.data);
                 return this.current;
             }
@@ -65,7 +65,7 @@ let SamplesService = SamplesService_1 = class SamplesService {
         try {
             await (0, promises_1.mkdir)((0, node_path_1.join)(this.file, '..'), { recursive: true });
             const tmp = `${this.file}.tmp`;
-            await (0, promises_1.writeFile)(tmp, JSON.stringify({ format: FILE_FORMAT, v: version, data }));
+            await (0, promises_1.writeFile)(tmp, JSON.stringify({ format: exports.FILE_FORMAT, v: version, data }));
             await (0, promises_1.rename)(tmp, this.file);
         }
         catch (e) {

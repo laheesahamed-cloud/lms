@@ -280,6 +280,9 @@ export function AdminAiNotesEditorPage({
   const [selSubtopic, setSelSubtopic]= useState('');
   const [status,      setStatus]     = useState('active');
   const [isFree,      setIsFree]     = useState(false);
+  // 10.158: ticked = the website never receives this lesson's video (no link,
+  // id or key), even when the lesson is free; only the app plays it.
+  const [videoAppOnly, setVideoAppOnly] = useState(false);
   const [metaSaving,  setMetaSaving] = useState(false);
   const [flashcards, setFlashcards] = useState([]);
   const [flashcardsOpen, setFlashcardsOpen] = useState(false);
@@ -328,6 +331,7 @@ export function AdminAiNotesEditorPage({
         setSavedData(nd);
         setStatus(data.status || 'active');
         setIsFree(Boolean(data.isFree));
+        setVideoAppOnly(Boolean(data.videoAppOnly));
         setSelCourse(data.courseId ? String(data.courseId) : '');
         setSelTopic(data.topicId ? String(data.topicId) : '');
         setSelSubtopic(data.subtopicId ? String(data.subtopicId) : '');
@@ -512,6 +516,7 @@ export function AdminAiNotesEditorPage({
         lessonId: lessonId ?? null,
         videoUrl: cleanVideoUrl(videoUrl),
         isFree: isFree ? 1 : 0,
+        videoAppOnly: videoAppOnly ? 1 : 0,
       }, undefined, { engine: engineKey });
       setSaveStatus('settings saved');
       clearSaveStatusLater(2000);
@@ -1360,6 +1365,17 @@ export function AdminAiNotesEditorPage({
                   {videoMessage && <p className="mt-1 text-[11px] font-semibold text-ink-soft">{videoMessage}</p>}
                 </div>
               )}
+              {videoUrl ? (
+                <label className={editorUi.freeLabel} title="When ticked, the website gets nothing about this video, even for a free lesson. The app still plays it.">
+                  <input className="shrink-0" type="checkbox" checked={videoAppOnly}
+                    onChange={(event) => {
+                      const next = event.target.checked;
+                      setVideoAppOnly(next);
+                      scheduleSave({ videoAppOnly: next ? 1 : 0 });
+                    }} />
+                  Video only in the app (hidden on the website)
+                </label>
+              ) : null}
               <div className={editorUi.statusRow}>
                 <label className={editorUi.statusLabel}>Status</label>
                 <button className={cx(editorUi.statusPill, status === 'active' ? editorUi.statusActive : editorUi.statusInactive)}

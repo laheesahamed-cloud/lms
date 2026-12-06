@@ -43,7 +43,13 @@ export class EmbedController {
   private static readonly YOUTUBE_ID = /^[A-Za-z0-9_-]{11}$/;
 
   @Get('youtube')
-  youtube(@Query('v') id: string, @Query('t') t: string, @Res() res: Response) {
+  youtube(@Query('v') v: string, @Query('k') k: string, @Query('t') t: string, @Res() res: Response) {
+    // 10.157: `?k=` is the mirrored id (reversed, a↔z A↔Z 0↔9 -↔_) the website
+    // and new app builds receive; the page script turns it back, so the plain
+    // id is never in this page's address or HTML. `?v=` (plain) stays for
+    // installed apps from before 10.157.
+    const byKey = Boolean(k);
+    const id = byKey ? k : v;
     if (!EmbedController.YOUTUBE_ID.test(String(id || ''))) {
       throw new BadRequestException('Invalid video id');
     }
@@ -56,7 +62,7 @@ export class EmbedController {
     // 10.151: resume point in whole seconds (the website remembers where the
     // student stopped). Anything else is ignored.
     const start = /^\d{1,5}$/.test(String(t || '')) ? Number(t) : 0;
-    const script = this.script(safeId, start);
+    const script = this.script(safeId, start, byKey);
     // The inline script is allowed by its own hash rather than by
     // 'unsafe-inline', so the policy permits exactly this script and nothing
     // an injection could add. Computed from the text we are about to send, so
@@ -141,8 +147,16 @@ export class EmbedController {
    * Honest limits: this defeats casual sharing, which is what it is for. It is
    * not DRM. Anyone who can reach the network traffic can still find the id.
    */
-  private script(videoId: string, start = 0) {
+  private script(videoRef: string, start = 0, byKey = false) {
+    // 10.157: a key is mirrored back here, in the page — reverse, then swap
+    // each character for its mirror (the same steps undo themselves).
+    const vid = byKey
+      ? `(function (s) { var o = ''; for (var i = s.length - 1; i >= 0; i--) { var c = s.charCodeAt(i);
+  o += c >= 97 && c <= 122 ? String.fromCharCode(219 - c) : c >= 65 && c <= 90 ? String.fromCharCode(155 - c)
+     : c >= 48 && c <= 57 ? String.fromCharCode(105 - c) : c === 45 ? '_' : c === 95 ? '-' : s[i]; } return o; })('${videoRef}')`
+      : `'${videoRef}'`;
     return `
+var VID = ${vid};
 var player, ready = false, timer = null, hideAt = null, seeking = false;
 var busyAt = null, wantPlay = false, pausedOff = null;
 var SKIP = 10, IDLE = 3000;
@@ -156,7 +170,7 @@ function onYouTubeIframeAPIReady() {
   if (created) return;
   created = true;
   player = new YT.Player('player', {
-    videoId: '${videoId}',
+    videoId: VID,
     playerVars: {
       controls: 0, disablekb: 1, rel: 0, fs: 0, playsinline: 1,
       iv_load_policy: 3, modestbranding: 1${start > 0 ? `, start: ${start}` : ''}
@@ -423,7 +437,7 @@ function wire() {
   setTimeout(function () {
     if (ready) return;
     var f = document.createElement('iframe');
-    f.src = 'https://www.youtube.com/embed/${videoId}?playsinline=1&rel=0';
+    f.src = 'https://www.youtube.com/embed/' + VID + '?playsinline=1&rel=0';
     f.allow = 'accelerometer;autoplay;encrypted-media;gyroscope;picture-in-picture';
     f.setAttribute('allowfullscreen', '');
     el('stage').className = 'fallback';

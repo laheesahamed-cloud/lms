@@ -13,9 +13,10 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.SamplesController = void 0;
+const samples_service_1 = require("./samples.service");
 const common_1 = require("@nestjs/common");
 const app_only_content_exception_1 = require("../../common/exceptions/app-only-content.exception");
-const samples_service_1 = require("./samples.service");
+const samples_service_2 = require("./samples.service");
 let SamplesController = class SamplesController {
     constructor(samples) {
         this.samples = samples;
@@ -46,7 +47,7 @@ let SamplesController = class SamplesController {
         this.send(res, bundle.v, `deck-${id}`, body, inm, enc);
     }
     send(res, v, name, body, inm, enc) {
-        const etag = `"samples-${name}-v${v}"`;
+        const etag = `"samples-${name}-f${samples_service_1.FILE_FORMAT}-v${v}"`;
         res.setHeader('ETag', etag);
         res.setHeader('Cache-Control', 'public, max-age=300');
         if (inm && inm.split(',').map((t) => t.trim()).includes(etag)) {
@@ -105,6 +106,6 @@ __decorate([
 ], SamplesController.prototype, "deck", null);
 exports.SamplesController = SamplesController = __decorate([
     (0, common_1.Controller)('samples'),
-    __metadata("design:paramtypes", [samples_service_1.SamplesService])
+    __metadata("design:paramtypes", [samples_service_2.SamplesService])
 ], SamplesController);
 //# sourceMappingURL=samples.controller.js.map

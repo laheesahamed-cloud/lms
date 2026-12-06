@@ -18,7 +18,7 @@ type Bundle = {
   decks: Map<number, Body>;
 };
 
-const FILE_FORMAT = 3;
+export const FILE_FORMAT = 5; // 4: video = YouTube id only (10.156) · 5: videoKey (10.157)
 
 /**
  * Free samples for the light student website (OPTIMIZE 10.21): the free

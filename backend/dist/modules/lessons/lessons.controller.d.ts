@@ -122,19 +122,19 @@ export declare class LessonsController {
         ok: boolean;
         id: number;
         status: "active" | "inactive";
-        workflowState: "draft" | "in_review" | "published" | "archived";
+        workflowState: "draft" | "published" | "in_review" | "archived";
     }>;
     submitForReview(authorization: string | undefined, id: number): Promise<{
         ok: boolean;
         id: number;
         status: "active" | "inactive";
-        workflowState: "draft" | "in_review" | "published" | "archived";
+        workflowState: "draft" | "published" | "in_review" | "archived";
     }>;
     publish(authorization: string | undefined, id: number): Promise<{
         ok: boolean;
         id: number;
         status: "active" | "inactive";
-        workflowState: "draft" | "in_review" | "published" | "archived";
+        workflowState: "draft" | "published" | "in_review" | "archived";
     }>;
     rollback(authorization: string | undefined, id: number, versionNumber: number): Promise<void>;
     canvasRegenerateSection(auth: string, id: number, heading: string): Promise<import("./lessons.service").NoteCanvas>;
@@ -543,6 +543,7 @@ export declare class LessonsController {
         lessonId: number;
         videoUrl: string;
         pdfUrl: string;
+        videoAppOnly: boolean;
         isFree: boolean;
         status: "active" | "inactive";
         isPublic: boolean;
@@ -551,7 +552,7 @@ export declare class LessonsController {
         topicName: string | null;
         subtopicName: string | null;
         lessonPdfUrl: string;
-        lessonProgressStatus: "not_started" | "in_progress" | "completed";
+        lessonProgressStatus: "completed" | "not_started" | "in_progress";
         lessonProgressPercent: number;
         lessonCompletedAt: string | null;
         lessonCompleted: boolean;
@@ -574,8 +575,8 @@ export declare class LessonsController {
         sourceHint: string;
         imageUrl: string;
         imageUrls: string[];
-        imageFit: "contain" | "cover";
-        status: "approved" | "rejected" | "draft";
+        imageFit: "cover" | "contain";
+        status: "draft" | "rejected" | "approved";
         sortOrder: number;
         generatedBy: "ai" | "manual";
         reviewedBy: number | null;
@@ -591,8 +592,8 @@ export declare class LessonsController {
         sourceHint: string;
         imageUrl: string;
         imageUrls: string[];
-        imageFit: "contain" | "cover";
-        status: "approved" | "rejected" | "draft";
+        imageFit: "cover" | "contain";
+        status: "draft" | "rejected" | "approved";
         sortOrder: number;
         generatedBy: "ai" | "manual";
         reviewedBy: number | null;
@@ -605,7 +606,7 @@ export declare class LessonsController {
         ok: boolean;
         createdCount: number;
         provider: {
-            key: "openai" | "gemini" | "claude" | "openrouter";
+            key: "gemini" | "openai" | "claude" | "openrouter";
             label: string;
             model: string;
         };
@@ -618,8 +619,8 @@ export declare class LessonsController {
             sourceHint: string;
             imageUrl: string;
             imageUrls: string[];
-            imageFit: "contain" | "cover";
-            status: "approved" | "rejected" | "draft";
+            imageFit: "cover" | "contain";
+            status: "draft" | "rejected" | "approved";
             sortOrder: number;
             generatedBy: "ai" | "manual";
             reviewedBy: number | null;
@@ -636,8 +637,8 @@ export declare class LessonsController {
         sourceHint: string;
         imageUrl: string;
         imageUrls: string[];
-        imageFit: "contain" | "cover";
-        status: "approved" | "rejected" | "draft";
+        imageFit: "cover" | "contain";
+        status: "draft" | "rejected" | "approved";
         sortOrder: number;
         generatedBy: "ai" | "manual";
         reviewedBy: number | null;
@@ -649,14 +650,16 @@ export declare class LessonsController {
         id: number;
     }>;
     canvasStudentList(auth: string, engineKey?: string, appClient?: string): Promise<{
-        cardCount: number;
-        canAccess: boolean;
-        accessLocked: boolean;
         showLock: boolean;
         appOnly: boolean;
         upgradeLabel: string;
         lockReason: string;
         noteData: unknown;
+        videoUrl: string;
+        videoKey?: string;
+        cardCount: number;
+        canAccess: boolean;
+        accessLocked: boolean;
         id: number;
         title: string;
         lessonTitle: string;
@@ -667,8 +670,8 @@ export declare class LessonsController {
         subtopicId: number | null;
         sortOrder: number;
         lessonId: number;
-        videoUrl: string;
         pdfUrl: string;
+        videoAppOnly: boolean;
         isFree: boolean;
         status: "active" | "inactive";
         isPublic: boolean;
@@ -677,7 +680,7 @@ export declare class LessonsController {
         topicName: string | null;
         subtopicName: string | null;
         lessonPdfUrl: string;
-        lessonProgressStatus: "not_started" | "in_progress" | "completed";
+        lessonProgressStatus: "completed" | "not_started" | "in_progress";
         lessonProgressPercent: number;
         lessonCompletedAt: string | null;
         lessonCompleted: boolean;
@@ -685,15 +688,17 @@ export declare class LessonsController {
         createdAt: string;
         updatedAt: string;
     }[]>;
-    canvasStudentFindNote(auth: string, id: number, engineKey?: string, appClient?: string): Promise<Record<string, unknown> | {
-        cardCount: number;
-        canAccess: boolean;
-        accessLocked: boolean;
+    canvasStudentFindNote(auth: string, id: number, engineKey?: string, appClient?: string, videoKey?: string): Promise<Record<string, unknown> | {
         showLock: boolean;
         appOnly: boolean;
         upgradeLabel: string;
         lockReason: string;
         noteData: unknown;
+        videoUrl: string;
+        videoKey?: string;
+        cardCount: number;
+        canAccess: boolean;
+        accessLocked: boolean;
         id: number;
         title: string;
         lessonTitle: string;
@@ -704,8 +709,8 @@ export declare class LessonsController {
         subtopicId: number | null;
         sortOrder: number;
         lessonId: number;
-        videoUrl: string;
         pdfUrl: string;
+        videoAppOnly: boolean;
         isFree: boolean;
         status: "active" | "inactive";
         isPublic: boolean;
@@ -714,7 +719,7 @@ export declare class LessonsController {
         topicName: string | null;
         subtopicName: string | null;
         lessonPdfUrl: string;
-        lessonProgressStatus: "not_started" | "in_progress" | "completed";
+        lessonProgressStatus: "completed" | "not_started" | "in_progress";
         lessonProgressPercent: number;
         lessonCompletedAt: string | null;
         lessonCompleted: boolean;
@@ -740,8 +745,8 @@ export declare class LessonsController {
             sourceHint: string;
             imageUrl: string;
             imageUrls: string[];
-            imageFit: "contain" | "cover";
-            status: "approved" | "rejected" | "draft";
+            imageFit: "cover" | "contain";
+            status: "draft" | "rejected" | "approved";
             sortOrder: number;
             generatedBy: "ai" | "manual";
             reviewedBy: number | null;

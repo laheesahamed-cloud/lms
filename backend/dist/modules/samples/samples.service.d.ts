@@ -14,6 +14,7 @@ type Bundle = {
     quizzes: Map<number, Body>;
     decks: Map<number, Body>;
 };
+export declare const FILE_FORMAT = 5;
 export declare class SamplesService implements OnApplicationBootstrap {
     private readonly db;
     private readonly lessons;

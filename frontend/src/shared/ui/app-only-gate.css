@@ -143,3 +143,40 @@
   [role="dialog"] .app-gate-badges { flex-direction: column; align-items: center; gap: 8px; }
   [role="dialog"] .app-gate-badge { width: 100%; max-width: 240px; justify-content: center; }
 }
+
+/* 10.159: the lesson-video "Watch in the app" popup has no View plans
+   button, so its picture can use the room (owner: "the phone image looks
+   small"). Only popups marked .app-gate-dialog--roomy. */
+[role="dialog"].app-gate-dialog.app-gate-dialog--roomy .app-gate-shot { max-width: min(420px, 50vh); }
+[role="dialog"].app-gate-dialog.app-gate-dialog--roomy .app-gate-shot-img { max-height: 54vh; }
+@media (max-height: 600px) {
+  [role="dialog"].app-gate-dialog.app-gate-dialog--roomy .app-gate-shot { max-width: min(300px, 36vh); }
+  [role="dialog"].app-gate-dialog.app-gate-dialog--roomy .app-gate-shot-img { max-height: 40vh; }
+}
+@container (min-width: 640px) {
+  [role="dialog"].app-gate-dialog.app-gate-dialog--roomy .app-gate { grid-template-columns: min(320px, 46vh) minmax(0, 1fr); }
+  [role="dialog"].app-gate-dialog.app-gate-dialog--roomy .app-gate-shot { max-width: none; }
+  [role="dialog"].app-gate-dialog.app-gate-dialog--roomy .app-gate-shot-img { max-height: none; }
+}
+/* The narrow-popup banner rule (10.108) puts the tall picture in a 5:4 box,
+   where `contain` drew it small with empty sides. Here it keeps its own tall
+   shape, limited by height only, and no bottom fade. */
+@container (max-width: 639px) {
+  [role="dialog"].app-gate-dialog.app-gate-dialog--roomy .app-gate-shot { aspect-ratio: auto; width: auto; margin-top: 0; }
+  [role="dialog"].app-gate-dialog.app-gate-dialog--roomy .app-gate-shot-img { width: auto; height: auto; max-width: 100%; max-height: 54vh; -webkit-mask-image: none; mask-image: none; }
+}
+@media (max-height: 600px) {
+  [role="dialog"].app-gate-dialog.app-gate-dialog--roomy .app-gate-shot-img { max-height: 40vh; }
+}
+
+/* 10.159: same fix for every app popup (locked Q-Bank set, plan notice):
+   the tall picture keeps its own shape on narrow popups instead of being
+   drawn small inside a 5:4 box. Height-limited so View plans stays on
+   screen; the lesson-video popup (--roomy, above) allows more. */
+@container (max-width: 639px) {
+  [role="dialog"].app-gate-dialog .app-gate-shot { aspect-ratio: auto; width: auto; margin-top: 0; max-width: 100%; }
+  [role="dialog"].app-gate-dialog .app-gate-shot-img { width: auto; height: auto; max-width: 100%; max-height: 44vh; -webkit-mask-image: none; mask-image: none; }
+}
+@media (max-height: 600px) {
+  [role="dialog"].app-gate-dialog .app-gate-shot-img { max-height: 34vh; }
+}

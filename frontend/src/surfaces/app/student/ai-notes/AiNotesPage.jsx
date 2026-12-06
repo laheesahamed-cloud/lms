@@ -1876,7 +1876,10 @@ function writeVideoResumeSeconds(url, seconds) {
 // our own player page (/api/embed/youtube — our controls, no YouTube title,
 // avatar, share or "Watch on YouTube"), the same page the app uses. The popup
 // is sized so the whole player always fits on screen.
-function youtubePlayerPageSrc(videoId, startSeconds) {
+// 10.157: `param` 'k' = the mirrored key the server sent (the player page
+// turns it back itself, so the plain id is never in this address); 'v' = a
+// plain id (an older cached lesson).
+function youtubePlayerPageSrc(videoId, startSeconds, param = 'v') {
   // The player page must be SAME-ORIGIN with the website: framed from another
   // origin, YouTube's player never reports ready and the page falls back to
   // the plain embed (title, avatar, "Watch on YouTube"). Live: the API is
@@ -1887,13 +1890,50 @@ function youtubePlayerPageSrc(videoId, startSeconds) {
     if (import.meta.env.DEV && new URL(base, window.location.href).origin !== window.location.origin) base = '/api';
   } catch { base = '/api'; }
   const t = startSeconds > 2 ? `&t=${Math.floor(startSeconds)}` : '';
-  return `${base}/embed/youtube?v=${encodeURIComponent(videoId)}${t}`;
+  return `${base}/embed/youtube?${param}=${encodeURIComponent(videoId)}${t}`;
 }
 
-function WatchVideoModal({ open, url, captionUrl = '', onClose, isDark, title = '' }) {
+function WatchVideoModal({ open, url, videoKey = '', appOnly = false, captionUrl = '', onClose, isDark, title = '' }) {
   if (!open || typeof document === 'undefined') return null;
-  const resumeSeconds = readVideoResumeSeconds(url);
-  const embed = getVideoEmbed(url, { startSeconds: resumeSeconds });
+  // 10.159: "Video only in the app" (10.158) — the same app popup as a locked
+  // Q-Bank set: the app banner picture, the words, the store badges. Close
+  // with the X or a tap outside.
+  if (appOnly) {
+    return createPortal(
+      <div
+        className="fixed inset-0 bg-[rgba(15,23,42,0.30)] backdrop-blur-md dark:bg-[rgba(2,6,23,0.66)]"
+        style={{ zIndex: 99999 }}
+        onClick={onClose}
+      >
+        <div
+          className="fixed left-1/2 top-1/2 w-[min(720px,calc(100vw-32px))] -translate-x-1/2 -translate-y-1/2 rounded-[var(--ds-card-radius-compact)] app-gate-dialog app-gate-dialog--roomy border border-line-soft p-5 shadow-[var(--ds-floating-shadow)] dark:border-white/[0.09]"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Watch this video in the app"
+          onClick={(event) => event.stopPropagation()}
+        >
+          <AppOnlyGate
+            contentLabel="video"
+            title="Watch this video in the app"
+            message="This lesson's video plays in the Xyndrome app. Open the lesson there to watch it."
+            hint="Made for the smoothest, best study experience."
+          />
+          <button
+            type="button"
+            aria-label="Close"
+            className="absolute right-3 top-3 z-[1] grid h-9 w-9 border-0 bg-transparent place-items-center rounded-full text-[#5d6475] transition-colors hover:bg-black/[0.06] dark:text-[#a1a7b5] dark:hover:bg-white/[0.08]"
+            onClick={onClose}
+          >
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
+          </button>
+        </div>
+      </div>,
+      document.body,
+    );
+  }
+  const byKey = /^[A-Za-z0-9_-]{11}$/.test(String(videoKey || ''));
+  const resumeSeconds = readVideoResumeSeconds(byKey ? `k:${videoKey}` : url);
+  const embed = byKey ? { type: 'iframe', provider: 'youtube', videoId: videoKey } : getVideoEmbed(url, { startSeconds: resumeSeconds });
   const ownPlayer = embed?.provider === 'youtube' && embed?.videoId;
   const panelBg = isDark ? '#0F121F' : '#FBFCFF';
   const line = isDark ? 'rgba(255,255,255,.08)' : '#E7E9F0';
@@ -1932,7 +1972,7 @@ function WatchVideoModal({ open, url, captionUrl = '', onClose, isDark, title = 
             {embed?.type === 'iframe' ? (
               <iframe
                 title="Lesson video"
-                src={ownPlayer ? youtubePlayerPageSrc(embed.videoId, resumeSeconds) : embed.src}
+                src={ownPlayer ? youtubePlayerPageSrc(embed.videoId, resumeSeconds, byKey ? 'k' : 'v') : embed.src}
                 style={{ width: '100%', height: '100%', border: 0, display: 'block' }}
                 allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
                 allowFullScreen
@@ -2461,6 +2501,8 @@ export function AiNotesPage({ engineKey='gemini', headerTitle: _headerTitle='Les
   const [penWidth,  setPenWidth]  = useState(DRAW_WIDTHS[1]);
   const soundMode = 'spen';
   const [videoUrl,  setVideoUrl]  = useState('');
+  const [videoKey,  setVideoKey]  = useState(''); // 10.157: mirrored YouTube id
+  const [videoAppOnly, setVideoAppOnly] = useState(false); // 10.158: video only in the app
   const [videoCaptionUrl, setVideoCaptionUrl] = useState('');
   const [videoOpen, setVideoOpen] = useState(false);
   const [readingProgress, setReadingProgress] = useState(0);
@@ -2519,6 +2561,8 @@ export function AiNotesPage({ engineKey='gemini', headerTitle: _headerTitle='Les
         setLocalData(baseData);
         setError('');
         setVideoUrl(data.videoUrl || '');
+        setVideoKey(data.videoKey || '');
+        setVideoAppOnly(Boolean(data.videoAppOnly));
         setVideoCaptionUrl(getVideoCaptionUrl(data));
         setLessonCompleted(Boolean(
           data.lessonCompleted ||
@@ -2534,6 +2578,8 @@ export function AiNotesPage({ engineKey='gemini', headerTitle: _headerTitle='Les
           setNote({ ...cached, offlineCached: true });
           setLocalData(baseData);
           setVideoUrl(cached.videoUrl || '');
+          setVideoKey(cached.videoKey || '');
+          setVideoAppOnly(Boolean(cached.videoAppOnly));
           setVideoCaptionUrl(getVideoCaptionUrl(cached));
           setLessonCompleted(Boolean(
             cached.lessonCompleted ||
@@ -2948,8 +2994,8 @@ export function AiNotesPage({ engineKey='gemini', headerTitle: _headerTitle='Les
             <button className="lms-ai-note-action-button lms-smooth-action inline-flex items-center justify-center"
               onClick={openVideo}
               disabled={headerLocked}
-              title={videoUrl ? 'Watch the lesson video' : 'No video added yet'}
-              style={{ display:'flex', alignItems:'center', gap:6, border:`1px solid ${btnBd}`, background:btnBg, borderRadius:12, padding:'0 12px', minHeight:38, fontSize:11, fontWeight:800, color:btnTx, cursor:'pointer', opacity:headerLocked ? 0.4 : (videoUrl ? 1 : 0.62), boxShadow:lessonButtonShadow }}>
+              title={(videoUrl || videoKey) ? 'Watch the lesson video' : videoAppOnly ? 'This video plays in the app' : 'No video added yet'}
+              style={{ display:'flex', alignItems:'center', gap:6, border:`1px solid ${btnBd}`, background:btnBg, borderRadius:12, padding:'0 12px', minHeight:38, fontSize:11, fontWeight:800, color:btnTx, cursor:'pointer', opacity:headerLocked ? 0.4 : ((videoUrl || videoKey || videoAppOnly) ? 1 : 0.62), boxShadow:lessonButtonShadow }}>
               <svg width="11" height="11" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M3 2.2v7.6a.5.5 0 0 0 .77.42l6-3.8a.5.5 0 0 0 0-.84l-6-3.8A.5.5 0 0 0 3 2.2Z"/></svg>
               Video
             </button>
@@ -3183,6 +3229,8 @@ export function AiNotesPage({ engineKey='gemini', headerTitle: _headerTitle='Les
       <WatchVideoModal
         open={videoOpen}
         url={videoUrl}
+        videoKey={videoKey}
+        appOnly={videoAppOnly && !videoUrl && !videoKey}
         captionUrl={videoCaptionUrl}
         onClose={() => setVideoOpen(false)}
         isDark={isDark}

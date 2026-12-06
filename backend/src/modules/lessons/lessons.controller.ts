@@ -427,7 +427,7 @@ export class LessonsController {
   ) {
     return this.lessonsService.canvasAdminUpdate(
       id,
-      { title: body.title as string, rawText: body.rawText as string, noteData: body.noteData, status: body.status as string, courseId: body.courseId != null ? Number(body.courseId) : undefined, topicId: body.topicId != null ? Number(body.topicId) : undefined, subtopicId: body.subtopicId != null ? Number(body.subtopicId) : undefined, videoUrl: body.videoUrl as string, isFree: body.isFree != null ? Number(body.isFree) : undefined },
+      { title: body.title as string, rawText: body.rawText as string, noteData: body.noteData, status: body.status as string, courseId: body.courseId != null ? Number(body.courseId) : undefined, topicId: body.topicId != null ? Number(body.topicId) : undefined, subtopicId: body.subtopicId != null ? Number(body.subtopicId) : undefined, videoUrl: body.videoUrl as string, isFree: body.isFree != null ? Number(body.isFree) : undefined, videoAppOnly: body.videoAppOnly != null ? (body.videoAppOnly === true || Number(body.videoAppOnly) === 1 ? 1 : 0) : undefined },
       this.bearerToken(auth), this.lessonsService.normalizeEngineKey(engineKey),
     );
   }
@@ -490,8 +490,9 @@ export class LessonsController {
     @Param('id', ParseIntPipe) id: number,
     @Query('engineKey') engineKey?: string,
     @Headers('x-app-client') appClient?: string,
+    @Headers('x-video-key') videoKey?: string,
   ) {
-    return this.lessonsService.canvasStudentFindNote(id, this.bearerToken(auth), this.lessonsService.normalizeEngineKey(engineKey), appClient);
+    return this.lessonsService.canvasStudentFindNote(id, this.bearerToken(auth), this.lessonsService.normalizeEngineKey(engineKey), appClient, videoKey);
   }
 
   @Get(':id/flashcards')

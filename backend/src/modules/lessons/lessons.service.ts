@@ -28,6 +28,7 @@ import { compactForPhone, scrubPlainTextFieldsForPhone } from './mobile-text-lay
 import { PushNotificationsService } from '../push-notifications/push-notifications.service';
 import { finishedLessons } from '../../common/utils/lesson-bits';
 import { rebuildAdminCounters } from '../../common/utils/admin-counters';
+import { studentVideoRef, studentVideoFields, readsVideoKey } from '../../common/utils/video-ref.util';
 
 type LessonRow = RowDataPacket & {
   id: number;
@@ -123,6 +124,7 @@ type CanvasLessonRow = RowDataPacket & {
   raw_text: string | null; note_data: string | null; engine_key: CanvasEngineKey;
   course_id: number | null; topic_id: number | null; subtopic_id: number | null; sort_order?: number | null;
   video_url: string | null; pdf_url: string | null; is_free: number; status: 'active' | 'inactive';
+  video_app_only?: number | null;
   is_public: number; created_at: string; updated_at: string;
   course_title?: string | null; topic_name?: string | null; subtopic_name?: string | null;
   exam_type?: string | null;
@@ -351,6 +353,7 @@ export class LessonsService {
         l.lesson_title,
         NULL AS lesson_content,
         l.video_url,
+        l.video_app_only,
         l.pdf_url,
         l.is_free,
         l.status,
@@ -1212,7 +1215,7 @@ export class LessonsService {
     return {
       ...lesson,
       lessonContent: canAccess ? lesson.lessonContent : '',
-      videoUrl: canAccess ? lesson.videoUrl : '',
+      videoUrl: canAccess && Number((row as any).video_app_only) !== 1 ? studentVideoRef(lesson.videoUrl) : '',
       excerpt: canAccess
         ? this.toExcerpt(row.lesson_content || '')
         : 'Premium lesson locked for your current course subscription.',
@@ -1326,7 +1329,7 @@ export class LessonsService {
   private canvasLessonSelect(includeNoteData: boolean) {
     return `
       l.id, l.lesson_title, l.engine_key, l.is_free, l.status, l.is_public,
-      l.course_id, l.topic_id, l.subtopic_id, l.sort_order, l.video_url, l.pdf_url,
+      l.course_id, l.topic_id, l.subtopic_id, l.sort_order, l.video_url, l.video_app_only, l.pdf_url,
       l.created_at, l.updated_at,
       ${includeNoteData ? 'l.note_data, l.raw_text,' : 'NULL AS note_data, NULL AS raw_text,'}
       c.course_title, c.exam_type, t.topic_name, s.subtopic_name
@@ -1459,7 +1462,7 @@ export class LessonsService {
     // alone by id: no name joins, no flashcard-count subquery. One row.
     const [rows] = await this.db.execute<CanvasLessonRow[]>(`
       SELECT l.id, l.lesson_title, l.engine_key, l.is_free, l.status, l.is_public,
-             l.course_id, l.topic_id, l.subtopic_id, l.sort_order, l.video_url, l.pdf_url,
+             l.course_id, l.topic_id, l.subtopic_id, l.sort_order, l.video_url, l.video_app_only, l.pdf_url,
              l.created_at, l.updated_at, l.note_data, l.raw_text
       FROM lessons l
       WHERE l.id = ? AND l.is_public = 1 AND l.engine_key = ?`, [id, engineKey]);
@@ -1469,7 +1472,7 @@ export class LessonsService {
 
   async canvasAdminUpdate(
     id: number,
-    patch: { title?: string; rawText?: string; noteData?: unknown; status?: string; courseId?: number | null; topicId?: number | null; subtopicId?: number | null; videoUrl?: string | null; isFree?: number | null },
+    patch: { title?: string; rawText?: string; noteData?: unknown; status?: string; courseId?: number | null; topicId?: number | null; subtopicId?: number | null; videoUrl?: string | null; isFree?: number | null; videoAppOnly?: number | null },
     token: string,
     engineKey: CanvasEngineKey = 'gemini',
   ) {
@@ -1501,6 +1504,7 @@ export class LessonsService {
     if (patch.status     !== undefined) { fields.push('status = ?');       values.push(patch.status === 'active' ? 'active' : 'inactive'); }
     if (patch.videoUrl   !== undefined)  { fields.push('video_url = ?');    values.push(String(patch.videoUrl || '').trim() || null); }
     if (patch.isFree     !== undefined)  { fields.push('is_free = ?');      values.push(Number(patch.isFree) === 1 ? 1 : 0); }
+    if (patch.videoAppOnly != null)      { fields.push('video_app_only = ?'); values.push(Number(patch.videoAppOnly) === 1 ? 1 : 0); }
     if (patch.noteData !== undefined) {
       const serialized = JSON.stringify(patch.noteData);
       if (Buffer.byteLength(serialized, 'utf8') > 60 * 1024 * 1024)
@@ -2773,7 +2777,8 @@ export class LessonsService {
       const full: any = this.mapCanvasStudentNote(row, profile, true);
       // The original pasted text is only needed when there is no canvas.
       if (full.noteData) full.rawText = null;
-      const { noteData: _n, rawText: _r, ...item } = full;
+      // 10.156: list entries carry no video at all; the lesson itself has the id.
+      const { noteData: _n, rawText: _r, videoUrl: _v, videoKey: _k, ...item } = full;
       return { item, full };
     });
     const decks: Array<{ lessonId: number; flashcards: unknown[] }> = [];
@@ -2785,10 +2790,10 @@ export class LessonsService {
     return { lessons, decks };
   }
 
-  async canvasStudentFindNote(id: number, token: string, engineKey: CanvasEngineKey = 'gemini', appClient?: string) {
+  async canvasStudentFindNote(id: number, token: string, engineKey: CanvasEngineKey = 'gemini', appClient?: string, videoKeyHeader?: string) {
     const student = await this.requireStudentToken(token);
     const accessProfile = await this.getCanvasAccessProfile(student.id, appClient);
-    if (isMobileAppClient(appClient)) return this.appLessonOpen(id, engineKey, accessProfile);
+    if (isMobileAppClient(appClient)) return this.appLessonOpen(id, engineKey, accessProfile, readsVideoKey(videoKeyHeader));
     // Finished or not from the student's bitmap (10.15), with the lesson row.
     const [rows] = await this.db.execute<CanvasLessonRow[]>(`
       SELECT ${this.canvasLessonSelect(true)},
@@ -2838,7 +2843,7 @@ export class LessonsService {
    * source text (raw_text, ~40% of the old reply) is not sent; the app never
    * used it. The website keeps the full reply.
    */
-  private async appLessonOpen(id: number, engineKey: CanvasEngineKey, accessProfile: CanvasAccessProfile) {
+  private async appLessonOpen(id: number, engineKey: CanvasEngineKey, accessProfile: CanvasAccessProfile, videoKey = false) {
     const [rows] = await this.db.execute<RowDataPacket[]>(
       `SELECT id, lesson_title, is_free, course_id, video_url, pdf_url, note_data
          FROM lessons
@@ -2866,7 +2871,12 @@ export class LessonsService {
     };
     if (noteData) reply.noteData = noteData;
     if (canAccess && row.pdf_url) reply.pdfUrl = String(row.pdf_url);
-    if (canAccess && row.video_url) reply.videoUrl = String(row.video_url);
+    // 10.156: the YouTube id only, never a ready-to-paste link.
+    // 10.157: mirrored as videoKey for builds that send X-Video-Key: 1.
+    if (canAccess && row.video_url) {
+      const v = studentVideoFields(row.video_url, videoKey);
+      if (v.videoKey) reply.videoKey = v.videoKey; else reply.videoUrl = v.videoUrl;
+    }
     if (!canAccess) {
       reply.lockReason = hasStudyMode ? 'Your package only unlocks selected course or lesson content.' : 'Upgrade to access this feature';
       reply.upgradeLabel = hasStudyMode ? 'Not included in your course package' : 'Available in Standard plan';
@@ -3007,6 +3017,7 @@ export class LessonsService {
       courseId: row.course_id ?? null, topicId: row.topic_id ?? null, subtopicId: row.subtopic_id ?? null,
       sortOrder: Number(row.sort_order ?? 0),
       lessonId: row.id, videoUrl: row.video_url || '', pdfUrl: row.pdf_url || '',
+      videoAppOnly: Number(row.video_app_only) === 1,
       isFree: Number(row.is_free) === 1,
       status: row.status ?? 'active', isPublic: Number(row.is_public) === 1,
       courseTitle: row.course_title ?? null, examType: row.exam_type ?? null,
@@ -3038,6 +3049,11 @@ export class LessonsService {
       ...note,
       cardCount: note.approvedFlashcardCount,
       canAccess, accessLocked: !canAccess,
+      // 10.156: only for a lesson the student can open, and the YouTube id only.
+      // 10.157: the website (shipped with this server) gets it mirrored as videoKey.
+      // 10.158: "Video only in the app" ticked = the website gets nothing about
+      // the video (no link, id or key), free lesson or not.
+      ...(canAccess && !note.videoAppOnly ? studentVideoFields(note.videoUrl, true) : { videoUrl: '' }),
       showLock: !planCovers,
       appOnly,
       upgradeLabel: appOnly ? 'Open in the app' : hasStudyMode ? 'Not included in your course package' : 'Available in Standard plan',

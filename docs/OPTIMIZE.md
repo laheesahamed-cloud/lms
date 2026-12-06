@@ -4502,6 +4502,10 @@ Admin release check (all 20 admin pages, 699 px and desktop):
 | 2026-12-06 | 10.154: Player big button stays 2 s after play starts (YouTube's circle lingers ~2 s), so YouTube's never shows alone. |
 | 2026-12-06 | 10.155: Hold 3.5 s (first play too, buffering doesn't reset it); player creates itself when YouTube's API forgets to call back — ready in 0.6–1.1 s, no 10 s fallback. |
 | 2026-12-06 | 10.155 follow-up: player big-button hold after play 3.5 s → 4 s. |
+| 2026-12-06 | 10.156: Students get the YouTube id only (no youtube.com link) in the lesson reply (web, app, free samples); list entries carry no video; locked lessons no video at all. Samples file format 3 → 4. |
+| 2026-12-06 | 10.157: YouTube id sent mirrored as `videoKey` (reversed + a↔z A↔Z 0↔9 -↔_); website and new app builds turn it back, player page takes `?k=`; old app builds keep the plain id. Samples ETag carries the file format. |
+| 2026-12-06 | 10.158: Per-lesson "Video only in the app" tick (lessons.video_app_only, boot step, CRITICAL_SCHEMA_VERSION 2026-12-06.1). Ticked = website gets no link/id/key even for a free lesson; app unchanged. Certificate pinning skipped (owner). |
+| 2026-12-06 | 10.159: "Video only in the app" popup = the app banner + App Store / Google Play badges (AppOnlyGate, like a locked Q-Bank set); bigger picture (`.app-gate-dialog--roomy`); Video button full strength. |
 | 2026-12-05 | 10.66 proposed: sales check from the server only (no app build): `last_open_day`/`open_days`/`first_plans_day` on the summary row, written by start-up (once a day) and the plans screen (once ever); admin "Sales check" card on demand. "Hit a lock" waits for the next build. |
 | 2026-11-20 | 10.60 built locally: Fix counts quick mode (only rows changed since the last check: 1 · 9 · 61) and full recount 8,620 → 3,468 (no version raise / rebuilds, stamp bump opt-in); admin release fixes (ECG/Auscultation/OSCE top bar, Hub active subs = paid rule, Drugs names, Structure chips, Questions page counts). |
 | 2026-11-20 | 10.59 built locally: release-check fixes (homepage menu colour = link rule moved to @layer theme, bar over light sections, coming-soon copy; idle pause no longer blanks pages; Profile, Flashcards, Results, Subscription text; tab titles; scroll reset instant); Study Hub 79 → 7 rows (planner names from the structure in memory). |
@@ -6972,3 +6976,133 @@ The join-top rule (−16 px) still closes the gap to 0 for bare pictures.
 - Start-up: 5 fresh loads in the popup frame were ready in 1010, 1097, 620, 603 and 841 ms. No fallbacks.
 - Hold, with the controls hidden at once: first play — visible at 3 s, gone at 4 s; paused — visible; second play — visible at 3 s, gone at 4 s.
 - Owner then: "add 0.5 more" → the hold is **4 s** (`4000`). Measured: visible at 3.7 s, gone at 4.5 s.
+
+### 10.156 Lesson video: students get the YouTube id only, never the link — ✅ BUILT locally 2026-12-06 (not committed; needs a backend deploy)
+
+**Decisions.**
+- Owner: "do option 3, send only the id". The database keeps the full link the admin pasted, so the editor still shows it. Only what a student receives changes.
+- Kept as stored: YouTube **Shorts** (the players draw 9:16 only when they see `/shorts/`), uploaded files, Vimeo and Drive. There are none of those locally; both local videos are normal YouTube links.
+- A `t=` start time in a pasted link is dropped. The player already resumes from the student's own place.
+- This hides the link, not the video. The id still reaches the browser, because YouTube cannot play without it. Anyone who opens developer tools can type `youtu.be/<id>`. This stops copy-paste of a ready link, nothing more.
+
+**Aims.** No ready-to-paste `youtube.com` link anywhere in a student reply. Lists send no video at all. A locked lesson sends no video.
+
+**Before.**
+- `/api/samples/lesson/61` (free lesson, website): `"videoUrl":"https://www.youtube.com/watch?v=O0THc4_Hk4w"`.
+- `/api/samples/index` (public free list, no sign-in needed): the same full link in every list entry that had one. 489,830 bytes.
+- `/api/lessons/:id/note`, website and app: the full stored link.
+- Website lesson list (`canvasStudentList`): sent `videoUrl` even for lessons the student **could not open**.
+
+**Changes.**
+- New `backend/src/common/utils/video-ref.util.ts` `studentVideoRef()`: watch / youtu.be / embed / live / m. / nocookie → the 11-character id; anything else is unchanged.
+- `lessons.service.ts`:
+  - `appLessonOpen` (app) and `mapStudentLesson` use it;
+  - `mapCanvasStudentNote` (website lesson, lists, samples): `videoUrl = canAccess ? studentVideoRef(...) : ''`;
+  - `freeSamples` list items drop `videoUrl`.
+- `samples.service.ts`: `FILE_FORMAT` 3 → 4, so the cached public-samples file rebuilds.
+- No web or app change. `videoEmbed.js` and `video_embed.dart` already turn a bare 11-character id into `youtu.be/<id>`, so installed apps play it as before.
+- Same queries and rows: only the reply text changes. Requests 1 · queries unchanged · rows examined unchanged · rows returned unchanged.
+
+**After.**
+- `/api/samples/lesson/61`: `"videoUrl":"O0THc4_Hk4w"`, no youtube.com/youtu.be anywhere. 12,037 → 12,005 bytes.
+- `/api/samples/index`: no video field, no YouTube link. 489,830 → 481,568 bytes.
+- `/api/lessons/61/note`, website and app header: `"videoUrl":"O0THc4_Hk4w"`, no link.
+- Website popup: player page `/api/embed/youtube?v=O0THc4_Hk4w`, ready and playable.
+- Helper cases: watch?v=…&t=30, youtu.be/…?si=, m./embed, /live → id; /shorts, /uploads, vimeo, junk → unchanged.
+
+**Targets.** After deploy, a live lesson reply (Network tab) shows an 11-character id, not a youtube.com link, and the video plays on web and in the app (no app build needed).
+
+### 10.157 Lesson video: the id is sent mirrored (`videoKey`), clients turn it back — ✅ BUILT locally 2026-12-06 (not committed; needs a backend + web deploy; app side ships with the next app build)
+
+**Decisions.**
+- Owner: "send it backwards… like abc → cba but like zyx, then the app converts it to cba and then abc". The server **reverses** the id, then swaps each character for its **mirror**: a↔z, A↔Z, 0↔9, - ↔ _. So `abc` goes out as `xyz`. Doing the same two steps again gives the id back, so one function both encodes and decodes. It has a copy in each place: backend `video-ref.util.ts`, the player page script, and app `video_embed.dart`.
+- Installed apps (built before this) only know `videoUrl`, and a mirrored id still looks like a valid id to them, so they would play the **wrong video**. New app builds send `X-Video-Key: 1` and get `videoKey`. Requests without that header keep getting the plain id in `videoUrl`, as in 10.156. Once everyone has updated, the plain path can be removed.
+- The website ships with the server, so it always gets `videoKey`.
+- The player page takes `?k=<key>` and turns it back in its own script, so the plain id is not in the page address or its HTML. `?v=` (plain) stays for old apps.
+- This is obfuscation, not protection. The steps to turn the key back are in the website's code, and YouTube's own frame still loads `youtube.com/embed/<id>`. It stops someone reading the id straight off the data.
+
+**Before (10.156).** `"videoUrl":"O0THc4_Hk4w"` in the website lesson, the free lesson and the app reply. The popup used `/api/embed/youtube?v=O0THc4_Hk4w`.
+
+**Changes.**
+- Backend:
+  - `video-ref.util.ts` gets `mirrorVideoKey`, `readsVideoKey` and `studentVideoFields`;
+  - `lessons.service.ts`: `mapCanvasStudentNote` always sends a key; `appLessonOpen` sends one only when the header is present; list items drop `videoKey` too;
+  - `lessons.controller.ts` passes `x-video-key`;
+  - `embed.controller.ts` accepts `?k=`, and its script sets `VID` by mirroring the key;
+  - `samples.service.ts` `FILE_FORMAT` 5 (exported); `samples.controller.ts` ETag `samples-<name>-f5-v<version>`. Without this, browsers holding the old copy got 304 (same content version) and kept the old reply.
+- Web `AiNotesPage.jsx`: new `videoKey` state (from the reply and the offline copy). The button counts a video when there is a link or a key. `WatchVideoModal` opens `?k=<key>`, and falls back to `videoUrl` for an older saved copy.
+- App: `api_client.dart` adds header `X-Video-Key: 1`; `lesson_models.dart` turns `videoKey` back into the id and puts it in `videoUrl` (the rest of the player is unchanged); `video_embed.dart` gets `mirrorVideoKey`; new `test/video_key_test.dart`.
+- Same queries and rows: requests 1 · queries unchanged · rows examined unchanged · rows returned unchanged.
+
+**After (local).**
+- Free lesson, website lesson, and app with header: `"videoKey":"d5pS-5xSG9L"`. `O0THc4_Hk4w` appears nowhere in the reply.
+- App without header (old builds): `"videoUrl":"O0THc4_Hk4w"`, as before.
+- `/api/embed/youtube?k=d5pS-5xSG9L`: the HTML contains no plain id. In the website popup the player is ready, and YouTube's frame loads the right video (`embed/O0THc4_Hk4w`).
+- A browser that still held the old free-lesson copy played it from `videoUrl` (?v=), so nothing breaks during the change-over.
+- App test: `abc → xyz → abc`, `d5pS-5xSG9L → O0THc4_Hk4w`. 2/2 pass. `dart analyze`: no issues.
+
+**Targets.** After deploy: live lesson replies show an 11-character key that is not the video's id, and the video plays on the website. After the next app build, the app plays from `videoKey`.
+
+### 10.158 Lesson video: per-lesson "Video only in the app" tick — ✅ BUILT locally 2026-12-06 (not committed; needs a backend + web deploy, column added on boot)
+
+**Decisions.**
+- Owner: "per lesson… if I tick for app make it like no one can get the link". A tick in the admin lesson editor, under the video link, labelled **"Video only in the app (hidden on the website)"**. It only shows when the lesson has a video, and it saves on its own, like the other fields.
+- Ticked: the website receives **nothing** about the video: no link, no id and no key. This applies to the website lesson, the free-lesson samples, the website list and the old student lessons list, free lesson or not. The website only gets `videoAppOnly: true`, so the Video button and popup can say "This video plays in the Xyndrome app".
+- The app is unchanged: new builds get `videoKey`, old builds the plain id (10.157).
+- Certificate pinning (asked for in the same message) was **skipped**. Owner: "skip for now, I don't understand what it is". It would not hide the video either, because YouTube's frame loads the id.
+
+**Before.** Any free lesson sent its video to the website (`videoKey`, 10.157).
+
+**Changes.**
+- DB: `lessons.video_app_only TINYINT(1) NOT NULL DEFAULT 0 AFTER video_url`, a boot step in `ensureCriticalTables` (read by every student lesson open, so it does not depend on SCHEMA_SYNC). `CRITICAL_SCHEMA_VERSION` 2026-12-05.2 → **2026-12-06.1**. Locally the log shows "Added lessons.video_app_only".
+- `lessons.service.ts`:
+  - `canvasLessonSelect`, the admin read and the old student list select add `l.video_app_only`;
+  - `deserializeCanvas` adds `videoAppOnly`;
+  - `mapCanvasStudentNote` sends video fields only when `canAccess && !videoAppOnly`; `mapStudentLesson` likewise;
+  - `canvasAdminUpdate` writes `video_app_only` when sent.
+- `lessons.controller.ts` passes `videoAppOnly` (PATCH /admin/ai-notes/:id → /api/lessons/canvas/admin/:id).
+- Saving raises the content version (catalogue write), so the cached free-lesson file rebuilds. Browsers and Cloudflare may keep the old free-lesson reply for up to 5 minutes (max-age 300).
+- Web: `AdminAiNotesEditorPage.jsx` adds the tick box (state, load and save, and it is included in Save Settings). `AiNotesPage.jsx` adds `videoAppOnly` state; the button title becomes "This video plays in the app"; the popup says "This video plays in the Xyndrome app. / Open this lesson in the app to watch it."
+- Same queries and rows: one more tiny column on rows already read. Requests 1 · queries unchanged · rows examined unchanged · rows returned unchanged.
+
+**After (local, lesson 61 ticked in the DB, then unticked).**
+- Website free lesson, website lesson and website list: `"videoUrl":""`, `"videoAppOnly":true`. Neither the id nor the key appears.
+- App with header: `"videoKey":"d5pS-5xSG9L"`. Old app: `"videoUrl":"O0THc4_Hk4w"`. Both still play.
+- Website popup: the message shows; the page has no iframe, no id or key in its HTML, and made no request to the player page or YouTube.
+- Not tested: clicking the admin tick itself (no local admin sign-in in this session). The save route and its fields were checked in the code.
+
+**Targets.** After deploy: tick a free lesson's video in admin → within 5 minutes the website shows "plays in the app", and its replies contain no id or key; the app still plays it.
+
+### 10.159 Lesson video "in the app" popup: app banner and store badges, bigger picture — ✅ BUILT locally 2026-12-06 (not committed)
+
+**Decisions.**
+- Owner: "add the popup with the banner and App Store / Play Store for this". On the website, a ticked lesson's Video button (10.158) opens the same app popup as a locked Q-Bank set (`AppOnlyGate`):
+  - the app banner picture (light and dark versions);
+  - "Watch this video in the app" and "This lesson's video plays in the Xyndrome app. Open the lesson there to watch it.";
+  - App Store and Google Play badges (Google Play "Coming soon", from `appLinks.js`), and "Made for the smoothest, best study experience.";
+  - close with the X or a tap outside. There is no View plans button: the lesson is free, so a plan is not what the student needs.
+- Owner: "the phone image looks small". The shared popup rule caps the picture at `min(320px, 34vh)` so View plans fits on short screens. This popup has no View plans button, so it gets more room via `.app-gate-dialog--roomy`, a new modifier. Other popups are unchanged.
+- The Video button is now full strength for these lessons (it opens something), and its title is "This video plays in the app".
+
+**Before.** A plain grey box in the video popup reading "This video plays in the Xyndrome app." (10.158). Picture in the app popup at a 594 × 724 window: 246 px wide.
+
+**Changes.**
+- `AiNotesPage.jsx`: `WatchVideoModal` with `appOnly` returns the AppOnlyGate dialog (Q-Bank markup, z-index 99999); the 10.158 grey-box text is removed; Video button opacity is 1 when `videoAppOnly`.
+- `app-only-gate.css`: for `.app-gate-dialog--roomy`:
+  - picture `min(420px, 50vh)`, image max-height 54vh;
+  - short screens (≤600 px tall): 300px / 36vh;
+  - wide (container ≥640): picture column `min(320px, 46vh)`.
+- No server change: requests 0 · queries 0 · rows 0.
+
+**After.**
+- 423 × 724: picture 349 px wide (was 246); popup from 81 to 643 px, fits; badges in two rows.
+- 1280 × 800: picture beside the words, 320 px (was 260); popup from 172 to 628 px.
+- Checked in light and dark: dark uses the night picture on black, with white badges.
+- **Follow-up, all app popups** (owner: "did you fix the other popups also, same small phone?"). The real cause on narrow popups (container <640 px) was the 10.108 banner rule. It puts the tall picture (819×1060) in a 5:4 box, and the later popup rule's `object-fit: contain` then drew it small with empty sides. Fix for every `.app-gate-dialog` (locked Q-Bank set, plan notice, lesson video):
+  - the picture keeps its own shape (`aspect-ratio: auto`, no fade);
+  - it is limited by height: 44vh (34vh when the screen is ≤600 px tall), and 54vh / 40vh for `--roomy`;
+  - the `--roomy` selectors gained `.app-gate-dialog` so they still win.
+- Measured at 425 × 724:
+  - locked Q-Bank set: phone 246×319 (before: drawn about 152×197 inside a 246×197 box); popup from 38 to 686 px, View plans on screen;
+  - lesson video at 705 × 724: 302×391 (before: about 223×290 inside 362×290); popup from 29 to 695 px.
+

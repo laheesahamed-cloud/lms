@@ -1,3 +1,4 @@
+import { FILE_FORMAT } from './samples.service';
 import { Controller, Get, Headers, Param, ParseIntPipe, Res } from '@nestjs/common';
 import { AppOnlyContentException } from '../../common/exceptions/app-only-content.exception';
 import { SamplesService } from './samples.service';
@@ -46,7 +47,9 @@ export class SamplesController {
   }
 
   private send(res: any, v: number, name: string, body: { json: string; gzip: Buffer }, inm?: string, enc?: string) {
-    const etag = `"samples-${name}-v${v}"`;
+    // 10.157: the file format is in the tag too, so a reply-shape change
+    // (same content version) is fetched again instead of answered 304.
+    const etag = `"samples-${name}-f${FILE_FORMAT}-v${v}"`;
     res.setHeader('ETag', etag);
     // Public: Cloudflare and the browser may keep it; a publish changes the version.
     res.setHeader('Cache-Control', 'public, max-age=300');
