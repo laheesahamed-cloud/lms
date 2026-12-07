@@ -394,7 +394,7 @@ export declare class LessonsService {
         topicName: string | null;
         subtopicName: string | null;
         lessonPdfUrl: string;
-        lessonProgressStatus: "completed" | "not_started" | "in_progress";
+        lessonProgressStatus: "not_started" | "in_progress" | "completed";
         lessonProgressPercent: number;
         lessonCompletedAt: string | null;
         lessonCompleted: boolean;
@@ -428,7 +428,7 @@ export declare class LessonsService {
         sourceHint: string;
         imageUrl: string;
         imageUrls: string[];
-        imageFit: "cover" | "contain";
+        imageFit: "contain" | "cover";
         status: LessonFlashcardStatus;
         sortOrder: number;
         generatedBy: LessonFlashcardGeneratedBy;
@@ -453,7 +453,7 @@ export declare class LessonsService {
         sourceHint: string;
         imageUrl: string;
         imageUrls: string[];
-        imageFit: "cover" | "contain";
+        imageFit: "contain" | "cover";
         status: LessonFlashcardStatus;
         sortOrder: number;
         generatedBy: LessonFlashcardGeneratedBy;
@@ -479,7 +479,7 @@ export declare class LessonsService {
         sourceHint: string;
         imageUrl: string;
         imageUrls: string[];
-        imageFit: "cover" | "contain";
+        imageFit: "contain" | "cover";
         status: LessonFlashcardStatus;
         sortOrder: number;
         generatedBy: LessonFlashcardGeneratedBy;
@@ -497,7 +497,7 @@ export declare class LessonsService {
         ok: boolean;
         createdCount: number;
         provider: {
-            key: "gemini" | "openai" | "claude" | "openrouter";
+            key: "openai" | "gemini" | "claude" | "openrouter";
             label: string;
             model: string;
         };
@@ -510,7 +510,7 @@ export declare class LessonsService {
             sourceHint: string;
             imageUrl: string;
             imageUrls: string[];
-            imageFit: "cover" | "contain";
+            imageFit: "contain" | "cover";
             status: LessonFlashcardStatus;
             sortOrder: number;
             generatedBy: LessonFlashcardGeneratedBy;
@@ -595,7 +595,7 @@ export declare class LessonsService {
         topicName: string | null;
         subtopicName: string | null;
         lessonPdfUrl: string;
-        lessonProgressStatus: "completed" | "not_started" | "in_progress";
+        lessonProgressStatus: "not_started" | "in_progress" | "completed";
         lessonProgressPercent: number;
         lessonCompletedAt: string | null;
         lessonCompleted: boolean;
@@ -644,7 +644,7 @@ export declare class LessonsService {
         topicName: string | null;
         subtopicName: string | null;
         lessonPdfUrl: string;
-        lessonProgressStatus: "completed" | "not_started" | "in_progress";
+        lessonProgressStatus: "not_started" | "in_progress" | "completed";
         lessonProgressPercent: number;
         lessonCompletedAt: string | null;
         lessonCompleted: boolean;
@@ -671,7 +671,7 @@ export declare class LessonsService {
             sourceHint: string;
             imageUrl: string;
             imageUrls: string[];
-            imageFit: "cover" | "contain";
+            imageFit: "contain" | "cover";
             status: LessonFlashcardStatus;
             sortOrder: number;
             generatedBy: LessonFlashcardGeneratedBy;

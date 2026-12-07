@@ -410,7 +410,8 @@ export class PushNotificationsService implements OnModuleDestroy {
   /** One token read for the whole audience (examined = the audience's tokens). */
   private async loadAudienceTokens(audience: { targetRole?: string; userIds?: number[] }) {
     const params: Array<string | number> = [];
-    const where = [`npt.enabled = 1`, `npt.delivery_mode IN ('outside','both')`];
+    // Deleted accounts never get a push, even if an old token is still stored.
+    const where = [`npt.enabled = 1`, `npt.delivery_mode IN ('outside','both')`, 'u.deleted_at IS NULL'];
 
     if (audience.userIds?.length) {
       where.push(`npt.user_id IN (${sqlPlaceholders(audience.userIds)})`);

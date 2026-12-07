@@ -6,7 +6,7 @@
 export const FAQ_ITEMS = [
   {
     q: 'Is there a free trial?',
-    a: 'Yes. You can start a free trial and explore the notes, MCQs, flashcards and mock exams before paying anything. No credit card required to begin.',
+    a: 'Yes. Make a free account and use the free lessons, MCQs and flashcards before paying anything. No card needed.',
   },
   {
     q: 'Does it work on my phone?',
@@ -14,7 +14,7 @@ export const FAQ_ITEMS = [
   },
   {
     q: 'Is the content up to date and reliable?',
-    a: 'Every explanation is written and reviewed by doctors, and the question bank and high-yield flashcards are kept current with the exams. You study from material you can trust.',
+    a: 'Every lesson, question and explanation is carefully reviewed before it is published, and we update them when guidelines change. If anything looks wrong, tap Report on the question in the app or message us on WhatsApp and we will check it.',
   },
   {
     q: 'How is this different from a normal question bank?',

@@ -17,7 +17,7 @@ const FAQ = [
   },
   {
     q: 'Is xyndrome for KDU and state university students?',
-    a: 'Yes. The notes and questions cover the five clinical subjects every faculty examines, so they work whichever faculty you are in, including KDU.',
+    a: 'Yes. It is made for medical students at Sri Lankan state universities and KDU. It covers five core clinical subjects (Medicine, Surgery, Paediatrics, Obstetrics and Gynaecology, and Psychiatry). Each faculty sets its own syllabus and exams, so use it alongside your faculty’s own teaching.',
   },
   {
     q: 'Do you have local papers or KDU past papers?',
@@ -75,7 +75,7 @@ export const FINAL_MBBS_PAGE = {
   },
   faculties: {
     title: 'Where students study medicine in Sri Lanka',
-    text: 'Medicine is taught at state universities including Colombo, Peradeniya, Kelaniya, Sri Jayewardenepura, Ruhuna, Jaffna, Rajarata, Eastern, Wayamba, Sabaragamuwa, Uva Wellassa and Moratuwa, and at General Sir John Kotelawala Defence University (KDU). xyndrome covers the clinical subjects all of them teach.',
+    text: 'Medicine is taught at state universities including Colombo, Peradeniya, Kelaniya, Sri Jayewardenepura, Ruhuna, Jaffna, Rajarata, Eastern, Wayamba, Sabaragamuwa, Uva Wellassa and Moratuwa, and at General Sir John Kotelawala Defence University (KDU). xyndrome covers five core clinical subjects: Medicine, Surgery, Paediatrics, Obstetrics and Gynaecology, and Psychiatry. Each faculty sets its own syllabus, so always check yours.',
   },
   kit: { ...ERPM_KIT, title: 'Final MBBS MCQs, notes and model papers' },
   subjects: { ...ERPM_SUBJECTS, title: 'Final MBBS notes and MCQs by subject' },

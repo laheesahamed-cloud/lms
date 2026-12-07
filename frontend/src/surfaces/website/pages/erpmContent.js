@@ -25,7 +25,7 @@ export const ERPM_HERO = {
     'Study on your phone, wherever you are',
   ],
   quizTitle: '5 free ERPM-style MCQs',
-  quizLabel: 'Past-paper style MCQ',
+  quizLabel: 'Practice MCQ',
 };
 
 export const ERPM_FACTS = {
@@ -130,8 +130,10 @@ export const ERPM_FAQ = [
     a: 'Both. The Q-Bank has Single Best Answer (SBA) and True/False questions, and every question is explained.',
   },
   {
-    q: 'Do you have ERPM past papers or model papers?',
-    a: 'We do not copy past papers. You get past-paper style SBA and True/False questions and timed model papers made for the ERPM.',
+    // SLMC Code of Conduct (1 Oct 2026) 3.2: no "past paper", "predicted" or "likely station" claims,
+    // and nothing that implies access to or alignment with official ERPM content.
+    q: 'Are the questions taken from the real ERPM?',
+    a: 'No. Every question is written by our team for practice, in SBA and True/False format, with a full explanation. Timed practice papers help you build exam technique.',
   },
   {
     q: 'Are there ERPM notes?',
@@ -169,6 +171,11 @@ export const ERPM_DISCLAIMER_LABEL = 'A quick note.';
 export const ERPM_DISCLAIMER =
   "xyndrome is here to make your study easier, but your own effort and hard work are what get you through the ERPM, and no app can promise a pass. We check every question and note with care, and medicine keeps moving, so it's always worth confirming with current guidelines and your textbooks. For exam dates and the latest updates, always check the SLMC examinations page. xyndrome is an independent study app and is not connected with the SLMC.";
 
+// SLMC Code of Conduct & Guidelines (1 Oct 2026) clause 3.1: this exact text, prominently,
+// on course materials and promotional communications. Never reword it.
+export const ERPM_SLMC_DISCLAIMER =
+  'This mock examination is not affiliated with the official Sri Lanka Medical Council (SLMC) ERPM and does not guarantee any similarity to or prediction of actual examination content.';
+
 // Everything above in the shape ExamLandingPage and the prerender step use.
 // Big mid-page statement (user wording, 2026-12-05).
 export const ERPM_STATEMENT = {
@@ -191,7 +198,8 @@ export const ERPM_PAGE = {
   closing: ERPM_CLOSING,
   disclaimerLabel: ERPM_DISCLAIMER_LABEL,
   disclaimer: ERPM_DISCLAIMER,
-  keywords: 'ERPM, ERPM Sri Lanka, ERPM MCQ, ERPM notes, ERPM SBA, ERPM True False, ERPM preparation, ERPM mock exam, ERPM model papers, SLMC exam, foreign medical graduates Sri Lanka',
+  slmcDisclaimer: ERPM_SLMC_DISCLAIMER,
+  keywords: 'ERPM, ERPM Sri Lanka, ERPM MCQ, ERPM notes, ERPM SBA, ERPM True False, ERPM preparation, ERPM mock exam, ERPM practice papers, SLMC exam, foreign medical graduates Sri Lanka',
   about: 'ERPM (Examination for Registration to Practise Medicine), Sri Lanka Medical Council',
   breadcrumb: 'ERPM preparation',
 };

@@ -14,7 +14,7 @@ const sections = [
   },
   {
     title: '3. Refund Requests',
-    body: 'For payments made outside the iOS app, refund requests should be sent to the platform support/admin contact with the student account email, payment date, plan name, amount, order or invoice ID, payment method, and reason for the request.',
+    body: 'For payments made outside the iOS app, email your refund request to support@xyndrome.lk with the student account email, payment date, plan name, amount, order or invoice ID, payment method, and reason for the request.',
   },
   {
     title: '4. When Refunds May Be Considered',
@@ -52,7 +52,7 @@ const sections = [
   },
   {
     title: '10. Contact',
-    body: 'For refund questions, contact the xyndrome admin or support channel shown on the platform or website.',
+    body: 'For refund questions, email support@xyndrome.lk or message us using the WhatsApp button on our website.',
   },
 ];
 
@@ -83,7 +83,7 @@ export function RefundPolicyPage() {
           <div className={ui.eyebrow}>Payments and Cancellations</div>
           <h1 className="mt-3 mb-4 font-display text-[28px] font-extrabold leading-tight text-ink-strong">Refund Policy</h1>
           <p className="m-0 text-[14.5px] leading-[1.75] text-ink-soft">
-            Last updated: November 1, 2026. This policy explains how refund requests are reviewed for xyndrome subscriptions,
+            Last updated: December 7, 2026. This policy explains how refund requests are reviewed for xyndrome subscriptions,
             digital access delivery, payments, and Apple App Store in-app purchases.
           </p>
 

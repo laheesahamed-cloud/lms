@@ -92,8 +92,8 @@ export declare class SubscriptionsController {
         planId: number;
         assignedBy: number | null;
         notes: string;
-        status: "active" | "pending" | "expired" | "cancelled";
-        computedStatus: "active" | "pending" | "expired" | "cancelled";
+        status: "expired" | "active" | "pending" | "cancelled";
+        computedStatus: "expired" | "active" | "pending" | "cancelled";
         paymentStatus: "manual" | "free_plan" | "paid" | "unpaid";
         isFreePlan: boolean;
         isUnlimitedAccess: boolean;
@@ -102,7 +102,7 @@ export declare class SubscriptionsController {
         paymentReference: string;
         paymentDate: string | null;
         receiptUrl: string;
-        accessScope: "all" | "lessons" | "courses";
+        accessScope: "all" | "courses" | "lessons";
         courseIds: number[];
         lessonIds: number[];
         startDate: string;
@@ -143,8 +143,8 @@ export declare class SubscriptionsController {
             planId: number;
             assignedBy: number | null;
             notes: string;
-            status: "active" | "pending" | "expired" | "cancelled";
-            computedStatus: "active" | "pending" | "expired" | "cancelled";
+            status: "expired" | "active" | "pending" | "cancelled";
+            computedStatus: "expired" | "active" | "pending" | "cancelled";
             paymentStatus: "manual" | "free_plan" | "paid" | "unpaid";
             isFreePlan: boolean;
             isUnlimitedAccess: boolean;
@@ -153,7 +153,7 @@ export declare class SubscriptionsController {
             paymentReference: string;
             paymentDate: string | null;
             receiptUrl: string;
-            accessScope: "all" | "lessons" | "courses";
+            accessScope: "all" | "courses" | "lessons";
             courseIds: number[];
             lessonIds: number[];
             startDate: string;
@@ -194,8 +194,8 @@ export declare class SubscriptionsController {
             planId: number;
             assignedBy: number | null;
             notes: string;
-            status: "active" | "pending" | "expired" | "cancelled";
-            computedStatus: "active" | "pending" | "expired" | "cancelled";
+            status: "expired" | "active" | "pending" | "cancelled";
+            computedStatus: "expired" | "active" | "pending" | "cancelled";
             paymentStatus: "manual" | "free_plan" | "paid" | "unpaid";
             isFreePlan: boolean;
             isUnlimitedAccess: boolean;
@@ -204,7 +204,7 @@ export declare class SubscriptionsController {
             paymentReference: string;
             paymentDate: string | null;
             receiptUrl: string;
-            accessScope: "all" | "lessons" | "courses";
+            accessScope: "all" | "courses" | "lessons";
             courseIds: number[];
             lessonIds: number[];
             startDate: string;
@@ -289,7 +289,7 @@ export declare class SubscriptionsController {
             id: number;
             userId: number;
             planId: number;
-            status: "rejected" | "pending" | "approved" | "cancelled";
+            status: "pending" | "approved" | "rejected" | "cancelled";
             message: string;
             adminNote: string;
             requestedAt: string | null;
@@ -307,7 +307,7 @@ export declare class SubscriptionsController {
             paymentProofName: string;
             paymentProofMime: string;
             paymentProofDataUrl: string;
-            accessScope: "all" | "lessons" | "courses";
+            accessScope: "all" | "courses" | "lessons";
             courseIds: number[];
             lessonIds: number[];
             invoiceId: string;
@@ -355,11 +355,11 @@ export declare class SubscriptionsController {
             cancelUrl: string;
             notifyUrl: string;
             autoActivatePaidSubscriptions: boolean;
-            appCheckoutMode: "native" | "web";
+            appCheckoutMode: "web" | "native";
             hasAppMerchantSecret: boolean;
             maskedAppMerchantSecret: string;
         };
-        appCheckoutMode: "native" | "web";
+        appCheckoutMode: "web" | "native";
     }>;
     findAdminList(authorization?: string, limit?: string, page?: string, offset?: string): Promise<{
         id: number;
@@ -367,8 +367,8 @@ export declare class SubscriptionsController {
         planId: number;
         assignedBy: number | null;
         notes: string;
-        status: "active" | "pending" | "expired" | "cancelled";
-        computedStatus: "active" | "pending" | "expired" | "cancelled";
+        status: "expired" | "active" | "pending" | "cancelled";
+        computedStatus: "expired" | "active" | "pending" | "cancelled";
         paymentStatus: "manual" | "free_plan" | "paid" | "unpaid";
         isFreePlan: boolean;
         isUnlimitedAccess: boolean;
@@ -377,7 +377,7 @@ export declare class SubscriptionsController {
         paymentReference: string;
         paymentDate: string | null;
         receiptUrl: string;
-        accessScope: "all" | "lessons" | "courses";
+        accessScope: "all" | "courses" | "lessons";
         courseIds: number[];
         lessonIds: number[];
         startDate: string;
@@ -446,7 +446,7 @@ export declare class SubscriptionsController {
         id: number;
         userId: number;
         planId: number;
-        status: "rejected" | "pending" | "approved" | "cancelled";
+        status: "pending" | "approved" | "rejected" | "cancelled";
         message: string;
         adminNote: string;
         requestedAt: string | null;
@@ -464,7 +464,7 @@ export declare class SubscriptionsController {
         paymentProofName: string;
         paymentProofMime: string;
         paymentProofDataUrl: string;
-        accessScope: "all" | "lessons" | "courses";
+        accessScope: "all" | "courses" | "lessons";
         courseIds: number[];
         lessonIds: number[];
         invoiceId: string;
@@ -692,8 +692,8 @@ export declare class SubscriptionsController {
             planId: number;
             assignedBy: number | null;
             notes: string;
-            status: "active" | "pending" | "expired" | "cancelled";
-            computedStatus: "active" | "pending" | "expired" | "cancelled";
+            status: "expired" | "active" | "pending" | "cancelled";
+            computedStatus: "expired" | "active" | "pending" | "cancelled";
             paymentStatus: "manual" | "free_plan" | "paid" | "unpaid";
             isFreePlan: boolean;
             isUnlimitedAccess: boolean;
@@ -702,7 +702,7 @@ export declare class SubscriptionsController {
             paymentReference: string;
             paymentDate: string | null;
             receiptUrl: string;
-            accessScope: "all" | "lessons" | "courses";
+            accessScope: "all" | "courses" | "lessons";
             courseIds: number[];
             lessonIds: number[];
             startDate: string;
@@ -743,8 +743,8 @@ export declare class SubscriptionsController {
             planId: number;
             assignedBy: number | null;
             notes: string;
-            status: "active" | "pending" | "expired" | "cancelled";
-            computedStatus: "active" | "pending" | "expired" | "cancelled";
+            status: "expired" | "active" | "pending" | "cancelled";
+            computedStatus: "expired" | "active" | "pending" | "cancelled";
             paymentStatus: "manual" | "free_plan" | "paid" | "unpaid";
             isFreePlan: boolean;
             isUnlimitedAccess: boolean;
@@ -753,7 +753,7 @@ export declare class SubscriptionsController {
             paymentReference: string;
             paymentDate: string | null;
             receiptUrl: string;
-            accessScope: "all" | "lessons" | "courses";
+            accessScope: "all" | "courses" | "lessons";
             courseIds: number[];
             lessonIds: number[];
             startDate: string;
@@ -838,7 +838,7 @@ export declare class SubscriptionsController {
             id: number;
             userId: number;
             planId: number;
-            status: "rejected" | "pending" | "approved" | "cancelled";
+            status: "pending" | "approved" | "rejected" | "cancelled";
             message: string;
             adminNote: string;
             requestedAt: string | null;
@@ -856,7 +856,7 @@ export declare class SubscriptionsController {
             paymentProofName: string;
             paymentProofMime: string;
             paymentProofDataUrl: string;
-            accessScope: "all" | "lessons" | "courses";
+            accessScope: "all" | "courses" | "lessons";
             courseIds: number[];
             lessonIds: number[];
             invoiceId: string;
@@ -904,11 +904,11 @@ export declare class SubscriptionsController {
             cancelUrl: string;
             notifyUrl: string;
             autoActivatePaidSubscriptions: boolean;
-            appCheckoutMode: "native" | "web";
+            appCheckoutMode: "web" | "native";
             hasAppMerchantSecret: boolean;
             maskedAppMerchantSecret: string;
         };
-        appCheckoutMode: "native" | "web";
+        appCheckoutMode: "web" | "native";
     }>;
     listAppleTransactions(authorization: string | undefined, limit?: string, environment?: string, search?: string): Promise<{
         items: {
@@ -962,8 +962,8 @@ export declare class SubscriptionsController {
             planId: number;
             assignedBy: number | null;
             notes: string;
-            status: "active" | "pending" | "expired" | "cancelled";
-            computedStatus: "active" | "pending" | "expired" | "cancelled";
+            status: "expired" | "active" | "pending" | "cancelled";
+            computedStatus: "expired" | "active" | "pending" | "cancelled";
             paymentStatus: "manual" | "free_plan" | "paid" | "unpaid";
             isFreePlan: boolean;
             isUnlimitedAccess: boolean;
@@ -972,7 +972,7 @@ export declare class SubscriptionsController {
             paymentReference: string;
             paymentDate: string | null;
             receiptUrl: string;
-            accessScope: "all" | "lessons" | "courses";
+            accessScope: "all" | "courses" | "lessons";
             courseIds: number[];
             lessonIds: number[];
             startDate: string;
@@ -1013,8 +1013,8 @@ export declare class SubscriptionsController {
             planId: number;
             assignedBy: number | null;
             notes: string;
-            status: "active" | "pending" | "expired" | "cancelled";
-            computedStatus: "active" | "pending" | "expired" | "cancelled";
+            status: "expired" | "active" | "pending" | "cancelled";
+            computedStatus: "expired" | "active" | "pending" | "cancelled";
             paymentStatus: "manual" | "free_plan" | "paid" | "unpaid";
             isFreePlan: boolean;
             isUnlimitedAccess: boolean;
@@ -1023,7 +1023,7 @@ export declare class SubscriptionsController {
             paymentReference: string;
             paymentDate: string | null;
             receiptUrl: string;
-            accessScope: "all" | "lessons" | "courses";
+            accessScope: "all" | "courses" | "lessons";
             courseIds: number[];
             lessonIds: number[];
             startDate: string;
@@ -1108,7 +1108,7 @@ export declare class SubscriptionsController {
             id: number;
             userId: number;
             planId: number;
-            status: "rejected" | "pending" | "approved" | "cancelled";
+            status: "pending" | "approved" | "rejected" | "cancelled";
             message: string;
             adminNote: string;
             requestedAt: string | null;
@@ -1126,7 +1126,7 @@ export declare class SubscriptionsController {
             paymentProofName: string;
             paymentProofMime: string;
             paymentProofDataUrl: string;
-            accessScope: "all" | "lessons" | "courses";
+            accessScope: "all" | "courses" | "lessons";
             courseIds: number[];
             lessonIds: number[];
             invoiceId: string;
@@ -1174,18 +1174,18 @@ export declare class SubscriptionsController {
             cancelUrl: string;
             notifyUrl: string;
             autoActivatePaidSubscriptions: boolean;
-            appCheckoutMode: "native" | "web";
+            appCheckoutMode: "web" | "native";
             hasAppMerchantSecret: boolean;
             maskedAppMerchantSecret: string;
         };
-        appCheckoutMode: "native" | "web";
+        appCheckoutMode: "web" | "native";
     } | {
         currentSubscription: null;
     } | {
         currentSubscription: {
             planName: string;
-            status: "active" | "pending" | "expired" | "cancelled";
-            computedStatus: "active" | "pending" | "expired" | "cancelled";
+            status: "expired" | "active" | "pending" | "cancelled";
+            computedStatus: "expired" | "active" | "pending" | "cancelled";
             isFreePlan: boolean;
             isUnlimitedAccess: boolean;
             startDate: string;

@@ -96,6 +96,7 @@ function render(page) {
       ...q.options.map((o) => `<li>${esc(o)}</li>`),
       `</ol><p>Answer: ${letters[q.answer]}. ${esc(q.options[q.answer])}. ${esc(q.explanation)}</p></section>`,
     ].join('')),
+    ...(page.slmcDisclaimer ? [`<p>${esc(page.slmcDisclaimer)}</p>`] : []),
     ...(statement ? [`<p>${esc(statement.kicker)}</p>`, `<h2>${esc(statement.line1)} ${esc(statement.line2)}</h2>`] : []),
     `<h2>${esc(kit.title)}</h2><ul>`,
     ...kit.stats.map((s) => `<li>${esc(s.value)} ${esc(s.label)}</li>`),
@@ -107,7 +108,7 @@ function render(page) {
     `<h2>${esc(faqTitle)}</h2>`,
     ...faq.map((f) => `<h3>${esc(f.q)}</h3><p>${esc(f.a)}</p>`),
     `<h2>${esc(closing.title)}</h2><p>${esc(closing.text)}</p>`,
-    `<p>${esc(page.disclaimerLabel)} ${esc(page.disclaimer)}</p>`,
+    `<p>${esc(page.disclaimerLabel)} ${esc(page.disclaimer)}${page.slmcDisclaimer ? ` ${esc(page.slmcDisclaimer)}` : ''}</p>`,
     '<p><a href="/">xyndrome home</a> · <a href="/erpm">ERPM</a> · <a href="/final-mbbs">Final MBBS</a> · <a href="/try">Free try</a> · <a href="/terms">Terms</a> · <a href="/privacy-policy">Privacy</a></p>',
     '</article>',
   ].join('\n');

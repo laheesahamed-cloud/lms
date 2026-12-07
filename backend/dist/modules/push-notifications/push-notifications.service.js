@@ -297,7 +297,7 @@ let PushNotificationsService = PushNotificationsService_1 = class PushNotificati
     }
     async loadAudienceTokens(audience) {
         const params = [];
-        const where = [`npt.enabled = 1`, `npt.delivery_mode IN ('outside','both')`];
+        const where = [`npt.enabled = 1`, `npt.delivery_mode IN ('outside','both')`, 'u.deleted_at IS NULL'];
         if (audience.userIds?.length) {
             where.push(`npt.user_id IN (${(0, sql_safety_1.sqlPlaceholders)(audience.userIds)})`);
             params.push(...audience.userIds);

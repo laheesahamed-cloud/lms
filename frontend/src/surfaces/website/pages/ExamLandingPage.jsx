@@ -85,7 +85,7 @@ function SampleQuestions({ questions, label, onJoin }) {
 export function ExamLandingPage({ page }) {
   const [joinOpen, setJoinOpen] = useState(false);
   const join = () => setJoinOpen(true);
-  const { meta, hero, facts, faculties, statement, kit, subjects, questions, faqTitle, faq, closing, disclaimerLabel, disclaimer } = page;
+  const { meta, hero, facts, faculties, statement, kit, subjects, questions, faqTitle, faq, closing, disclaimerLabel, disclaimer, slmcDisclaimer } = page;
 
   return (
     <main className="try-page erpm-page">
@@ -135,6 +135,8 @@ export function ExamLandingPage({ page }) {
           <div className="try-panel tone-sky erpm-panel">
             <SampleQuestions questions={questions} label={hero.quizLabel} onJoin={join} />
           </div>
+          {/* SLMC Code of Conduct 3.1 (ERPM page only): the required disclaimer, shown in full next to the practice questions. */}
+          {slmcDisclaimer ? <p className="erpm-slmc-note">{slmcDisclaimer}</p> : null}
         </section>
 
         {statement ? (
@@ -214,7 +216,7 @@ export function ExamLandingPage({ page }) {
           <Link to="/terms">Terms</Link>
           <Link to="/privacy-policy">Privacy</Link>
         </footer>
-        <p className="erpm-disclaimer"><strong>{disclaimerLabel}</strong> {disclaimer}</p>
+        <p className="erpm-disclaimer"><strong>{disclaimerLabel}</strong> {disclaimer}{slmcDisclaimer ? ` ${slmcDisclaimer}` : ''}</p>
       </div>
 
       {joinOpen ? createPortal(<div className="try-page try-layer"><GetStarted onClose={() => setJoinOpen(false)} /></div>, document.body) : null}

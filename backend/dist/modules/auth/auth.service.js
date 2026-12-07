@@ -403,8 +403,12 @@ let AuthService = AuthService_1 = class AuthService {
              session_expires_at = NULL,
              password_reset_token = NULL,
              password_reset_expires_at = NULL,
+             university_country = NULL,
+             university = NULL,
+             last_login_client = NULL,
              deleted_at = NOW()
          WHERE id = ?`, [scrambledEmail, lockedPassword, target.id]);
+            await connection.execute('DELETE FROM native_push_tokens WHERE user_id = ?', [target.id]);
             (0, session_cache_1.forgetUserSessions)(target.id);
             await (0, admin_counters_1.bumpUserCounter)(connection, target.role, target.status, -1);
             await (0, admin_counters_1.trackSubscriptionChange)(connection, "user_id = ? AND status IN ('active', 'pending')", [target.id], () => connection.execute(`UPDATE user_subscriptions

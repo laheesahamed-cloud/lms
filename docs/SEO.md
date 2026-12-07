@@ -243,3 +243,20 @@ Faculties students name: Colombo, Peradeniya, Kelaniya, Sri Jayewardenepura, Ruh
   - **Checked:** a test build into a scratch folder, so the tracked frontend/dist was not touched. The homepage article is 210 words and the exam pages have 1,179 and 1,181 words, one article each, with the right canonicals. On the dev server the article is gone after boot, /try has its own title and canonical, og-image.jpg and llms.txt return 200, and there are no console errors.
   - Not committed, not live. Next: deploy, then S1 Search Console.
 - 2026-12-06 — Share image: the app picture's edges now fade into the dark background (no visible rectangle), user request.
+- 2026-12-07 — **SLMC Code of Conduct & Guidelines for Professional Colleges and Institutions (1 Oct 2026)**. Source: slmc.gov.lk announcement, PDF code-of-conduct-erpm-mock-osce.pdf, 3 pages.
+  - **What it says:**
+    - 3.2 bans advertising with "ERPM past paper questions", "ERPM predicted questions", "likely ERPM stations", or any phrase implying access to or alignment with official exam content.
+    - 3.1 requires this exact disclaimer, prominently, on course materials and promotional communications: "This mock examination is not affiliated with the official Sri Lanka Medical Council (SLMC) ERPM and does not guarantee any similarity to or prediction of actual examination content."
+    - 4.1 sets a 30-day blackout before the ERPM for ERPM-specific mock OSCEs and clinical assessments (not MCQs).
+    - 7.3 lets the SLMC compel promotional literature.
+  - **/erpm changes (user: "fix it"):**
+    - Question label "Past-paper style MCQ" changed to "Practice MCQ".
+    - The FAQ "Do you have ERPM past papers or model papers?" is replaced by "Are the questions taken from the real ERPM?" with the answer "No. Every question is written by our team for practice…".
+    - Keyword "ERPM model papers" changed to "ERPM practice papers".
+    - The verbatim SLMC disclaimer (`ERPM_SLMC_DISCLAIMER`, never reword it) is shown at 13px under the 5 practice questions and added to the bottom note. It is in the prerender too, twice.
+    - /final-mbbs is unchanged; the code covers the ERPM only.
+  - **Rules from now on:**
+    - Never use "past paper(s)", "predicted", "likely stations", "ERPM-standard", "based on/matches the real ERPM" or "official" for ERPM content.
+    - Never call app OSCE stations "ERPM stations".
+    - Every ERPM ad or post carries the disclaimer.
+  - Checked on the dev server and in a scratch prerender. Not committed.

@@ -15,19 +15,19 @@ const sections = [
   },
   {
     title: '2. Delete from the web',
-    body: 'Sign in at xyndrome.lk/lms, open your Profile, and choose "Delete account". This works even if you no longer have the app installed — just sign in with the same account.',
+    body: 'Sign in at xyndrome.lk, open your Profile, and choose "Delete account". This works even if you no longer have the app installed — just sign in with the same account.',
   },
   {
     title: '3. What is deleted',
-    body: 'Your name, email address, profile photo, password, and all login sessions are permanently removed or anonymized the moment you delete. You are signed out and can no longer log in with that account, and your personal profile can no longer be identified.',
+    body: 'Your name, email address, profile photo, password, country, university, all login sessions and your device notification tokens are permanently removed or anonymized the moment you delete. You are signed out, you stop getting notifications, you can no longer log in with that account, and your profile can no longer be identified.',
   },
   {
     title: '4. What may be retained',
-    body: 'De-identified learning records (such as aggregate quiz statistics) and records we are legally required to keep — for example payment, tax, security, and fraud-prevention records — may be retained without any personal identifiers that link them back to you.',
+    body: 'Your study history (such as quiz scores and progress) stays attached only to the anonymized account, so it no longer identifies you. Payment records for website payments (card or bank transfer) are kept with the email address used to pay, because we need them for accounting, tax and refunds. Apple App Store purchases are handled by Apple and we keep no email address with them. Deleting your account does not cancel an Apple subscription: cancel it in your Apple ID settings first.',
   },
   {
     title: '5. Timeline',
-    body: 'Personal data is removed immediately when you delete your account. Any residual copies in encrypted backups are purged within 30 days.',
+    body: 'Personal data is removed from xyndrome immediately when you delete your account. Copies may remain for a limited time in our secure server backups until those backups are replaced in the normal backup cycle; they are not used for anything else.',
   },
   {
     title: '6. Need help, or can’t sign in?',

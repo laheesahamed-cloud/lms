@@ -9,8 +9,8 @@ const sections = [
     body: 'You must provide accurate and current information when creating your student account, registering for a package, or completing checkout. Fake names, misleading details, or duplicate accounts may be rejected, limited, or removed.',
   },
   {
-    title: '2. Approval Before Full Access',
-    body: 'New student accounts may remain pending until reviewed by the admin. Creating an account does not guarantee immediate access to all lessons, quizzes, or paid content.',
+    title: '2. Independent Study App',
+    body: 'xyndrome is an independent study app. It is not affiliated with, endorsed by, or connected with the Sri Lanka Medical Council (SLMC) or any university or medical faculty. Our questions, mock exams and practice papers are written by our team for practice; they are not past papers and are not taken from any official examination. Mock exams do not guarantee any similarity to, or prediction of, actual examination content, and no app can guarantee that you pass an exam. For exam dates, formats and rules, always check the SLMC or your faculty.',
   },
   {
     title: '3. Account Security',
@@ -27,7 +27,7 @@ const sections = [
   },
   {
     title: '5. Course Access and Digital Delivery',
-    body: 'Course availability, plan features, and learning access depend on the package purchased, payment status, account status, and admin approval settings. Paid access is delivered digitally inside the LMS after the payment is approved, verified, or confirmed by Apple for in-app purchases.',
+    body: 'Course availability, plan features, and learning access depend on the package purchased, payment status, account status, and admin approval settings. Paid access is delivered digitally inside your xyndrome account after the payment is approved, verified, or confirmed by Apple for in-app purchases.',
   },
   {
     title: '6. Plans, Pricing, and Availability',
@@ -61,7 +61,7 @@ const sections = [
   },
   {
     title: '11. Content and Intellectual Property',
-    body: 'Lessons, notes, explanations, questions, quizzes, designs, text, images, logos, and other LMS materials belong to xyndrome or its content owners. You may use them only for personal study unless written permission is given.',
+    body: 'Lessons, notes, explanations, questions, quizzes, designs, text, images, logos, and other xyndrome materials belong to xyndrome or its content owners. You may use them only for personal study unless written permission is given.',
   },
   {
     title: '12. Educational Use',
@@ -75,7 +75,7 @@ const sections = [
   },
   {
     title: '13. Account Decisions',
-    body: 'The admin may approve, limit, suspend, or deactivate accounts when needed to protect the LMS, course content, payments, students, or learning environment. A subscription gives you full access to the study tools, materials, and resources xyndrome provides. What you achieve with that access — your scores, your progress, your results — is shaped by your own dedication, effort, and consistency. xyndrome is here to give you the best possible environment to prepare; the journey and its outcomes are yours to own.',
+    body: 'The admin may approve, limit, suspend, or deactivate accounts when needed to protect xyndrome, course content, payments, students, or learning environment. A subscription gives you full access to the study tools, materials, and resources xyndrome provides. What you achieve with that access — your scores, your progress, your results — is shaped by your own dedication, effort, and consistency. xyndrome is here to give you the best possible environment to prepare; the journey and its outcomes are yours to own.',
   },
   {
     title: '14. Limitation of Liability',
@@ -86,8 +86,12 @@ const sections = [
     body: 'These Terms and Conditions may be updated when platform features, payment flows, legal requirements, or operating practices change. The latest version will be posted on this page.',
   },
   {
-    title: '16. Contact',
-    body: 'For account, subscription, payment, or policy questions, contact the xyndrome admin or support channel shown on the platform or website.',
+    title: '16. Governing Law',
+    body: 'These Terms are governed by the laws of Sri Lanka. Any dispute will first be handled through our support team, and if it cannot be settled, by the courts of Sri Lanka. Nothing in these Terms removes rights you have under consumer protection law.',
+  },
+  {
+    title: '17. Contact',
+    body: 'For account, subscription, payment, or policy questions, email support@xyndrome.lk or message us using the WhatsApp button on our website.',
   },
 ];
 
@@ -118,7 +122,7 @@ export function TermsPage() {
           <div className={ui.eyebrow}>Student Agreement</div>
           <h1 className="mt-3 mb-4 font-display text-[28px] font-extrabold leading-tight text-ink-strong">Terms &amp; Conditions</h1>
           <p className="m-0 text-[14.5px] leading-[1.75] text-ink-soft">
-            Last updated: November 27, 2026. These terms explain the rules for using xyndrome, creating an account,
+            Last updated: December 7, 2026. These terms explain the rules for using xyndrome, creating an account,
             buying digital subscription access, and paying for it, including by in-app purchase through the Apple App Store.
             {' '}Read the <Link to="/privacy-policy" className="font-bold text-brand-primary no-underline">Privacy Policy</Link> and <Link to="/refund-policy" className="font-bold text-brand-primary no-underline">Refund Policy</Link> for more details.
           </p>

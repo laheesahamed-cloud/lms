@@ -18,7 +18,7 @@ const sections = [
   },
   {
     title: '4. Analytics',
-    body: 'If analytics tools are enabled, they should be configured to respect this policy and the Privacy Policy. The current codebase does not include a confirmed production analytics provider.',
+    body: 'xyndrome does not use advertising cookies or third-party analytics trackers. We count simple usage (such as sign-ups and how often students open the app) on our own servers to improve the service. If we ever add an outside analytics tool, we will update this policy first.'
   },
   {
     title: '5. Managing Cookies',
@@ -26,7 +26,7 @@ const sections = [
   },
   {
     title: '6. Updates',
-    body: 'This policy should be reviewed whenever analytics, advertising, payment providers, or third-party support tools are added.',
+    body: 'We will update this policy when we add new tools that use cookies or storage. Embedded YouTube lesson videos and payment pages may set their own cookies under their providers’ policies. Questions: email support@xyndrome.lk.'
   },
 ];
 
@@ -57,7 +57,7 @@ export function CookiePolicyPage() {
           <div className={ui.eyebrow}>Cookies and Browser Storage</div>
           <h1 className="mt-3 mb-4 font-display text-[28px] font-extrabold leading-tight text-ink-strong">Cookie Policy</h1>
           <p className="m-0 text-[14.5px] leading-[1.75] text-ink-soft">
-            Last updated: May 31, 2026. This policy explains how xyndrome uses cookies, local storage, and similar
+            Last updated: December 7, 2026. This policy explains how xyndrome uses cookies, local storage, and similar
             technologies to run the learning platform.
           </p>
 

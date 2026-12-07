@@ -85,6 +85,8 @@
 
 .erpm-disclaimer { max-width: 540px; margin: 12px auto 0; color: var(--muted); font-size: 10px; line-height: 1.5; text-align: center; opacity: .85; }
 .erpm-disclaimer strong { color: var(--ink); font-weight: 700; }
+/* SLMC disclaimer under the practice questions (Code of Conduct 3.1): readable, not small print. */
+.erpm-slmc-note { max-width: 640px; margin: 14px auto 0; color: var(--muted); font-size: 13px; line-height: 1.55; text-align: center; }
 
 .erpm-foot { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12.5px; }
 

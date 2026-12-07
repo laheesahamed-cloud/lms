@@ -621,10 +621,16 @@ export class AuthService {
              session_expires_at = NULL,
              password_reset_token = NULL,
              password_reset_expires_at = NULL,
+             university_country = NULL,
+             university = NULL,
+             last_login_client = NULL,
              deleted_at = NOW()
          WHERE id = ?`,
         [scrambledEmail, lockedPassword, target.id]
       );
+      // Their phones must stop getting notifications (the /delete-account page
+      // promises the account is gone). Tokens are only useful while signed in.
+      await connection.execute('DELETE FROM native_push_tokens WHERE user_id = ?', [target.id]);
       forgetUserSessions(target.id);
       await bumpUserCounter(connection, target.role, target.status, -1); // 10.57
 
